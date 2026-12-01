@@ -17,6 +17,7 @@
 /// <reference types="vitest/config" />
 import { readdirSync } from 'node:fs';
 
+import tailwindcss from '@tailwindcss/vite';
 import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react-swc';
 import postcssPresetMantine from 'postcss-preset-mantine';
@@ -86,6 +87,7 @@ export default defineConfig({
   },
   plugins: [
     tsconfigPaths(),
+    tailwindcss(),
     UnpluginIcons({
       autoInstall: true,
       compiler: 'jsx',

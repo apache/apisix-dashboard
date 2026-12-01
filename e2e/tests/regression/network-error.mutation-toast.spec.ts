@@ -137,7 +137,7 @@ test('consumer delete (raw req.delete) shows an error toast when the request get
 
   // The success path must not have run: no green toast, consumer untouched.
   await expect(
-    page.getByRole('alert').filter({ hasText: /successfully/i })
+    page.getByTestId('toast').filter({ hasText: /successfully/i })
   ).toBeHidden();
   const consumer = await getConsumerReq(e2eReq, deleteTargetUsername);
   expect(consumer.value.username).toBe(deleteTargetUsername);
@@ -167,7 +167,7 @@ test('route edit shows exactly one error toast when the request gets no response
   await page.getByRole('button', { name: 'Save' }).click();
 
   const errorToasts = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /network error/i });
   await expect(errorToasts.first()).toBeVisible({ timeout: 10000 });
 
@@ -176,7 +176,7 @@ test('route edit shows exactly one error toast when the request gets no response
   // alerts that carry text (i.e. actual toasts).
   await page.waitForTimeout(1000);
   await expect(errorToasts).toHaveCount(1);
-  await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveCount(1);
+  await expect(page.getByTestId('toast').filter({ hasText: /\S/ })).toHaveCount(1);
 });
 
 test('consumer create shows a timeout toast when the backend hangs', async ({
@@ -203,7 +203,7 @@ test('consumer create shows a timeout toast when the backend hangs', async ({
   await page.getByRole('button', { name: 'Add', exact: true }).click();
 
   const timeoutToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /timeout of \d+ms exceeded/i });
   await expect(timeoutToast.first()).toBeVisible({ timeout: 75_000 });
 

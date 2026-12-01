@@ -14,9 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { toast } from '@api7/ui-components';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Group,Skeleton } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -80,10 +80,7 @@ const SSLDetailForm = (props: Props & { id: string }) => {
   const putSSL = useMutation({
     mutationFn: (d: SSLPutType) => putSSLReq(req, pipeProduce()(d)),
     async onSuccess() {
-      notifications.show({
-        message: t('info.edit.success', { name: t('ssls.singular') }),
-        color: 'green',
-      });
+      toast.success(t('info.edit.success', { name: t('ssls.singular') }));
       await refetch();
       setReadOnly(true);
     },

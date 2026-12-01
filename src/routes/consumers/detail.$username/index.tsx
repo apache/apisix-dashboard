@@ -14,9 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { toast } from '@api7/ui-components';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Group,Skeleton } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -74,10 +74,7 @@ const ConsumerDetailForm = (props: Props) => {
   const putConsumer = useMutation({
     mutationFn: (d: APISIXType['ConsumerPut']) => putConsumerReq(req, d),
     async onSuccess() {
-      notifications.show({
-        message: t('info.edit.success', { name: t('consumers.singular') }),
-        color: 'green',
-      });
+      toast.success(t('info.edit.success', { name: t('consumers.singular') }));
       await refetch();
       setReadOnly(true);
     },

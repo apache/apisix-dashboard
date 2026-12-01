@@ -90,7 +90,7 @@ test('a missing route is requested once, states its absence, and offers a way ba
   expect(requests).toHaveLength(1);
 
   // etcd's raw "Key not found" must not appear alongside the panel.
-  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByTestId('toast')).toHaveCount(0);
 
   // The heading identifies the resource even though it was never fetched.
   // Scoped to the page body: a Mantine modal title is an `h2` as well, so an

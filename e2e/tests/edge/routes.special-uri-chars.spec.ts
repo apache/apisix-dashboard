@@ -104,7 +104,7 @@ test('route URI with embedded path-parameter pattern /:id is accepted', async ({
   // APISIX may or may not honour `:param` syntax; behavior must be either
   // success or a clear error toast, never a silent submit.
   const toast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /(success|fail|error|invalid)/i });
   await expect(toast.first()).toBeVisible({ timeout: 10000 });
 });

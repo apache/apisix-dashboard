@@ -14,9 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { toast } from '@api7/ui-components';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -58,10 +58,8 @@ const GlobalRuleAddForm = () => {
   const putGlobalRule = useMutation({
     mutationFn: (d: APISIXType['GlobalRulePut']) => putGlobalRuleReq(req, d),
     async onSuccess(res) {
-      notifications.show({
+      toast.success(t('info.add.success', { name: t('globalRules.singular') }), {
         id: 'add-global_rule',
-        message: t('info.add.success', { name: t('globalRules.singular') }),
-        color: 'green',
       });
       bypass();
       await router.navigate({

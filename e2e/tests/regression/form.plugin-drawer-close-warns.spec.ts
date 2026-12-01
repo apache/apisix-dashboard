@@ -84,6 +84,10 @@ test('closing Add Plugin drawer with unsaved edits warns the user', async ({
   const warning = page.getByRole('dialog', { name: /unsaved changes/i });
   await expect(warning).toBeVisible({ timeout: 5000 });
 
-  // The Add Plugin drawer should still be visible until the user confirms.
+  // The Add Plugin drawer should still be there until the user confirms. A
+  // modal dialog hides the page behind it from the accessibility tree, so
+  // check the drawer after the warning is cancelled.
+  await warning.getByRole('button', { name: /cancel/i }).click();
+  await expect(warning).toBeHidden();
   await expect(addPluginDialog).toBeVisible();
 });

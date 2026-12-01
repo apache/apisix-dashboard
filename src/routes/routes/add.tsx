@@ -14,9 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { toast } from '@api7/ui-components';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -71,10 +71,7 @@ export const RouteAddForm = (props: Props) => {
         )(d) as APISIXType['Route']
       ),
     async onSuccess(res) {
-      notifications.show({
-        message: t('info.add.success', { name: t('routes.singular') }),
-        color: 'green',
-      });
+      toast.success(t('info.add.success', { name: t('routes.singular') }));
       bypass();
       await navigate(res);
     },

@@ -93,7 +93,7 @@ test('route create surface a visible error when the Admin API replies 500', asyn
   // The toast can contain the server-supplied message OR a generic failure
   // string — either way it must appear as an alert role.
   const errorToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /forced 500|fail|error/i });
   await expect(errorToast.first()).toBeVisible({ timeout: 10000 });
 });
@@ -134,7 +134,7 @@ test('route edit-save surfaces a visible error when the Admin API replies 500', 
   await page.getByRole('button', { name: 'Save', exact: true }).click();
 
   const errorToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /forced 500|fail|error/i });
   await expect(errorToast.first()).toBeVisible({ timeout: 10000 });
 });
@@ -164,7 +164,7 @@ test('route delete surfaces a visible error when the Admin API replies 500', asy
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 
   const errorToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /forced 500|fail|error/i });
   await expect(errorToast.first()).toBeVisible({ timeout: 10000 });
 });

@@ -307,7 +307,7 @@ test('should be able to delete credential', async ({ page }) => {
     await deleteDialog.getByRole('button', { name: 'Delete' }).click();
 
     // Wait for success notification
-    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByTestId('toast')).toBeVisible();
   });
 
   await test.step('verify credential is deleted', async () => {
@@ -354,7 +354,7 @@ test('should be able to edit credential', async ({ page }) => {
     await saveBtn.click();
 
     // Wait for success notification
-    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByTestId('toast')).toBeVisible();
   });
 
   await test.step('verify changes are saved', async () => {
@@ -378,7 +378,7 @@ test('should be able to edit credential', async ({ page }) => {
     const saveBtn = page.getByRole('button', { name: 'Save' });
     await saveBtn.click();
 
-    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByTestId('toast')).toBeVisible();
   });
 });
 

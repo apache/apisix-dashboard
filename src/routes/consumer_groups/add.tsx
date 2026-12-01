@@ -14,9 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { toast } from '@api7/ui-components';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
@@ -55,10 +55,7 @@ const ConsumerGroupAddForm = () => {
     mutationFn: (d: APISIXType['ConsumerGroupPut']) =>
       putConsumerGroupReq(req, d),
     async onSuccess(response) {
-      notifications.show({
-        message: t('info.add.success', { name: t('consumerGroups.singular') }),
-        color: 'green',
-      });
+      toast.success(t('info.add.success', { name: t('consumerGroups.singular') }));
       bypass();
       await router.navigate({
         to: '/consumer_groups/detail/$id',

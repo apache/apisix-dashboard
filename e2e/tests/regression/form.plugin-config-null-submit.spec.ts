@@ -76,7 +76,7 @@ test('edit-save succeeds for a route whose plugin config contains null', async (
   // unfixed, the submit pipeline throws before the request is built:
   // no PUT fires and no feedback of any kind appears
   await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
+    page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
   expect(putCount).toBeGreaterThan(0);
 

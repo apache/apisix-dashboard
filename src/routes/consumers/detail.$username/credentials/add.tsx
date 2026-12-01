@@ -14,9 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { toast } from '@api7/ui-components';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useParams, useRouter } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
@@ -58,12 +58,9 @@ const CredentialAddForm = () => {
     mutationFn: (d: APISIXType['CredentialPut']) =>
       putCredentialReq(req, pipeProduce()({ ...d, username })),
     async onSuccess(_, res) {
-      notifications.show({
-        message: t('info.add.success', {
+      toast.success(t('info.add.success', {
           name: t('credentials.singular'),
-        }),
-        color: 'green',
-      });
+        }));
       bypass();
       await router.navigate({
         to: '/consumers/detail/$username/credentials/detail/$id',

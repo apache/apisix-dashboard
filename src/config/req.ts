@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-import { notifications } from '@mantine/notifications';
+import { toast } from '@api7/ui-components';
 import axios, { AxiosError, type AxiosResponse, HttpStatusCode } from 'axios';
 import { getDefaultStore } from 'jotai';
 import { stringify } from 'qs';
@@ -89,11 +89,7 @@ req.interceptors.response.use(
       const isMissingOnRead =
         isNotFoundError(err) && err.config?.method?.toUpperCase() === 'GET';
       if (!isMissingOnRead) {
-        notifications.show({
-          id: message,
-          message,
-          color: 'red',
-        });
+        toast.error(message, { id: message });
       }
       // Requires to enter admin key at 401.
       // Note: do NOT resolve with fabricated data here — callers must take
@@ -111,11 +107,7 @@ req.interceptors.response.use(
       // `matchSkipInterceptor` can't apply: there is no status code to match.
       // `id` dedupes retries and concurrent failures into one notification.
       const message = err.message || 'Network Error';
-      notifications.show({
-        id: message,
-        message,
-        color: 'red',
-      });
+      toast.error(message, { id: message });
     }
     return Promise.reject(err);
   }

@@ -14,9 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { toast } from '@api7/ui-components';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -64,10 +64,7 @@ export const StreamRouteAddForm = (props: Props) => {
     mutationFn: (d: StreamRoutePostType) =>
       postStreamRouteReq(req, produceStreamRoute(d)),
     async onSuccess(res) {
-      notifications.show({
-        message: t('info.add.success', { name: t('streamRoutes.singular') }),
-        color: 'green',
-      });
+      toast.success(t('info.add.success', { name: t('streamRoutes.singular') }));
       bypass();
       await navigate(res);
     },

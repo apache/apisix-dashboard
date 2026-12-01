@@ -14,9 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { toast } from '@api7/ui-components';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -53,10 +53,7 @@ const UpstreamAddForm = () => {
   const postUpstream = useMutation({
     mutationFn: (d: PostUpstreamType) => postUpstreamReq(req, pipeProduce(produceRmEmptyUpstreamFields)(d) as PostUpstreamType),
     async onSuccess(data) {
-      notifications.show({
-        message: t('info.add.success', { name: t('upstreams.singular') }),
-        color: 'green',
-      });
+      toast.success(t('info.add.success', { name: t('upstreams.singular') }));
       bypass();
       await router.navigate({
         to: '/upstreams/detail/$id',

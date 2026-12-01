@@ -101,10 +101,10 @@ test('1000-char route name is rejected with visible feedback', async ({
   //   - we never reach the detail page
   //   - an alert toast appears
   const successToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: 'Add Route Successfully' });
   const errorToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /(fail|error|invalid|too long|exceed|length)/i });
 
   const result = await Promise.race([

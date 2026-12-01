@@ -14,9 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { toast } from '@api7/ui-components';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
@@ -57,10 +57,7 @@ const SecretAddForm = () => {
     mutationFn: (d: APISIXType['Secret']) =>
       putSecretReq(req, pipeProduce()(d)),
     async onSuccess() {
-      notifications.show({
-        message: t('info.add.success', { name: t('secrets.singular') }),
-        color: 'green',
-      });
+      toast.success(t('info.add.success', { name: t('secrets.singular') }));
       // Invalidate secrets list query to refetch fresh data
       await queryClient.invalidateQueries({ queryKey: ['secrets'] });
       bypass();
