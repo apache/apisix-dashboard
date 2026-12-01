@@ -18,15 +18,15 @@ import { InputWrapper } from '@mantine/core';
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemSwitch } from '@/components/form/Switch';
-import { FormItemTagsInput } from '@/components/form/TagInput';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import type { ServicePostType } from '@/components/form-slice/FormPartService/schema';
+import { FormSection } from '@/components/form-slice/FormSection';
+import { FormItemSwitch } from '@/components/legacy/form/Switch';
+import { FormItemTagsInput } from '@/components/legacy/form/TagInput';
+import { FormItemTextInput } from '@/components/legacy/form/TextInput';
 
 import { FormItemPlugins } from '../FormItemPlugins';
 import { FormPartBasic } from '../FormPartBasic';
 import { FormSectionUpstream } from '../FormPartRoute';
-import { FormSection } from '../FormSection';
-import type { ServicePostType } from './schema';
 
 
 const FormSectionPlugins = () => {

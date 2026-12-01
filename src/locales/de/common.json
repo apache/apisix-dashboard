@@ -63,6 +63,12 @@
     "json": {
       "parseError": "JSON Format ist ungültig"
     },
+    "password": {
+      "hide": "Wert ausblenden",
+      "hideFor": "{{label}} ausblenden",
+      "show": "Wert anzeigen",
+      "showFor": "{{label}} anzeigen"
+    },
     "plugins": {
       "addPlugin": "Plugin hinzufügen",
       "configId": "Plugin-Konfigurations-ID",
@@ -174,7 +180,8 @@
       "sni": "SNI"
     },
     "tagsInput": {
-      "placeholder": "Text eingeben, dann mit Enter oder Fokus verlassen"
+      "placeholder": "Text eingeben, dann mit Enter oder Fokus verlassen",
+      "remove": "{{tag}} entfernen"
     },
     "upload": {
       "fileOverSize": "Dateigrösse ist zu gross",

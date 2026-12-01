@@ -27,11 +27,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { ZodObject, ZodRawShape } from 'zod';
 
+import { objToUpstreamNodes } from '@/components/form-slice/FormPartUpstream/nodes-conversion';
 import { AntdConfigProvider } from '@/config/antdConfigProvider';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 
 import { genControllerProps } from '../../form/util';
-import { objToUpstreamNodes } from './nodes-conversion';
 
 type DataSource = APISIXType['UpstreamNode'] & APISIXType['ID'];
 

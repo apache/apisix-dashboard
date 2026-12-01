@@ -19,6 +19,7 @@ import { type PropsWithChildren, type ReactNode, useMemo } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { FormSection, type FormSectionProps } from '@/components/form-slice/FormSection';
 import type { APISIXType } from '@/types/schema/apisix';
 import { APISIXCommon } from '@/types/schema/apisix/common';
 import { useNamePrefix } from '@/utils/useNamePrefix';
@@ -27,7 +28,6 @@ import { FormItemLabels } from '../form/Labels';
 import { FormItemSelect } from '../form/Select';
 import { FormItemTextarea } from '../form/Textarea';
 import { FormItemTextInput } from '../form/TextInput';
-import { FormSection, type FormSectionProps } from './FormSection';
 
 const FormItemStatus = () => {
   const { control } = useFormContext<APISIXType['Basic']>();

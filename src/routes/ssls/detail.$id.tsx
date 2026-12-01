@@ -30,22 +30,22 @@ import { useBoolean } from 'react-use';
 
 import { getSSLQueryOptions } from '@/apis/hooks';
 import { putSSLReq } from '@/apis/ssls';
-import { FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartSSL } from '@/components/form-slice/FormPartSSL';
 import {
   produceToSSLForm,
   SSLPutSchema,
   type SSLPutType,
 } from '@/components/form-slice/FormPartSSL/schema';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+import { FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartSSL } from '@/components/legacy/form-slice/FormPartSSL';
+import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { API_SSLS } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import { pipeProduce } from '@/utils/producer';
 
 type Props = {

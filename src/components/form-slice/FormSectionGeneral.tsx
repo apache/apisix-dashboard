@@ -15,58 +15,74 @@
  * limitations under the License.
  */
 import { Divider } from '@mantine/core';
-import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { APISIXType } from '@/types/schema/apisix';
+import { withFieldGroup } from '@/components/form';
 
-import { FormItemTextInput } from '../form/TextInput';
 import { FormDisplayDate } from './FormDisplayDate';
 import { FormSection } from './FormSection';
 
-const DisplayDate = () => {
-  const { control } = useFormContext<APISIXType['Info']>();
-  const { t } = useTranslation();
-  const createTime = useWatch({ control, name: 'create_time' });
-  const updateTime = useWatch({ control, name: 'update_time' });
-  return (
-    <>
-      <FormDisplayDate date={createTime} label={t('form.info.create_time')} />
-      <FormDisplayDate date={updateTime} label={t('form.info.update_time')} />
-    </>
-  );
-};
-
-const FormItemID = () => {
-  const { control } = useFormContext<APISIXType['Info']>();
-  const { t } = useTranslation();
-  return (
-    <FormItemTextInput control={control} name="id" label={t('form.info.id')} />
-  );
+// The id schema accepts a number and turns it into a string on submit.
+type GeneralValues = {
+  id?: string | number;
+  create_time?: number;
+  update_time?: number;
 };
 
 export type FormSectionGeneralProps = {
-  /** will be default to `readOnly` */
+  /** Defaults to `readOnly`. */
   showDate?: boolean;
   showID?: boolean;
   readOnly?: boolean;
 };
 
-export const FormSectionGeneral = (props: FormSectionGeneralProps) => {
-  const { showDate = props.readOnly, showID = true, readOnly = false } = props;
-  const { t } = useTranslation();
-  const { register } = useFormContext<APISIXType['Info']>();
-  // we use fieldset disabled to show readonly state
-  // because mantine readOnly style looks like we can edit
-  // this is also the way rhf recommends,
-  // Using disable directly on the component will cause rhf to ignore the value
-  return (
-    <FormSection legend={t('form.general.title')} disabled={readOnly}>
-      {showID && <FormItemID />}
-      {showID && showDate && <Divider my="lg" />}
-      <input type="hidden" {...register('create_time')} />
-      <input type="hidden" {...register('update_time')} />
-      {showDate && <DisplayDate />}
-    </FormSection>
-  );
-};
+/**
+ * The id and the timestamps that every stored resource has. Bind it to a form
+ * with `fields={{ id: 'id', create_time: 'create_time', update_time:
+ * 'update_time' }}`. The timestamps are only displayed. They stay in the form
+ * values, so that they are submitted back as they were loaded.
+ */
+export const FormSectionGeneral = withFieldGroup({
+  defaultValues: {} as GeneralValues,
+  props: {} as FormSectionGeneralProps,
+  render: function FormSectionGeneralRender({
+    group,
+    showDate: showDateProp,
+    showID = true,
+    readOnly = false,
+  }) {
+    const showDate = showDateProp ?? readOnly;
+    const { t } = useTranslation();
+    // A disabled fieldset shows the read-only state of every control inside.
+    return (
+      <FormSection legend={t('form.general.title')} disabled={readOnly}>
+        {showID && (
+          <group.AppField name="id">
+            {(field) => <field.TextField label={t('form.info.id')} />}
+          </group.AppField>
+        )}
+        {showID && showDate && <Divider my="lg" />}
+        {showDate && (
+          <>
+            <group.Subscribe selector={(s) => s.values.create_time}>
+              {(createTime) => (
+                <FormDisplayDate
+                  date={createTime}
+                  label={t('form.info.create_time')}
+                />
+              )}
+            </group.Subscribe>
+            <group.Subscribe selector={(s) => s.values.update_time}>
+              {(updateTime) => (
+                <FormDisplayDate
+                  date={updateTime}
+                  label={t('form.info.update_time')}
+                />
+              )}
+            </group.Subscribe>
+          </>
+        )}
+      </FormSection>
+    );
+  },
+});

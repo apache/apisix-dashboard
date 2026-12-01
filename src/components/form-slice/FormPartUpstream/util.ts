@@ -17,10 +17,9 @@
 import { current, isDraft, produce } from 'immer';
 import { equals, isNotEmpty } from 'rambdax';
 
+import type { FormPartUpstreamType } from '@/components/form-slice/FormPartUpstream/schema';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { deepCleanEmptyKeys, rmDoubleUnderscoreKeys } from '@/utils/producer';
-
-import type { FormPartUpstreamType } from './schema';
 
 export const produceToUpstreamForm = (
   upstream: Partial<APISIXType['Upstream']>,

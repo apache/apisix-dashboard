@@ -17,13 +17,13 @@
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemResourceRef } from '@/components/form/ResourceRef';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import { FormSection } from '@/components/form-slice/FormSection';
+import { FormItemResourceRef } from '@/components/legacy/form/ResourceRef';
+import { FormItemTextInput } from '@/components/legacy/form/TextInput';
 import type { APISIXType } from '@/types/schema/apisix';
 
 import { FormItemPlugins } from './FormItemPlugins';
 import { FormPartBasic } from './FormPartBasic';
-import { FormSection } from './FormSection';
 
 export const FormSectionPluginsOnly = () => {
   const { t } = useTranslation();

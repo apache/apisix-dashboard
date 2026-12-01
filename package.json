@@ -24,6 +24,7 @@
     "@mantine/hooks": "^8.3.18",
     "@monaco-editor/react": "^4.7.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-query": "^5.95.2",
     "@tanstack/react-router": "^1.170.44",
     "antd": "^5.24.8",

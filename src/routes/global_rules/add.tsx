@@ -28,13 +28,13 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { putGlobalRuleReq } from '@/apis/global_rules';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartGlobalRules } from '@/components/form-slice/FormPartGlobalRules';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartGlobalRules } from '@/components/legacy/form-slice/FormPartGlobalRules';
+import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 import { APISIX } from '@/types/schema/apisix';
 

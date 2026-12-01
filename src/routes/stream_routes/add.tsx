@@ -24,21 +24,21 @@ import { useTranslation } from 'react-i18next';
 
 import { postStreamRouteReq } from '@/apis/stream_routes';
 import {
-  FormCancelBtn,
-  type FormCancelBtnProps,
-  FormSubmitBtn,
-} from '@/components/form/Btn';
-import { FormPartStreamRoute } from '@/components/form-slice/FormPartStreamRoute';
-import {
   StreamRoutePostSchema,
   type StreamRoutePostType,
 } from '@/components/form-slice/FormPartStreamRoute/schema';
 import { produceStreamRoute } from '@/components/form-slice/FormPartStreamRoute/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
+import {
+  FormCancelBtn,
+  type FormCancelBtnProps,
+  FormSubmitBtn,
+} from '@/components/legacy/form/Btn';
+import { FormPartStreamRoute } from '@/components/legacy/form-slice/FormPartStreamRoute';
 import PageHeader from '@/components/page/PageHeader';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 
 type Props = {

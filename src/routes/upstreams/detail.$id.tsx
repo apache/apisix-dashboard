@@ -31,8 +31,6 @@ import type { z } from 'zod';
 
 import { getUpstreamQueryOptions } from '@/apis/hooks';
 import { putUpstreamReq } from '@/apis/upstreams';
-import { FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartUpstream } from '@/components/form-slice/FormPartUpstream';
 import {
   FormPartUpstreamSchema,
   type FormPartUpstreamType,
@@ -42,14 +40,16 @@ import {
   produceToUpstreamForm,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+import { FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartUpstream } from '@/components/legacy/form-slice/FormPartUpstream';
+import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { API_UPSTREAMS } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
 

@@ -18,16 +18,15 @@ import { Text } from '@mantine/core';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemNumberInput } from '@/components/form/NumberInput';
-import { FormItemSelect } from '@/components/form/Select';
-import { FormItemSwitch } from '@/components/form/Switch';
-import { FormItemTagsInput } from '@/components/form/TagInput';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import type { FormPartUpstreamType } from '@/components/form-slice/FormPartUpstream/schema';
+import { FormSection } from '@/components/form-slice/FormSection';
+import { FormItemNumberInput } from '@/components/legacy/form/NumberInput';
+import { FormItemSelect } from '@/components/legacy/form/Select';
+import { FormItemSwitch } from '@/components/legacy/form/Switch';
+import { FormItemTagsInput } from '@/components/legacy/form/TagInput';
+import { FormItemTextInput } from '@/components/legacy/form/TextInput';
 import { APISIX } from '@/types/schema/apisix';
 import { useNamePrefix } from '@/utils/useNamePrefix';
-
-import { FormSection } from '../FormSection';
-import type { FormPartUpstreamType } from './schema';
 
 const FormSectionChecksActive = () => {
   const { t } = useTranslation();

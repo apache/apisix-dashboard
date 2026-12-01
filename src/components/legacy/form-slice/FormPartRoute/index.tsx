@@ -18,23 +18,23 @@ import { Divider, InputWrapper } from '@mantine/core';
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemEditor } from '@/components/form/Editor';
-import { FormItemNumberInput } from '@/components/form/NumberInput';
-import { FormItemResourceRef } from '@/components/form/ResourceRef';
-import { FormItemSwitch } from '@/components/form/Switch';
-import { FormItemTagsInput } from '@/components/form/TagInput';
-import { FormItemTextarea } from '@/components/form/Textarea';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import type { RoutePostType } from '@/components/form-slice/FormPartRoute/schema';
+import { FormSection } from '@/components/form-slice/FormSection';
+import { FormItemEditor } from '@/components/legacy/form/Editor';
+import { FormItemNumberInput } from '@/components/legacy/form/NumberInput';
+import { FormItemResourceRef } from '@/components/legacy/form/ResourceRef';
+import { FormItemSwitch } from '@/components/legacy/form/Switch';
+import { FormItemTagsInput } from '@/components/legacy/form/TagInput';
+import { FormItemTextarea } from '@/components/legacy/form/Textarea';
+import { FormItemTextInput } from '@/components/legacy/form/TextInput';
 import { APISIX } from '@/types/schema/apisix';
+import { useFormReadOnlyFields } from '@/utils/form-context';
 import { NamePrefixProvider } from '@/utils/useNamePrefix';
 import { zGetDefault } from '@/utils/zod';
 
-import { useFormReadOnlyFields } from '../../../utils/form-context';
 import { FormItemPlugins } from '../FormItemPlugins';
 import { FormPartBasic } from '../FormPartBasic';
 import { FormPartUpstream, FormSectionTimeout } from '../FormPartUpstream';
-import { FormSection } from '../FormSection';
-import type { RoutePostType } from './schema';
 
 const FormPartBasicWithPriority = () => {
   const { t } = useTranslation();

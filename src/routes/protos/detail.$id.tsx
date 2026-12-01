@@ -15,8 +15,7 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Group, Skeleton } from '@mantine/core';
+import { Button, Group } from '@mantine/core';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -24,13 +23,14 @@ import {
   useParams,
 } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useBoolean } from 'react-use';
+import type { z } from 'zod';
 
 import { getProtoQueryOptions } from '@/apis/hooks';
 import { putProtoReq } from '@/apis/protos';
-import { FormSubmitBtn } from '@/components/form/Btn';
+import { useAppForm } from '@/components/form';
+import { FormDisabledScope } from '@/components/form/FormDisabledScope';
 import { FormPartProto } from '@/components/form-slice/FormPartProto';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
@@ -44,6 +44,8 @@ import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
 
+type ProtoFormValues = z.input<typeof APISIX.Proto>;
+
 type ProtoFormProps = {
   id: string;
   readOnly: boolean;
@@ -52,17 +54,16 @@ type ProtoFormProps = {
 
 const ProtoDetailForm = ({ id, readOnly, setReadOnly }: ProtoFormProps) => {
   const { t } = useTranslation();
-  const {
-    data: protoData,
-    isLoading,
-    refetch,
-  } = useSuspenseQuery(getProtoQueryOptions(id));
+  const { data: protoData, refetch } = useSuspenseQuery(
+    getProtoQueryOptions(id)
+  );
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.Proto),
-    shouldUnregister: true,
-    mode: 'all',
-    disabled: readOnly,
+  const form = useAppForm({
+    defaultValues: protoData.value as ProtoFormValues,
+    validators: { onChange: APISIX.Proto },
+    onSubmit: async ({ value }) => {
+      await putProto.mutateAsync(APISIX.Proto.parse(value));
+    },
   });
 
   const putProto = useMutation({
@@ -74,35 +75,49 @@ const ProtoDetailForm = ({ id, readOnly, setReadOnly }: ProtoFormProps) => {
     },
   });
 
-  // Update form values when data is loaded
+  // Saved data becomes the reference the unsaved changes guard compares to.
   useEffect(() => {
-    if (protoData?.value) {
-      form.reset(protoData.value);
-    }
+    form.reset(protoData.value as ProtoFormValues);
   }, [protoData, form]);
 
   useUnsavedChangesGuard(form, { disabled: readOnly });
   const handleCancel = useEditCancelGuard(form, () => setReadOnly(true));
 
-  if (isLoading) {
-    return <Skeleton height={400} />;
-  }
-
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => putProto.mutateAsync(d))}>
-        <FormSectionGeneral readOnly />
-        <FormPartProto allowUpload={!readOnly} />
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormSectionGeneral
+          form={form}
+          fields={{
+            id: 'id',
+            create_time: 'create_time',
+            update_time: 'update_time',
+          }}
+          readOnly
+        />
+        <FormDisabledScope disabled={readOnly}>
+          <FormPartProto
+            form={form}
+            fields={{ content: 'content' }}
+            allowUpload={!readOnly}
+          />
+        </FormDisabledScope>
         {!readOnly && (
           <Group>
-            <FormSubmitBtn>{t('form.btn.save')}</FormSubmitBtn>
+            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
             <Button variant="outline" onClick={handleCancel}>
               {t('form.btn.cancel')}
             </Button>
           </Group>
         )}
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
