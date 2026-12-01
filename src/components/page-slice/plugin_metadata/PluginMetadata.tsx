@@ -22,16 +22,16 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { deletePluginMetadataReq, putPluginMetadataReq } from '@/apis/plugins';
-import type { PluginCardProps } from '@/components/legacy/form-slice/FormItemPlugins/PluginCard';
+import type { PluginCardProps } from '@/components/form-slice/FormItemPlugins/PluginCard';
 import {
   PluginCardList,
   PluginCardListSearch,
-} from '@/components/legacy/form-slice/FormItemPlugins/PluginCardList';
+} from '@/components/form-slice/FormItemPlugins/PluginCardList';
+import { SelectPluginsDrawer } from '@/components/form-slice/FormItemPlugins/SelectPluginsDrawer';
 import {
   type PluginConfig,
   PluginEditorDrawer,
 } from '@/components/legacy/form-slice/FormItemPlugins/PluginEditorDrawer';
-import { SelectPluginsDrawer } from '@/components/legacy/form-slice/FormItemPlugins/SelectPluginsDrawer';
 
 import { usePluginMetadataList } from './hooks';
 

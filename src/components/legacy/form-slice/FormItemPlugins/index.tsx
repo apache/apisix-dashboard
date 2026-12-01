@@ -34,13 +34,13 @@ import {
   getPluginsListWithSchemaQueryOptions,
   type NeedPluginSchema,
 } from '@/apis/plugins';
+import type { PluginCardProps } from '@/components/form-slice/FormItemPlugins/PluginCard';
+import { PluginCardList, PluginCardListSearch } from '@/components/form-slice/FormItemPlugins/PluginCardList';
+import { SelectPluginsDrawer } from '@/components/form-slice/FormItemPlugins/SelectPluginsDrawer';
 import { genControllerProps } from '@/components/legacy/form/util';
 import type { APISIXType } from '@/types/schema/apisix';
 
-import type { PluginCardProps } from './PluginCard';
-import { PluginCardList, PluginCardListSearch } from './PluginCardList';
 import { type PluginConfig, PluginEditorDrawer } from './PluginEditorDrawer';
-import { SelectPluginsDrawer } from './SelectPluginsDrawer';
 
 export type FormItemPluginsProps<T extends FieldValues> = InputWrapperProps &
   UseControllerProps<T> & {

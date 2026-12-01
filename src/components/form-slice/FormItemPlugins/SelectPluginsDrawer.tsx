@@ -23,10 +23,9 @@ import {
   type PluginCardListProps,
   PluginCardListSearch,
 } from './PluginCardList';
-import { type PluginEditorDrawerProps } from './PluginEditorDrawer';
 
 export type SelectPluginsDrawerProps = Pick<PluginCardListProps, 'plugins'> &
-  Pick<PluginEditorDrawerProps, 'schema'> & {
+  { schema?: object } & {
     onAdd: (name: string) => void;
     opened: boolean;
     setOpened: (open: boolean) => void;
