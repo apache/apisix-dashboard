@@ -247,6 +247,7 @@ export const FormPartUpstream = withFieldGroup({
         </FormSection>
         <FormSectionChecks
           form={group}
+          readOnly={readOnly}
           fields={{
             checks: 'checks',
             __checksEnabled: '__checksEnabled',

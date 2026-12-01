@@ -43,7 +43,8 @@ const Disabled = () => {
  */
 export const FormSectionChecks = withFieldGroup({
   defaultValues: {} as ChecksValues,
-  render: function FormSectionChecksRender({ group }) {
+  props: {} as { readOnly?: boolean },
+  render: function FormSectionChecksRender({ group, readOnly = false }) {
     const { t } = useTranslation();
     const pre = 'form.upstreams.checks';
     const activeTypes = APISIX.UpstreamHealthCheckActiveType.options;
@@ -67,7 +68,10 @@ export const FormSectionChecks = withFieldGroup({
         legend={t(`${pre}.title`)}
         extra={
           <group.AppField name="__checksEnabled">
-            {(f) => <f.SwitchField aria-label={t(`${pre}.title`)} />}
+            {(f) => <f.SwitchField
+                aria-label={t(`${pre}.title`)}
+                disabled={readOnly}
+              />}
           </group.AppField>
         }
       >
@@ -201,7 +205,10 @@ export const FormSectionChecks = withFieldGroup({
                   extra={
                     <group.AppField name="__checksPassiveEnabled">
                       {(f) => (
-                        <f.SwitchField aria-label={t(`${pre}.passive.title`)} />
+                        <f.SwitchField
+                          aria-label={t(`${pre}.passive.title`)}
+                          disabled={readOnly}
+                        />
                       )}
                     </group.AppField>
                   }

@@ -98,11 +98,10 @@ test('an invalid node blocks the submit and shows its error', async ({
   await upstreamsPom.toAdd(page);
   await upstreamsPom.isAddPage(page);
   await page.getByLabel('Name', { exact: true }).fill(randomId('nodes-invalid'));
-  // The host stays empty and no cell is visited before the submit.
+  // The host stays empty: its error shows at once and the form cannot be sent.
   await page.getByRole('button', { name: 'Add a Node' }).click();
-  await upstreamsPom.getAddBtn(page).click();
   await expect(
     page.getByRole('group', { name: 'Nodes' }).getByRole('alert')
   ).toBeVisible();
-  await expect(page).toHaveURL(/\/upstreams\/add/);
+  await expect(upstreamsPom.getAddBtn(page)).toBeDisabled();
 });

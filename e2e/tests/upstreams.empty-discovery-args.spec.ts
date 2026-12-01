@@ -126,8 +126,8 @@ test('should refuse to save invalid discovery_args', async ({ page }) => {
 
   await page.getByLabel('Discovery Args').fill('{ not json');
   await expect(page.getByText('JSON format is not valid')).toBeVisible();
-  await page.getByRole('button', { name: 'Save' }).click();
-  // The text is still in the box and nothing was sent.
+  // The form cannot be saved, and the text is still in the box.
+  await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
   await expect(page.getByText('JSON format is not valid')).toBeVisible();
   await expect(page.getByLabel('Discovery Args')).toHaveValue('{ not json');
   const resp = await e2eReq.get(`${API_UPSTREAMS}/${upstream.id}`);

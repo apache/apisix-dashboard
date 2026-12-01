@@ -26,9 +26,8 @@ import {
   TableRow,
 } from '@api7/ui-components';
 import { FormItem, type FormItemProps, useFieldContext } from '@api7/ui-components/form';
-import { useStore } from '@tanstack/react-form';
 import { nanoid } from 'nanoid';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -68,11 +67,6 @@ export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
   const keys = useRef<string[]>([]);
   while (keys.current.length < nodes.length) keys.current.push(nanoid());
   keys.current.length = nodes.length;
-  // The cells that the user has left, which show their errors from then on.
-  const [visited, setVisited] = useState<Set<string>>(new Set());
-  // After a refused submit every error shows, also the ones of cells that
-  // the user has not been to.
-  const submitted = useStore(field.form.store, (s) => s.submissionAttempts > 0);
 
   const update = (next: UpstreamNode[]) => field.handleChange(next);
   const setCell = (
@@ -86,10 +80,6 @@ export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
   const remove = (index: number) => {
     keys.current.splice(index, 1);
     update(nodes.filter((_, i) => i !== index));
-  };
-  const visit = (key: string, cell: Cell) => {
-    setVisited((v) => new Set(v).add(`${key}:${cell}`));
-    field.handleBlur();
   };
 
   const titles: Record<Cell, string> = {
@@ -132,9 +122,7 @@ export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
                       </TableCell>
                     );
                   }
-                  const error = submitted || visited.has(`${key}:${cell}`)
-                    ? cellError(node, cell)
-                    : undefined;
+                  const error = cellError(node, cell);
                   return (
                     <TableCell key={cell} className="align-top">
                       {cell === 'host' ? (
@@ -143,7 +131,7 @@ export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
                           aria-invalid={error ? true : undefined}
                           value={node.host}
                           onValueChange={(v) => setCell(index, cell, v)}
-                          onBlur={() => visit(key, cell)}
+                          onBlur={field.handleBlur}
                         />
                       ) : (
                         <NumberField
@@ -154,7 +142,7 @@ export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
                           onValueChange={(v) =>
                             setCell(index, cell, v ?? undefined)
                           }
-                          onBlur={() => visit(key, cell)}
+                          onBlur={field.handleBlur}
                         />
                       )}
                       {error && (
