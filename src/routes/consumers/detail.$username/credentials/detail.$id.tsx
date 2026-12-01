@@ -30,6 +30,7 @@ import type { z } from 'zod';
 import { putCredentialReq } from '@/apis/credentials';
 import { getCredentialQueryOptions } from '@/apis/hooks';
 import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelButton } from '@/components/form/FormActions';
 import { FormPartCredential } from '@/components/form-slice/FormPartCredential';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
@@ -112,12 +113,10 @@ const CredentialDetailForm = (props: CredentialFormProps) => {
           readOnly={readOnly}
         />
         {!readOnly && (
-          <Group>
+          <FormActions>
             <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
-            <Button variant="outline" onClick={handleCancel}>
-              {t('form.btn.cancel')}
-            </Button>
-          </Group>
+            <FormCancelButton onClick={handleCancel} />
+          </FormActions>
         )}
       </form>
     </form.AppForm>

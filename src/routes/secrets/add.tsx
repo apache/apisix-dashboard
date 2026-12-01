@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
@@ -24,7 +23,7 @@ import { useTranslation } from 'react-i18next';
 
 import { putSecretReq } from '@/apis/secrets';
 import { useAppForm } from '@/components/form';
-import { FormCancelBtn } from '@/components/form/CancelBtn';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
 import { FormPartSecret } from '@/components/form-slice/FormPartSecret';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
@@ -78,10 +77,10 @@ const SecretAddForm = () => {
       >
         <FormSectionGeneral form={form} fields={{ id: 'id' }} />
         <FormPartSecret form={form} />
-        <Group>
+        <FormActions>
           <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/secrets" />
-        </Group>
+        </FormActions>
       </form>
     </form.AppForm>
   );

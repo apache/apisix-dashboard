@@ -29,4 +29,4 @@ export const FormSubmitBtn = (
   return <Button type="submit" loading={isSubmitting} {...props} />;
 };
 
-export { FormCancelBtn, type FormCancelBtnProps } from '@/components/form/CancelBtn';
+export { FormCancelBtn, type FormCancelBtnProps } from '@/components/form/FormActions';

@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Skeleton } from '@mantine/core';
+import { Skeleton } from '@api7/ui-components';
 import { Editor } from '@monaco-editor/react';
 import { clsx } from 'clsx';
 import { useEffect } from 'react';
@@ -81,11 +81,8 @@ export const JsonEditor = (props: JsonEditorProps) => {
     <div style={{ position: 'relative' }}>
       {loading && (
         <Skeleton
-          style={{ position: 'absolute', zIndex: 1, top: 0, left: 0 }}
           data-testid="editor-loading"
-          visible
-          height="100%"
-          width="100%"
+          className="absolute inset-0 z-[1] h-full w-full"
         />
       )}
       <Editor
@@ -109,12 +106,7 @@ export const JsonEditor = (props: JsonEditorProps) => {
           }
         }}
         loading={
-          <Skeleton
-            data-testid="editor-loading"
-            visible
-            height="100%"
-            width="100%"
-          />
+          <Skeleton data-testid="editor-loading" className="h-full w-full" />
         }
         options={{ ...options, readOnly }}
         defaultLanguage="json"
