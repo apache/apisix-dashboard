@@ -52,6 +52,8 @@ return (
 
 Shared form parts live in `../form-slice/`. `FormPartBasic` takes a `before` slot that renders above the name. `FormSectionPlugins` takes `schema` (`consumer_schema` for credentials). A part that contains a plugins section, such as `FormPartConsumer` and `FormPartCredential`, takes `readOnly` and puts only its other fields in the disabled scope, so the plugin buttons keep working.
 
+`FormPartUpstream` (in `../form-slice/FormPartUpstream/`) is bound with a prefix, `fields="upstream"`, so that the same part serves the upstream page and the inline upstream of a resource. Three things go with it. A new form starts from `withUpstreamDefaults`, which sets the select defaults the gateway applies anyway. A stored upstream is loaded with `produceToUpstreamForm(withUpstreamDefaults(data))`, which derives the two health check switches `__checksEnabled` and `__checksPassiveEnabled`. The submit handler calls `produceRmDisabledChecks` before `pipeProduce`, because the fields of a switched off section stay in the form. The nodes are edited by `NodesField`, which writes every keystroke to the form and keeps a node without a port without a port.
+
 `JsonEditor` is the Monaco editor without any form library. It keeps the `window.__monacoEditor__` seam of the e2e helpers, so new Monaco editors must be created through it. The legacy editor sets the same seam until its last user is migrated.
 
 The fields of the library (`TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `SwitchField` and the others) are available on `field` as well.
