@@ -40,6 +40,7 @@ return (
 | --- | --- |
 | `PasswordField` | A text field masked until the toggle button is pressed. The toggle is named after the field label, for example `Show Token`, so `getByLabel('Token')` in e2e needs `exact: true` to find the input only. |
 | `TagsField` | A list of free text tags, committed on Enter or blur. A comma does not split a tag. `valueType="number"` stores whole numbers, written as plain digits. |
+| `JsonEditorField` | A Monaco editor for a value that is JSON text. The schema of the form validates the text. Takes `readOnly`. |
 | `JsonObjectField` | A JSON object as text. A valid object is the value at once, an empty text is `{}`, an invalid text keeps its error and is the value itself, so the schema of the form refuses the submit. |
 | `NodesField` | The nodes of an upstream as a table with one input per cell. Takes `readOnly`. A cell shows its error after it is left, and every cell does after a refused submit. |
 | `NumberField` | The number field of the library, but an empty input is `undefined` instead of `null`. `integer` limits it to whole numbers. |

@@ -25,6 +25,7 @@ import { FormOrDivider } from '../FormOrDivider';
 import { FormPartBasic } from '../FormPartBasic';
 import { FormSection } from '../FormSection';
 import { FormSectionChecks } from './FormSectionChecks';
+import { FormSectionTimeout } from './FormSectionTimeout';
 import type { UpstreamFormValues } from './schema';
 
 const options = (opts: readonly { value: string }[]) =>
@@ -187,23 +188,7 @@ export const FormPartUpstream = withFieldGroup({
               )}
             </group.AppField>
           </FormSection>
-          <FormSection legend={t(`${pre}.timeout.title`)}>
-            <group.AppField name="timeout.connect">
-              {(f) => (
-                <f.NumberField label={t(`${pre}.timeout.connect`)} unit="s" />
-              )}
-            </group.AppField>
-            <group.AppField name="timeout.send">
-              {(f) => (
-                <f.NumberField label={t(`${pre}.timeout.send`)} unit="s" />
-              )}
-            </group.AppField>
-            <group.AppField name="timeout.read">
-              {(f) => (
-                <f.NumberField label={t(`${pre}.timeout.read`)} unit="s" />
-              )}
-            </group.AppField>
-          </FormSection>
+          <FormSectionTimeout form={group} fields={{ timeout: 'timeout' }} />
           <FormSection legend={t(`${pre}.keepalivePool.title`)}>
             <group.AppField name="keepalive_pool.size">
               {(f) => <f.NumberField label={t(`${pre}.keepalivePool.size`)} />}

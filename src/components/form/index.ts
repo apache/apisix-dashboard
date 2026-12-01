@@ -24,6 +24,7 @@ import { createFormHook } from '@tanstack/react-form';
 
 import { PluginsField } from '@/components/form-slice/FormItemPlugins/PluginsField';
 
+import { JsonEditorField } from './fields/JsonEditorField';
 import { JsonObjectField } from './fields/JsonObjectField';
 import { LabelsField } from './fields/LabelsField';
 import { NodesField } from './fields/NodesField';
@@ -42,6 +43,7 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
   formContext,
   fieldComponents: {
     ...fieldComponents,
+    JsonEditorField,
     JsonObjectField,
     LabelsField,
     NodesField,
