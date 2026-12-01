@@ -115,11 +115,11 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await expect(name).toBeDisabled();
 
     // Verify scheme
-    const schemeField = page.getByRole('textbox', {
+    const schemeField = page.getByRole('combobox', {
       name: 'Scheme',
       exact: true,
     });
-    await expect(schemeField).toHaveValue(upstream.scheme);
+    await expect(schemeField).toContainText(upstream.scheme);
     await expect(schemeField).toBeDisabled();
   });
 
