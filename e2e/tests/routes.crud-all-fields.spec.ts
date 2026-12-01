@@ -366,7 +366,7 @@ test('should CRUD route with all fields', async ({ page }) => {
     await routesPom.isDetailPage(page);
 
     // Delete the route
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
 
     await page
       .getByRole('dialog', { name: 'Delete Route' })

@@ -97,6 +97,7 @@ export const FormPartRoute = withFieldGroup({
                   label={t('form.routes.methods')}
                   items={methods}
                   multiple
+                  disabled={readOnly}
                 />
               )}
             </group.AppField>
