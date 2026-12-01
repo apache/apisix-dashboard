@@ -15,8 +15,7 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Group,Skeleton } from '@mantine/core';
+import { Button, Group } from '@mantine/core';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -24,25 +23,30 @@ import {
   useParams,
 } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useBoolean } from 'react-use';
+import type { z } from 'zod';
 
 import { putConsumerGroupReq } from '@/apis/consumer_groups';
 import { getConsumerGroupQueryOptions } from '@/apis/hooks';
+import { useAppForm } from '@/components/form';
+import { FormDisabledScope } from '@/components/form/FormDisabledScope';
+import { FormPartBasic } from '@/components/form-slice/FormPartBasic';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartPluginConfig } from '@/components/legacy/form-slice/FormPartPluginConfig';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { API_CONSUMER_GROUPS } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
+
+// The loaded value carries the timestamps, which the submit schema drops.
+type ConsumerGroupFormValues = z.input<typeof APISIX.ConsumerGroup>;
 
 type Props = {
   id: string;
@@ -62,47 +66,71 @@ const ConsumerGroupDetailForm = (props: Props) => {
       putConsumerGroupReq(req, d),
     async onSuccess() {
       toast.success(t('info.edit.success', { name: t('consumerGroups.singular') }));
-      consumerGroupQuery.refetch();
+      await consumerGroupQuery.refetch();
       setReadOnly(true);
     },
   });
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.ConsumerGroupPut),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-    disabled: readOnly,
+  const form = useAppForm({
+    defaultValues: data.value as ConsumerGroupFormValues,
+    validators: { onChange: APISIX.ConsumerGroup },
+    onSubmit: async ({ value }) => {
+      await putConsumerGroup.mutateAsync(
+        pipeProduce()({ ...APISIX.ConsumerGroupPut.parse(value), id })
+      );
+    },
   });
 
+  // Saved data becomes the reference the unsaved changes guard compares to.
   useEffect(() => {
-    form.reset(data.value);
+    form.reset(data.value as ConsumerGroupFormValues);
   }, [form, data.value]);
 
   useUnsavedChangesGuard(form, { disabled: readOnly });
   const handleCancel = useEditCancelGuard(form, () => setReadOnly(true));
 
-  if (!data) return <Skeleton height={200} />;
-
   return (
-    <FormProvider {...form}>
+    <form.AppForm>
       <form
-        onSubmit={form.handleSubmit((d) =>
-          putConsumerGroup.mutateAsync(pipeProduce()({ ...d, id }))
-        )}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
       >
-        <FormSectionGeneral readOnly />
-        <FormPartPluginConfig basicProps={{ showName: false }} />
+        <FormSectionGeneral
+          form={form}
+          fields={{
+            id: 'id',
+            create_time: 'create_time',
+            update_time: 'update_time',
+          }}
+          readOnly
+        />
+        <FormDisabledScope disabled={readOnly}>
+          <FormPartBasic
+            form={form}
+            fields={{ desc: 'desc', labels: 'labels' }}
+            showName={false}
+          />
+        </FormDisabledScope>
+        {/* Not inside the disabled scope: a disabled fieldset would also
+            disable the buttons that open a plugin for viewing. */}
+        <FormSectionPlugins
+          form={form}
+          fields={{ plugins: 'plugins' }}
+          readOnly={readOnly}
+        />
         {!readOnly && (
           <Group>
-            <FormSubmitBtn>{t('form.btn.save')}</FormSubmitBtn>
+            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
             <Button variant="outline" onClick={handleCancel}>
               {t('form.btn.cancel')}
             </Button>
           </Group>
         )}
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 

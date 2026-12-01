@@ -15,25 +15,27 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useParams, useRouter } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import type { z } from 'zod';
 
 import { putCredentialReq } from '@/apis/credentials';
+import { useAppForm } from '@/components/form';
+import { FormCancelBtn } from '@/components/form/CancelBtn';
+import { FormPartCredential } from '@/components/form-slice/FormPartCredential';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartCredential } from '@/components/legacy/form-slice/FormPartCredential';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
+
+type CredentialFormValues = z.input<typeof APISIX.CredentialPut>;
 
 const CredentialAddForm = () => {
   const { t } = useTranslation();
@@ -43,13 +45,11 @@ const CredentialAddForm = () => {
   });
   const [id] = useState(() => nanoid());
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.CredentialPut),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-    defaultValues: {
-      id,
+  const form = useAppForm({
+    defaultValues: { id } as CredentialFormValues,
+    validators: { onChange: APISIX.CredentialPut },
+    onSubmit: async ({ value }) => {
+      await putCredential.mutateAsync(APISIX.CredentialPut.parse(value));
     },
   });
   const { bypass } = useUnsavedChangesGuard(form);
@@ -58,9 +58,11 @@ const CredentialAddForm = () => {
     mutationFn: (d: APISIXType['CredentialPut']) =>
       putCredentialReq(req, pipeProduce()({ ...d, username })),
     async onSuccess(_, res) {
-      toast.success(t('info.add.success', {
+      toast.success(
+        t('info.add.success', {
           name: t('credentials.singular'),
-        }));
+        })
+      );
       bypass();
       await router.navigate({
         to: '/consumers/detail/$username/credentials/detail/$id',
@@ -70,19 +72,28 @@ const CredentialAddForm = () => {
   });
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => putCredential.mutateAsync(d))}>
-        <FormSectionGeneral />
-        <FormPartCredential />
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormSectionGeneral form={form} fields={{ id: 'id' }} />
+        <FormPartCredential
+          form={form}
+          fields={{ desc: 'desc', labels: 'labels', plugins: 'plugins' }}
+        />
         <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn
             to="/consumers/detail/$username/credentials"
             params={{ username }}
           />
         </Group>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 

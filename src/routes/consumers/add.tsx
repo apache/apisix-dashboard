@@ -15,32 +15,45 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import type { z } from 'zod';
 
 import { putConsumerReq } from '@/apis/consumers';
+import { useAppForm } from '@/components/form';
+import { FormCancelBtn } from '@/components/form/CancelBtn';
+import { FormPartConsumer } from '@/components/form-slice/FormPartConsumer';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartConsumer } from '@/components/legacy/form-slice/FormPartConsumer';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
+
+type ConsumerFormValues = z.input<typeof APISIX.ConsumerPut>;
+
+const consumerFields = {
+  username: 'username',
+  desc: 'desc',
+  labels: 'labels',
+  group_id: 'group_id',
+  plugins: 'plugins',
+} as const;
 
 const ConsumerAddForm = () => {
   const { t } = useTranslation();
   const router = useRouter();
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.ConsumerPut),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
+  const form = useAppForm({
+    defaultValues: {} as ConsumerFormValues,
+    validators: { onChange: APISIX.ConsumerPut },
+    onSubmit: async ({ value }) => {
+      await putConsumer.mutateAsync(
+        pipeProduce()(APISIX.ConsumerPut.parse(value))
+      );
+    },
   });
   const { bypass } = useUnsavedChangesGuard(form);
 
@@ -57,19 +70,21 @@ const ConsumerAddForm = () => {
   });
 
   return (
-    <FormProvider {...form}>
+    <form.AppForm>
       <form
-        onSubmit={form.handleSubmit((d) =>
-          putConsumer.mutateAsync(pipeProduce()(d))
-        )}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
       >
-        <FormPartConsumer readOnlyUsername={false} />
+        <FormPartConsumer form={form} fields={consumerFields} />
         <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/consumers" />
         </Group>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
