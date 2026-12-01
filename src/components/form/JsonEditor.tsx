@@ -78,7 +78,7 @@ export const JsonEditor = (props: JsonEditorProps) => {
   }, [schema]);
 
   return (
-    <div id="#editor-wrapper" style={{ position: 'relative' }}>
+    <div style={{ position: 'relative' }}>
       {loading && (
         <Skeleton
           style={{ position: 'absolute', zIndex: 1, top: 0, left: 0 }}

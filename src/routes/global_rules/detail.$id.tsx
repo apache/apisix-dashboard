@@ -30,7 +30,6 @@ import type { z } from 'zod';
 import { putGlobalRuleReq } from '@/apis/global_rules';
 import { getGlobalRuleQueryOptions } from '@/apis/hooks';
 import { useAppForm } from '@/components/form';
-import { FormDisabledScope } from '@/components/form/FormDisabledScope';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
@@ -99,13 +98,13 @@ const GlobalRuleDetailForm = (props: Props) => {
           }}
           readOnly
         />
-        <FormDisabledScope disabled={readOnly}>
-          <FormSectionPlugins
-            form={form}
-            fields={{ plugins: 'plugins' }}
-            readOnly={readOnly}
-          />
-        </FormDisabledScope>
+        {/* Not inside the disabled scope: a disabled fieldset would also
+            disable the buttons that open a plugin for viewing. */}
+        <FormSectionPlugins
+          form={form}
+          fields={{ plugins: 'plugins' }}
+          readOnly={readOnly}
+        />
         {!readOnly && (
           <Group>
             <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>

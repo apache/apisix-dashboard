@@ -21,7 +21,7 @@ import {
   useFieldContext,
 } from '@api7/ui-components/form';
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -43,33 +43,41 @@ export const LabelsField = (props: LabelsFieldProps) => {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
   const [formatError, setFormatError] = useState(false);
+  const errorId = useId();
   const tags = labelsToTags(field.state.value);
 
   const apply = (next: string[]) => {
     const labels = tagsToLabels(next, field.state.value);
-    if (!labels) {
-      setFormatError(true);
-      return false;
+    if (labels) field.handleChange(labels);
+    return Boolean(labels);
+  };
+
+  /**
+   * Adds every valid piece as a tag and returns the pieces that are not a
+   * valid `key:value` pair, so that the caller can leave them in the input.
+   */
+  const addPieces = (pieces: string[]) => {
+    let next = tags;
+    const rejected: string[] = [];
+    for (const piece of pieces) {
+      const text = piece.trim();
+      if (!text) continue;
+      if (!parseLabelTag(text)) rejected.push(text);
+      else if (!next.includes(text)) next = [...next, text];
     }
-    setFormatError(false);
-    field.handleChange(labels);
-    return true;
+    if (next !== tags) apply(next);
+    return rejected;
   };
 
   const commit = (text: string) => {
-    const next = text.trim();
-    if (!next) {
-      setFormatError(false);
-      return;
-    }
-    if (!parseLabelTag(next)) {
-      setFormatError(true);
-      return;
-    }
-    if (tags.includes(next) || apply([...tags, next])) setDraft('');
+    const rejected = addPieces(text.split(','));
+    setDraft(rejected.join(','));
+    setFormatError(rejected.length > 0);
   };
 
-  const remove = (tag: string) => apply(tags.filter((v) => v !== tag));
+  const remove = (tag: string) => {
+    apply(tags.filter((v) => v !== tag));
+  };
 
   return (
     <FormItem label={t('form.basic.labels.title')} {...props}>
@@ -79,15 +87,20 @@ export const LabelsField = (props: LabelsFieldProps) => {
           value={draft}
           placeholder={t('form.basic.labels.placeholder')}
           aria-invalid={formatError || undefined}
+          aria-describedby={formatError ? errorId : undefined}
           onValueChange={(v) => {
             if (v.includes(',')) {
-              const [head, ...rest] = v.split(',');
-              commit(head);
-              setDraft(rest.join(','));
+              // Everything before the last comma is complete. The text after
+              // it is still being typed.
+              const parts = v.split(',');
+              const last = parts.pop() ?? '';
+              const rejected = addPieces(parts);
+              setDraft([...rejected, ...(last ? [last] : [])].join(','));
+              setFormatError(rejected.length > 0);
               return;
             }
             setDraft(v);
-            setFormatError(Boolean(v) && !parseLabelTag(v.trim()));
+            setFormatError(Boolean(v.trim()) && !parseLabelTag(v.trim()));
           }}
           onBlur={() => {
             commit(draft);
@@ -124,7 +137,11 @@ export const LabelsField = (props: LabelsFieldProps) => {
           </ul>
         )}
         {formatError && (
-          <p role="alert" className="text-sm text-destructive-text">
+          <p
+            id={errorId}
+            role="alert"
+            className="text-sm text-destructive-text"
+          >
             {t('form.basic.labels.errorFormat')}
           </p>
         )}

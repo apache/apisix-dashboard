@@ -66,7 +66,7 @@ const PluginConfigDetailForm = (props: Props) => {
       putPluginConfigReq(req, pipeProduce()({ ...d, id })),
     async onSuccess() {
       toast.success(t('info.edit.success', { name: t('pluginConfigs.singular') }));
-      void pluginConfigQuery.refetch();
+      await pluginConfigQuery.refetch();
       setReadOnly(true);
     },
   });
@@ -110,12 +110,14 @@ const PluginConfigDetailForm = (props: Props) => {
             form={form}
             fields={{ name: 'name', desc: 'desc', labels: 'labels' }}
           />
-          <FormSectionPlugins
-            form={form}
-            fields={{ plugins: 'plugins' }}
-            readOnly={readOnly}
-          />
         </FormDisabledScope>
+        {/* Not inside the disabled scope: a disabled fieldset would also
+            disable the buttons that open a plugin for viewing. */}
+        <FormSectionPlugins
+          form={form}
+          fields={{ plugins: 'plugins' }}
+          readOnly={readOnly}
+        />
         {!readOnly && (
           <Group>
             <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>

@@ -81,13 +81,17 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
   // A reopened drawer must start redacted, otherwise one reveal leaks into
   // every later view.
   useEffect(() => {
-    if (!opened) setRevealed(false);
+    if (!opened) {
+      setRevealed(false);
+      setMarkerError(null);
+    }
   }, [opened]);
 
   const close = () => {
     onClose();
     setText(toConfigStr(displayConfig));
     setSubmitError(null);
+    setMarkerError(null);
   };
 
   const handleClose = () => {
@@ -174,7 +178,11 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
         height={500}
       />
       {submitError && (
-        <p role="alert" className="mt-1 text-sm text-destructive-text">
+        <p
+          role="alert"
+          data-testid="plugin-config-error"
+          className="mt-1 text-sm text-destructive-text"
+        >
           {submitError}
         </p>
       )}

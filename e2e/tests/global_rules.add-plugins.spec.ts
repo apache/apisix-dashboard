@@ -46,8 +46,11 @@ test.describe('plugins of the global rule add page', () => {
     await uiFillMonacoEditor(page, editor, '{"body": ');
 
     await pluginDialog.getByRole('button', { name: 'Add' }).click();
-    await expect(pluginDialog.getByRole('alert')).toBeVisible();
+    await expect(pluginDialog.getByTestId('plugin-config-error')).toHaveText(
+      'JSON format is not valid'
+    );
     await expect(pluginDialog).toBeVisible();
+
   });
 
   test('leaving after a plugin was added asks first', async ({ page }) => {
@@ -56,6 +59,7 @@ test.describe('plugins of the global rule add page', () => {
     await uiFillMonacoEditor(page, editor, '{"body": "test response"}');
     await pluginDialog.getByRole('button', { name: 'Add' }).click();
     await expect(pluginDialog).toBeHidden();
+    await expect(page.getByTestId('plugin-response-rewrite')).toBeVisible();
 
     await page.getByRole('link', { name: 'Routes', exact: true }).click();
     const confirmDialog = page.getByRole('dialog', { name: 'Unsaved Changes' });

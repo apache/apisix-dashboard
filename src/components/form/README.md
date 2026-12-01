@@ -41,11 +41,10 @@ return (
 | `PasswordField` | A text field masked until the toggle button is pressed. The toggle is named after the field label, for example `Show Token`, so `getByLabel('Token')` in e2e needs `exact: true` to find the input only. |
 | `TagsField` | A list of free text tags, committed on Enter or blur. |
 | `TextareaUploadField` | A textarea that can also be filled from a local file, with a size limit. |
-
 | `LabelsField` | `key:value` tags for the `labels` of a resource. A tag is added on Enter, comma or blur, and stored labels keep their stored key and value. |
-| `PluginsField` | The `plugins` object of a resource, with the plugin cards and the select and edit drawers (defined in `../form-slice/FormItemPlugins/`). Pass `readOnly` for a detail page, since the disabled fieldset is not visible to it. |
+| `PluginsField` | The `plugins` object of a resource, with the plugin cards and the select and edit drawers (defined in `../form-slice/FormItemPlugins/`). Pass `readOnly` for a detail page and keep the field outside `FormDisabledScope`: a disabled fieldset would also disable the buttons that open a plugin for viewing. |
 
-`JsonEditor` is the Monaco editor without any form library. It keeps the `window.__monacoEditor__` seam of the e2e helpers, so every Monaco editor in the app must be created through it.
+`JsonEditor` is the Monaco editor without any form library. It keeps the `window.__monacoEditor__` seam of the e2e helpers, so new Monaco editors must be created through it. The legacy editor sets the same seam until its last user is migrated.
 
 The fields of the library (`TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `SwitchField` and the others) are available on `field` as well.
 
