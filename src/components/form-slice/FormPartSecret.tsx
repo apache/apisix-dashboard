@@ -148,9 +148,9 @@ export const FormPartSecret = withForm({
                         )}
                       </form.AppField>
                       <div className="my-2 flex items-center gap-3 text-sm text-muted-foreground">
-                        <Separator className="flex-1" />
+                        <Separator className="flex-1" aria-hidden="true" />
                         {t('or')}
-                        <Separator className="flex-1" />
+                        <Separator className="flex-1" aria-hidden="true" />
                       </div>
                       <FormSection legend={t('form.secrets.gcp.auth_config')}>
                         <form.AppField name="auth_config.client_email">

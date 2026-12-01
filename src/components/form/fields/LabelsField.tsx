@@ -140,7 +140,7 @@ export const LabelsField = (props: LabelsFieldProps) => {
           <p
             id={errorId}
             role="alert"
-            className="text-sm text-destructive-text"
+            className="m-0 text-sm text-destructive-text"
           >
             {t('form.basic.labels.errorFormat')}
           </p>

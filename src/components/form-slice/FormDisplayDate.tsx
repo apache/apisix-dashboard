@@ -30,7 +30,7 @@ export const FormDisplayDate = (props: FormDisplayDateProps) => {
   const d = typeof date === 'number' ? date * 1000 : date;
   return (
     <LabeledField label={label}>
-      <p className="text-sm text-muted-foreground">
+      <p className="m-0 text-sm text-muted-foreground">
         {d ? dayjs(d).format(format) : '-'}
       </p>
     </LabeledField>
