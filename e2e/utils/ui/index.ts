@@ -39,12 +39,12 @@ export const uiHasToastMsg = async (
   page: Page,
   ...filterOpts: Parameters<Locator['filter']>
 ) => {
-  const alertMsg = page.getByRole('alert').filter(...filterOpts);
+  const alertMsg = page.getByTestId('toast').filter(...filterOpts);
   // Increased timeout for CI environment (30s instead of default 5s)
   try {
     await expect(alertMsg).toBeVisible({ timeout: 25000 });
   } catch (e) {
-    const alerts = await page.getByRole('alert').all();
+    const alerts = await page.getByTestId('toast').all();
     const texts = await Promise.all(alerts.map((a) => a.textContent()));
     console.error(`Failed to find toast with filter options: ${JSON.stringify(filterOpts)}`);
     console.error(`Currently visible alerts: ${JSON.stringify(texts)}`);

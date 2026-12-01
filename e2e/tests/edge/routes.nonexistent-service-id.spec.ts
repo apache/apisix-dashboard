@@ -64,7 +64,7 @@ test('route with non-existent service_id is rejected with a visible error', asyn
 
   // Must NOT show success
   const successToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: 'Add Route Successfully' });
   const accepted = await successToast
     .first()
@@ -81,7 +81,7 @@ test('route with non-existent service_id is rejected with a visible error', asyn
   const stillOnAdd = page.url().includes('/routes/add');
   if (!stillOnAdd) {
     const errorToast = page
-      .getByRole('alert')
+      .getByTestId('toast')
       .filter({ hasText: /(fail|error|invalid|not found|404)/i });
     await expect(errorToast.first()).toBeVisible({ timeout: 5000 });
   }

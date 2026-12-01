@@ -84,12 +84,12 @@ test('a 401 response must not produce a success toast', async ({ page }) => {
   // old (fake-success) and new (reject) worlds strictly before the success
   // chain could toast, so the negative assertion below is order-safe.
   await expect(
-    page.getByRole('alert').filter({ hasText: 'failed to check token' })
+    page.getByTestId('toast').filter({ hasText: 'failed to check token' })
   ).toBeVisible();
 
   // ... and no success toast may appear; the row must survive.
   const successToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /successfully/i });
   await expect(successToast).toHaveCount(0);
   await expect(row).toBeVisible();

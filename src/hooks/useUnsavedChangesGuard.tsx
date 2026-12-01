@@ -14,13 +14,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Text } from '@mantine/core';
-import { modals } from '@mantine/modals';
 import { useBlocker } from '@tanstack/react-router';
 import { useCallback, useRef } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { confirm } from '@/components/confirm/store';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { isFormDirty } from '@/utils/form-dirty';
 
@@ -29,24 +28,15 @@ type Translate = ReturnType<typeof useTranslation>['t'];
 /**
  * Ask the user whether to throw away unsaved edits.
  *
- * Resolves true when they confirm. Escape and outside-clicks resolve
- * false via onClose; Promise.resolve is idempotent, so the onConfirm path
- * still wins when both fire.
+ * Resolves true when they confirm. Cancel, Escape and outside-clicks
+ * resolve false.
  */
 export const confirmDiscardChanges = (t: Translate) =>
-  new Promise<boolean>((resolve) => {
-    modals.openConfirmModal({
-      centered: true,
-      title: t('info.unsaved.title'),
-      children: <Text size="sm">{t('info.unsaved.content')}</Text>,
-      labels: {
-        confirm: t('info.unsaved.confirm'),
-        cancel: t('form.btn.cancel'),
-      },
-      onConfirm: () => resolve(true),
-      onCancel: () => resolve(false),
-      onClose: () => resolve(false),
-    });
+  confirm({
+    title: t('info.unsaved.title'),
+    description: t('info.unsaved.content'),
+    confirmLabel: t('info.unsaved.confirm'),
+    cancelLabel: t('form.btn.cancel'),
   });
 
 type UseUnsavedChangesGuardOptions = {

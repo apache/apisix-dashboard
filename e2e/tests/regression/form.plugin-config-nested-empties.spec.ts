@@ -68,7 +68,7 @@ test('no-op edit-save keeps empty members inside a plugin config', async ({
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
+    page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
 
   const after = await e2eReq.get<{ value: APISIXType['Route'] }>(
@@ -101,7 +101,7 @@ test('no-op edit-save keeps discovery_args on an inline upstream', async ({
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
+    page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
 
   const after = await e2eReq.get<{ value: APISIXType['Route'] }>(

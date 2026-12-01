@@ -90,7 +90,7 @@ test('port 0 is rejected', async ({ page }) => {
   await upstreamsPom.getAddBtn(page).click();
 
   const success = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: 'Add Upstream Successfully' });
   const accepted = await success
     .first()
@@ -106,7 +106,7 @@ test('port 65536 (out of range) is rejected', async ({ page }) => {
   await upstreamsPom.getAddBtn(page).click();
 
   const success = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: 'Add Upstream Successfully' });
   const accepted = await success
     .first()

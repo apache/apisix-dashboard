@@ -14,8 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Drawer, Group, Text, Title } from '@mantine/core';
-import { modals } from '@mantine/modals';
+import { Button, Drawer, Group, Title } from '@mantine/core';
 import { isAxiosError } from 'axios';
 import { isEmpty, isNil } from 'rambdax';
 import { useEffect, useMemo, useState } from 'react';
@@ -23,6 +22,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import type { PluginConfig } from '@/apis/plugins';
+import { confirm } from '@/components/confirm/store';
 import { FormSubmitBtn } from '@/components/form/Btn';
 import { FormItemEditor } from '@/components/form/Editor';
 
@@ -73,15 +73,15 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
   });
   const handleClose = () => {
     if (mode !== 'view' && methods.getValues('config') !== toConfigStr(config)) {
-      modals.openConfirmModal({
-        centered: true,
+      void confirm({
         title: t('info.unsaved.title'),
-        children: <Text size="sm">{t('info.unsaved.content')}</Text>,
-        labels: { confirm: t('info.unsaved.confirm'), cancel: t('form.btn.cancel') },
-        onConfirm: () => {
-          onClose();
-          methods.reset();
-        },
+        description: t('info.unsaved.content'),
+        confirmLabel: t('info.unsaved.confirm'),
+        cancelLabel: t('form.btn.cancel'),
+      }).then((ok) => {
+        if (!ok) return;
+        onClose();
+        methods.reset();
       });
     } else {
       onClose();

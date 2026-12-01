@@ -75,7 +75,7 @@ test('no-op edit-save preserves the mTLS client block', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Key 1' }).fill(key);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
+    page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
 
   const after = await e2eReq.get<{ value: APISIXType['SSL'] }>(`/ssls/${id}`);

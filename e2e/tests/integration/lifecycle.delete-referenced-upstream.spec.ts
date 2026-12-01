@@ -79,10 +79,10 @@ test('attempting to delete an in-use upstream surfaces an Admin API error', asyn
   // using it now". The Dashboard must surface this — silent failure or a
   // success toast would be wrong.
   const successToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /delete .*success/i });
   const errorToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /(can not delete|still using|fail|error|in use)/i });
 
   const settled = await Promise.race([

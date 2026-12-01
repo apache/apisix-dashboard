@@ -64,7 +64,7 @@ test('whitespace-only route name is rejected', async ({ page }) => {
   await routesPom.getAddBtn(page).click();
 
   const successToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: 'Add Route Successfully' });
   const stayOnAddPage = page
     .waitForURL((u) => u.pathname.endsWith('/routes/add'), { timeout: 8000 })
@@ -86,7 +86,7 @@ test('whitespace-only route name is rejected', async ({ page }) => {
   const stillOnAdd = await stayOnAddPage;
   if (!stillOnAdd) {
     const errorToast = page
-      .getByRole('alert')
+      .getByTestId('toast')
       .filter({ hasText: /(fail|error|invalid)/i });
     await expect(errorToast.first()).toBeVisible({ timeout: 5000 });
   }

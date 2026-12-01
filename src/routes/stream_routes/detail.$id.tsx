@@ -14,9 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { toast } from '@api7/ui-components';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Group, Skeleton } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -83,10 +83,7 @@ const StreamRouteDetailForm = (props: Props) => {
     mutationFn: (d: APISIXType['StreamRoute']) =>
       putStreamRouteReq(req, produceStreamRoute(d)),
     async onSuccess() {
-      notifications.show({
-        message: t('info.edit.success', { name: t('streamRoutes.singular') }),
-        color: 'green',
-      });
+      toast.success(t('info.edit.success', { name: t('streamRoutes.singular') }));
       await refetch();
       setReadOnly(true);
     },

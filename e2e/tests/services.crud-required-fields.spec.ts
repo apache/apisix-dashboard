@@ -68,7 +68,7 @@ test('should CRUD service with required fields', async ({ page }) => {
     await servicesPom.getAddBtn(page).click();
 
     // Wait for either success or error toast (longer timeout for CI)
-    const alertMsg = page.getByRole('alert');
+    const alertMsg = page.getByTestId('toast');
     await expect(alertMsg).toBeVisible({ timeout: 30000 });
 
     // Check if it's a success message

@@ -14,8 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { toast } from '@api7/ui-components';
 import { Drawer, Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { difference } from 'rambdax';
 import { useCallback, useMemo, useState } from 'react';
@@ -57,24 +57,18 @@ export const PluginMetadata = () => {
   const putMetadata = useMutation({
     mutationFn: putPluginMetadataReq,
     onSuccess(_, variables) {
-      notifications.show({
-        message: t('info.edit.success', {
+      toast.success(t('info.edit.success', {
           name: `${t('pluginMetadata.singular')} of ${variables.name}`,
-        }),
-        color: 'green',
-      });
+        }));
       metadataList.refetch();
     },
   });
   const deleteMetadata = useMutation({
     mutationFn: (name: string) => deletePluginMetadataReq(name),
     onSuccess(_, name) {
-      notifications.show({
-        message: t('info.delete.success', {
+      toast.success(t('info.delete.success', {
           name: `${t('pluginMetadata.singular')} of ${name}`,
-        }),
-        color: 'green',
-      });
+        }));
       metadataList.refetch();
     },
   });

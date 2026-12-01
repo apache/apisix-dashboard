@@ -15,8 +15,9 @@
  * limitations under the License.
  */
 import { Button, Card,Group, Text } from '@mantine/core';
-import { modals } from '@mantine/modals';
 import { useTranslation } from 'react-i18next';
+
+import { confirm } from '@/components/confirm/store';
 
 import { PluginDocsLink } from './PluginDocsLink';
 
@@ -80,22 +81,16 @@ export const PluginCard = (props: PluginCardProps) => {
               size="compact-xs"
               variant="light"
               color="red"
-              onClick={() =>
-                modals.openConfirmModal({
+              onClick={async () => {
+                const ok = await confirm({
                   title: t('info.delete.title', { name }),
-                  children: (
-                    <Text size="sm">
-                      {t('info.delete.content', { name })}
-                    </Text>
-                  ),
-                  labels: {
-                    confirm: t('form.btn.delete'),
-                    cancel: t('form.btn.cancel'),
-                  },
-                  confirmProps: { color: 'red' },
-                  onConfirm: () => onDelete?.(name),
-                })
-              }
+                  description: t('info.delete.content', { name }),
+                  confirmLabel: t('form.btn.delete'),
+                  cancelLabel: t('form.btn.cancel'),
+                  destructive: true,
+                });
+                if (ok) onDelete?.(name);
+              }}
             >
               {t('form.btn.delete')}
             </Button>

@@ -74,7 +74,7 @@ test('page load with unconfigured plugins shows no error toasts', async ({
     .toBe(true);
 
   // A 404 probe result means "not configured" — it must not toast.
-  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByTestId('toast')).toHaveCount(0);
 
   // The page must remain functional: the select drawer offers plugins to
   // configure even though every probe 404'd.
@@ -104,7 +104,7 @@ test('a plugin whose metadata probe fails is not offered as an empty config', as
 
   // The real failure must surface to the user ...
   await expect(
-    page.getByRole('alert').filter({ hasText: 'injected metadata failure' })
+    page.getByTestId('toast').filter({ hasText: 'injected metadata failure' })
   ).toBeVisible({ timeout: 15000 });
 
   // ... and the failed plugin must not be offered in the select drawer.

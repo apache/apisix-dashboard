@@ -15,17 +15,17 @@
  * limitations under the License.
  */
 import '@mantine/core/styles.css';
-import '@mantine/notifications/styles.css';
+import '@fontsource-variable/inter';
+import './styles/tailwind.css';
 import './styles/global.css';
 
 import { createTheme, MantineProvider } from '@mantine/core';
-import { ModalsProvider } from '@mantine/modals';
-import { Notifications } from '@mantine/notifications';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 
+import { UIProvider } from './components/UIProvider';
 import { queryClient, router } from './config/global';
 
 const theme = createTheme({});
@@ -37,12 +37,11 @@ if (!rootElement.innerHTML) {
   root.render(
     <StrictMode>
       <MantineProvider theme={theme}>
-        <Notifications position="top-right" autoClose={5000} limit={5} />
-        <QueryClientProvider client={queryClient}>
-          <ModalsProvider>
+        <UIProvider>
+          <QueryClientProvider client={queryClient}>
             <RouterProvider router={router} />
-          </ModalsProvider>
-        </QueryClientProvider>
+          </QueryClientProvider>
+        </UIProvider>
       </MantineProvider>
     </StrictMode>
   );
