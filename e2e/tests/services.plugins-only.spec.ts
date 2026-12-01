@@ -18,14 +18,19 @@ import { servicesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
-import { expect } from '@playwright/test';
+import {
+  uiFillMonacoEditor,
+  uiGetMonacoEditor,
+  uiHasToastMsg,
+} from '@e2e/utils/ui';
+import { expect, type Request } from '@playwright/test';
 
 import {
   deleteAllServices,
   getServiceReq,
   putServiceReq,
 } from '@/apis/services';
+import { API_PREFIX, API_SERVICES } from '@/config/constant';
 
 test.beforeAll(async () => {
   await deleteAllServices(e2eReq);
@@ -33,6 +38,47 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await deleteAllServices(e2eReq);
+});
+
+test('a service with only a plugin is created without an upstream', async ({
+  page,
+}) => {
+  const name = randomId('svc-plugins-only-add');
+  const bodies: Record<string, unknown>[] = [];
+  page.on('request', (req: Request) => {
+    if (
+      req.method() === 'POST' &&
+      req.url().includes(`${API_PREFIX}${API_SERVICES}`)
+    ) {
+      bodies.push(req.postDataJSON() as Record<string, unknown>);
+    }
+  });
+
+  await servicesPom.toAdd(page);
+  await servicesPom.isAddPage(page);
+  await page.getByRole('textbox', { name: 'Name' }).first().fill(name);
+
+  await page.getByRole('button', { name: 'Select Plugins' }).click();
+  const selectDialog = page.getByRole('dialog', { name: 'Select Plugins' });
+  await selectDialog.getByPlaceholder('Search').fill('public-api');
+  await selectDialog
+    .getByTestId('plugin-public-api')
+    .getByRole('button', { name: 'Add' })
+    .click();
+  const addDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+  const editor = await uiGetMonacoEditor(page, addDialog);
+  await uiFillMonacoEditor(page, editor, '{}');
+  await addDialog.getByRole('button', { name: 'Add' }).click();
+  await expect(addDialog).toBeHidden();
+
+  await servicesPom.getAddBtn(page).click();
+  await uiHasToastMsg(page, { hasText: 'Add Service Successfully' });
+  await servicesPom.isDetailPage(page);
+
+  expect(bodies).toHaveLength(1);
+  expect(bodies[0]).not.toHaveProperty('upstream');
+  expect(bodies[0]).not.toHaveProperty('upstream_id');
+  expect(bodies[0]).toHaveProperty(['plugins', 'public-api']);
 });
 
 // The form always shows the inline upstream section. Saving a service that has

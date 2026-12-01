@@ -84,13 +84,11 @@ export async function uiFillServiceAllFields(
 
   await test.step('fill in additional fields', async () => {
     // 5. Enable WebSocket
-    const websocketSwitchInput = ctx
-      .locator('input[name="enable_websocket"]')
-      .first();
-    await websocketSwitchInput.evaluate((el) => {
-      (el as HTMLElement).click();
+    const websocketSwitch = ctx.getByRole('switch', {
+      name: 'Enable WebSocket',
     });
-    await expect(websocketSwitchInput).toBeChecked();
+    await websocketSwitch.click();
+    await expect(websocketSwitch).toBeChecked();
 
     // 6. Hosts
     const hostsField = ctx.getByRole('textbox', { name: 'Hosts' });
@@ -146,9 +144,11 @@ export async function uiCheckServiceAllFields(
   ).toBeVisible();
 
   // Verify WebSocket is enabled
-  const websocketSwitch = ctx
-    .locator('input[name="enable_websocket"]').first();
+  const websocketSwitch = ctx.getByRole('switch', {
+    name: 'Enable WebSocket',
+  });
   await expect(websocketSwitch).toBeChecked();
+  await expect(websocketSwitch).toBeDisabled();
 
   // Verify hosts
   await expect(ctx.getByText('api.example.com')).toBeVisible();
