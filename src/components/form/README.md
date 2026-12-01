@@ -43,6 +43,9 @@ return (
 | `TextareaUploadField` | A textarea that can also be filled from a local file, with a size limit. |
 | `LabelsField` | `key:value` tags for the `labels` of a resource. A tag is added on Enter, comma or blur, and stored labels keep their stored key and value. |
 | `PluginsField` | The `plugins` object of a resource, with the plugin cards and the select and edit drawers (defined in `../form-slice/FormItemPlugins/`). Pass `readOnly` for a detail page and keep the field outside `FormDisabledScope`: a disabled fieldset would also disable the buttons that open a plugin for viewing. |
+| `ResourceRefField` | The id of another resource (`upstreams`, `services`, `pluginConfigs` or `consumerGroups`, see `resource-ref.ts`). It debounces the lookup, shows a link to the resource once it resolves, and a warning for an id that does not exist. The warning is a hint and does not block the submit. It is focusable and the input points at it with `aria-describedby`. |
+
+Shared form parts live in `../form-slice/`. `FormPartBasic` takes a `before` slot that renders above the name. `FormSectionPlugins` takes `schema` (`consumer_schema` for credentials). A part that contains a plugins section, such as `FormPartConsumer` and `FormPartCredential`, takes `readOnly` and puts only its other fields in the disabled scope, so the plugin buttons keep working.
 
 `JsonEditor` is the Monaco editor without any form library. It keeps the `window.__monacoEditor__` seam of the e2e helpers, so new Monaco editors must be created through it. The legacy editor sets the same seam until its last user is migrated.
 
@@ -50,7 +53,7 @@ The fields of the library (`TextField`, `TextareaField`, `NumberField`, `SelectF
 
 ## legacy
 
-The react-hook-form code of the forms that are not migrated yet lives in `../legacy/`, together with the guard hooks in `src/hooks/legacy/`. Do not import it from new code. A part with the same name exists in both places until its last legacy user is migrated, and then the legacy one is deleted. The pure helpers that both generations use (`labels-conversion`, `ref-id`, the section layout, `CancelBtn`) stay outside `legacy/`.
+The react-hook-form code of the forms that are not migrated yet lives in `../legacy/`, together with the guard hooks in `src/hooks/legacy/`. Do not import it from new code. A part with the same name exists in both places until its last legacy user is migrated, and then the legacy one is deleted. The pure helpers that both generations use (`labels-conversion`, `ref-id`, `resource-ref`, the section layout, `CancelBtn`) stay outside `legacy/`.
 
 ## Tests
 

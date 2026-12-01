@@ -18,38 +18,21 @@ import { Anchor, type AnchorProps, Tooltip } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { createLink } from '@tanstack/react-router';
-import { HttpStatusCode, isAxiosError } from 'axios';
 import { forwardRef } from 'react';
 import { type FieldValues, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import {
-  getConsumerGroupQueryOptions,
-  getPluginConfigQueryOptions,
-  getServiceQueryOptions,
-  getUpstreamQueryOptions,
-} from '@/apis/hooks';
 import { toRefId } from '@/components/form/ref-id';
+import { REFS, type ResourceRefTarget } from '@/components/form/resource-ref';
 import {
   FormItemTextInput,
   type FormItemTextInputProps,
 } from '@/components/legacy/form/TextInput';
-import type { FileRoutesByTo } from '@/routeTree.gen';
+import { isNotFoundError } from '@/utils/error';
 import IconWarning from '~icons/tabler/alert-triangle';
 // An in-app router navigation, not a new window: `external-link` would say
 // the opposite of what this control does.
 import IconGoTo from '~icons/tabler/arrow-right';
-
-/**
- * A 404 means the referenced resource does not exist; anything else means
- * we could not ask. #3458 introduces a shared `isNotFoundError` in
- * `@/utils/error` and makes "a read 404 is neither retried nor toasted"
- * the global rule. Once it has merged, this predicate collapses into that
- * import and the local `retry` below can go away entirely; the red
- * `Key not found` toast a dangling reference still pops today goes with it.
- */
-const isNotFound = (error: unknown) =>
-  isAxiosError(error) && error.response?.status === HttpStatusCode.NotFound;
 
 /**
  * A real `<a>`, not the repo's `RouteLinkBtn`, which is a Mantine `Button`.
@@ -62,52 +45,6 @@ const MantineAnchorLink = forwardRef<HTMLAnchorElement, AnchorProps>(
 );
 MantineAnchorLink.displayName = 'ResourceRefLink';
 const ResourceRefLink = createLink(MantineAnchorLink);
-
-/** The four referenced resources all carry an optional `name`. */
-type RefDetail = { value?: { name?: string } };
-
-/**
- * The referenceable resources. The `satisfies` checks the route strings
- * against the generated route tree; it does NOT check that each entry's
- * factory belongs to its key, because every factory satisfies the erased
- * `(id: string) => unknown` slot. `ResourceRef.test.ts` covers that pairing.
- *
- * The cast keeps the one unavoidable widening here instead of at every
- * call site: TanStack's `queryOptions()` types `queryFn` as optional and
- * as taking a query context, which no shared signature can express.
- */
-export const REFS = {
-  upstreams: {
-    to: '/upstreams/detail/$id',
-    getQueryOptions: getUpstreamQueryOptions,
-  },
-  services: {
-    to: '/services/detail/$id',
-    getQueryOptions: getServiceQueryOptions,
-  },
-  pluginConfigs: {
-    to: '/plugin_configs/detail/$id',
-    getQueryOptions: getPluginConfigQueryOptions,
-  },
-  consumerGroups: {
-    to: '/consumer_groups/detail/$id',
-    getQueryOptions: getConsumerGroupQueryOptions,
-  },
-} satisfies Record<
-  string,
-  { to: keyof FileRoutesByTo; getQueryOptions: (id: string) => unknown }
-> as unknown as Record<
-  'upstreams' | 'services' | 'pluginConfigs' | 'consumerGroups',
-  {
-    to: keyof FileRoutesByTo;
-    getQueryOptions: (id: string) => {
-      queryKey: readonly unknown[];
-      queryFn: () => Promise<RefDetail>;
-    };
-  }
->;
-
-export type ResourceRefTarget = keyof typeof REFS;
 
 export type FormItemResourceRefProps<T extends FieldValues> =
   FormItemTextInputProps<T> & {
@@ -138,7 +75,7 @@ export const FormItemResourceRef = <T extends FieldValues>(
     // global default would retry it three times and delay the warning by
     // ~7s of backoff — once per typing pause and once per window refocus.
     // Real failures (5xx, network) still get two more tries.
-    retry: (failureCount, error) => failureCount < 2 && !isNotFound(error),
+    retry: (failureCount, error) => failureCount < 2 && !isNotFoundError(error),
   });
 
   const singular = t(`${resource}.singular`);
@@ -163,7 +100,7 @@ export const FormItemResourceRef = <T extends FieldValues>(
 
   const rightSection = (() => {
     if (!id) return null;
-    if (isNotFound(error)) {
+    if (isNotFoundError(error)) {
       return (
         <Tooltip label={missing} withArrow>
           <span role="img" aria-label={missing}>

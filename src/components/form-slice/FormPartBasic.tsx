@@ -14,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
@@ -27,6 +28,8 @@ type BasicValues = {
 };
 
 export type FormPartBasicProps = Omit<FormSectionProps, 'form'> & {
+  /** Rendered at the top of the section, before the name. */
+  before?: ReactNode;
   showName?: boolean;
   showDesc?: boolean;
   showLabels?: boolean;
@@ -41,6 +44,7 @@ export const FormPartBasic = withFieldGroup({
   props: {} as FormPartBasicProps,
   render: function FormPartBasicRender({
     group,
+    before,
     showName = true,
     showDesc = true,
     showLabels = true,
@@ -49,6 +53,7 @@ export const FormPartBasic = withFieldGroup({
     const { t } = useTranslation();
     return (
       <FormSection legend={t('form.basic.title')} {...sectionProps}>
+        {before}
         {showName && (
           <group.AppField name="name">
             {(field) => <field.TextField label={t('form.basic.name')} />}

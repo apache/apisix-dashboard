@@ -16,7 +16,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { REFS, type ResourceRefTarget } from './ResourceRef';
+import { REFS, type ResourceRefTarget } from './resource-ref';
 
 // The `satisfies` on REFS checks the route strings against the generated
 // route tree and nothing else: the factory slot is erased to

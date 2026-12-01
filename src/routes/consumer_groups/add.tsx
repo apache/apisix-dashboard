@@ -15,38 +15,41 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import type { z } from 'zod';
 
 import { putConsumerGroupReq } from '@/apis/consumer_groups';
+import { useAppForm } from '@/components/form';
+import { FormCancelBtn } from '@/components/form/CancelBtn';
+import { FormPartBasic } from '@/components/form-slice/FormPartBasic';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartPluginConfig } from '@/components/legacy/form-slice/FormPartPluginConfig';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
+
+type ConsumerGroupFormValues = z.input<typeof APISIX.ConsumerGroupPut>;
 
 const ConsumerGroupAddForm = () => {
   const { t } = useTranslation();
   const router = useRouter();
   const [id] = useState(() => nanoid());
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.ConsumerGroupPut),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-    defaultValues: {
-      id,
+  const form = useAppForm({
+    defaultValues: { id } as ConsumerGroupFormValues,
+    validators: { onChange: APISIX.ConsumerGroupPut },
+    onSubmit: async ({ value }) => {
+      await putConsumerGroup.mutateAsync(
+        pipeProduce()(APISIX.ConsumerGroupPut.parse(value))
+      );
     },
   });
   const { bypass } = useUnsavedChangesGuard(form);
@@ -65,20 +68,27 @@ const ConsumerGroupAddForm = () => {
   });
 
   return (
-    <FormProvider {...form}>
+    <form.AppForm>
       <form
-        onSubmit={form.handleSubmit((d) =>
-          putConsumerGroup.mutateAsync(pipeProduce()(d))
-        )}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
       >
-        <FormSectionGeneral />
-        <FormPartPluginConfig basicProps={{ showName: false }} />
+        <FormSectionGeneral form={form} fields={{ id: 'id' }} />
+        <FormPartBasic
+          form={form}
+          fields={{ desc: 'desc', labels: 'labels' }}
+          showName={false}
+        />
+        <FormSectionPlugins form={form} fields={{ plugins: 'plugins' }} />
         <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/consumer_groups" />
         </Group>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 

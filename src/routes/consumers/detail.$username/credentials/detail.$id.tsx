@@ -15,8 +15,7 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Group,Skeleton } from '@mantine/core';
+import { Button, Group } from '@mantine/core';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -24,25 +23,28 @@ import {
   useParams,
 } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useBoolean } from 'react-use';
+import type { z } from 'zod';
 
 import { putCredentialReq } from '@/apis/credentials';
 import { getCredentialQueryOptions } from '@/apis/hooks';
+import { useAppForm } from '@/components/form';
+import { FormPartCredential } from '@/components/form-slice/FormPartCredential';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartCredential } from '@/components/legacy/form-slice/FormPartCredential';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { API_CREDENTIALS } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
+
+// The loaded value carries the timestamps, which the submit schema drops.
+type CredentialFormValues = z.input<typeof APISIX.Credential>;
 
 type CredentialFormProps = {
   readOnly: boolean;
@@ -56,25 +58,9 @@ const CredentialDetailForm = (props: CredentialFormProps) => {
     from: '/consumers/detail/$username/credentials/detail/$id',
   });
 
-  const {
-    data: credentialData,
-    isLoading,
-    refetch,
-  } = useSuspenseQuery(getCredentialQueryOptions(username, id));
-
-  const form = useForm({
-    resolver: zodResolver(APISIX.CredentialPut),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-    disabled: readOnly,
-  });
-
-  useEffect(() => {
-    if (credentialData?.value && !isLoading) {
-      form.reset(credentialData.value);
-    }
-  }, [credentialData, form, isLoading]);
+  const { data: credentialData, refetch } = useSuspenseQuery(
+    getCredentialQueryOptions(username, id)
+  );
 
   const putCredential = useMutation({
     mutationFn: (d: APISIXType['CredentialPut']) =>
@@ -86,28 +72,55 @@ const CredentialDetailForm = (props: CredentialFormProps) => {
     },
   });
 
+  const form = useAppForm({
+    defaultValues: credentialData.value as CredentialFormValues,
+    validators: { onChange: APISIX.Credential },
+    onSubmit: async ({ value }) => {
+      await putCredential.mutateAsync(APISIX.CredentialPut.parse(value));
+    },
+  });
+
+  // Saved data becomes the reference the unsaved changes guard compares to.
+  useEffect(() => {
+    form.reset(credentialData.value as CredentialFormValues);
+  }, [credentialData, form]);
+
   useUnsavedChangesGuard(form, { disabled: readOnly });
   const handleCancel = useEditCancelGuard(form, () => setReadOnly(true));
 
-  if (isLoading) {
-    return <Skeleton height={400} />;
-  }
-
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => putCredential.mutateAsync(d))}>
-        <FormSectionGeneral readOnly />
-        <FormPartCredential />
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormSectionGeneral
+          form={form}
+          fields={{
+            id: 'id',
+            create_time: 'create_time',
+            update_time: 'update_time',
+          }}
+          readOnly
+        />
+        <FormPartCredential
+          form={form}
+          fields={{ desc: 'desc', labels: 'labels', plugins: 'plugins' }}
+          readOnly={readOnly}
+        />
         {!readOnly && (
           <Group>
-            <FormSubmitBtn>{t('form.btn.save')}</FormSubmitBtn>
+            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
             <Button variant="outline" onClick={handleCancel}>
               {t('form.btn.cancel')}
             </Button>
           </Group>
         )}
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 

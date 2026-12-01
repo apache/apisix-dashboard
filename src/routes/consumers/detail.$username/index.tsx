@@ -15,8 +15,7 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Group,Skeleton } from '@mantine/core';
+import { Button, Group } from '@mantine/core';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -24,25 +23,36 @@ import {
   useParams,
 } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useBoolean } from 'react-use';
+import type { z } from 'zod';
 
 import { putConsumerReq } from '@/apis/consumers';
 import { getConsumerQueryOptions } from '@/apis/hooks';
+import { useAppForm } from '@/components/form';
+import { FormPartConsumer } from '@/components/form-slice/FormPartConsumer';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartConsumer } from '@/components/legacy/form-slice/FormPartConsumer';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { API_CONSUMERS } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
+
+// The loaded value carries the timestamps, which the submit schema drops.
+type ConsumerFormValues = z.input<typeof APISIX.Consumer>;
+
+const consumerFields = {
+  username: 'username',
+  desc: 'desc',
+  labels: 'labels',
+  group_id: 'group_id',
+  plugins: 'plugins',
+} as const;
 
 type Props = {
   readOnly: boolean;
@@ -55,21 +65,22 @@ const ConsumerDetailForm = (props: Props) => {
   const { username } = useParams({ from: '/consumers/detail/$username' });
 
   const consumerQuery = useSuspenseQuery(getConsumerQueryOptions(username));
-  const { data: consumerData, isLoading, refetch } = consumerQuery;
+  const { data: consumerData, refetch } = consumerQuery;
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.ConsumerPut),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-    disabled: readOnly,
+  const form = useAppForm({
+    defaultValues: consumerData.value as ConsumerFormValues,
+    validators: { onChange: APISIX.Consumer },
+    onSubmit: async ({ value }) => {
+      await putConsumer.mutateAsync(
+        pipeProduce()(APISIX.ConsumerPut.parse(value))
+      );
+    },
   });
 
+  // Saved data becomes the reference the unsaved changes guard compares to.
   useEffect(() => {
-    if (consumerData?.value && !isLoading) {
-      form.reset(consumerData.value);
-    }
-  }, [consumerData, form, isLoading]);
+    form.reset(consumerData.value as ConsumerFormValues);
+  }, [consumerData, form]);
 
   const putConsumer = useMutation({
     mutationFn: (d: APISIXType['ConsumerPut']) => putConsumerReq(req, d),
@@ -83,29 +94,37 @@ const ConsumerDetailForm = (props: Props) => {
   useUnsavedChangesGuard(form, { disabled: readOnly });
   const handleCancel = useEditCancelGuard(form, () => setReadOnly(true));
 
-  if (isLoading) {
-    return <Skeleton height={400} />;
-  }
-
   return (
-    <FormProvider {...form}>
+    <form.AppForm>
       <form
-        onSubmit={form.handleSubmit((d) => {
-          putConsumer.mutateAsync(pipeProduce()(d));
-        })}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
       >
-        <FormSectionGeneral showID={false} readOnly />
-        <FormPartConsumer readOnlyUsername />
+        <FormSectionGeneral
+          form={form}
+          fields={{ create_time: 'create_time', update_time: 'update_time' }}
+          showID={false}
+          readOnly
+        />
+        <FormPartConsumer
+          form={form}
+          fields={consumerFields}
+          readOnly={readOnly}
+          readOnlyUsername
+        />
         {!readOnly && (
           <Group>
-            <FormSubmitBtn>{t('form.btn.save')}</FormSubmitBtn>
+            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
             <Button variant="outline" onClick={handleCancel}>
               {t('form.btn.cancel')}
             </Button>
           </Group>
         )}
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 

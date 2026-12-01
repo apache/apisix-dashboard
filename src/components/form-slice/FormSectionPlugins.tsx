@@ -16,6 +16,7 @@
  */
 import { useTranslation } from 'react-i18next';
 
+import type { NeedPluginSchema } from '@/apis/plugins';
 import { withFieldGroup } from '@/components/form';
 
 import { FormSection } from './FormSection';
@@ -28,13 +29,23 @@ type PluginsValues = { plugins?: Record<string, object> };
  */
 export const FormSectionPlugins = withFieldGroup({
   defaultValues: {} as PluginsValues,
-  props: {} as { readOnly?: boolean },
-  render: function FormSectionPluginsRender({ group, readOnly = false }) {
+  props: {} as {
+    readOnly?: boolean;
+    /** The plugin schema to edit against, `schema` unless told otherwise. */
+    schema?: NeedPluginSchema['schema'];
+  },
+  render: function FormSectionPluginsRender({
+    group,
+    readOnly = false,
+    schema,
+  }) {
     const { t } = useTranslation();
     return (
       <FormSection legend={t('form.plugins.label')}>
         <group.AppField name="plugins">
-          {(field) => <field.PluginsField label={null} readOnly={readOnly} />}
+          {(field) => (
+            <field.PluginsField label={null} readOnly={readOnly} schema={schema} />
+          )}
         </group.AppField>
       </FormSection>
     );

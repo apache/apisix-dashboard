@@ -26,6 +26,7 @@ import { PluginsField } from '@/components/form-slice/FormItemPlugins/PluginsFie
 
 import { LabelsField } from './fields/LabelsField';
 import { PasswordField } from './fields/PasswordField';
+import { ResourceRefField } from './fields/ResourceRefField';
 import { TagsField } from './fields/TagsField';
 import { TextareaUploadField } from './fields/TextareaUploadField';
 
@@ -41,6 +42,7 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
     LabelsField,
     PasswordField,
     PluginsField,
+    ResourceRefField,
     TagsField,
     TextareaUploadField,
   },
