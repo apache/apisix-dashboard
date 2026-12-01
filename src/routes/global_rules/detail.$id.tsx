@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Group } from '@mantine/core';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
@@ -24,24 +23,27 @@ import {
   useParams,
 } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useBoolean } from 'react-use';
+import type { z } from 'zod';
 
 import { putGlobalRuleReq } from '@/apis/global_rules';
 import { getGlobalRuleQueryOptions } from '@/apis/hooks';
+import { useAppForm } from '@/components/form';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartGlobalRules } from '@/components/legacy/form-slice/FormPartGlobalRules';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { API_GLOBAL_RULES } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
+
+// The loaded value carries the timestamps, which the submit schema drops.
+type GlobalRuleFormValues = z.input<typeof APISIX.GlobalRule>;
 
 type Props = {
   readOnly: boolean;
@@ -53,19 +55,17 @@ const GlobalRuleDetailForm = (props: Props) => {
   const { id } = useParams({ from: '/global_rules/detail/$id' });
   const detailReq = useSuspenseQuery(getGlobalRuleQueryOptions(id));
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.GlobalRulePut),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    defaultValues: {},
-    mode: 'onChange',
-    disabled: readOnly,
+  const form = useAppForm({
+    defaultValues: detailReq.data.value as GlobalRuleFormValues,
+    validators: { onChange: APISIX.GlobalRule },
+    onSubmit: async ({ value }) => {
+      await putGlobalRule.mutateAsync(APISIX.GlobalRulePut.parse(value));
+    },
   });
 
+  // Saved data becomes the reference the unsaved changes guard compares to.
   useEffect(() => {
-    if (detailReq.data?.value) {
-      form.reset(detailReq.data.value);
-    }
+    form.reset(detailReq.data.value as GlobalRuleFormValues);
   }, [detailReq.data, form]);
 
   const putGlobalRule = useMutation({
@@ -81,20 +81,40 @@ const GlobalRuleDetailForm = (props: Props) => {
   const handleCancel = useEditCancelGuard(form, () => setReadOnly(true));
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => putGlobalRule.mutateAsync(d))}>
-        <FormSectionGeneral readOnly />
-        <FormPartGlobalRules />
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormSectionGeneral
+          form={form}
+          fields={{
+            id: 'id',
+            create_time: 'create_time',
+            update_time: 'update_time',
+          }}
+          readOnly
+        />
+        {/* Not inside the disabled scope: a disabled fieldset would also
+            disable the buttons that open a plugin for viewing. */}
+        <FormSectionPlugins
+          form={form}
+          fields={{ plugins: 'plugins' }}
+          readOnly={readOnly}
+        />
         {!readOnly && (
           <Group>
-            <FormSubmitBtn>{t('form.btn.save')}</FormSubmitBtn>
+            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
             <Button variant="outline" onClick={handleCancel}>
               {t('form.btn.cancel')}
             </Button>
           </Group>
         )}
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 

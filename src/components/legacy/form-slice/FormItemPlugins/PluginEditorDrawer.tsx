@@ -23,12 +23,11 @@ import { useTranslation } from 'react-i18next';
 
 import type { PluginConfig } from '@/apis/plugins';
 import { confirm } from '@/components/confirm/store';
+import type { PluginCardListProps } from '@/components/form-slice/FormItemPlugins/PluginCardList';
+import { PluginDocsLink } from '@/components/form-slice/FormItemPlugins/PluginDocsLink';
 import { redactByPaths } from '@/components/form-slice/FormItemPlugins/redact';
 import { FormSubmitBtn } from '@/components/legacy/form/Btn';
 import { FormItemEditor } from '@/components/legacy/form/Editor';
-
-import type { PluginCardListProps } from './PluginCardList';
-import { PluginDocsLink } from './PluginDocsLink';
 
 // PluginConfig is defined in the API layer (apis/plugins) and re-exported
 // here so existing importers keep their path.
