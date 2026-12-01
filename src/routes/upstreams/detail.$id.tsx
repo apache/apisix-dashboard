@@ -14,42 +14,43 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Group, Skeleton } from '@mantine/core';
+import { Skeleton, toast } from '@api7/ui-components';
+import { Button, Group } from '@mantine/core';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   useNavigate,
   useParams,
 } from '@tanstack/react-router';
-import { Suspense, useEffect, useMemo } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
+import { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBoolean } from 'react-use';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import { getUpstreamQueryOptions } from '@/apis/hooks';
 import { putUpstreamReq } from '@/apis/upstreams';
+import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelButton } from '@/components/form/FormActions';
+import { FormPartUpstream } from '@/components/form-slice/FormPartUpstream';
 import {
   FormPartUpstreamSchema,
-  type FormPartUpstreamType,
+  type UpstreamFormValues,
 } from '@/components/form-slice/FormPartUpstream/schema';
 import {
+  produceRmDisabledChecks,
   produceRmEmptyUpstreamFields,
   produceToUpstreamForm,
+  withUpstreamDefaults,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartUpstream } from '@/components/legacy/form-slice/FormPartUpstream';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { API_UPSTREAMS } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
 
@@ -57,6 +58,15 @@ type Props = {
   readOnly: boolean;
   setReadOnly: (v: boolean) => void;
 };
+
+const FormSchema = z.object({ upstream: FormPartUpstreamSchema });
+type FormValues = { upstream: UpstreamFormValues };
+
+const toFormValues = (upstream: APISIXType['Upstream']): FormValues => ({
+  upstream: produceToUpstreamForm(
+    withUpstreamDefaults(upstream)
+  ) as UpstreamFormValues,
+});
 
 const UpstreamDetailForm = (
   props: Props & Pick<APISIXType['Upstream'], 'id'>
@@ -68,33 +78,23 @@ const UpstreamDetailForm = (
     refetch,
   } = useSuspenseQuery(getUpstreamQueryOptions(id));
 
-  const formDefaults = useMemo(
-    () => produceToUpstreamForm(upstreamData) as FormPartUpstreamType,
-    [upstreamData]
-  );
-  type FormPartUpstreamInput = z.input<typeof FormPartUpstreamSchema>;
-  const form = useForm<FormPartUpstreamInput, unknown, FormPartUpstreamType>({
-    resolver: zodResolver(FormPartUpstreamSchema),
-    shouldUnregister: true,
-    mode: 'all',
-    disabled: readOnly,
-    defaultValues: formDefaults,
-  });
-
   const putUpstream = useMutation({
     mutationFn: (d: APISIXType['Upstream']) => {
       // Merge original discovery_args into form data before processing,
-      // so pipeProduce's produceCleanPreservingUserValues can restore discovery_args: {}
-      // even if the field was not touched (and thus absent from d).
+      // so pipeProduce's produceCleanPreservingUserValues can restore
+      // discovery_args: {} even if the field was not touched.
       const merged = {
         ...d,
-        ...(upstreamData.discovery_args !== undefined && !('discovery_args' in d)
+        ...(upstreamData.discovery_args !== undefined &&
+        !('discovery_args' in d)
           ? { discovery_args: upstreamData.discovery_args }
           : {}),
       };
       return putUpstreamReq(
         req,
-        pipeProduce(produceRmEmptyUpstreamFields)(merged) as APISIXType['Upstream']
+        pipeProduce(produceRmEmptyUpstreamFields)(
+          merged
+        ) as APISIXType['Upstream']
       );
     },
     async onSuccess() {
@@ -104,35 +104,57 @@ const UpstreamDetailForm = (
     },
   });
 
+  const form = useAppForm({
+    defaultValues: toFormValues(upstreamData),
+    validators: { onChange: FormSchema },
+    onSubmit: async ({ value }) => {
+      const upstream = produceRmDisabledChecks(
+        FormPartUpstreamSchema.parse(value.upstream)
+      );
+      await putUpstream.mutateAsync(upstream as APISIXType['Upstream']);
+    },
+  });
+
+  // Saved data becomes the reference the unsaved changes guard compares to.
   useEffect(() => {
-    if (upstreamData) {
-      form.reset(produceToUpstreamForm(upstreamData));
-    }
-  }, [upstreamData, form]);
+    form.reset(toFormValues(upstreamData));
+  }, [form, upstreamData]);
 
   useUnsavedChangesGuard(form, { disabled: readOnly });
   const handleCancel = useEditCancelGuard(form, () => setReadOnly(true));
 
   return (
     <FormTOCBox>
-      <FormProvider {...form}>
+      <form.AppForm>
         <form
-          onSubmit={form.handleSubmit((d: FormPartUpstreamType) => {
-            putUpstream.mutateAsync(pipeProduce(produceRmEmptyUpstreamFields)(d));
-          })}
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void form.handleSubmit();
+          }}
         >
-          <FormSectionGeneral readOnly />
-          <FormPartUpstream />
+          <FormSectionGeneral
+            form={form}
+            fields={{
+              id: 'upstream.id',
+              create_time: 'upstream.create_time',
+              update_time: 'upstream.update_time',
+            }}
+            readOnly
+          />
+          <FormPartUpstream
+            form={form}
+            fields="upstream"
+            readOnly={readOnly}
+          />
           {!readOnly && (
-            <Group>
-              <FormSubmitBtn>{t('form.btn.save')}</FormSubmitBtn>
-              <Button variant="outline" onClick={handleCancel}>
-                {t('form.btn.cancel')}
-              </Button>
-            </Group>
+            <FormActions>
+              <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
+              <FormCancelButton onClick={handleCancel} />
+            </FormActions>
           )}
         </form>
-      </FormProvider>
+      </form.AppForm>
     </FormTOCBox>
   );
 };
@@ -172,7 +194,7 @@ function RouteComponent() {
           ),
         })}
       />
-      <Suspense fallback={<Skeleton height={400} />}>
+      <Suspense fallback={<Skeleton className="h-[400px]" />}>
         <UpstreamDetailForm
           id={id}
           readOnly={readOnly}

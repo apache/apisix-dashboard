@@ -183,7 +183,12 @@ export const produceRmEmptyUpstreamFields = produce(
  * and a TLS verification that is off. They are the gateway defaults, so a form
  * that sends them changes nothing.
  */
-export const withUpstreamDefaults = <T extends Partial<APISIXType['Upstream']>>(
+export const withUpstreamDefaults = <
+  T extends Partial<APISIXType['Upstream']> & {
+    __checksEnabled?: boolean;
+    __checksPassiveEnabled?: boolean;
+  },
+>(
   upstream: T
 ): T => ({
   ...upstream,
@@ -198,15 +203,18 @@ export const withUpstreamDefaults = <T extends Partial<APISIXType['Upstream']>>(
  * Drops the health checks that the switches turn off. The fields of a
  * disabled section stay in the form, so the switches decide what is sent.
  */
-export const produceRmDisabledChecks = produce(
-  (draft: {
+export const produceRmDisabledChecks = <
+  T extends {
     checks?: { passive?: unknown };
     __checksEnabled?: boolean;
     __checksPassiveEnabled?: boolean;
-  }) => {
+  },
+>(
+  base: T
+): T =>
+  produce(base, (draft: T) => {
     if (!draft.__checksEnabled) delete draft.checks;
     else if (!draft.__checksPassiveEnabled && draft.checks) {
       delete draft.checks.passive;
     }
-  }
-);
+  });
