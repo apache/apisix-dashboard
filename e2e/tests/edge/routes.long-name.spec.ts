@@ -24,7 +24,7 @@ import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq } from '@/apis/routes';
@@ -50,7 +50,7 @@ test('100-char route name is accepted', async ({ page }) => {
 
   await page.getByLabel('Name', { exact: true }).first().fill(longName);
   await page.getByLabel('URI', { exact: true }).fill('/edge/long/100');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
@@ -81,7 +81,7 @@ test('1000-char route name is rejected with visible feedback', async ({
 
   await page.getByLabel('Name', { exact: true }).first().fill(tooLong);
   await page.getByLabel('URI', { exact: true }).fill('/edge/long/1000');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 

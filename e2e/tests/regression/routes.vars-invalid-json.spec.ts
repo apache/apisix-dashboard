@@ -34,7 +34,7 @@ import {
   uiGetMonacoEditor,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -72,7 +72,7 @@ test('invalid vars JSON blocks Add with a field error instead of failing silentl
 
   await page.getByLabel('Name', { exact: true }).first().fill(routeName);
   await page.getByLabel('URI', { exact: true }).fill('/regression/vars-json');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
@@ -86,14 +86,13 @@ test('invalid vars JSON blocks Add with a field error instead of failing silentl
     desc: 'reg',
   });
 
-  const varsSection = page.getByText('Vars').locator('..');
+  const varsSection = page.getByRole('group', { name: 'Match Rules' });
   const varsEditor = await uiGetMonacoEditor(page, varsSection);
   await uiFillMonacoEditor(page, varsEditor, '[["arg_name", "==", "tmp"'); // missing brackets
 
-  await routesPom.getAddBtn(page).click();
-
-  // Field error appears under the editor; nothing was sent; still on Add.
+  // Field error appears under the editor and the form cannot be sent.
   await expect(page.getByText('JSON format is not valid')).toBeVisible();
+  await expect(routesPom.getAddBtn(page)).toBeDisabled();
   expect(postCount).toBe(0);
   await expect(page).toHaveURL((url) => url.pathname.endsWith('/routes/add'));
 

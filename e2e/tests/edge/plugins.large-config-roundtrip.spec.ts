@@ -29,7 +29,7 @@ import {
   uiGetMonacoEditor,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq } from '@/apis/routes';
@@ -63,7 +63,7 @@ test('10KB plugin config survives a UI round trip', async ({ page }) => {
     .first()
     .fill(randomId('edge-large-cfg'));
   await page.getByLabel('URI', { exact: true }).fill('/edge/large-cfg');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 

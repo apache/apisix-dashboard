@@ -23,7 +23,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteListReq } from '@/apis/routes';
@@ -55,7 +55,7 @@ test.describe('routes sharing URI with different methods', () => {
     await routesPom.isAddPage(page);
     await page.getByLabel('Name', { exact: true }).first().fill(name);
     await page.getByLabel('URI', { exact: true }).fill(sharedUri);
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: method }).click();
     await page.keyboard.press('Escape');
 

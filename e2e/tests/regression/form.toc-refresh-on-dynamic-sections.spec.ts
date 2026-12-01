@@ -37,10 +37,7 @@ test('TOC gains and loses entries as sections toggle', async ({ page }) => {
   await expect(toc.getByText('Nodes', { exact: true })).toBeVisible();
   await expect(toc.getByText('Active', { exact: true })).toBeHidden();
 
-  const checksTrack = page
-    .getByTestId('checksEnabled')
-    .locator('..')
-    .locator('.mantine-Switch-track');
+  const checksTrack = page.getByRole('switch', { name: 'Health Check' });
 
   // enabling health checks mounts the Active section in the form…
   await checksTrack.click();

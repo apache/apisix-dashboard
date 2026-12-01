@@ -53,7 +53,7 @@ test('route with non-existent service_id is rejected with a visible error', asyn
     .first()
     .fill(randomId('edge-bad-sid'));
   await page.getByLabel('URI', { exact: true }).fill('/edge/bad-service-id');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
