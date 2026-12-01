@@ -75,11 +75,9 @@ test('should persist discovery_type, service_name and discovery_args', async ({
       .getByRole('textbox', { name: 'Discovery Type' })
       .fill(discoveryType);
 
-    // Discovery Args is a Mantine JsonInput (textarea with monospace), not
-    // a tag input — write the full JSON value in one go.
-    const discoveryArgsField = discoverySection.locator(
-      'textarea[name="discovery_args"]'
-    );
+    // Discovery Args is a JSON text box, not a tag input. Write the full
+    // JSON value in one go.
+    const discoveryArgsField = discoverySection.getByLabel('Discovery Args');
     await discoveryArgsField.fill(JSON.stringify(discoveryArgs));
     await discoveryArgsField.blur();
   });
