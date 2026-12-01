@@ -22,6 +22,7 @@ import {
 } from '@api7/ui-components/form';
 import { createFormHook } from '@tanstack/react-form';
 
+import { LabelsField } from './fields/LabelsField';
 import { PasswordField } from './fields/PasswordField';
 import { TagsField } from './fields/TagsField';
 import { TextareaUploadField } from './fields/TextareaUploadField';
@@ -35,6 +36,7 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
   formContext,
   fieldComponents: {
     ...fieldComponents,
+    LabelsField,
     PasswordField,
     TagsField,
     TextareaUploadField,
