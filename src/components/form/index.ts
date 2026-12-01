@@ -26,6 +26,7 @@ import { PluginsField } from '@/components/form-slice/FormItemPlugins/PluginsFie
 
 import { JsonObjectField } from './fields/JsonObjectField';
 import { LabelsField } from './fields/LabelsField';
+import { NodesField } from './fields/NodesField';
 import { OptionalNumberField } from './fields/NumberField';
 import { PasswordField } from './fields/PasswordField';
 import { ResourceRefField } from './fields/ResourceRefField';
@@ -43,6 +44,7 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
     ...fieldComponents,
     JsonObjectField,
     LabelsField,
+    NodesField,
     NumberField: OptionalNumberField,
     PasswordField,
     PluginsField,
