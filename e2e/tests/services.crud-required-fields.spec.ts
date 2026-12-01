@@ -75,7 +75,7 @@ test('should CRUD service with required fields', async ({ page }) => {
     await expect(alertMsg).toContainText('Add Service Successfully', { timeout: 5000 });
 
     // Close the toast
-    await alertMsg.getByRole('button').click();
+    await alertMsg.getByLabel('Close').click();
     await expect(alertMsg).toBeHidden();
   });
 

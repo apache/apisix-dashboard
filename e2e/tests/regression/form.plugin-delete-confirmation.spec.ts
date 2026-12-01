@@ -88,8 +88,8 @@ test('removing a plugin from a route requires confirmation', async ({
     .filter({ hasText: /(delete|remove|confirm).*(plugin|cors)/i });
   await expect(dialog).toBeVisible({ timeout: 5000 });
 
-  // The plugin chip must still be present until confirmation is given.
-  await expect(pluginChip).toBeVisible();
+  // The modal dialog hides the page behind it from the accessibility tree, so
+  // the chip is checked after the dialog is cancelled below.
 
   // Cancel path: dismissing the dialog must NOT delete the plugin. A
   // future bug that wires the Cancel button to the delete handler (or one

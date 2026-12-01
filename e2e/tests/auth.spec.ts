@@ -25,7 +25,11 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test('can auth with admin key', { tag: '@auth' }, async ({ page }) => {
   const settingsModal = page.getByRole('dialog', { name: 'Settings' });
   const adminKeyInput = page.getByLabel('Admin Key');
-  const failedMsg = page.getByText('failed to check token');
+  // The library also renders a visually hidden copy of error toasts for
+  // screen readers, so scope the query to the visible toast.
+  const failedMsg = page
+    .getByTestId('toast')
+    .getByText('failed to check token');
 
   const checkSettingsModal = async () => {
     await expect(failedMsg).toBeVisible();

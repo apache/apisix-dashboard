@@ -28,7 +28,15 @@ import ReactDOM from 'react-dom/client';
 import { UIProvider } from './components/UIProvider';
 import { queryClient, router } from './config/global';
 
-const theme = createTheme({});
+// Keep Mantine modals and drawers below the library dialogs (z-index 50), so
+// a confirm dialog opened from a Mantine drawer stays on top. Remove this once
+// no Mantine overlay is left.
+const theme = createTheme({
+  components: {
+    Modal: { defaultProps: { zIndex: 40 } },
+    Drawer: { defaultProps: { zIndex: 40 } },
+  },
+});
 
 // Render the app
 const rootElement = document.getElementById('root')!;

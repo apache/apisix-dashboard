@@ -50,7 +50,9 @@ export const uiHasToastMsg = async (
     console.error(`Currently visible alerts: ${JSON.stringify(texts)}`);
     throw e;
   }
-  await alertMsg.getByRole('button').click();
+  // The library marks the close button aria-hidden while the toast is not
+  // focused, so it is invisible to role queries. Match it by its label.
+  await alertMsg.getByLabel('Close').click();
   await expect(alertMsg).not.toBeVisible();
 };
 
