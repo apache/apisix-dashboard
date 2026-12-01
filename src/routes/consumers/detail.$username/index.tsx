@@ -30,6 +30,7 @@ import type { z } from 'zod';
 import { putConsumerReq } from '@/apis/consumers';
 import { getConsumerQueryOptions } from '@/apis/hooks';
 import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelButton } from '@/components/form/FormActions';
 import { FormPartConsumer } from '@/components/form-slice/FormPartConsumer';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
@@ -116,12 +117,10 @@ const ConsumerDetailForm = (props: Props) => {
           readOnlyUsername
         />
         {!readOnly && (
-          <Group>
+          <FormActions>
             <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
-            <Button variant="outline" onClick={handleCancel}>
-              {t('form.btn.cancel')}
-            </Button>
-          </Group>
+            <FormCancelButton onClick={handleCancel} />
+          </FormActions>
         )}
       </form>
     </form.AppForm>

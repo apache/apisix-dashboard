@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Divider } from '@mantine/core';
+import { Separator } from '@api7/ui-components';
 import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
@@ -61,7 +61,7 @@ export const FormSectionGeneral = withFieldGroup({
             {(field) => <field.TextField label={t('form.info.id')} />}
           </group.AppField>
         )}
-        {showID && showDate && <Divider my="lg" />}
+        {showID && showDate && <Separator className="my-6" />}
         {showDate && (
           <>
             <group.Subscribe selector={(s) => s.values.create_time}>

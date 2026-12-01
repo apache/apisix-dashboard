@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
@@ -25,7 +24,7 @@ import type { z } from 'zod';
 
 import { putPluginConfigReq } from '@/apis/plugin_configs';
 import { useAppForm } from '@/components/form';
-import { FormCancelBtn } from '@/components/form/CancelBtn';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
 import { FormPartBasic } from '@/components/form-slice/FormPartBasic';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
@@ -82,10 +81,10 @@ const PluginConfigAddForm = () => {
           fields={{ name: 'name', desc: 'desc', labels: 'labels' }}
         />
         <FormSectionPlugins form={form} fields={{ plugins: 'plugins' }} />
-        <Group>
+        <FormActions>
           <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/plugin_configs" />
-        </Group>
+        </FormActions>
       </form>
     </form.AppForm>
   );

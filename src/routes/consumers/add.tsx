@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +22,7 @@ import type { z } from 'zod';
 
 import { putConsumerReq } from '@/apis/consumers';
 import { useAppForm } from '@/components/form';
-import { FormCancelBtn } from '@/components/form/CancelBtn';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
 import { FormPartConsumer } from '@/components/form-slice/FormPartConsumer';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import PageHeader from '@/components/page/PageHeader';
@@ -79,10 +78,10 @@ const ConsumerAddForm = () => {
         }}
       >
         <FormPartConsumer form={form} fields={consumerFields} />
-        <Group>
+        <FormActions>
           <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/consumers" />
-        </Group>
+        </FormActions>
       </form>
     </form.AppForm>
   );

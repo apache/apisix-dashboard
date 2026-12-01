@@ -14,21 +14,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { InputWrapper, type InputWrapperProps,Text } from '@mantine/core';
+import { LabeledField } from '@api7/ui-components';
 import dayjs from 'dayjs';
+import type { ReactNode } from 'react';
 
-type FormDisplayDateProps = InputWrapperProps & {
+type FormDisplayDateProps = {
+  label: ReactNode;
   date: dayjs.ConfigType;
 };
 const format = 'YYYY-MM-DD HH:mm:ss';
+
+/** A timestamp that is only displayed. The API sends it in seconds. */
 export const FormDisplayDate = (props: FormDisplayDateProps) => {
-  const { date, ...rest } = props;
+  const { date, label } = props;
   const d = typeof date === 'number' ? date * 1000 : date;
   return (
-    <InputWrapper {...rest}>
-      <Text size="sm" c="gray.6">
+    <LabeledField label={label}>
+      <p className="m-0 text-sm text-muted-foreground">
         {d ? dayjs(d).format(format) : '-'}
-      </Text>
-    </InputWrapper>
+      </p>
+    </LabeledField>
   );
 };

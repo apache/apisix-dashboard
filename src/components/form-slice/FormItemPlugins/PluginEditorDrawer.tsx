@@ -181,7 +181,7 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
         <p
           role="alert"
           data-testid="plugin-config-error"
-          className="mt-1 text-sm text-destructive-text"
+          className="m-0 mt-1 text-sm text-destructive-text"
         >
           {submitError}
         </p>

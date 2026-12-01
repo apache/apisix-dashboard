@@ -30,6 +30,7 @@ import type { z } from 'zod';
 import { getProtoQueryOptions } from '@/apis/hooks';
 import { putProtoReq } from '@/apis/protos';
 import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelButton } from '@/components/form/FormActions';
 import { FormDisabledScope } from '@/components/form/FormDisabledScope';
 import { FormPartProto } from '@/components/form-slice/FormPartProto';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
@@ -109,12 +110,10 @@ const ProtoDetailForm = ({ id, readOnly, setReadOnly }: ProtoFormProps) => {
           />
         </FormDisabledScope>
         {!readOnly && (
-          <Group>
+          <FormActions>
             <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
-            <Button variant="outline" onClick={handleCancel}>
-              {t('form.btn.cancel')}
-            </Button>
-          </Group>
+            <FormCancelButton onClick={handleCancel} />
+          </FormActions>
         )}
       </form>
     </form.AppForm>

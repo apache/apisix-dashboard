@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -28,7 +27,7 @@ import type { z } from 'zod';
 
 import { putGlobalRuleReq } from '@/apis/global_rules';
 import { useAppForm } from '@/components/form';
-import { FormCancelBtn } from '@/components/form/CancelBtn';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
@@ -79,10 +78,10 @@ const GlobalRuleAddForm = () => {
       >
         <FormSectionGeneral form={form} fields={{ id: 'id' }} />
         <FormSectionPlugins form={form} fields={{ plugins: 'plugins' }} />
-        <Group>
+        <FormActions>
           <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/global_rules" />
-        </Group>
+        </FormActions>
       </form>
     </form.AppForm>
   );

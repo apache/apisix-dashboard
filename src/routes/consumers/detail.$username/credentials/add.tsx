@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useParams, useRouter } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
@@ -25,7 +24,7 @@ import type { z } from 'zod';
 
 import { putCredentialReq } from '@/apis/credentials';
 import { useAppForm } from '@/components/form';
-import { FormCancelBtn } from '@/components/form/CancelBtn';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
 import { FormPartCredential } from '@/components/form-slice/FormPartCredential';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
@@ -85,13 +84,13 @@ const CredentialAddForm = () => {
           form={form}
           fields={{ desc: 'desc', labels: 'labels', plugins: 'plugins' }}
         />
-        <Group>
+        <FormActions>
           <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn
             to="/consumers/detail/$username/credentials"
             params={{ username }}
           />
-        </Group>
+        </FormActions>
       </form>
     </form.AppForm>
   );
