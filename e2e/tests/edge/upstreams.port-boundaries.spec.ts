@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
 
 // Edge: upstream node port boundaries. APISIX accepts 1..65535 (TCP/UDP).
 // Out-of-range and non-positive ports must be rejected with clear feedback.
