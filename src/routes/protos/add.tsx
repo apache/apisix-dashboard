@@ -15,22 +15,21 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import {
   createFileRoute,
   useRouter as useReactRouter,
 } from '@tanstack/react-router';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { postProtoReq } from '@/apis/protos';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartProto } from '@/components/legacy/form-slice/FormPartProto';
+import { useAppForm } from '@/components/form';
+import { FormCancelBtn } from '@/components/form/CancelBtn';
+import { FormPartProto } from '@/components/form-slice/FormPartProto';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 import { APISIXProtos } from '@/types/schema/apisix/protos';
 
@@ -42,12 +41,12 @@ const ProtoAddForm = () => {
   const { t } = useTranslation();
   const router = useReactRouter();
 
-  const form = useForm({
-    resolver: zodResolver(APISIXProtos.ProtoPost),
-    shouldUnregister: true,
-    shouldFocusError: true,
+  const form = useAppForm({
     defaultValues,
-    mode: 'onChange',
+    validators: { onChange: APISIXProtos.ProtoPost },
+    onSubmit: async ({ value }) => {
+      await postProto.mutateAsync(APISIXProtos.ProtoPost.parse(value));
+    },
   });
   const { bypass } = useUnsavedChangesGuard(form);
 
@@ -61,15 +60,21 @@ const ProtoAddForm = () => {
   });
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => postProto.mutateAsync(d))}>
-        <FormPartProto />
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormPartProto form={form} fields={{ content: 'content' }} />
         <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/protos" />
         </Group>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
