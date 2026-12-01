@@ -23,7 +23,6 @@ import {
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
 import { StreamRouteDetail } from '@/routes/stream_routes/detail.$id';
-import { CommonFormContext } from '@/utils/form-context';
 
 function RouteComponent() {
   const { id, routeId } = useParams({
@@ -31,9 +30,10 @@ function RouteComponent() {
   });
   const navigate = useNavigate();
   return (
-    <CommonFormContext.Provider value={{ readOnlyFields: ['service_id'] }}>
+    <>
       <StreamRouteDetail
         id={routeId}
+        serviceIdReadOnly
         onDeleteSuccess={() =>
           navigate({
             to: '/services/detail/$id/stream_routes',
@@ -41,7 +41,7 @@ function RouteComponent() {
           })
         }
       />
-    </CommonFormContext.Provider>
+    </>
   );
 }
 
