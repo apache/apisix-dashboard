@@ -115,3 +115,21 @@ test('should preserve empty discovery_args after editing upstream', async ({
     );
   });
 });
+
+test('should refuse to save invalid discovery_args', async ({ page }) => {
+  await upstreamsPom.toIndex(page);
+  await upstreamsPom.isIndexPage(page);
+  const row = page.locator('tr').filter({ hasText: upstream.name });
+  await row.getByRole('button', { name: 'View' }).click();
+  await upstreamsPom.isDetailPage(page);
+  await page.getByRole('button', { name: 'Edit' }).click();
+
+  await page.getByLabel('Discovery Args').fill('{ not json');
+  await expect(page.getByText('JSON format is not valid')).toBeVisible();
+  await page.getByRole('button', { name: 'Save' }).click();
+  // The text is still in the box and nothing was sent.
+  await expect(page.getByText('JSON format is not valid')).toBeVisible();
+  await expect(page.getByLabel('Discovery Args')).toHaveValue('{ not json');
+  const resp = await e2eReq.get(`${API_UPSTREAMS}/${upstream.id}`);
+  expect(resp.data.value.discovery_args).toEqual({});
+});

@@ -18,7 +18,7 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiFillHTTPStatuses, uiHasToastMsg } from '@e2e/utils/ui';
 import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -46,6 +46,19 @@ test('the health check switches decide what is sent', async ({ page }) => {
   // Fill a field of both sections, then switch them off again.
   await checks.click();
   await health.getByLabel('HTTP Path').fill('/health');
+  // A comma stays inside one header line, and statuses are stored as numbers.
+  const active = health.getByRole('group', { name: 'Active', exact: true });
+  await uiFillHTTPStatuses(
+    active.getByLabel('HTTP Request Headers'),
+    'Accept: text/html,application/json'
+  );
+  await uiFillHTTPStatuses(
+    active
+      .getByRole('group', { name: 'Healthy', exact: true })
+      .getByLabel('HTTP Statuses'),
+    '200',
+    '302'
+  );
   await passive.click();
   await expect(health.getByRole('group', { name: 'Passive' })).toContainText(
     'Type'
@@ -60,6 +73,14 @@ test('the health check switches decide what is sent', async ({ page }) => {
     .value as APISIXType['Upstream'];
   expect(stored.checks?.active?.http_path).toBe('/health');
   expect(stored.checks?.passive).toBeUndefined();
+  expect(stored.checks?.active?.http_request_headers).toEqual([
+    'Accept: text/html,application/json',
+  ]);
+  expect(stored.checks?.active?.healthy?.http_statuses).toEqual([200, 302]);
+
+  // The switches cannot be operated on the read-only detail page.
+  await expect(checks).toBeDisabled();
+  await expect(passive).toBeDisabled();
 
   await page.getByRole('button', { name: 'Edit' }).click();
   await checks.click();

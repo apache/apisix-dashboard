@@ -26,6 +26,7 @@ import {
   TableRow,
 } from '@api7/ui-components';
 import { FormItem, type FormItemProps, useFieldContext } from '@api7/ui-components/form';
+import { useStore } from '@tanstack/react-form';
 import { nanoid } from 'nanoid';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -69,6 +70,9 @@ export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
   keys.current.length = nodes.length;
   // The cells that the user has left, which show their errors from then on.
   const [visited, setVisited] = useState<Set<string>>(new Set());
+  // After a refused submit every error shows, also the ones of cells that
+  // the user has not been to.
+  const submitted = useStore(field.form.store, (s) => s.submissionAttempts > 0);
 
   const update = (next: UpstreamNode[]) => field.handleChange(next);
   const setCell = (
@@ -128,7 +132,7 @@ export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
                       </TableCell>
                     );
                   }
-                  const error = visited.has(`${key}:${cell}`)
+                  const error = submitted || visited.has(`${key}:${cell}`)
                     ? cellError(node, cell)
                     : undefined;
                   return (

@@ -50,7 +50,11 @@ export const OptionalNumberField = ({
     >
       <NumberField
         {...numberFieldProps}
-        {...(integer && { format: { maximumFractionDigits: 0 } })}
+        // Digit grouping would show 8080 as 8,080.
+        format={{
+          useGrouping: false,
+          ...(integer && { maximumFractionDigits: 0 }),
+        }}
         name={field.name}
         value={field.state.value ?? null}
         onValueChange={(value) => field.handleChange(value ?? undefined)}

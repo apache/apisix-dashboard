@@ -69,8 +69,9 @@ export const TagsField = ({
       setInvalid(false);
       return;
     }
+    // Plain digits only, Number() would also take `0x10` and `1e3`.
     const next = isNumber ? Number(text) : text;
-    if (isNumber && !Number.isInteger(next)) {
+    if (isNumber && !/^-?\d+$/.test(text)) {
       // Keep the text, so that the user can fix it.
       setInvalid(true);
       return;

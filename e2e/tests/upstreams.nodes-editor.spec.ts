@@ -52,6 +52,11 @@ test('the nodes table sends what is on the screen', async ({ page }) => {
     await upstreamsPom.getAddBtn(page).click();
     await uiHasToastMsg(page, { hasText: 'Add Upstream Successfully' });
     await upstreamsPom.isDetailPage(page);
+    // The nodes table is read-only on the detail page.
+    await expect(page.getByRole('button', { name: 'Add a Node' })).toBeHidden();
+    await expect(
+      page.getByRole('group', { name: 'Nodes' }).getByLabel('Host')
+    ).toHaveCount(0);
     expect(await storedNodes(page)).toEqual([
       { host: 'a.example.com', port: 80, weight: 7, priority: 0 },
     ]);
@@ -85,4 +90,19 @@ test('the nodes table sends what is on the screen', async ({ page }) => {
     await uiHasToastMsg(page, { hasText: 'Edit Upstream Successfully' });
     expect(await storedNodes(page)).toHaveLength(1);
   });
+});
+
+test('an invalid node blocks the submit and shows its error', async ({
+  page,
+}) => {
+  await upstreamsPom.toAdd(page);
+  await upstreamsPom.isAddPage(page);
+  await page.getByLabel('Name', { exact: true }).fill(randomId('nodes-invalid'));
+  // The host stays empty and no cell is visited before the submit.
+  await page.getByRole('button', { name: 'Add a Node' }).click();
+  await upstreamsPom.getAddBtn(page).click();
+  await expect(
+    page.getByRole('group', { name: 'Nodes' }).getByRole('alert')
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/upstreams\/add/);
 });

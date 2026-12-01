@@ -14,13 +14,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Textarea } from '@api7/ui-components';
+import { LabeledField, Textarea } from '@api7/ui-components';
 import {
-  FormItem,
   type TextareaFieldProps,
   useFieldContext,
+  useFieldState,
 } from '@api7/ui-components/form';
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type JsonObject = Record<string, unknown>;
@@ -35,9 +35,10 @@ const toText = (v: unknown) =>
 /**
  * A JSON object edited as text. A valid object becomes the value as soon as it
  * is typed, an empty text makes the value an empty object, and a text that is
- * not a JSON object stays in the box with an error and leaves the value as it
- * was. A value that is set from outside, for example by a form reset, replaces
- * the text.
+ * not a JSON object stays in the box with an error. The text itself becomes
+ * the value then, so that the schema of the form refuses a submit instead of
+ * sending the last valid object without the text that the user sees. A value
+ * that is set from outside, for example by a form reset, replaces the text.
  */
 export const JsonObjectField = ({
   label,
@@ -51,7 +52,7 @@ export const JsonObjectField = ({
 }: TextareaFieldProps) => {
   const field = useFieldContext<JsonObject | undefined>();
   const { t } = useTranslation();
-  const errorId = useId();
+  const state = useFieldState();
   const value = field.state.value;
   const [draft, setDraft] = useState(() => toText(value));
   const [invalid, setInvalid] = useState(false);
@@ -79,14 +80,14 @@ export const JsonObjectField = ({
       }
     }
     setInvalid(next === undefined);
-    if (next) {
-      written.current = next;
-      field.handleChange(next);
-    }
+    // A string is not an object, which is what makes the schema refuse it.
+    const nextValue = next ?? text;
+    written.current = nextValue;
+    field.handleChange(nextValue as JsonObject);
   };
 
   return (
-    <FormItem
+    <LabeledField
       label={label}
       description={description}
       labelTooltip={labelTooltip}
@@ -94,25 +95,18 @@ export const JsonObjectField = ({
       optionalLabel={optionalLabel}
       moreInfoLabel={moreInfoLabel}
       className={className}
+      {...state}
+      invalid={invalid || state.invalid}
+      errors={invalid ? [t('form.json.parseError')] : state.errors}
     >
       <Textarea
         {...textareaProps}
         name={field.name}
         value={draft}
         aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? errorId : undefined}
         onValueChange={change}
         onBlur={field.handleBlur}
       />
-      {invalid && (
-        <p
-          id={errorId}
-          role="alert"
-          className="m-0 mt-1 text-sm text-destructive-text"
-        >
-          {t('form.json.parseError')}
-        </p>
-      )}
-    </FormItem>
+    </LabeledField>
   );
 };
