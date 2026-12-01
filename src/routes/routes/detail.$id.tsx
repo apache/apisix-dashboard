@@ -14,22 +14,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Group, Skeleton } from '@mantine/core';
+import { Skeleton, toast } from '@api7/ui-components';
+import { Button, Group } from '@mantine/core';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   useNavigate,
   useParams,
 } from '@tanstack/react-router';
-import { Suspense, useEffect, useMemo } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
+import { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBoolean } from 'react-use';
+import type { z } from 'zod';
 
 import { getRouteQueryOptions } from '@/apis/hooks';
 import { putRouteReq } from '@/apis/routes';
+import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelButton } from '@/components/form/FormActions';
+import { FormPartRoute } from '@/components/form-slice/FormPartRoute';
+import { routeFields } from '@/components/form-slice/FormPartRoute/fields';
 import {
   RoutePutSchema,
   type RoutePutType,
@@ -38,23 +41,22 @@ import {
   produceRoute,
   produceVarsToForm,
 } from '@/components/form-slice/FormPartRoute/util';
+import type { UpstreamFormValues } from '@/components/form-slice/FormPartUpstream/schema';
 import {
+  produceRmDisabledChecksOfNested,
   produceRmEmptyUpstreamFields,
-  produceToNestedUpstreamForm,
-  produceToUpstreamForm,
+  toNestedUpstreamForm,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartRoute } from '@/components/legacy/form-slice/FormPartRoute';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { RouteTestDrawer } from '@/components/page/RouteTestDrawer';
 import { API_ROUTES } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
 
@@ -62,40 +64,29 @@ type Props = {
   readOnly: boolean;
   setReadOnly: (v: boolean) => void;
   id: string;
+  /** Keeps the service id read only in edit mode too. */
+  serviceIdReadOnly?: boolean;
 };
 
+type RouteDetailValues = Omit<z.input<typeof RoutePutSchema>, 'upstream'> & {
+  upstream?: UpstreamFormValues;
+};
+
+// A stored route is loaded as it is, without defaults, so that saving it
+// without a change sends back what was stored.
+const toFormValues = (route: APISIXType['Route']) =>
+  produceVarsToForm(
+    toNestedUpstreamForm(route) as unknown as Parameters<
+      typeof produceVarsToForm
+    >[0]
+  ) as unknown as RouteDetailValues;
+
 const RouteDetailForm = (props: Props) => {
-  const { readOnly, setReadOnly, id } = props;
+  const { readOnly, setReadOnly, id, serviceIdReadOnly } = props;
   const { t } = useTranslation();
 
   const routeQuery = useSuspenseQuery(getRouteQueryOptions(id));
   const { data: routeData, refetch } = routeQuery;
-
-  const formDefaults = useMemo(
-    () =>
-      produceVarsToForm(
-        produceToUpstreamForm(routeData.value.upstream || {}, routeData.value)
-      ),
-    [routeData.value]
-  );
-
-  const form = useForm({
-    resolver: zodResolver(RoutePutSchema),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-    disabled: readOnly,
-    defaultValues: formDefaults,
-  });
-
-  useEffect(() => {
-    if (!routeData.value) return;
-
-    const upstreamProduced = produceToNestedUpstreamForm(
-      routeData.value
-    );
-    form.reset(produceVarsToForm(upstreamProduced));
-  }, [routeData, form]);
 
   const putRoute = useMutation({
     mutationFn: (d: RoutePutType) =>
@@ -113,32 +104,64 @@ const RouteDetailForm = (props: Props) => {
     },
   });
 
+  const form = useAppForm({
+    defaultValues: toFormValues(routeData.value),
+    validators: { onChange: RoutePutSchema },
+    onSubmit: async ({ value }) => {
+      await putRoute.mutateAsync(
+        RoutePutSchema.parse(produceRmDisabledChecksOfNested(value))
+      );
+    },
+  });
+
+  // Saved data becomes the reference the unsaved changes guard compares to.
+  useEffect(() => {
+    form.reset(toFormValues(routeData.value));
+  }, [routeData, form]);
+
   useUnsavedChangesGuard(form, { disabled: readOnly });
   const handleCancel = useEditCancelGuard(form, () => setReadOnly(true));
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => putRoute.mutateAsync(d))}>
-        <FormSectionGeneral readOnly />
-        <FormPartRoute />
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormSectionGeneral
+          form={form}
+          fields={{
+            id: 'id',
+            create_time: 'create_time',
+            update_time: 'update_time',
+          }}
+          readOnly
+        />
+        <FormPartRoute
+          form={form}
+          fields={routeFields}
+          readOnly={readOnly}
+          serviceIdReadOnly={serviceIdReadOnly}
+        />
         {!readOnly && (
-          <Group>
-            <FormSubmitBtn>{t('form.btn.save')}</FormSubmitBtn>
-            <Button variant="outline" onClick={handleCancel}>
-              {t('form.btn.cancel')}
-            </Button>
-          </Group>
+          <FormActions>
+            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
+            <FormCancelButton onClick={handleCancel} />
+          </FormActions>
         )}
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
-type RouteDetailProps = Pick<Props, 'id'> & {
+type RouteDetailProps = Pick<Props, 'id' | 'serviceIdReadOnly'> & {
   onDeleteSuccess: () => void;
 };
 export const RouteDetail = (props: RouteDetailProps) => {
-  const { id, onDeleteSuccess } = props;
+  const { id, onDeleteSuccess, serviceIdReadOnly } = props;
   const { t } = useTranslation();
   const [readOnly, setReadOnly] = useBoolean(true);
   const [testOpened, setTestOpened] = useBoolean(false);
@@ -191,7 +214,7 @@ export const RouteDetail = (props: RouteDetailProps) => {
       <Suspense
         fallback={
           <FormTOCBox>
-            <Skeleton height={400} />
+            <Skeleton className="h-[400px]" />
           </FormTOCBox>
         }
       >
@@ -200,6 +223,7 @@ export const RouteDetail = (props: RouteDetailProps) => {
             readOnly={readOnly}
             setReadOnly={setReadOnly}
             id={id}
+            serviceIdReadOnly={serviceIdReadOnly}
           />
         </FormTOCBox>
       </Suspense>
