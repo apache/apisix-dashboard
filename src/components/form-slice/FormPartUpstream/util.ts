@@ -176,3 +176,37 @@ export const produceRmEmptyUpstreamFields = produce(
     }
   }
 );
+
+/**
+ * The values that a stored upstream shows, and that a new one starts with,
+ * for the fields that always have a value: the first option of each select
+ * and a TLS verification that is off. They are the gateway defaults, so a form
+ * that sends them changes nothing.
+ */
+export const withUpstreamDefaults = <T extends Partial<APISIXType['Upstream']>>(
+  upstream: T
+): T => ({
+  ...upstream,
+  scheme: upstream.scheme ?? APISIX.UpstreamSchemeL7.options[0].value,
+  type: upstream.type ?? APISIX.UpstreamBalancer.options[0].value,
+  hash_on: upstream.hash_on ?? APISIX.UpstreamHashOn.options[0].value,
+  pass_host: upstream.pass_host ?? APISIX.UpstreamPassHost.options[0].value,
+  tls: { verify: false, ...upstream.tls },
+});
+
+/**
+ * Drops the health checks that the switches turn off. The fields of a
+ * disabled section stay in the form, so the switches decide what is sent.
+ */
+export const produceRmDisabledChecks = produce(
+  (draft: {
+    checks?: { passive?: unknown };
+    __checksEnabled?: boolean;
+    __checksPassiveEnabled?: boolean;
+  }) => {
+    if (!draft.__checksEnabled) delete draft.checks;
+    else if (!draft.__checksPassiveEnabled && draft.checks) {
+      delete draft.checks.passive;
+    }
+  }
+);

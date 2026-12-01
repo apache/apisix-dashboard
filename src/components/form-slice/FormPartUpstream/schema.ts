@@ -25,3 +25,6 @@ export const FormPartUpstreamSchema = APISIX.Upstream.extend({
 });
 
 export type FormPartUpstreamType = z.infer<typeof FormPartUpstreamSchema>;
+
+/** The values of the upstream fields as the form holds them. */
+export type UpstreamFormValues = z.input<typeof FormPartUpstreamSchema>;
