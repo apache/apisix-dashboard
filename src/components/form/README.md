@@ -42,6 +42,11 @@ return (
 | `TagsField` | A list of free text tags, committed on Enter or blur. |
 | `TextareaUploadField` | A textarea that can also be filled from a local file, with a size limit. |
 
+| `LabelsField` | `key:value` tags for the `labels` of a resource. A tag is added on Enter, comma or blur, and stored labels keep their stored key and value. |
+| `PluginsField` | The `plugins` object of a resource, with the plugin cards and the select and edit drawers (defined in `../form-slice/FormItemPlugins/`). Pass `readOnly` for a detail page, since the disabled fieldset is not visible to it. |
+
+`JsonEditor` is the Monaco editor without any form library. It keeps the `window.__monacoEditor__` seam of the e2e helpers, so every Monaco editor in the app must be created through it.
+
 The fields of the library (`TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `SwitchField` and the others) are available on `field` as well.
 
 ## legacy
