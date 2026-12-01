@@ -28,12 +28,21 @@ type JsonObject = Record<string, unknown>;
 const isObject = (v: unknown): v is JsonObject =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-// An empty object shows as an empty text, as the field starts out empty.
+// An empty object or array shows as an empty text, as the field starts out
+// empty.
 const toText = (v: unknown) =>
-  isObject(v) && Object.keys(v).length > 0 ? JSON.stringify(v, null, 2) : '';
+  (isObject(v) && Object.keys(v).length > 0) ||
+  (Array.isArray(v) && v.length > 0)
+    ? JSON.stringify(v, null, 2)
+    : '';
+
+export type JsonObjectFieldProps = TextareaFieldProps & {
+  /** Edits a JSON array instead of an object. An empty text is `[]` then. */
+  array?: boolean;
+};
 
 /**
- * A JSON object edited as text. A valid object becomes the value as soon as it
+ * A JSON object edited as text, or a JSON array with `array`. A valid object becomes the value as soon as it
  * is typed, an empty text makes the value an empty object, and a text that is
  * not a JSON object stays in the box with an error. The text itself becomes
  * the value then, so that the schema of the form refuses a submit instead of
@@ -48,9 +57,10 @@ export const JsonObjectField = ({
   optionalLabel,
   moreInfoLabel,
   className,
+  array = false,
   ...textareaProps
-}: TextareaFieldProps) => {
-  const field = useFieldContext<JsonObject | undefined>();
+}: JsonObjectFieldProps) => {
+  const field = useFieldContext<JsonObject | unknown[] | undefined>();
   const { t } = useTranslation();
   const state = useFieldState();
   const value = field.state.value;
@@ -68,19 +78,21 @@ export const JsonObjectField = ({
 
   const change = (text: string) => {
     setDraft(text);
-    let next: JsonObject | undefined;
+    let next: JsonObject | unknown[] | undefined;
     if (!text.trim()) {
-      next = {};
+      next = array ? [] : {};
     } else {
       try {
         const parsed: unknown = JSON.parse(text);
-        if (isObject(parsed)) next = parsed;
+        if (array ? Array.isArray(parsed) : isObject(parsed)) {
+          next = parsed as JsonObject | unknown[];
+        }
       } catch {
         // Handled below as an invalid text.
       }
     }
     setInvalid(next === undefined);
-    // A string is not an object, which is what makes the schema refuse it.
+    // A string is not an object or array, which is what makes the schema refuse it.
     const nextValue = next ?? text;
     written.current = nextValue;
     field.handleChange(nextValue as JsonObject);
