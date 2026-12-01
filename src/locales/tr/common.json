@@ -63,6 +63,10 @@
     "json": {
       "parseError": "JSON formatı geçerli değil"
     },
+    "password": {
+      "hide": "Değeri gizle",
+      "show": "Değeri göster"
+    },
     "plugins": {
       "addPlugin": "Plugin Ekle",
       "configId": "Plugin Config ID",
@@ -174,7 +178,8 @@
       "sni": "SNI"
     },
     "tagsInput": {
-      "placeholder": "Metin girin ve enter'a basın"
+      "placeholder": "Metin girin ve enter'a basın",
+      "remove": "{{tag}} etiketini kaldır"
     },
     "upload": {
       "fileOverSize": "Dosya boyutu çok büyük",

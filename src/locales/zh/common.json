@@ -63,6 +63,10 @@
     "json": {
       "parseError": "JSON格式无效"
     },
+    "password": {
+      "hide": "隐藏内容",
+      "show": "显示内容"
+    },
     "plugins": {
       "addPlugin": "添加插件",
       "configId": "插件配置ID",
@@ -174,7 +178,8 @@
       "sni": "SNI"
     },
     "tagsInput": {
-      "placeholder": "输入文本，然后回车或失去焦点"
+      "placeholder": "输入文本，然后回车或失去焦点",
+      "remove": "删除 {{tag}}"
     },
     "upload": {
       "fileOverSize": "文件尺寸太大",

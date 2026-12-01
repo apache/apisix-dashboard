@@ -63,6 +63,10 @@
     "json": {
       "parseError": "JSON format is not valid"
     },
+    "password": {
+      "hide": "Hide value",
+      "show": "Show value"
+    },
     "plugins": {
       "addPlugin": "Add Plugin",
       "configId": "Plugin Config ID",
@@ -174,7 +178,8 @@
       "sni": "SNI"
     },
     "tagsInput": {
-      "placeholder": "Input text, then enter or blur"
+      "placeholder": "Input text, then enter or blur",
+      "remove": "Remove {{tag}}"
     },
     "upload": {
       "fileOverSize": "file size is too large",
