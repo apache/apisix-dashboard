@@ -15,8 +15,7 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Group,Skeleton } from '@mantine/core';
+import { Button, Group } from '@mantine/core';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -24,23 +23,24 @@ import {
   useParams,
 } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useBoolean } from 'react-use';
 
 import { getSecretQueryOptions } from '@/apis/hooks';
 import { putSecretReq } from '@/apis/secrets';
+import { useAppForm } from '@/components/form';
+import { FormDisabledScope } from '@/components/form/FormDisabledScope';
+import { FormPartSecret } from '@/components/form-slice/FormPartSecret';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartSecret } from '@/components/legacy/form-slice/FormPartSecret';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+import type { SecretFormValues } from '@/components/form-slice/secret-form';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { API_SECRETS } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
 
@@ -54,28 +54,25 @@ const SecretDetailForm = (props: Props) => {
   const { t } = useTranslation();
   const { manager, id } = useParams({ from: '/secrets/detail/$manager/$id' });
 
-  const secretQuery = useSuspenseQuery(
+  const { data: secretData, refetch } = useSuspenseQuery(
     getSecretQueryOptions({
       id,
       manager: manager as APISIXType['Secret']['manager'],
     })
   );
-  const { data: secretData, isLoading, refetch } = secretQuery;
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.Secret),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-    disabled: readOnly,
+  const form = useAppForm({
+    defaultValues: secretData.value as SecretFormValues,
+    validators: { onChange: APISIX.Secret },
+    onSubmit: async ({ value }) => {
+      await putSecret.mutateAsync(APISIX.Secret.parse(value));
+    },
   });
 
+  // Saved data becomes the reference the unsaved changes guard compares to.
   useEffect(() => {
-    if (secretData?.value && !isLoading) {
-      form.reset(secretData.value);
-    }
-    // readonly is used as a dep to ensure that it can be reset correctly when switching states.
-  }, [secretData, form, isLoading, readOnly]);
+    form.reset(secretData.value as SecretFormValues);
+  }, [secretData, form]);
 
   const putSecret = useMutation({
     mutationFn: (d: APISIXType['Secret']) =>
@@ -90,25 +87,34 @@ const SecretDetailForm = (props: Props) => {
   useUnsavedChangesGuard(form, { disabled: readOnly });
   const handleCancel = useEditCancelGuard(form, () => setReadOnly(true));
 
-  if (isLoading) {
-    return <Skeleton height={400} />;
-  }
-
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => putSecret.mutateAsync(d))}>
-        <FormSectionGeneral readOnly />
-        <FormPartSecret readOnlyManager />
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormSectionGeneral
+          form={form}
+          fields={{ id: 'id' }}
+          readOnly
+          showDate={false}
+        />
+        <FormDisabledScope disabled={readOnly}>
+          <FormPartSecret form={form} readOnlyManager />
+        </FormDisabledScope>
         {!readOnly && (
           <Group>
-            <FormSubmitBtn>{t('form.btn.save')}</FormSubmitBtn>
+            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
             <Button variant="outline" onClick={handleCancel}>
               {t('form.btn.cancel')}
             </Button>
           </Group>
         )}
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 

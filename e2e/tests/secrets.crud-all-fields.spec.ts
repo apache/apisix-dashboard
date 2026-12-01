@@ -50,7 +50,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
 
       // Select Manager AWS
       const managerSection = page.getByRole('group', { name: 'Secret Manager' });
-      await managerSection.locator('input.mantine-Select-input').click();
+      await managerSection.getByRole('combobox').click();
       await page.getByRole('option', { name: 'aws' }).click();
 
       await page.getByLabel('Access Key ID').fill('AKIAIOSFODNN7EXAMPLE');

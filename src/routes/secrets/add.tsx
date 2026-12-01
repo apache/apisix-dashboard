@@ -15,24 +15,27 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { putSecretReq } from '@/apis/secrets';
+import { useAppForm } from '@/components/form';
+import { FormCancelBtn } from '@/components/form/CancelBtn';
+import { FormPartSecret } from '@/components/form-slice/FormPartSecret';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartSecret } from '@/components/legacy/form-slice/FormPartSecret';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+import {
+  defaultManager,
+  type SecretFormValues,
+} from '@/components/form-slice/secret-form';
 import PageHeader from '@/components/page/PageHeader';
 import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
 
@@ -41,15 +44,12 @@ const SecretAddForm = () => {
   const router = useRouter();
   const [id] = useState(() => nanoid());
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.Secret),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    defaultValues: {
-      id,
-      manager: APISIX.Secret.options[0].shape.manager.value,
+  const form = useAppForm({
+    defaultValues: { id, manager: defaultManager } as SecretFormValues,
+    validators: { onChange: APISIX.Secret },
+    onSubmit: async ({ value }) => {
+      await putSecret.mutateAsync(APISIX.Secret.parse(value));
     },
-    mode: 'all',
   });
   const { bypass } = useUnsavedChangesGuard(form);
 
@@ -68,16 +68,22 @@ const SecretAddForm = () => {
   });
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => putSecret.mutateAsync(d))}>
-        <FormSectionGeneral />
-        <FormPartSecret />
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormSectionGeneral form={form} fields={{ id: 'id' }} />
+        <FormPartSecret form={form} />
         <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/secrets" />
         </Group>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
