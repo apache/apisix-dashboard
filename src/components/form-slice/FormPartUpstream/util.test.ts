@@ -24,7 +24,9 @@ import { pipeProduce } from '@/utils/producer';
 import {
   isUntouchedInlineUpstream,
   produceRmDisabledChecks,
+  produceRmDisabledChecksOfNested,
   produceRmEmptyUpstreamFields,
+  toNestedUpstreamForm,
   withUpstreamDefaults,
 } from './util';
 
@@ -323,5 +325,42 @@ describe('produceRmDisabledChecks', () => {
         __checksPassiveEnabled: true,
       }).checks
     ).toEqual(checks);
+  });
+});
+
+describe('toNestedUpstreamForm', () => {
+  it('adds the defaults and switches also without an upstream', () => {
+    const form = toNestedUpstreamForm({ name: 's' });
+    expect(form.upstream).toMatchObject({
+      scheme: 'http',
+      __checksEnabled: false,
+      __checksPassiveEnabled: false,
+    });
+  });
+
+  it('derives the switches from the stored checks', () => {
+    const form = toNestedUpstreamForm({
+      upstream: { checks: { active: { type: 'http' } } },
+    });
+    expect(form.upstream.__checksEnabled).toBe(true);
+    expect(form.upstream.__checksPassiveEnabled).toBe(false);
+  });
+});
+
+describe('produceRmDisabledChecksOfNested', () => {
+  it('leaves values without an upstream alone', () => {
+    const value = { name: 's' };
+    expect(produceRmDisabledChecksOfNested(value)).toBe(value);
+  });
+
+  it('drops the checks of a switched off upstream', () => {
+    expect(
+      produceRmDisabledChecksOfNested({
+        upstream: {
+          checks: { active: { type: 'http' } },
+          __checksEnabled: false,
+        },
+      }).upstream?.checks
+    ).toBeUndefined();
   });
 });
