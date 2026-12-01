@@ -22,6 +22,7 @@ import {
   uiCheckStreamRouteRequiredFields,
   uiFillStreamRouteRequiredFields,
 } from '@e2e/utils/ui/stream_routes';
+import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
@@ -47,29 +48,7 @@ test('CRUD stream route with required fields', async ({ page }) => {
   await uiFillStreamRouteRequiredFields(page, streamRouteData);
 
   // Fill upstream nodes manually
-  const upstreamSection = page.getByRole('group', { name: 'Upstream', exact: true });
-  const nodesSection = upstreamSection.getByRole('group', { name: 'Nodes' });
-  const addBtn = nodesSection.getByRole('button', { name: 'Add a Node' });
-
-  // Add a node
-  await addBtn.click();
-  const dataRows = nodesSection.locator('tr.ant-table-row');
-  const firstRow = dataRows.first();
-
-  const hostInput = firstRow.locator('input').nth(0);
-  await hostInput.click();
-  await hostInput.fill('127.0.0.2');
-  await hostInput.press('Tab');
-
-  const portInput = firstRow.locator('input').nth(1);
-  await portInput.click();
-  await portInput.fill('8080');
-  await portInput.press('Tab');
-
-  const weightInput = firstRow.locator('input').nth(2);
-  await weightInput.click();
-  await weightInput.fill('1');
-  await weightInput.press('Tab');
+  await uiAddNode(page, { host: '127.0.0.2', port: 8080, weight: 1 });
 
   // Submit and land on detail page
   await page.getByRole('button', { name: 'Add', exact: true }).click();

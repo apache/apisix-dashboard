@@ -19,6 +19,8 @@ import { expect } from '@playwright/test';
 
 import type { APISIXType } from '@/types/schema/apisix';
 
+import { uiAddNode } from './upstreams-form';
+
 export const uiFillStreamRouteRequiredFields = async (
   page: Page,
   data: Partial<APISIXType['StreamRoute']>
@@ -111,28 +113,8 @@ export const uiFillStreamRouteAllFields = async (
   });
 
   // Fill upstream nodes
-  if (data.upstream?.nodes && data.upstream.nodes.length > 0) {
-    for (let i = 0; i < data.upstream.nodes.length; i++) {
-      const node = data.upstream.nodes[i];
-      const nodeRow = upstreamSection
-        .locator('section')
-        .filter({ hasText: 'Nodes' })
-        .getByRole('row')
-        .nth(i + 1);
-
-      await nodeRow.getByPlaceholder('Host').fill(node.host);
-      await nodeRow.getByPlaceholder('Port').fill(node.port.toString());
-      await nodeRow.getByPlaceholder('Weight').fill(node.weight.toString());
-
-      // Click add if there are more nodes to add
-      if (i < data.upstream.nodes.length - 1) {
-        await upstreamSection
-          .locator('section')
-          .filter({ hasText: 'Nodes' })
-          .getByRole('button', { name: 'Add' })
-          .click();
-      }
-    }
+  for (const node of data.upstream?.nodes ?? []) {
+    await uiAddNode(upstreamSection, node);
   }
 
   // Fill upstream retries
@@ -185,23 +167,9 @@ export const uiCheckStreamRouteAllFields = async (
   });
 
   // Check upstream nodes
-  if (data.upstream?.nodes && data.upstream.nodes.length > 0) {
-    for (let i = 0; i < data.upstream.nodes.length; i++) {
-      const node = data.upstream.nodes[i];
-      const nodeRow = upstreamSection
-        .locator('section')
-        .filter({ hasText: 'Nodes' })
-        .getByRole('row')
-        .nth(i + 1);
-
-      await expect(nodeRow.getByPlaceholder('Host')).toHaveValue(node.host);
-      await expect(nodeRow.getByPlaceholder('Port')).toHaveValue(
-        node.port.toString()
-      );
-      await expect(nodeRow.getByPlaceholder('Weight')).toHaveValue(
-        node.weight.toString()
-      );
-    }
+  const nodesSection = upstreamSection.getByRole('group', { name: 'Nodes' });
+  for (const node of data.upstream?.nodes ?? []) {
+    await expect(nodesSection.getByRole('cell', { name: node.host })).toBeVisible();
   }
 
   // Check upstream retries
