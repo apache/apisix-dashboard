@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import {
@@ -24,34 +23,34 @@ import {
 } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import type { z } from 'zod';
 
 import { putGlobalRuleReq } from '@/apis/global_rules';
+import { useAppForm } from '@/components/form';
+import { FormCancelBtn } from '@/components/form/CancelBtn';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartGlobalRules } from '@/components/legacy/form-slice/FormPartGlobalRules';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 import { APISIX } from '@/types/schema/apisix';
+
+type GlobalRuleFormValues = z.input<typeof APISIX.GlobalRulePut>;
 
 const GlobalRuleAddForm = () => {
   const { t } = useTranslation();
   const router = useReactRouter();
   const [id] = useState(() => nanoid());
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.GlobalRulePut),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    defaultValues: {
-      plugins: {},
-      id,
+  const form = useAppForm({
+    defaultValues: { plugins: {}, id } as GlobalRuleFormValues,
+    validators: { onChange: APISIX.GlobalRulePut },
+    onSubmit: async ({ value }) => {
+      await putGlobalRule.mutateAsync(APISIX.GlobalRulePut.parse(value));
     },
-    mode: 'onChange',
   });
   const { bypass } = useUnsavedChangesGuard(form);
 
@@ -70,16 +69,22 @@ const GlobalRuleAddForm = () => {
   });
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => putGlobalRule.mutateAsync(d))}>
-        <FormSectionGeneral />
-        <FormPartGlobalRules />
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormSectionGeneral form={form} fields={{ id: 'id' }} />
+        <FormSectionPlugins form={form} fields={{ plugins: 'plugins' }} />
         <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/global_rules" />
         </Group>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
