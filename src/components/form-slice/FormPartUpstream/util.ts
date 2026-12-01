@@ -178,10 +178,10 @@ export const produceRmEmptyUpstreamFields = produce(
 );
 
 /**
- * The values that a stored upstream shows, and that a new one starts with,
- * for the fields that always have a value: the first option of each select
- * and a TLS verification that is off. They are the gateway defaults, so a form
- * that sends them changes nothing.
+ * The values that a new upstream starts with, for the fields that always have
+ * a value: the first option of each select and a TLS verification that is off.
+ * They are the gateway defaults. A stored upstream is not given them, because
+ * saving it without a change must send back what was stored.
  */
 export const withUpstreamDefaults = <
   T extends Partial<APISIXType['Upstream']> & {

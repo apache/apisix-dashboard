@@ -86,6 +86,7 @@ export const FormSectionChecks = withFieldGroup({
                     {(f) => (
                       <f.SwitchField
                         label={t(`${pre}.active.https_verify_certificate`)}
+                        disabled={readOnly}
                       />
                     )}
                   </group.AppField>
@@ -96,6 +97,7 @@ export const FormSectionChecks = withFieldGroup({
                     {(f) => (
                       <f.SelectField
                         label={t(`${pre}.active.type`)}
+                        placeholder={activeTypes[0].value}
                         items={typeItems(activeTypes)}
                       >
                         {activeTypes.map((o) => (
@@ -228,6 +230,7 @@ export const FormSectionChecks = withFieldGroup({
                             {(f) => (
                               <f.SelectField
                                 label={t(`${pre}.passive.type`)}
+                                placeholder={passiveTypes[0].value}
                                 items={typeItems(passiveTypes)}
                               >
                                 {passiveTypes.map((o) => (

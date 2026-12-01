@@ -89,6 +89,7 @@ export const FormPartUpstream = withFieldGroup({
             {(f) => (
               <f.SelectField
                 label={t(`${pre}.scheme`)}
+                placeholder={APISIX.UpstreamSchemeL7.options[0].value}
                 items={schemeGroups.flatMap((g) =>
                   g.values.map((v) => ({ label: v, value: v }))
                 )}
@@ -111,6 +112,7 @@ export const FormPartUpstream = withFieldGroup({
               {(f) => (
                 <f.SelectField
                   label={t(`${pre}.type`)}
+                  placeholder={balancers[0].value}
                   items={options(balancers)}
                 >
                   {balancers.map((o) => (
@@ -125,6 +127,7 @@ export const FormPartUpstream = withFieldGroup({
               {(f) => (
                 <f.SelectField
                   label={t(`${pre}.hashOn`)}
+                  placeholder={hashOns[0].value}
                   description={t(`${pre}.hashOnDesc`)}
                   items={options(hashOns)}
                 >
@@ -150,6 +153,7 @@ export const FormPartUpstream = withFieldGroup({
               {(f) => (
                 <f.SelectField
                   label={t(`${pre}.passHost`)}
+                  placeholder={passHosts[0].value}
                   items={options(passHosts)}
                 >
                   {passHosts.map((o) => (
@@ -223,7 +227,10 @@ export const FormPartUpstream = withFieldGroup({
           </FormSection>
           <FormSection legend={t(`${pre}.tls.title`)}>
             <group.AppField name="tls.verify">
-              {(f) => <f.SwitchField label={t(`${pre}.tls.verify`)} />}
+              {(f) => <f.SwitchField
+                  label={t(`${pre}.tls.verify`)}
+                  disabled={readOnly}
+                />}
             </group.AppField>
             <FormSection legend={t(`${pre}.tls.clientCertKeyPair`)}>
               <group.AppField name="tls.client_cert">

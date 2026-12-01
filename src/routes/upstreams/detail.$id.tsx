@@ -39,7 +39,6 @@ import {
   produceRmDisabledChecks,
   produceRmEmptyUpstreamFields,
   produceToUpstreamForm,
-  withUpstreamDefaults,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
@@ -62,9 +61,7 @@ const FormSchema = z.object({ upstream: FormPartUpstreamSchema });
 type FormValues = { upstream: UpstreamFormValues };
 
 const toFormValues = (upstream: APISIXType['Upstream']): FormValues => ({
-  upstream: produceToUpstreamForm(
-    withUpstreamDefaults(upstream)
-  ) as UpstreamFormValues,
+  upstream: produceToUpstreamForm(upstream) as UpstreamFormValues,
 });
 
 const UpstreamDetailForm = (
