@@ -121,7 +121,7 @@ export const TextareaUploadField = ({
         </div>
       )}
       {fileError && (
-        <p role="alert" className="mt-1 text-sm text-destructive-text">
+        <p role="alert" className="m-0 mt-1 text-sm text-destructive-text">
           {fileError}
         </p>
       )}
