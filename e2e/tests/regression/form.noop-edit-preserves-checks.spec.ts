@@ -157,7 +157,7 @@ test('no-op edit-save preserves service inline upstream health checks', async ({
   await servicesPom.isDetailPage(page);
   await waitForDetailQueriesToSettle(() => serviceGets);
   // deterministic discriminator (see the route variant above)
-  await expect(page.getByTestId('checksEnabled')).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Health Check' })).toBeChecked();
 
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.getByRole('button', { name: 'Save' }).click();

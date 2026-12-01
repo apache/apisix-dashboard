@@ -228,8 +228,9 @@ type WithInlineUpstream = {
 
 /**
  * Loads a resource that has an inline `upstream` into the form: the upstream
- * gets the defaults and the health check switches, also when the resource has
- * no upstream, because the form always shows the section.
+ * gets the health check switches, also when the resource has no upstream,
+ * because the form always shows the section. It gets no defaults, so that
+ * saving a stored resource without a change sends back what was stored.
  */
 export const toNestedUpstreamForm = <
   T extends WithInlineUpstream & Record<string, unknown>,
@@ -237,9 +238,7 @@ export const toNestedUpstreamForm = <
   data: T
 ): Omit<T, 'upstream'> & { upstream: UpstreamFormValues } => ({
   ...data,
-  upstream: produceToUpstreamForm(
-    withUpstreamDefaults(data.upstream ?? {})
-  ) as UpstreamFormValues,
+  upstream: produceToUpstreamForm(data.upstream ?? {}) as UpstreamFormValues,
 });
 
 /**

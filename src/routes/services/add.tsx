@@ -29,7 +29,7 @@ import type { UpstreamFormValues } from '@/components/form-slice/FormPartUpstrea
 import {
   produceRmDisabledChecksOfNested,
   produceRmEmptyUpstreamFields,
-  toNestedUpstreamForm,
+  withUpstreamDefaults,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import PageHeader from '@/components/page/PageHeader';
@@ -66,7 +66,12 @@ const ServiceAddForm = () => {
   });
 
   const form = useAppForm({
-    defaultValues: toNestedUpstreamForm({}) as ServiceFormValues,
+    defaultValues: {
+      upstream: withUpstreamDefaults({
+        __checksEnabled: false,
+        __checksPassiveEnabled: false,
+      }),
+    } as ServiceFormValues,
     validators: { onChange: ServicePostSchema },
     onSubmit: async ({ value }) => {
       await postService.mutateAsync(

@@ -329,10 +329,9 @@ describe('produceRmDisabledChecks', () => {
 });
 
 describe('toNestedUpstreamForm', () => {
-  it('adds the defaults and switches also without an upstream', () => {
+  it('adds the switches, and no defaults, also without an upstream', () => {
     const form = toNestedUpstreamForm({ name: 's' });
-    expect(form.upstream).toMatchObject({
-      scheme: 'http',
+    expect(form.upstream).toEqual({
       __checksEnabled: false,
       __checksPassiveEnabled: false,
     });
