@@ -30,21 +30,21 @@ import { useBoolean } from 'react-use';
 
 import { getServiceQueryOptions } from '@/apis/hooks';
 import { putServiceReq } from '@/apis/services';
-import { FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartService } from '@/components/form-slice/FormPartService';
+import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartService } from '@/components/legacy/form-slice/FormPartService';
 import {
   produceRmEmptyUpstreamFields,
   produceToNestedUpstreamForm,
-} from '@/components/form-slice/FormPartUpstream/util';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+} from '@/components/legacy/form-slice/FormPartUpstream/util';
+import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { API_SERVICES } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { produceRmUpstreamWhenHas } from '@/utils/form-producer';
 import { pipeProduce } from '@/utils/producer';

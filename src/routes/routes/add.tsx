@@ -24,21 +24,21 @@ import { useTranslation } from 'react-i18next';
 
 import { postRouteReq } from '@/apis/routes';
 import {
-  FormCancelBtn,
-  type FormCancelBtnProps,
-  FormSubmitBtn,
-} from '@/components/form/Btn';
-import { FormPartRoute } from '@/components/form-slice/FormPartRoute';
-import {
   RoutePostSchema,
   type RoutePostType,
 } from '@/components/form-slice/FormPartRoute/schema';
 import { produceRoute } from '@/components/form-slice/FormPartRoute/util';
-import { produceRmEmptyUpstreamFields } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
+import {
+  FormCancelBtn,
+  type FormCancelBtnProps,
+  FormSubmitBtn,
+} from '@/components/legacy/form/Btn';
+import { FormPartRoute } from '@/components/legacy/form-slice/FormPartRoute';
+import { produceRmEmptyUpstreamFields } from '@/components/legacy/form-slice/FormPartUpstream/util';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
 

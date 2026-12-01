@@ -19,25 +19,9 @@ import { useCallback, useRef } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { confirm } from '@/components/confirm/store';
-import { useFormBaseline } from '@/hooks/useFormBaseline';
+import { confirmDiscardChanges } from '@/hooks/confirmDiscardChanges';
+import { useFormBaseline } from '@/hooks/legacy/useFormBaseline';
 import { isFormDirty } from '@/utils/form-dirty';
-
-type Translate = ReturnType<typeof useTranslation>['t'];
-
-/**
- * Ask the user whether to throw away unsaved edits.
- *
- * Resolves true when they confirm. Cancel, Escape and outside-clicks
- * resolve false.
- */
-export const confirmDiscardChanges = (t: Translate) =>
-  confirm({
-    title: t('info.unsaved.title'),
-    description: t('info.unsaved.content'),
-    confirmLabel: t('info.unsaved.confirm'),
-    cancelLabel: t('form.btn.cancel'),
-  });
 
 type UseUnsavedChangesGuardOptions = {
   /** Skip the guard entirely — e.g. a detail page in read-only mode. */

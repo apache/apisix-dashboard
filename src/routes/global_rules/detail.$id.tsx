@@ -30,17 +30,17 @@ import { useBoolean } from 'react-use';
 
 import { putGlobalRuleReq } from '@/apis/global_rules';
 import { getGlobalRuleQueryOptions } from '@/apis/hooks';
-import { FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartGlobalRules } from '@/components/form-slice/FormPartGlobalRules';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+import { FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartGlobalRules } from '@/components/legacy/form-slice/FormPartGlobalRules';
+import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { API_GLOBAL_RULES } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 
 type Props = {

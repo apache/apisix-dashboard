@@ -26,11 +26,11 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { postProtoReq } from '@/apis/protos';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartProto } from '@/components/form-slice/FormPartProto';
+import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartProto } from '@/components/legacy/form-slice/FormPartProto';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 import { APISIXProtos } from '@/types/schema/apisix/protos';
 

@@ -16,9 +16,10 @@
  */
 import { useTranslation } from 'react-i18next';
 
+import { FormSection } from '@/components/form-slice/FormSection';
+
 import { FormItemPlugins } from './FormItemPlugins';
 import { FormPartBasic } from './FormPartBasic';
-import { FormSection } from './FormSection';
 
 export const FormPartCredential = () => {
   const { t } = useTranslation();

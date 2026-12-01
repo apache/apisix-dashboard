@@ -18,18 +18,18 @@ import { Text } from '@mantine/core';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemNumberInput } from '@/components/form/NumberInput';
-import { FormItemSelect } from '@/components/form/Select';
-import { FormItemSwitch } from '@/components/form/Switch';
-import { FormItemTagsInput } from '@/components/form/TagInput';
-import { FormItemTextarea } from '@/components/form/Textarea';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import type { SSLPostType } from '@/components/form-slice/FormPartSSL/schema';
+import { FormSection } from '@/components/form-slice/FormSection';
+import { FormItemNumberInput } from '@/components/legacy/form/NumberInput';
+import { FormItemSelect } from '@/components/legacy/form/Select';
+import { FormItemSwitch } from '@/components/legacy/form/Switch';
+import { FormItemTagsInput } from '@/components/legacy/form/TagInput';
+import { FormItemTextarea } from '@/components/legacy/form/Textarea';
+import { FormItemTextInput } from '@/components/legacy/form/TextInput';
 import { APISIX } from '@/types/schema/apisix';
 
 import { FormPartBasic } from '../FormPartBasic';
-import { FormSection } from '../FormSection';
 import { FormItemCertKeyList } from './FormItemCertKeyList';
-import type { SSLPostType } from './schema';
 
 const FormSectionClient = () => {
   const { t } = useTranslation();

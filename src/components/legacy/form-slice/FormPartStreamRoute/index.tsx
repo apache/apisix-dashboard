@@ -17,9 +17,11 @@
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemJsonInput } from '@/components/form/JsonInput';
-import { FormItemNumberInput } from '@/components/form/NumberInput';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import type { StreamRoutePostType } from '@/components/form-slice/FormPartStreamRoute/schema';
+import { FormSection } from '@/components/form-slice/FormSection';
+import { FormItemJsonInput } from '@/components/legacy/form/JsonInput';
+import { FormItemNumberInput } from '@/components/legacy/form/NumberInput';
+import { FormItemTextInput } from '@/components/legacy/form/TextInput';
 
 import { FormPartBasic } from '../FormPartBasic';
 import {
@@ -27,8 +29,6 @@ import {
   FormSectionService,
   FormSectionUpstream,
 } from '../FormPartRoute';
-import { FormSection } from '../FormSection';
-import type { StreamRoutePostType } from './schema';
 
 const FormSectionStreamRouteBasic = () => {
   const { t } = useTranslation();

@@ -34,7 +34,7 @@ import {
   getPluginsListWithSchemaQueryOptions,
   type NeedPluginSchema,
 } from '@/apis/plugins';
-import { genControllerProps } from '@/components/form/util';
+import { genControllerProps } from '@/components/legacy/form/util';
 import type { APISIXType } from '@/types/schema/apisix';
 
 import type { PluginCardProps } from './PluginCard';

@@ -18,11 +18,11 @@ import { Divider } from '@mantine/core';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { FormDisplayDate } from '@/components/form-slice/FormDisplayDate';
+import { FormSection } from '@/components/form-slice/FormSection';
 import type { APISIXType } from '@/types/schema/apisix';
 
 import { FormItemTextInput } from '../form/TextInput';
-import { FormDisplayDate } from './FormDisplayDate';
-import { FormSection } from './FormSection';
 
 const DisplayDate = () => {
   const { control } = useFormContext<APISIXType['Info']>();

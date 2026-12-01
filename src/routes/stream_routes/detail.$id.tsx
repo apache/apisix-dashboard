@@ -30,20 +30,20 @@ import { useBoolean } from 'react-use';
 
 import { getStreamRouteQueryOptions } from '@/apis/hooks';
 import { putStreamRouteReq } from '@/apis/stream_routes';
-import { FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartStreamRoute } from '@/components/form-slice/FormPartStreamRoute';
 import { produceStreamRoute } from '@/components/form-slice/FormPartStreamRoute/util';
-import { produceToNestedUpstreamForm } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+import { FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartStreamRoute } from '@/components/legacy/form-slice/FormPartStreamRoute';
+import { produceToNestedUpstreamForm } from '@/components/legacy/form-slice/FormPartUpstream/util';
+import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
 import { API_STREAM_ROUTES } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 
 type Props = {

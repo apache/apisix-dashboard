@@ -17,12 +17,12 @@
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemJsonInput } from '@/components/form/JsonInput';
+import type { FormPartUpstreamType } from '@/components/form-slice/FormPartUpstream/schema';
+import { FormSection } from '@/components/form-slice/FormSection';
+import { FormItemJsonInput } from '@/components/legacy/form/JsonInput';
 import { useNamePrefix } from '@/utils/useNamePrefix';
 
 import { FormItemTextInput } from '../../form/TextInput';
-import { FormSection } from '../FormSection';
-import type { FormPartUpstreamType } from './schema';
 
 export const FormSectionDiscovery = () => {
   const { t } = useTranslation();

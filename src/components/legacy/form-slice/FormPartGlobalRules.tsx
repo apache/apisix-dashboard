@@ -16,8 +16,9 @@
  */
 import { t } from 'i18next';
 
+import { FormSection } from '@/components/form-slice/FormSection';
+
 import { FormItemPlugins } from './FormItemPlugins';
-import { FormSection } from './FormSection';
 
 export const FormPartGlobalRules = () => {
   return (

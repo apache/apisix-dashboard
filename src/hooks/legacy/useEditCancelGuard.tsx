@@ -18,8 +18,8 @@ import { useCallback } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { useFormBaseline } from '@/hooks/useFormBaseline';
-import { confirmDiscardChanges } from '@/hooks/useUnsavedChangesGuard';
+import { confirmDiscardChanges } from '@/hooks/confirmDiscardChanges';
+import { useFormBaseline } from '@/hooks/legacy/useFormBaseline';
 import { isFormDirty } from '@/utils/form-dirty';
 
 /**

@@ -19,11 +19,10 @@ import type { PropsWithChildren } from 'react';
 import { useFieldArray, useFormContext, useFormState } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemTextareaWithUpload } from '@/components/form/TextareaWithUpload';
+import type { SSLPostType } from '@/components/form-slice/FormPartSSL/schema';
+import { FormSection } from '@/components/form-slice/FormSection';
+import { FormItemTextareaWithUpload } from '@/components/legacy/form/TextareaWithUpload';
 import IconDelete from '~icons/tabler/trash';
-
-import { FormSection } from '../FormSection';
-import type { SSLPostType } from './schema';
 
 const PairWrapper = (
   props: PropsWithChildren & Pick<FieldsetProps, 'legend'>

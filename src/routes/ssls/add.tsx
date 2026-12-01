@@ -23,17 +23,17 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { postSSLReq } from '@/apis/ssls';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartSSL } from '@/components/form-slice/FormPartSSL';
 import {
   SSLPostSchema,
   type SSLPostType,
 } from '@/components/form-slice/FormPartSSL/schema';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartSSL } from '@/components/legacy/form-slice/FormPartSSL';
 import PageHeader from '@/components/page/PageHeader';
 import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import { pipeProduce } from '@/utils/producer';
 
 const SSLAddForm = () => {

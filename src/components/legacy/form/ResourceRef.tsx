@@ -33,7 +33,7 @@ import { toRefId } from '@/components/form/ref-id';
 import {
   FormItemTextInput,
   type FormItemTextInputProps,
-} from '@/components/form/TextInput';
+} from '@/components/legacy/form/TextInput';
 import type { FileRoutesByTo } from '@/routeTree.gen';
 import IconWarning from '~icons/tabler/alert-triangle';
 // An in-app router navigation, not a new window: `external-link` would say

@@ -23,14 +23,14 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { postServiceReq, type ServicePostType } from '@/apis/services';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartService } from '@/components/form-slice/FormPartService';
 import { ServicePostSchema } from '@/components/form-slice/FormPartService/schema';
-import { produceRmEmptyUpstreamFields } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartService } from '@/components/legacy/form-slice/FormPartService';
+import { produceRmEmptyUpstreamFields } from '@/components/legacy/form-slice/FormPartUpstream/util';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import { produceRmUpstreamWhenHas } from '@/utils/form-producer';
 import { pipeProduce } from '@/utils/producer';
 

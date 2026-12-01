@@ -23,13 +23,13 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { APISIXType } from '@/types/schema/apisix';
-
 import {
   labelsToTags,
   parseLabelTag,
   tagsToLabels,
-} from './labels-conversion';
+} from '@/components/form/labels-conversion';
+import type { APISIXType } from '@/types/schema/apisix';
+
 import { genControllerProps } from './util';
 
 export type FormItemLabels<T extends FieldValues> = UseControllerProps<T> &

@@ -18,14 +18,14 @@ import { Divider, InputWrapper } from '@mantine/core';
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemPasswordInput } from '@/components/form/PasswordInput';
-import { FormItemSelect } from '@/components/form/Select';
-import { FormItemSwitch } from '@/components/form/Switch';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import { FormSection } from '@/components/form-slice/FormSection';
+import { FormItemPasswordInput } from '@/components/legacy/form/PasswordInput';
+import { FormItemSelect } from '@/components/legacy/form/Select';
+import { FormItemSwitch } from '@/components/legacy/form/Switch';
+import { FormItemTextInput } from '@/components/legacy/form/TextInput';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 
 import { FormItemTagsInput } from '../form/TagInput';
-import { FormSection } from './FormSection';
 
 const VaultSecretForm = () => {
   const { t } = useTranslation();

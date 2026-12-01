@@ -30,8 +30,6 @@ import { useBoolean } from 'react-use';
 
 import { getRouteQueryOptions } from '@/apis/hooks';
 import { putRouteReq } from '@/apis/routes';
-import { FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartRoute } from '@/components/form-slice/FormPartRoute';
 import {
   RoutePutSchema,
   type RoutePutType,
@@ -40,21 +38,23 @@ import {
   produceRoute,
   produceVarsToForm,
 } from '@/components/form-slice/FormPartRoute/util';
+import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartRoute } from '@/components/legacy/form-slice/FormPartRoute';
 import {
   produceRmEmptyUpstreamFields,
   produceToNestedUpstreamForm,
   produceToUpstreamForm,
-} from '@/components/form-slice/FormPartUpstream/util';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
+} from '@/components/legacy/form-slice/FormPartUpstream/util';
+import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { RouteTestDrawer } from '@/components/page/RouteTestDrawer';
 import { API_ROUTES } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
 import { type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
 
