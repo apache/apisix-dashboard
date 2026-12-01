@@ -16,7 +16,7 @@
  */
 import { produce } from 'immer';
 
-import { produceRmEmptyUpstreamFields } from '@/components/legacy/form-slice/FormPartUpstream/util';
+import { produceRmEmptyUpstreamFields } from '@/components/form-slice/FormPartUpstream/util';
 import { produceRmUpstreamWhenHas } from '@/utils/form-producer';
 import { pipeProduce } from '@/utils/producer';
 

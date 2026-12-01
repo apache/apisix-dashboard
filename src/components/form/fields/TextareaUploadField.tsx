@@ -45,6 +45,7 @@ export const TextareaUploadField = ({
   optional,
   optionalLabel,
   moreInfoLabel,
+  className,
   acceptFileTypes = '',
   uploadButtonText = '',
   maxFileSize = 10 * 1024 * 1024,
@@ -90,6 +91,7 @@ export const TextareaUploadField = ({
       optional={optional}
       optionalLabel={optionalLabel}
       moreInfoLabel={moreInfoLabel}
+      className={className}
     >
       <Textarea
         {...textareaProps}

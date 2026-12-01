@@ -28,6 +28,7 @@ import {
   type RoutePostType,
 } from '@/components/form-slice/FormPartRoute/schema';
 import { produceRoute } from '@/components/form-slice/FormPartRoute/util';
+import { produceRmEmptyUpstreamFields } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import {
   FormCancelBtn,
@@ -35,7 +36,6 @@ import {
   FormSubmitBtn,
 } from '@/components/legacy/form/Btn';
 import { FormPartRoute } from '@/components/legacy/form-slice/FormPartRoute';
-import { produceRmEmptyUpstreamFields } from '@/components/legacy/form-slice/FormPartUpstream/util';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';

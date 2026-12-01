@@ -25,14 +25,22 @@ test('required fields show no error until touched, and submitting shows them all
   await secretsPom.getAddSecretBtn(page).click();
   await secretsPom.isAddPage(page);
 
-  // Nothing is touched yet, so no field shows an error.
-  await expect(page.getByLabel('URI')).toBeVisible();
-  await expect(page.getByText('Required')).toBeHidden();
+  const required = ['URI', 'Prefix', 'Token'].map((label) =>
+    page.getByLabel(label, { exact: true })
+  );
+
+  // Nothing is touched yet, so no field is marked invalid.
+  for (const field of required) {
+    await expect(field).toBeVisible();
+    await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+  }
 
   await page.getByRole('button', { name: 'Add', exact: true }).click();
 
-  // The three required fields of the vault manager all show an error and the
-  // form stays on the add page.
-  await expect(page.getByText('Required')).toHaveCount(3);
+  // All three required fields of the vault manager are marked invalid, and
+  // the form stays on the add page.
+  for (const field of required) {
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+  }
   await secretsPom.isAddPage(page);
 });

@@ -65,7 +65,9 @@
     },
     "password": {
       "hide": "隐藏内容",
-      "show": "显示内容"
+      "hideFor": "隐藏{{label}}",
+      "show": "显示内容",
+      "showFor": "显示{{label}}"
     },
     "plugins": {
       "addPlugin": "添加插件",

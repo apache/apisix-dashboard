@@ -131,7 +131,9 @@ export const FormPartSecret = withForm({
                 )}
                 {manager === 'gcp' && (
                   <>
-                    <form.AppField name="ssl_verify">
+                    {/* The switch shows off for an unset value, so make the
+                        value explicit, which is what the form always sent. */}
+                    <form.AppField name="ssl_verify" defaultValue={false}>
                       {(f) => (
                         <f.SwitchField
                           label={t('form.secrets.gcp.ssl_verify')}

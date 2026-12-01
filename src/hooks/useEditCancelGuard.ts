@@ -18,7 +18,10 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { confirmDiscardChanges } from '@/hooks/confirmDiscardChanges';
-import type { GuardedForm } from '@/hooks/useUnsavedChangesGuard';
+import {
+  type GuardedForm,
+  hasUnsavedValues,
+} from '@/hooks/useUnsavedChangesGuard';
 
 /**
  * Guard the Cancel handler of an edit mode, so that a misclick cannot throw
@@ -31,7 +34,7 @@ export const useEditCancelGuard = (
 ) => {
   const { t } = useTranslation();
   return useCallback(async () => {
-    if (form.state.isDefaultValue || (await confirmDiscardChanges(t))) {
+    if (!hasUnsavedValues(form) || (await confirmDiscardChanges(t))) {
       form.reset();
       onCancel();
     }

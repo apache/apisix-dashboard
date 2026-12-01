@@ -46,18 +46,18 @@ test.describe('CRUD secret with all fields (AWS)', () => {
       await secretsPom.getAddSecretBtn(page).click();
       await secretsPom.isAddPage(page);
 
-      await page.getByLabel('ID').fill(createdSecretId);
+      await page.getByLabel('ID', { exact: true }).fill(createdSecretId);
 
       // Select Manager AWS
       const managerSection = page.getByRole('group', { name: 'Secret Manager' });
       await managerSection.getByRole('combobox').click();
       await page.getByRole('option', { name: 'aws' }).click();
 
-      await page.getByLabel('Access Key ID').fill('AKIAIOSFODNN7EXAMPLE');
-      await page.getByLabel('Secret Access Key').fill('wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY');
-      await page.getByLabel('Session Token').fill('test-session-token-123');
-      await page.getByLabel('Region').fill('us-west-2');
-      await page.getByLabel('Endpoint URL').fill('https://secretsmanager.us-west-2.amazonaws.com');
+      await page.getByLabel('Access Key ID', { exact: true }).fill('AKIAIOSFODNN7EXAMPLE');
+      await page.getByLabel('Secret Access Key', { exact: true }).fill('wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY');
+      await page.getByLabel('Session Token', { exact: true }).fill('test-session-token-123');
+      await page.getByLabel('Region', { exact: true }).fill('us-west-2');
+      await page.getByLabel('Endpoint URL', { exact: true }).fill('https://secretsmanager.us-west-2.amazonaws.com');
 
       await secretsPom.getAddBtn(page).click();
     });
@@ -111,8 +111,8 @@ test.describe('CRUD secret with all fields (AWS)', () => {
 
       // Update AWS fields
       for (const [label, value] of Object.entries(updatedFields)) {
-        await page.getByLabel(label).clear();
-        await page.getByLabel(label).fill(value);
+        await page.getByLabel(label, { exact: true }).clear();
+        await page.getByLabel(label, { exact: true }).fill(value);
       }
     });
 
@@ -124,7 +124,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
     await test.step('verify secret was updated via UI', async () => {
       // Check the actual field values in the detail page
       for (const [label, value] of Object.entries(updatedFields)) {
-        await expect(page.getByLabel(label)).toHaveValue(value);
+        await expect(page.getByLabel(label, { exact: true })).toHaveValue(value);
       }
     });
   });

@@ -65,7 +65,9 @@
     },
     "password": {
       "hide": "Değeri gizle",
-      "show": "Değeri göster"
+      "hideFor": "{{label}} gizle",
+      "show": "Değeri göster",
+      "showFor": "{{label}} göster"
     },
     "plugins": {
       "addPlugin": "Plugin Ekle",

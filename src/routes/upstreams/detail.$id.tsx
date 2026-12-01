@@ -35,13 +35,13 @@ import {
   FormPartUpstreamSchema,
   type FormPartUpstreamType,
 } from '@/components/form-slice/FormPartUpstream/schema';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartUpstream } from '@/components/legacy/form-slice/FormPartUpstream';
 import {
   produceRmEmptyUpstreamFields,
   produceToUpstreamForm,
-} from '@/components/legacy/form-slice/FormPartUpstream/util';
+} from '@/components/form-slice/FormPartUpstream/util';
+import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartUpstream } from '@/components/legacy/form-slice/FormPartUpstream';
 import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';

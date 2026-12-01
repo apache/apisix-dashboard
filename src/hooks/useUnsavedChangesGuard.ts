@@ -19,11 +19,21 @@ import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { confirmDiscardChanges } from '@/hooks/confirmDiscardChanges';
+import { isFormDirty } from '@/utils/form-dirty';
 
 /** The part of a TanStack Form API the guards read. */
 export type GuardedForm = {
-  readonly state: { readonly isDefaultValue: boolean };
+  readonly options: { readonly defaultValues?: unknown };
+  readonly state: { readonly values: unknown };
 };
+
+/**
+ * True when the values differ from the default values in a way that matters.
+ * Empty strings, empty lists and unset values count as the same, so typing
+ * into an optional field and clearing it again is not an unsaved change.
+ */
+export const hasUnsavedValues = (form: GuardedForm) =>
+  isFormDirty(form.options.defaultValues, form.state.values);
 
 type UseUnsavedChangesGuardOptions = {
   /** Skip the guard entirely, for example on a detail page in read-only mode. */
@@ -33,8 +43,8 @@ type UseUnsavedChangesGuardOptions = {
 /**
  * Block router navigations and tab close while the form holds unsaved work.
  *
- * A form holds unsaved work when its values differ from its default values.
- * Detail pages must pass the loaded data as default values, and call
+ * A form holds unsaved work when its values differ from its default values
+ * (see `hasUnsavedValues`). Detail pages must pass the loaded data as default values, and call
  * `form.reset(saved)` after a save, so that the saved data becomes the new
  * reference.
  *
@@ -51,7 +61,7 @@ export const useUnsavedChangesGuard = (
   const bypassRef = useRef(false);
 
   const hasUnsavedChanges = useCallback(
-    () => !bypassRef.current && !form.state.isDefaultValue,
+    () => !bypassRef.current && hasUnsavedValues(form),
     [form]
   );
 

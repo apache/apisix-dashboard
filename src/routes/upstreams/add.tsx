@@ -25,10 +25,10 @@ import type { z } from 'zod';
 
 import { postUpstreamReq } from '@/apis/upstreams';
 import { FormPartUpstreamSchema } from '@/components/form-slice/FormPartUpstream/schema';
+import { produceRmEmptyUpstreamFields } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
 import { FormPartUpstream } from '@/components/legacy/form-slice/FormPartUpstream';
-import { produceRmEmptyUpstreamFields } from '@/components/legacy/form-slice/FormPartUpstream/util';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';

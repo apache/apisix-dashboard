@@ -30,13 +30,13 @@ import { useBoolean } from 'react-use';
 
 import { getServiceQueryOptions } from '@/apis/hooks';
 import { putServiceReq } from '@/apis/services';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartService } from '@/components/legacy/form-slice/FormPartService';
 import {
   produceRmEmptyUpstreamFields,
   produceToNestedUpstreamForm,
-} from '@/components/legacy/form-slice/FormPartUpstream/util';
+} from '@/components/form-slice/FormPartUpstream/util';
+import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { FormSubmitBtn } from '@/components/legacy/form/Btn';
+import { FormPartService } from '@/components/legacy/form-slice/FormPartService';
 import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';

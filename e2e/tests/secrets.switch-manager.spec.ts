@@ -26,42 +26,78 @@ test('switching the manager keeps the typed values and submits only the selected
 }) => {
   const id = `switch-manager-${Date.now()}`;
 
-  await secretsPom.toIndex(page);
-  await secretsPom.getAddSecretBtn(page).click();
-  await secretsPom.isAddPage(page);
+  try {
+    await secretsPom.toIndex(page);
+    await secretsPom.getAddSecretBtn(page).click();
+    await secretsPom.isAddPage(page);
 
-  await page.getByLabel('ID').fill(id);
-  await page.getByLabel('URI').fill('http://vault.example.com:8200');
-  await page.getByLabel('Prefix').fill('/secret/test');
-  await page.getByLabel('Token').fill('vault-token');
+    await page.getByLabel('ID', { exact: true }).fill(id);
+    await page.getByLabel('URI', { exact: true }).fill('http://vault.example.com:8200');
+    await page.getByLabel('Prefix', { exact: true }).fill('/secret/test');
+    await page.getByLabel('Token', { exact: true }).fill('vault-token');
 
-  const managerSection = page.getByRole('group', { name: 'Secret Manager' });
-  await managerSection.getByRole('combobox').click();
-  await page.getByRole('option', { name: 'aws' }).click();
-  await expect(page.getByLabel('URI')).toBeHidden();
-  await page.getByLabel('Access Key ID').fill('AKIAEXAMPLE');
+    const managerSection = page.getByRole('group', { name: 'Secret Manager' });
+    await managerSection.getByRole('combobox').click();
+    await page.getByRole('option', { name: 'aws' }).click();
+    await expect(page.getByLabel('URI', { exact: true })).toBeHidden();
+    await page.getByLabel('Access Key ID', { exact: true }).fill('AKIAEXAMPLE');
 
-  await managerSection.getByRole('combobox').click();
-  await page.getByRole('option', { name: 'vault' }).click();
-  await expect(page.getByLabel('URI')).toHaveValue(
-    'http://vault.example.com:8200'
-  );
+    await managerSection.getByRole('combobox').click();
+    await page.getByRole('option', { name: 'vault' }).click();
+    await expect(page.getByLabel('URI', { exact: true })).toHaveValue(
+      'http://vault.example.com:8200'
+    );
 
-  const request = page.waitForRequest(
-    (r) => r.method() === 'PUT' && r.url().includes(`/secrets/vault/${id}`)
-  );
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
-  const body = (await request).postDataJSON() as Record<string, unknown>;
+    const request = page.waitForRequest(
+      (r) => r.method() === 'PUT' && r.url().includes(`/secrets/vault/${id}`)
+    );
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    const body = (await request).postDataJSON() as Record<string, unknown>;
 
-  expect(body).toMatchObject({
-    uri: 'http://vault.example.com:8200',
-    prefix: '/secret/test',
-    token: 'vault-token',
-  });
-  expect(body).not.toHaveProperty('access_key_id');
+    expect(body).toMatchObject({
+      uri: 'http://vault.example.com:8200',
+      prefix: '/secret/test',
+      token: 'vault-token',
+    });
+    expect(body).not.toHaveProperty('access_key_id');
+    await secretsPom.isIndexPage(page);
+  } finally {
+    await e2eReq.delete(`${API_SECRETS}/vault/${id}`).catch(() => {
+      // never created, or already removed
+    });
+  }
+});
 
-  await secretsPom.isIndexPage(page);
-  await e2eReq.delete(`${API_SECRETS}/vault/${id}`).catch(() => {
-    // already removed
-  });
+test('a gcp secret always submits ssl_verify, off unless switched on', async ({
+  page,
+}) => {
+  const id = `gcp-ssl-verify-${Date.now()}`;
+
+  try {
+    await secretsPom.toIndex(page);
+    await secretsPom.getAddSecretBtn(page).click();
+    await secretsPom.isAddPage(page);
+
+    await page.getByLabel('ID', { exact: true }).fill(id);
+    const managerSection = page.getByRole('group', { name: 'Secret Manager' });
+    await managerSection.getByRole('combobox').click();
+    await page.getByRole('option', { name: 'gcp' }).click();
+    await page.getByLabel('Auth File', { exact: true }).fill('/etc/gcp/auth.json');
+
+    const request = page.waitForRequest(
+      (r) => r.method() === 'PUT' && r.url().includes(`/secrets/gcp/${id}`)
+    );
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    const body = (await request).postDataJSON() as Record<string, unknown>;
+
+    expect(body).toMatchObject({
+      auth_file: '/etc/gcp/auth.json',
+      ssl_verify: false,
+    });
+    await secretsPom.isIndexPage(page);
+  } finally {
+    await e2eReq.delete(`${API_SECRETS}/gcp/${id}`).catch(() => {
+      // never created, or already removed
+    });
+  }
 });

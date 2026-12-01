@@ -37,10 +37,15 @@ export const TagsField = ({ placeholder, ...itemProps }: TagsFieldProps) => {
   const field = useFieldContext<string[] | undefined>();
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
-  // Values from the server may not be strings, so keep only strings.
-  const tags = (Array.isArray(field.state.value) ? field.state.value : []).filter(
-    (v): v is string => typeof v === 'string'
-  );
+  // Values from the server may not be strings or may repeat, so keep the
+  // first of each string.
+  const tags = [
+    ...new Set(
+      (Array.isArray(field.state.value) ? field.state.value : []).filter(
+        (v): v is string => typeof v === 'string'
+      )
+    ),
+  ];
 
   const commit = () => {
     const next = draft.trim();
@@ -63,6 +68,8 @@ export const TagsField = ({ placeholder, ...itemProps }: TagsFieldProps) => {
             field.handleBlur();
           }}
           onKeyDown={(e) => {
+            // Enter that confirms an IME composition must not add a tag.
+            if (e.nativeEvent.isComposing) return;
             if (e.key === 'Enter') {
               e.preventDefault();
               commit();

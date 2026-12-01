@@ -26,8 +26,6 @@ const original = 'syntax = "proto3";\npackage edit_cancel;';
 let protoId: string;
 
 test.describe('cancelling the edit mode of a proto', () => {
-  test.describe.configure({ mode: 'serial' });
-
   test.beforeAll(async () => {
     protoId = `edit-cancel-${Date.now()}`;
     await e2eReq.put(`${API_PROTOS}/${protoId}`, { content: original });
@@ -72,6 +70,10 @@ test.describe('cancelling the edit mode of a proto', () => {
   test('restores the saved content when the discard is confirmed', async ({
     page,
   }) => {
+    const writes: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() !== 'GET') writes.push(`${r.method()} ${r.url()}`);
+    });
     const content = page.getByLabel('Content');
     await content.fill('changed');
     await page.getByRole('button', { name: 'Cancel' }).click();
@@ -81,5 +83,12 @@ test.describe('cancelling the edit mode of a proto', () => {
 
     await expect(page.getByRole('button', { name: 'Edit' })).toBeVisible();
     await expect(content).toHaveValue(original);
+
+    // Nothing was written, and the stored content is untouched.
+    expect(writes).toStrictEqual([]);
+    const stored = await e2eReq.get<unknown, { value: { content: string } }>(
+      `${API_PROTOS}/${protoId}`
+    );
+    expect(stored.data.value.content).toBe(original);
   });
 });

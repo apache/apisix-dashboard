@@ -35,12 +35,18 @@ export const PasswordField = ({
   optional,
   optionalLabel,
   moreInfoLabel,
+  className,
   ...inputProps
 }: TextFieldProps) => {
   const field = useFieldContext<string | undefined>();
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
-  const toggleLabel = visible ? t('form.password.hide') : t('form.password.show');
+  // Name the field in the button label, so that a screen reader user can tell
+  // the toggles of several secrets apart.
+  const toggleLabel =
+    typeof label === 'string'
+      ? t(visible ? 'form.password.hideFor' : 'form.password.showFor', { label })
+      : t(visible ? 'form.password.hide' : 'form.password.show');
 
   return (
     <FormItem
@@ -50,6 +56,7 @@ export const PasswordField = ({
       optional={optional}
       optionalLabel={optionalLabel}
       moreInfoLabel={moreInfoLabel}
+      className={className}
     >
       <InputGroup>
         <Input
@@ -65,6 +72,7 @@ export const PasswordField = ({
           variant="outline"
           size="icon"
           aria-label={toggleLabel}
+          aria-pressed={visible}
           onClick={() => setVisible((v) => !v)}
         >
           {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}

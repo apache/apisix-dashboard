@@ -65,7 +65,9 @@
     },
     "password": {
       "hide": "Wert ausblenden",
-      "show": "Wert anzeigen"
+      "hideFor": "{{label}} ausblenden",
+      "show": "Wert anzeigen",
+      "showFor": "{{label}} anzeigen"
     },
     "plugins": {
       "addPlugin": "Plugin hinzufügen",
