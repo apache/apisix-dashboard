@@ -53,7 +53,10 @@ export const FormPartService = withFieldGroup({
           <FormSection legend={t('form.services.settings')}>
             <group.AppField name="enable_websocket">
               {(f) => (
-                <f.SwitchField label={t('form.services.enableWebsocket')} />
+                <f.SwitchField
+                  label={t('form.services.enableWebsocket')}
+                  disabled={readOnly}
+                />
               )}
             </group.AppField>
             <group.AppField name="script">
