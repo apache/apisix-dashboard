@@ -29,6 +29,7 @@ import { useBoolean } from 'react-use';
 import { getSecretQueryOptions } from '@/apis/hooks';
 import { putSecretReq } from '@/apis/secrets';
 import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelButton } from '@/components/form/FormActions';
 import { FormDisabledScope } from '@/components/form/FormDisabledScope';
 import { FormPartSecret } from '@/components/form-slice/FormPartSecret';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
@@ -106,12 +107,10 @@ const SecretDetailForm = (props: Props) => {
           <FormPartSecret form={form} readOnlyManager />
         </FormDisabledScope>
         {!readOnly && (
-          <Group>
+          <FormActions>
             <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
-            <Button variant="outline" onClick={handleCancel}>
-              {t('form.btn.cancel')}
-            </Button>
-          </Group>
+            <FormCancelButton onClick={handleCancel} />
+          </FormActions>
         )}
       </form>
     </form.AppForm>

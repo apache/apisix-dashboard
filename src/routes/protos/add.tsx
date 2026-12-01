@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -25,7 +24,7 @@ import { useTranslation } from 'react-i18next';
 
 import { postProtoReq } from '@/apis/protos';
 import { useAppForm } from '@/components/form';
-import { FormCancelBtn } from '@/components/form/CancelBtn';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
 import { FormPartProto } from '@/components/form-slice/FormPartProto';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
@@ -69,10 +68,10 @@ const ProtoAddForm = () => {
         }}
       >
         <FormPartProto form={form} fields={{ content: 'content' }} />
-        <Group>
+        <FormActions>
           <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/protos" />
-        </Group>
+        </FormActions>
       </form>
     </form.AppForm>
   );
