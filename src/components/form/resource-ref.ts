@@ -14,8 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { HttpStatusCode, isAxiosError } from 'axios';
-
 import {
   getConsumerGroupQueryOptions,
   getPluginConfigQueryOptions,
@@ -24,17 +22,6 @@ import {
 } from '@/apis/hooks';
 import type { FileRoutesByTo } from '@/routeTree.gen';
 
-/**
- * A 404 means the referenced resource does not exist; anything else means
- * we could not ask. #3458 introduces a shared `isNotFoundError` in
- * `@/utils/error` and makes "a read 404 is neither retried nor toasted"
- * the global rule. Once it has merged, this predicate collapses into that
- * import and the local `retry` below can go away entirely; the red
- * `Key not found` toast a dangling reference still pops today goes with it.
- */
-export const isNotFound = (error: unknown) =>
-  isAxiosError(error) && error.response?.status === HttpStatusCode.NotFound;
-
 /** The four referenced resources all carry an optional `name`. */
 type RefDetail = { value?: { name?: string } };
 
@@ -42,7 +29,7 @@ type RefDetail = { value?: { name?: string } };
  * The referenceable resources. The `satisfies` checks the route strings
  * against the generated route tree; it does NOT check that each entry's
  * factory belongs to its key, because every factory satisfies the erased
- * `(id: string) => unknown` slot. `ResourceRef.test.ts` covers that pairing.
+ * `(id: string) => unknown` slot. `resource-ref.test.ts` covers that pairing.
  *
  * The cast keeps the one unavoidable widening here instead of at every
  * call site: TanStack's `queryOptions()` types `queryFn` as optional and

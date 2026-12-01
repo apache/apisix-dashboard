@@ -23,15 +23,12 @@ import { type FieldValues, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { toRefId } from '@/components/form/ref-id';
-import {
-  isNotFound,
-  REFS,
-  type ResourceRefTarget,
-} from '@/components/form/resource-ref';
+import { REFS, type ResourceRefTarget } from '@/components/form/resource-ref';
 import {
   FormItemTextInput,
   type FormItemTextInputProps,
 } from '@/components/legacy/form/TextInput';
+import { isNotFoundError } from '@/utils/error';
 import IconWarning from '~icons/tabler/alert-triangle';
 // An in-app router navigation, not a new window: `external-link` would say
 // the opposite of what this control does.
@@ -78,7 +75,7 @@ export const FormItemResourceRef = <T extends FieldValues>(
     // global default would retry it three times and delay the warning by
     // ~7s of backoff — once per typing pause and once per window refocus.
     // Real failures (5xx, network) still get two more tries.
-    retry: (failureCount, error) => failureCount < 2 && !isNotFound(error),
+    retry: (failureCount, error) => failureCount < 2 && !isNotFoundError(error),
   });
 
   const singular = t(`${resource}.singular`);
@@ -103,7 +100,7 @@ export const FormItemResourceRef = <T extends FieldValues>(
 
   const rightSection = (() => {
     if (!id) return null;
-    if (isNotFound(error)) {
+    if (isNotFoundError(error)) {
       return (
         <Tooltip label={missing} withArrow>
           <span role="img" aria-label={missing}>

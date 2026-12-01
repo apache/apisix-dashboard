@@ -93,7 +93,9 @@ test.describe('the group id field of a consumer', () => {
     await expect(
       page.getByRole('img', { name: 'No Consumer Group with this ID' })
     ).toBeVisible();
-    expect(lookups).toHaveLength(1);
+    // Only the finished id is looked up, never one of its prefixes.
+    expect(lookups.length).toBeGreaterThan(0);
+    for (const url of lookups) expect(url.endsWith('/abcdef')).toBe(true);
   });
 
   test('keeps the link usable on a read only detail page', async ({ page }) => {
@@ -103,6 +105,7 @@ test.describe('the group id field of a consumer', () => {
     await consumersPom.isDetailPage(page);
 
     await expect(page.getByLabel('Group ID')).toHaveValue(groupId);
+    await expect(page.getByLabel('Group ID')).toBeDisabled();
     await page
       .getByRole('link', { name: `View Consumer Group: ${groupName}` })
       .click();

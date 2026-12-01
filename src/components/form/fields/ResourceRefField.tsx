@@ -15,9 +15,9 @@
  * limitations under the License.
  */
 import {
-  buttonVariants,
   Input,
   InputGroup,
+  InputGroupAddon,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -30,16 +30,16 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, TriangleAlert } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebounce } from 'react-use';
 
 import { toRefId } from '@/components/form/ref-id';
 import {
-  isNotFound,
   REFS,
   type ResourceRefTarget,
 } from '@/components/form/resource-ref';
+import { isNotFoundError } from '@/utils/error';
 
 export type ResourceRefFieldProps = TextFieldProps & {
   resource: ResourceRefTarget;
@@ -76,11 +76,11 @@ export const ResourceRefField = ({
   const { data, error } = useQuery({
     queryKey: options.queryKey,
     queryFn: options.queryFn,
+    // The query client does not retry a 404, which is an answer and not a
+    // failure, so the warning shows without delay.
     enabled: !!id,
-    // A 404 is an answer, not a failure: retrying it only delays the warning.
-    // Real failures (5xx, network) still get two more tries.
-    retry: (failureCount, err) => failureCount < 2 && !isNotFound(err),
   });
+  const missingId = useId();
 
   const singular = t(`${resource}.singular`);
   const missing = t('form.ref.missing', { name: singular });
@@ -95,24 +95,29 @@ export const ResourceRefField = ({
       })
     : t('form.ref.view', { name: singular });
 
+  const notFound = Boolean(id) && id === typed && isNotFoundError(error);
+
   const addon = (() => {
     if (!id || id !== typed) return null;
-    if (isNotFound(error)) {
+    if (notFound) {
       return (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <span
-                role="img"
-                aria-label={missing}
-                className={buttonVariants({ variant: 'outline', size: 'icon' })}
-              />
-            }
-          >
-            <TriangleAlert aria-hidden="true" />
-          </TooltipTrigger>
-          <TooltipContent>{missing}</TooltipContent>
-        </Tooltip>
+        <InputGroupAddon>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <span
+                  role="img"
+                  tabIndex={0}
+                  aria-label={missing}
+                  className="inline-flex text-warning-foreground"
+                />
+              }
+            >
+              <TriangleAlert aria-hidden="true" />
+            </TooltipTrigger>
+            <TooltipContent>{missing}</TooltipContent>
+          </Tooltip>
+        </InputGroupAddon>
       );
     }
     // In flight, or a failure that is not a 404: it is not known that the
@@ -120,21 +125,23 @@ export const ResourceRefField = ({
     // successful resolve keeps the cached data, so the link stays.
     if (!data) return null;
     return (
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Link
-              to={to}
-              params={{ id }}
-              aria-label={viewLabel}
-              className={buttonVariants({ variant: 'outline', size: 'icon' })}
-            />
-          }
-        >
-          <ArrowRight aria-hidden="true" />
-        </TooltipTrigger>
-        <TooltipContent>{viewLabel}</TooltipContent>
-      </Tooltip>
+      <InputGroupAddon>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Link
+                to={to}
+                params={{ id }}
+                aria-label={viewLabel}
+                className="inline-flex"
+              />
+            }
+          >
+            <ArrowRight aria-hidden="true" />
+          </TooltipTrigger>
+          <TooltipContent>{viewLabel}</TooltipContent>
+        </Tooltip>
+      </InputGroupAddon>
     );
   })();
 
@@ -152,12 +159,18 @@ export const ResourceRefField = ({
         <Input
           {...inputProps}
           name={field.name}
+          aria-describedby={notFound ? missingId : undefined}
           value={field.state.value === undefined ? '' : String(field.state.value)}
           onValueChange={(value) => field.handleChange(value)}
           onBlur={field.handleBlur}
         />
         {addon}
       </InputGroup>
+      {notFound && (
+        <span id={missingId} className="sr-only">
+          {missing}
+        </span>
+      )}
     </FormItem>
   );
 };
