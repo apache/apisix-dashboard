@@ -39,7 +39,8 @@ return (
 | Field | Use |
 | --- | --- |
 | `PasswordField` | A text field masked until the toggle button is pressed. The toggle is named after the field label, for example `Show Token`, so `getByLabel('Token')` in e2e needs `exact: true` to find the input only. |
-| `TagsField` | A list of free text tags, committed on Enter or blur. |
+| `TagsField` | A list of free text tags, committed on Enter or blur. A comma does not split a tag. `valueType="number"` stores whole numbers. |
+| `NumberField` | The number field of the library, but an empty input is `undefined` instead of `null`. `integer` limits it to whole numbers. |
 | `TextareaUploadField` | A textarea that can also be filled from a local file, with a size limit. |
 | `LabelsField` | `key:value` tags for the `labels` of a resource. A tag is added on Enter, comma or blur, and stored labels keep their stored key and value. |
 | `PluginsField` | The `plugins` object of a resource, with the plugin cards and the select and edit drawers (defined in `../form-slice/FormItemPlugins/`). Pass `readOnly` for a detail page and keep the field outside `FormDisabledScope`: a disabled fieldset would also disable the buttons that open a plugin for viewing. |

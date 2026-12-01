@@ -181,7 +181,8 @@
     },
     "tagsInput": {
       "placeholder": "Metin girin ve enter'a basın",
-      "remove": "{{tag}} etiketini kaldır"
+      "remove": "{{tag}} etiketini kaldır",
+      "errorNumber": "Tam sayı girin"
     },
     "upload": {
       "fileOverSize": "Dosya boyutu çok büyük",

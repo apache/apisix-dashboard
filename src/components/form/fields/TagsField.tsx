@@ -21,38 +21,65 @@ import {
   useFieldContext,
 } from '@api7/ui-components/form';
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type TagsFieldProps = Omit<FormItemProps, 'layout'> & {
   placeholder?: string;
+  /**
+   * The type of the stored values. With `number` only whole numbers are
+   * accepted, and anything else is refused with an error under the input.
+   */
+  valueType?: 'string' | 'number';
 };
 
 /**
  * A free text multi value field. Text typed into the input becomes a tag on
  * Enter or blur. Backspace on an empty input removes the last tag. The value
- * is a list of unique, trimmed strings.
+ * is a list of unique, trimmed strings, or of whole numbers with
+ * `valueType="number"`. A comma is part of the text, it does not split a tag,
+ * because values such as HTTP header lines contain commas.
  */
-export const TagsField = ({ placeholder, ...itemProps }: TagsFieldProps) => {
-  const field = useFieldContext<string[] | undefined>();
+export const TagsField = ({
+  placeholder,
+  valueType = 'string',
+  ...itemProps
+}: TagsFieldProps) => {
+  const field = useFieldContext<(string | number)[] | undefined>();
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
-  // Values from the server may not be strings or may repeat, so keep the
-  // first of each string.
+  const [invalid, setInvalid] = useState(false);
+  const errorId = useId();
+  const isNumber = valueType === 'number';
+  // Values from the server may be of another type or may repeat, so keep the
+  // first of each value of the expected type.
   const tags = [
     ...new Set(
       (Array.isArray(field.state.value) ? field.state.value : []).filter(
-        (v): v is string => typeof v === 'string'
+        (v): v is string | number =>
+          typeof v === (isNumber ? 'number' : 'string')
       )
     ),
   ];
 
   const commit = () => {
-    const next = draft.trim();
+    const text = draft.trim();
+    if (!text) {
+      setDraft('');
+      setInvalid(false);
+      return;
+    }
+    const next = isNumber ? Number(text) : text;
+    if (isNumber && !Number.isInteger(next)) {
+      // Keep the text, so that the user can fix it.
+      setInvalid(true);
+      return;
+    }
     setDraft('');
-    if (next && !tags.includes(next)) field.handleChange([...tags, next]);
+    setInvalid(false);
+    if (!tags.includes(next)) field.handleChange([...tags, next]);
   };
-  const remove = (tag: string) =>
+  const remove = (tag: string | number) =>
     field.handleChange(tags.filter((v) => v !== tag));
 
   return (
@@ -62,7 +89,12 @@ export const TagsField = ({ placeholder, ...itemProps }: TagsFieldProps) => {
           name={field.name}
           value={draft}
           placeholder={placeholder ?? t('form.tagsInput.placeholder')}
-          onValueChange={setDraft}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? errorId : undefined}
+          onValueChange={(v) => {
+            setDraft(v);
+            setInvalid(false);
+          }}
           onBlur={() => {
             commit();
             field.handleBlur();
@@ -86,7 +118,7 @@ export const TagsField = ({ placeholder, ...itemProps }: TagsFieldProps) => {
                   {tag}
                   <button
                     type="button"
-                    aria-label={t('form.tagsInput.remove', { tag })}
+                    aria-label={t('form.tagsInput.remove', { tag: String(tag) })}
                     className="inline-flex cursor-pointer"
                     onClick={() => remove(tag)}
                   >
@@ -96,6 +128,15 @@ export const TagsField = ({ placeholder, ...itemProps }: TagsFieldProps) => {
               </li>
             ))}
           </ul>
+        )}
+        {invalid && (
+          <p
+            id={errorId}
+            role="alert"
+            className="m-0 text-sm text-destructive-text"
+          >
+            {t('form.tagsInput.errorNumber')}
+          </p>
         )}
       </div>
     </FormItem>
