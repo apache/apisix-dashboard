@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next';
 
 import { getStreamRouteListQueryOptions } from '@/apis/hooks';
 import PageHeader from '@/components/page/PageHeader';
-import { ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
+import { TableLink } from '@/components/page/TableLink';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
 import { queryClient } from '@/config/global';
 import { StreamRouteList } from '@/routes/stream_routes';
@@ -33,12 +33,14 @@ function StreamRouteComponent() {
       <PageHeader title={t('sources.streamRoutes')} />
       <StreamRouteList
         routeKey="/services/detail/$id/stream_routes/"
-        ToDetailBtn={({ record }) => (
-          <ToDetailPageBtn
-            key="detail"
+        DetailLink={({ record, children }) => (
+          <TableLink
             to="/services/detail/$id/stream_routes/detail/$routeId"
             params={{ id, routeId: record.value.id }}
-          />
+            title={record.value.id}
+          >
+            {children}
+          </TableLink>
         )}
         defaultParams={{
           filter: {

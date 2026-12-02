@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next';
 
 import { getRouteListQueryOptions } from '@/apis/hooks';
 import PageHeader from '@/components/page/PageHeader';
-import { ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
+import { TableLink } from '@/components/page/TableLink';
 import { queryClient } from '@/config/global';
 import { RouteList } from '@/routes/routes';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
@@ -37,12 +37,14 @@ function RouteComponent() {
             service_id: id,
           },
         }}
-        ToDetailBtn={({ record }) => (
-          <ToDetailPageBtn
-            key="detail"
+        DetailLink={({ record, children }) => (
+          <TableLink
             to="/services/detail/$id/routes/detail/$routeId"
             params={{ id, routeId: record.value.id }}
-          />
+            title={record.value.id}
+          >
+            {children}
+          </TableLink>
         )}
       />
     </>

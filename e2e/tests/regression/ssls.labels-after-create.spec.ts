@@ -76,7 +76,7 @@ test('SSL labels are preserved and displayed after save', async ({ page }) => {
   await test.step('open SSL detail from list', async () => {
     await page
       .getByRole('row', { name: snis[0] })
-      .getByRole('link', { name: 'View' })
+      .getByRole('link')
       .click();
     await sslsPom.isDetailPage(page);
     sslId = page.url().split('/').pop()!;

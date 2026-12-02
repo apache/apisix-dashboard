@@ -390,6 +390,7 @@
   },
   "table": {
     "actions": "操作",
+    "actionsFor": "{{label}} 的操作",
     "disabled": "已禁用",
     "enabled": "已启用"
   },

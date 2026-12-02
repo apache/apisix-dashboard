@@ -105,7 +105,7 @@ test.describe('CRUD proto with all fields', () => {
 
       // Find and click the View button for the created proto
       const row = page.locator('tr').filter({ hasText: createdProtoId });
-      await row.getByRole('link', { name: 'View' }).click();
+      await row.getByRole('link').click();
       
       // Verify we're on the detail page
       await protosPom.isDetailPage(page);
@@ -134,7 +134,7 @@ message UpdatedTestMessage {
       await protosPom.isIndexPage(page);
 
       const row = page.locator('tr').filter({ hasText: createdProtoId });
-      await row.getByRole('link', { name: 'View' }).click();
+      await row.getByRole('link').click();
       await protosPom.isDetailPage(page);
     });
 
@@ -182,7 +182,7 @@ message UpdatedTestMessage {
 
       // Find and click the View button
       const row = page.locator('tr').filter({ hasText: createdProtoId });
-      await row.getByRole('link', { name: 'View' }).click();
+      await row.getByRole('link').click();
       await protosPom.isDetailPage(page);
 
       // Click Delete button
@@ -199,7 +199,7 @@ message UpdatedTestMessage {
       await protosPom.isIndexPage(page);
 
       // Verify proto is not in the list (check in table cells specifically)
-      await expect(page.getByRole('cell', { name: createdProtoId })).toBeHidden();
+      await expect(page.getByRole('link', { name: createdProtoId, exact: true })).toBeHidden();
     });
 
     await test.step('verify proto was deleted via API', async () => {

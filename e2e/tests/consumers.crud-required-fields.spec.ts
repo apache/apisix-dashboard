@@ -97,12 +97,12 @@ test('should CRUD consumer with required fields', async ({ page }) => {
   await test.step('consumer should exist in list page', async () => {
     await consumersPom.getConsumerNavBtn(page).click();
     await consumersPom.isIndexPage(page);
-    await expect(page.getByRole('cell', { name: consumerUsername })).toBeVisible();
+    await expect(page.getByRole('link', { name: consumerUsername, exact: true })).toBeVisible();
 
     // Click on the view button to go to the detail page
     await page
       .getByRole('row', { name: consumerUsername })
-      .getByRole('link', { name: 'View' })
+      .getByRole('link')
       .click();
     await consumersPom.isDetailPage(page);
   });
@@ -126,6 +126,6 @@ test('should CRUD consumer with required fields', async ({ page }) => {
     // Navigate to consumers index to verify consumer is gone
     await consumersPom.toIndex(page);
     await consumersPom.isIndexPage(page);
-    await expect(page.getByRole('cell', { name: consumerUsername })).toBeHidden();
+    await expect(page.getByRole('link', { name: consumerUsername, exact: true })).toBeHidden();
   });
 });

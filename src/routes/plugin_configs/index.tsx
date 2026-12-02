@@ -14,122 +14,125 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { ProColumns } from '@ant-design/pro-components';
-import { ProTable } from '@ant-design/pro-components';
+import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getPluginConfigListQueryOptions, usePluginConfigList } from '@/apis/hooks';
 import { CopyableId } from '@/components/page/CopyableId';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
 import PageHeader from '@/components/page/PageHeader';
-import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
-import { AntdConfigProvider } from '@/config/antdConfigProvider';
-import { API_PLUGIN_CONFIGS } from '@/config/constant';
+import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { TableText, TableTime } from '@/components/page/TableCells';
+import { TableLink } from '@/components/page/TableLink';
+import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
+import { API_PLUGIN_CONFIGS, LIST_PAGE_SIZES } from '@/config/constant';
 import { queryClient } from '@/config/global';
+import { useStableColumns } from '@/hooks/useStableColumns';
+import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
 
-function PluginConfigsList() {
-  const { t } = useTranslation();
-  const { data, isLoading, refetch, pagination } = usePluginConfigList();
+type Row = APISIXType['RespPluginConfigItem'];
+const helper = createDataTableColumnHelper<Row>();
 
-  const columns = useMemo<
-    ProColumns<APISIXType['RespPluginConfigItem']>[]
-  >(() => {
-    return [
-      {
-        dataIndex: ['value', 'id'],
-        title: 'ID',
-        key: 'id',
-        valueType: 'text',
-        render: (_, record) => <CopyableId value={record.value.id} />,
-      },
-      {
-        dataIndex: ['value', 'name'],
-        title: t('form.basic.name'),
-        key: 'name',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'desc'],
-        title: t('form.basic.desc'),
-        key: 'desc',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'update_time'],
-        title: t('form.info.update_time'),
-        key: 'update_time',
-        valueType: 'dateTime',
-        sorter: true,
-        renderText: (text) => {
-          if (!text) return '-';
-          return new Date(Number(text) * 1000).toISOString();
-        },
-      },
-      {
-        title: t('table.actions'),
-        valueType: 'option',
-        key: 'option',
-        width: 120,
-        render: (_, record) => [
-          <ToDetailPageBtn
-            key="detail"
+
+const PluginConfigsList = () => {
+  const { t } = useTranslation();
+  const { data, isLoading, refetch } = usePluginConfigList();
+  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
+  const rows = data?.list ?? [];
+
+  // The last row of a page that is not the first is gone: show the page before
+  // it, which loads by itself. Otherwise read the list again.
+  const afterDelete = () => {
+    if (rows.length === 1 && page.pageIndex > 0) {
+      setPage({ ...page, pageIndex: page.pageIndex - 1 });
+      return;
+    }
+    return refetch();
+  };
+
+  const columns = useStableColumns([
+    helper.accessor((row) => row.value.id, {
+      id: 'id',
+      header: 'ID',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <CopyableId value={row.original.value.id}>
+          <TableLink
             to="/plugin_configs/detail/$id"
-            params={{ id: record.value.id }}
-          />,
-          <DeleteResourceBtn
-            key="delete"
+            params={{ id: row.original.value.id }}
+            title={row.original.value.id}
+          >
+            {row.original.value.id}
+          </TableLink>
+        </CopyableId>
+      ),
+    }),
+    helper.accessor((row) => row.value.name, {
+      id: 'name',
+      header: t('form.basic.name'),
+      enableSorting: false,
+      meta: { className: 'w-48' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.accessor((row) => row.value.desc, {
+      id: 'desc',
+      header: t('form.basic.desc'),
+      enableSorting: false,
+      meta: { className: 'w-56' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.accessor((row) => row.value.update_time, {
+      id: 'update_time',
+      header: t('form.info.update_time'),
+      enableSorting: false,
+      meta: { className: 'w-44' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
+    }),
+    helper.display({
+      id: 'actions',
+      ...actionsColumn(t),
+      cell: ({ row }) => (
+        <RowActions label={row.original.value.id}>
+          <DeleteResourceMenuItem
             name={t('pluginConfigs.singular')}
-            target={record.value.id}
-            api={`${API_PLUGIN_CONFIGS}/${record.value.id}`}
-            onSuccess={refetch}
-          />,
-        ],
-      },
-    ];
-  }, [refetch, t]);
+            target={row.original.value.id}
+            api={`${API_PLUGIN_CONFIGS}/${row.original.value.id}`}
+            onSuccess={afterDelete}
+          />
+        </RowActions>
+      ),
+    }),
+  ]);
 
   return (
-    <AntdConfigProvider>
-      <ProTable
-        locale={{
-          emptyText: <ListEmptyState resource="pluginConfigs" />,
-        }}
+    <>
+      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+        <ToAddPageBtn
+          to="/plugin_configs/add"
+          label={t('info.add.title', { name: t('pluginConfigs.singular') })}
+        />
+      </div>
+      <DataTable
+        className="[&_table]:min-w-[900px] [&_table]:table-fixed"
         columns={columns}
-        dataSource={data.list}
-        rowKey="id"
+        data={rows}
+        getRowId={(row) => row.value.id}
         loading={isLoading}
-        search={false}
-        options={false}
-        pagination={pagination}
-        cardProps={{ bodyStyle: { padding: 0 } }}
-        toolbar={{
-          menu: {
-            type: 'inline',
-            items: [
-              {
-                key: 'add',
-                label: (
-                  <ToAddPageBtn
-                    key="add"
-                    to="/plugin_configs/add"
-                    label={t('info.add.title', {
-                      name: t('pluginConfigs.singular'),
-                    })}
-                  />
-                ),
-              },
-            ],
-          },
-        }}
+        manualPagination
+        rowCount={data?.total ?? 0}
+        pageSizeOptions={LIST_PAGE_SIZES}
+        pagination={page}
+        onPaginationChange={setPage}
+        paginationLabel={t('sources.pluginConfigs')}
+        empty={<ListEmptyState resource="pluginConfigs" />}
       />
-    </AntdConfigProvider>
+    </>
   );
-}
+};
 
 function RouteComponent() {
   const { t } = useTranslation();

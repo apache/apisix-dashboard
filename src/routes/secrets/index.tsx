@@ -14,108 +14,111 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { ProColumns } from '@ant-design/pro-components';
-import { ProTable } from '@ant-design/pro-components';
+import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getSecretListQueryOptions, useSecretList } from '@/apis/hooks';
 import { CopyableId } from '@/components/page/CopyableId';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
 import PageHeader from '@/components/page/PageHeader';
-import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
-import { AntdConfigProvider } from '@/config/antdConfigProvider';
-import { API_SECRETS } from '@/config/constant';
+import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { TableText } from '@/components/page/TableCells';
+import { TableLink } from '@/components/page/TableLink';
+import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
+import { API_SECRETS, LIST_PAGE_SIZES } from '@/config/constant';
 import { queryClient } from '@/config/global';
+import { useStableColumns } from '@/hooks/useStableColumns';
+import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
 
-function SecretList() {
-  const { t } = useTranslation();
-  const { data, isLoading, refetch, pagination } = useSecretList();
+type Row = APISIXType['RespSecretList']['data']['list'][number];
+const helper = createDataTableColumnHelper<Row>();
 
-  const columns = useMemo<
-    ProColumns<APISIXType['RespSecretList']['data']['list'][number]>[]
-  >(() => {
-    return [
-      {
-        dataIndex: ['value', 'id'],
-        title: 'ID',
-        key: 'id',
-        valueType: 'text',
-        render: (_, record) => <CopyableId value={record.value.id} />,
-        width: 300,
-      },
-      {
-        dataIndex: ['value', 'manager'],
-        title: t('form.secrets.manager'),
-        key: 'manager',
-        valueType: 'text',
-        width: 120,
-      },
-      {
-        title: t('table.actions'),
-        valueType: 'option',
-        key: 'option',
-        width: 120,
-        render: (_, record) => [
-          <ToDetailPageBtn
-            key="detail"
+
+const SecretList = () => {
+  const { t } = useTranslation();
+  const { data, isLoading, refetch } = useSecretList();
+  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
+  const rows = data?.list ?? [];
+
+  // The last row of a page that is not the first is gone: show the page before
+  // it, which loads by itself. Otherwise read the list again.
+  const afterDelete = () => {
+    if (rows.length === 1 && page.pageIndex > 0) {
+      setPage({ ...page, pageIndex: page.pageIndex - 1 });
+      return;
+    }
+    return refetch();
+  };
+
+  const columns = useStableColumns([
+    helper.accessor((row) => row.value.id, {
+      id: 'id',
+      header: 'ID',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <CopyableId value={row.original.value.id}>
+          <TableLink
             to="/secrets/detail/$manager/$id"
-            params={{
-              manager: record.value.manager,
-              id: record.value.id,
-            }}
-          />,
-          <DeleteResourceBtn
-            key="delete"
+            params={{ manager: row.original.value.manager, id: row.original.value.id }}
+            title={row.original.value.id}
+          >
+            {row.original.value.id}
+          </TableLink>
+        </CopyableId>
+      ),
+    }),
+    helper.accessor((row) => row.value.manager, {
+      id: 'manager',
+      header: t('form.secrets.manager'),
+      enableSorting: false,
+      meta: { className: 'w-40' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.display({
+      id: 'actions',
+      ...actionsColumn(t),
+      cell: ({ row }) => (
+        <RowActions label={row.original.value.id}>
+          <DeleteResourceMenuItem
             name={t('secrets.singular')}
-            target={record.value.id}
-            api={`${API_SECRETS}/${record.value.manager}/${record.value.id}`}
-            onSuccess={refetch}
-          />,
-        ],
-      },
-    ];
-  }, [t, refetch]);
+            target={row.original.value.id}
+            api={`${API_SECRETS}/${row.original.value.manager}/${row.original.value.id}`}
+            onSuccess={afterDelete}
+          />
+        </RowActions>
+      ),
+    }),
+  ]);
 
   return (
-    <AntdConfigProvider>
-      <ProTable
-        locale={{
-          emptyText: <ListEmptyState resource="secrets" />,
-        }}
+    <>
+      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+        <ToAddPageBtn
+          to="/secrets/add"
+          label={t('info.add.title', { name: t('secrets.singular') })}
+        />
+      </div>
+      <DataTable
+        className="[&_table]:min-w-[520px] [&_table]:table-fixed"
         columns={columns}
-        dataSource={data?.list || []}
-        rowKey="id"
+        data={rows}
+        getRowId={(row) => row.value.id}
         loading={isLoading}
-        search={false}
-        options={false}
-        pagination={pagination}
-        cardProps={{ bodyStyle: { padding: 0 } }}
-        toolbar={{
-          menu: {
-            type: 'inline',
-            items: [
-              {
-                key: 'add',
-                label: (
-                  <ToAddPageBtn
-                    key="add"
-                    to="/secrets/add"
-                    label={t('info.add.title', { name: t('secrets.singular') })}
-                  />
-                ),
-              },
-            ],
-          },
-        }}
+        manualPagination
+        rowCount={data?.total ?? 0}
+        pageSizeOptions={LIST_PAGE_SIZES}
+        pagination={page}
+        onPaginationChange={setPage}
+        paginationLabel={t('sources.secrets')}
+        empty={<ListEmptyState resource="secrets" />}
       />
-    </AntdConfigProvider>
+    </>
   );
-}
+};
 
 function RouteComponent() {
   const { t } = useTranslation();

@@ -167,7 +167,7 @@ test('should CRUD route with required fields', async ({ page }) => {
     // Click on the route name to go to the detail page
     await page
       .getByRole('row', { name: routeName })
-      .getByRole('link', { name: 'View' })
+      .getByRole('link')
       .click();
     await routesPom.isDetailPage(page);
   });

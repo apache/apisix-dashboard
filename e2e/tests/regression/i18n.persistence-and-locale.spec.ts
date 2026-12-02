@@ -38,7 +38,7 @@ const switchLanguage = async (
   page: import('@playwright/test').Page,
   label: string
 ) => {
-  await page.locator('button[aria-haspopup="menu"]').click();
+  await page.getByRole('button', { name: /^Select language/ }).click();
   await page.getByRole('menuitem', { name: label }).click();
 };
 
@@ -104,8 +104,9 @@ test('delete confirmation is one proper sentence in Spanish', async ({
 
   await page
     .getByRole('row', { name })
-    .getByRole('button', { name: 'Eliminar' })
+    .getByRole('button', { name: new RegExp(name) })
     .click();
+  await page.getByRole('menuitem', { name: 'Eliminar' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
 

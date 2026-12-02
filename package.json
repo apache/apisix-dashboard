@@ -24,6 +24,7 @@
     "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-query": "^5.95.2",
     "@tanstack/react-router": "^1.170.44",
+    "@tanstack/react-table": "^9.3.1",
     "antd": "^5.24.8",
     "axios": "^1.20.0",
     "clsx": "^2.1.1",

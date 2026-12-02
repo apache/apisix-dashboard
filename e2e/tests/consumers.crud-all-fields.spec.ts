@@ -124,7 +124,7 @@ test('should CRUD consumer with all fields', async ({ page }) => {
     // Navigate to detail page
     await page
       .getByRole('row', { name: consumerUsername })
-      .getByRole('link', { name: 'View' })
+      .getByRole('link')
       .click();
     await consumersPom.isDetailPage(page);
 
@@ -143,6 +143,6 @@ test('should CRUD consumer with all fields', async ({ page }) => {
     // Navigate to consumers list to verify consumer is gone
     await consumersPom.toIndex(page);
     await consumersPom.isIndexPage(page);
-    await expect(page.getByRole('cell', { name: consumerUsername })).toBeHidden();
+    await expect(page.getByRole('link', { name: consumerUsername, exact: true })).toBeHidden();
   });
 });

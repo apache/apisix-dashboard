@@ -76,7 +76,7 @@ test('should CRUD service with all fields', async ({ page }) => {
     await servicesPom.isIndexPage(page);
 
     // Verify the created service is visible in the list
-    await expect(page.locator('.ant-table-tbody')).toBeVisible();
+    await expect(page.getByRole('table')).toBeVisible();
 
     // Use expect to wait for the service name to appear
     await expect(page.getByText(serviceNameWithAllFields)).toBeVisible();
@@ -88,7 +88,7 @@ test('should CRUD service with all fields', async ({ page }) => {
     await expect(row).toBeVisible();
 
     // Click to view details
-    await row.getByRole('link', { name: 'View' }).click();
+    await row.getByRole('link').click();
 
     // Verify entered detail page
     await servicesPom.isDetailPage(page);

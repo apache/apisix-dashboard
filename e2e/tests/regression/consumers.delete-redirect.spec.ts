@@ -46,7 +46,7 @@ test('deleting a consumer redirects to the consumers list', async ({
 
   await page
     .getByRole('row', { name: username })
-    .getByRole('link', { name: 'View' })
+    .getByRole('link')
     .click();
   await consumersPom.isDetailPage(page);
 

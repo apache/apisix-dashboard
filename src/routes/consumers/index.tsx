@@ -14,114 +14,118 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { ProColumns } from '@ant-design/pro-components';
-import { ProTable } from '@ant-design/pro-components';
+import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getConsumerListQueryOptions, useConsumerList } from '@/apis/hooks';
 import { CopyableId } from '@/components/page/CopyableId';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
 import PageHeader from '@/components/page/PageHeader';
-import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
-import { AntdConfigProvider } from '@/config/antdConfigProvider';
-import { API_CONSUMERS } from '@/config/constant';
+import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { TableText, TableTime } from '@/components/page/TableCells';
+import { TableLink } from '@/components/page/TableLink';
+import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
+import { API_CONSUMERS, LIST_PAGE_SIZES } from '@/config/constant';
 import { queryClient } from '@/config/global';
+import { useStableColumns } from '@/hooks/useStableColumns';
+import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
 
-function ConsumersList() {
-  const { t } = useTranslation();
-  const { data, isLoading, refetch, pagination } = useConsumerList();
+type Row = APISIXType['RespConsumerItem'];
+const helper = createDataTableColumnHelper<Row>();
 
-  const columns = useMemo<ProColumns<APISIXType['RespConsumerItem']>[]>(() => {
-    return [
-      {
-        dataIndex: ['value', 'username'],
-        title: t('form.consumers.username'),
-        key: 'username',
-        valueType: 'text',
-        render: (_, record) => <CopyableId value={record.value.username} />,
-      },
-      {
-        dataIndex: ['value', 'desc'],
-        title: t('form.basic.desc'),
-        key: 'desc',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'update_time'],
-        title: t('form.info.update_time'),
-        key: 'update_time',
-        valueType: 'dateTime',
-        sorter: true,
-        renderText: (text) => {
-          if (!text) return '-';
-          return new Date(Number(text) * 1000).toISOString();
-        },
-      },
-      {
-        title: t('table.actions'),
-        valueType: 'option',
-        key: 'option',
-        width: 120,
-        render: (_, record) => [
-          <ToDetailPageBtn
-            key="detail"
+
+const ConsumersList = () => {
+  const { t } = useTranslation();
+  const { data, isLoading, refetch } = useConsumerList();
+  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
+  const rows = data?.list ?? [];
+
+  // The last row of a page that is not the first is gone: show the page before
+  // it, which loads by itself. Otherwise read the list again.
+  const afterDelete = () => {
+    if (rows.length === 1 && page.pageIndex > 0) {
+      setPage({ ...page, pageIndex: page.pageIndex - 1 });
+      return;
+    }
+    return refetch();
+  };
+
+  const columns = useStableColumns([
+    helper.accessor((row) => row.value.username, {
+      id: 'id',
+      header: t('form.consumers.username'),
+      enableSorting: false,
+      cell: ({ row }) => (
+        <CopyableId value={row.original.value.username}>
+          <TableLink
             to="/consumers/detail/$username"
-            params={{ username: record.value.username }}
-          />,
-          <DeleteResourceBtn
-            key="delete"
+            params={{ username: row.original.value.username }}
+            title={row.original.value.username}
+          >
+            {row.original.value.username}
+          </TableLink>
+        </CopyableId>
+      ),
+    }),
+    helper.accessor((row) => row.value.desc, {
+      id: 'desc',
+      header: t('form.basic.desc'),
+      enableSorting: false,
+      meta: { className: 'w-64' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.accessor((row) => row.value.update_time, {
+      id: 'update_time',
+      header: t('form.info.update_time'),
+      enableSorting: false,
+      meta: { className: 'w-44' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
+    }),
+    helper.display({
+      id: 'actions',
+      ...actionsColumn(t),
+      cell: ({ row }) => (
+        <RowActions label={row.original.value.username}>
+          <DeleteResourceMenuItem
             name={t('consumers.singular')}
-            target={record.value.username}
-            api={`${API_CONSUMERS}/${record.value.username}`}
-            onSuccess={refetch}
-          />,
-        ],
-      },
-    ];
-  }, [refetch, t]);
+            target={row.original.value.username}
+            api={`${API_CONSUMERS}/${row.original.value.username}`}
+            onSuccess={afterDelete}
+          />
+        </RowActions>
+      ),
+    }),
+  ]);
 
   return (
-    <AntdConfigProvider>
-      <ProTable
-        locale={{
-          emptyText: <ListEmptyState resource="consumers" />,
-        }}
+    <>
+      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+        <ToAddPageBtn
+          to="/consumers/add"
+          label={t('info.add.title', { name: t('consumers.singular') })}
+        />
+      </div>
+      <DataTable
+        className="[&_table]:min-w-[700px] [&_table]:table-fixed"
         columns={columns}
-        dataSource={data.list}
-        rowKey="username"
+        data={rows}
+        getRowId={(row) => row.value.username}
         loading={isLoading}
-        search={false}
-        options={false}
-        pagination={pagination}
-        cardProps={{ bodyStyle: { padding: 0 } }}
-        toolbar={{
-          menu: {
-            type: 'inline',
-            items: [
-              {
-                key: 'add',
-                label: (
-                  <ToAddPageBtn
-                    key="add"
-                    to="/consumers/add"
-                    label={t('info.add.title', {
-                      name: t('consumers.singular'),
-                    })}
-                  />
-                ),
-              },
-            ],
-          },
-        }}
+        manualPagination
+        rowCount={data?.total ?? 0}
+        pageSizeOptions={LIST_PAGE_SIZES}
+        pagination={page}
+        onPaginationChange={setPage}
+        paginationLabel={t('sources.consumers')}
+        empty={<ListEmptyState resource="consumers" />}
       />
-    </AntdConfigProvider>
+    </>
   );
-}
+};
 
 function RouteComponent() {
   const { t } = useTranslation();

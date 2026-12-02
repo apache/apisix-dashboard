@@ -28,6 +28,8 @@ import IconCopy from '~icons/tabler/copy';
 
 export type CopyableIdProps = {
   value?: string;
+  /** Shown instead of the plain text, for example a link to the resource. */
+  children?: React.ReactNode;
 };
 
 const COPIED_MS = 2000;
@@ -45,7 +47,7 @@ const COPIED_MS = 2000;
  * there would be dead exactly where it is most wanted.
  */
 export const CopyableId = (props: CopyableIdProps) => {
-  const { value } = props;
+  const { value, children } = props;
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -67,8 +69,12 @@ export const CopyableId = (props: CopyableIdProps) => {
   };
 
   return (
-    <span className="inline-flex items-center gap-1">
-      <span>{value}</span>
+    <span className="inline-flex max-w-full items-center gap-1">
+      {children ?? (
+        <span className="min-w-0 truncate" title={value}>
+          {value}
+        </span>
+      )}
       <Tooltip>
         <TooltipTrigger
           render={

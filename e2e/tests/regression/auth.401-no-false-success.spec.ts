@@ -26,6 +26,7 @@ import { routesPom } from '@e2e/pom/routes';
 import { getAPISIXConf, randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
+import { uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -71,7 +72,7 @@ test('a 401 response must not produce a success toast', async ({ page }) => {
     }
   });
 
-  await row.getByRole('button', { name: 'Delete' }).click();
+  await uiRowMenuDelete(page, row);
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Delete' })

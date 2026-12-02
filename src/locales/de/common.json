@@ -390,6 +390,7 @@
   },
   "table": {
     "actions": "Aktionen",
+    "actionsFor": "Aktionen für {{label}}",
     "disabled": "Deaktiviert",
     "enabled": "Aktiviert"
   },

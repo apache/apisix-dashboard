@@ -14,121 +14,132 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { ProColumns } from '@ant-design/pro-components';
-import { ProTable } from '@ant-design/pro-components';
+import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getUpstreamListQueryOptions, useUpstreamList } from '@/apis/hooks';
 import { CopyableId } from '@/components/page/CopyableId';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
 import PageHeader from '@/components/page/PageHeader';
-import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
-import { AntdConfigProvider } from '@/config/antdConfigProvider';
-import { API_UPSTREAMS } from '@/config/constant';
+import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { TableText, TableTime } from '@/components/page/TableCells';
+import { TableLink } from '@/components/page/TableLink';
+import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
+import { API_UPSTREAMS, LIST_PAGE_SIZES } from '@/config/constant';
 import { queryClient } from '@/config/global';
+import { useStableColumns } from '@/hooks/useStableColumns';
+import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
 
-function RouteComponent() {
-  const { t } = useTranslation();
-  const { data, isLoading, refetch, pagination } = useUpstreamList();
+type Row = APISIXType['RespUpstreamList']['data']['list'][number];
+const helper = createDataTableColumnHelper<Row>();
 
-  const columns = useMemo<
-    ProColumns<APISIXType['RespUpstreamList']['data']['list'][number]>[]
-  >(() => {
-    return [
-      {
-        dataIndex: ['value', 'id'],
-        title: 'ID',
-        key: 'id',
-        valueType: 'text',
-        render: (_, record) => <CopyableId value={record.value.id} />,
-      },
-      {
-        dataIndex: ['value', 'name'],
-        title: t('form.basic.name'),
-        key: 'name',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'scheme'],
-        title: t('form.upstreams.scheme'),
-        key: 'scheme',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'update_time'],
-        title: t('form.upstreams.updateTime'),
-        key: 'update_time',
-        valueType: 'dateTime',
-        renderText: (text) => {
-          if (!text) return '-';
-          return new Date(Number(text) * 1000).toISOString();
-        },
-      },
-      {
-        title: t('table.actions'),
-        valueType: 'option',
-        key: 'option',
-        width: 120,
-        render: (_, record) => [
-          <ToDetailPageBtn
-            key="detail"
+
+const UpstreamList = () => {
+  const { t } = useTranslation();
+  const { data, isLoading, refetch } = useUpstreamList();
+  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
+  const rows = data?.list ?? [];
+
+  // The last row of a page that is not the first is gone: show the page before
+  // it, which loads by itself. Otherwise read the list again.
+  const afterDelete = () => {
+    if (rows.length === 1 && page.pageIndex > 0) {
+      setPage({ ...page, pageIndex: page.pageIndex - 1 });
+      return;
+    }
+    return refetch();
+  };
+
+  const columns = useStableColumns([
+    helper.accessor((row) => row.value.id, {
+      id: 'id',
+      header: 'ID',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <CopyableId value={row.original.value.id}>
+          <TableLink
             to="/upstreams/detail/$id"
-            params={{ id: record.value.id }}
-          />,
-          <DeleteResourceBtn
-            key="delete"
+            params={{ id: row.original.value.id }}
+            title={row.original.value.id}
+          >
+            {row.original.value.id}
+          </TableLink>
+        </CopyableId>
+      ),
+    }),
+    helper.accessor((row) => row.value.name, {
+      id: 'name',
+      header: t('form.basic.name'),
+      enableSorting: false,
+      meta: { className: 'w-48' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.accessor((row) => row.value.scheme, {
+      id: 'scheme',
+      header: t('form.upstreams.scheme'),
+      enableSorting: false,
+      meta: { className: 'w-32' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.accessor((row) => (row.value as { update_time?: number }).update_time, {
+      id: 'update_time',
+      header: t('form.upstreams.updateTime'),
+      enableSorting: false,
+      meta: { className: 'w-44' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
+    }),
+    helper.display({
+      id: 'actions',
+      ...actionsColumn(t),
+      cell: ({ row }) => (
+        <RowActions label={row.original.value.id}>
+          <DeleteResourceMenuItem
             name={t('upstreams.singular')}
-            target={record.value.id}
-            api={`${API_UPSTREAMS}/${record.value.id}`}
-            onSuccess={refetch}
-          />,
-        ],
-      },
-    ];
-  }, [t, refetch]);
+            target={row.original.value.id}
+            api={`${API_UPSTREAMS}/${row.original.value.id}`}
+            onSuccess={afterDelete}
+          />
+        </RowActions>
+      ),
+    }),
+  ]);
 
   return (
     <>
-      <PageHeader title={t('sources.upstreams')} />
-      <AntdConfigProvider>
-        <ProTable
-          locale={{
-            emptyText: <ListEmptyState resource="upstreams" />,
-          }}
-          columns={columns}
-          dataSource={data?.list}
-          rowKey="id"
-          loading={isLoading}
-          search={false}
-          options={false}
-          pagination={pagination}
-          cardProps={{ bodyStyle: { padding: 0 } }}
-          toolbar={{
-            menu: {
-              type: 'inline',
-              items: [
-                {
-                  key: 'add',
-                  label: (
-                    <ToAddPageBtn
-                      key="add"
-                      to="/upstreams/add"
-                      label={t('info.add.title', {
-                        name: t('upstreams.singular'),
-                      })}
-                    />
-                  ),
-                },
-              ],
-            },
-          }}
+      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+        <ToAddPageBtn
+          to="/upstreams/add"
+          label={t('info.add.title', { name: t('upstreams.singular') })}
         />
-      </AntdConfigProvider>
+      </div>
+      <DataTable
+        className="[&_table]:min-w-[800px] [&_table]:table-fixed"
+        columns={columns}
+        data={rows}
+        getRowId={(row) => row.value.id}
+        loading={isLoading}
+        manualPagination
+        rowCount={data?.total ?? 0}
+        pageSizeOptions={LIST_PAGE_SIZES}
+        pagination={page}
+        onPaginationChange={setPage}
+        paginationLabel={t('sources.upstreams')}
+        empty={<ListEmptyState resource="upstreams" />}
+      />
+    </>
+  );
+};
+
+function RouteComponent() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <PageHeader title={t('sources.upstreams')} />
+      <UpstreamList />
     </>
   );
 }

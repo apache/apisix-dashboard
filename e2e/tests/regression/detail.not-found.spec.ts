@@ -163,7 +163,7 @@ test('the not-found state does not outlive the resource being re-created', async
   await expect(row).toBeVisible();
 
   // Reached by clicking, not by URL: same session, same query cache.
-  await row.getByRole('link', { name: 'View' }).click();
+  await row.getByRole('link').click();
 
   await routesPom.isDetailPage(page);
   await expect(notFound).toHaveCount(0);

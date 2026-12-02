@@ -48,3 +48,6 @@ export const SKIP_INTERCEPTOR_HEADER = '__dashboard__skipInterceptor';
 export const API_TIMEOUT_MS = 60_000;
 export const APPSHELL_HEADER_HEIGHT = 60;
 export const APPSHELL_NAVBAR_WIDTH = 250;
+
+/** The page sizes of a list. The first is the default and is left out of the address. */
+export const LIST_PAGE_SIZES = [10, 20, 50];
