@@ -14,7 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import de from '@/assets/plugin-descriptions/de.json';
 import en from '@/assets/plugin-descriptions/en.json';
+import es from '@/assets/plugin-descriptions/es.json';
+import tr from '@/assets/plugin-descriptions/tr.json';
 import zh from '@/assets/plugin-descriptions/zh.json';
 import fallback from '@/assets/plugin-icons/default.svg?url';
 import icons from '@/assets/plugin-icons/index.json';
@@ -31,13 +34,17 @@ const byFile = new Map(
 export const pluginIcon = (name: string) =>
   byFile.get((icons as Record<string, string>)[name]) ?? fallback;
 
-/** What the APISIX docs say about a plugin, in English where there is no translation. */
-export const pluginDescription = (name: string, language: string) => {
-  const own = language.startsWith('zh')
-    ? (zh as Record<string, string>)[name]
-    : undefined;
-  return own ?? (en as Record<string, string>)[name];
+const descriptions: Record<string, Record<string, string>> = {
+  de,
+  en,
+  es,
+  tr,
+  zh,
 };
+
+/** What a plugin is for, in English where there is no translation. */
+export const pluginDescription = (name: string, language: string) =>
+  descriptions[language.split('-')[0]]?.[name] ?? descriptions.en[name];
 
 export const matchesPlugin = (name: string, search: string) =>
   name.toLowerCase().includes(search.trim().toLowerCase());

@@ -1,5 +1,6 @@
 {
   "acl": "The acl Plugin implements label-based access control for API routes, allowing or denying requests based on consumer labels or external user attributes.",
+  "ai": "The ai Plugin analyzes the configured routes and optimizes how APISIX matches routes and handles upstreams, to improve performance.",
   "ai-aliyun-content-moderation": "The ai-aliyun-content-moderation Plugin integrates with Aliyun Machine-Assisted Moderation Plus to check request and response content for risk level when proxying to LLMs, rejecting requests that exceed the configured threshold.",
   "ai-aws-content-moderation": "The ai-aws-content-moderation Plugin integrates with AWS Comprehend to check content for toxicity when proxying to LLMs, such as profanity, hate speech, insult, harassment, violence, and more, rejecting requests if the evaluated outcome exceeds the configured threshold.",
   "ai-cache": "The ai-cache Plugin caches LLM responses in Redis and replays them for later requests that resolve to the same prompt, cutting upstream token cost and latency.",
@@ -34,6 +35,7 @@
   "dingtalk-auth": "The dingtalk-auth Plugin integrates DingTalk OAuth 2.0 authentication into APISIX routes. It validates a DingTalk authorization code, exchanges it for an access token, and retrieves user information from the DingTalk open platform. Verified user information is cached in a secure cookie session so that subsequent requests are not interrupted.",
   "echo": "The echo Plugin is to help users understand how they can develop an APISIX Plugin.",
   "elasticsearch-logger": "The elasticsearch-logger Plugin pushes request and response logs in batches to Elasticsearch and supports the customization of log formats.",
+  "example-plugin": "The example-plugin Plugin is a sample that shows how to write an APISIX Plugin.",
   "ext-plugin-post-req": "ext-plugin-post-req differs from the ext-plugin-pre-req Plugin in that it runs after executing the built-in Lua Plugins and before proxying to the Upstream.",
   "ext-plugin-post-resp": "The ext-plugin-post-resp Plugin is for running specific external Plugins in the Plugin Runner before executing the built-in Lua Plugins.",
   "ext-plugin-pre-req": "The ext-plugin-pre-req Plugin is for running specific external Plugins in the Plugin Runner before executing the built-in Lua Plugins.",
