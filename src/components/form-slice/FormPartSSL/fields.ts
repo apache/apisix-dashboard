@@ -14,16 +14,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { t } from 'i18next';
-
-import { FormSection } from '@/components/form-slice/FormSection';
-
-import { FormItemPlugins } from './FormItemPlugins';
-
-export const FormPartGlobalRules = () => {
-  return (
-    <FormSection legend={t('form.plugins.label')}>
-      <FormItemPlugins name="plugins" />
-    </FormSection>
-  );
-};
+/** Binds every field of the SSL part to the field of the same name. */
+export const sslFields = {
+  name: 'name',
+  desc: 'desc',
+  labels: 'labels',
+  status: 'status',
+  type: 'type',
+  ssl_protocols: 'ssl_protocols',
+  sni: 'sni',
+  snis: 'snis',
+  cert: 'cert',
+  key: 'key',
+  certs: 'certs',
+  keys: 'keys',
+  __clientEnabled: '__clientEnabled',
+  client: 'client',
+} as const;

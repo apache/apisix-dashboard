@@ -66,16 +66,16 @@ test('should CRUD SSL with all fields', async ({ page }) => {
     await uiFillSSLRequiredFields(page, sslDataAllFields);
 
     // Set Status to Enabled
-    const statusField = page.getByRole('textbox', {
+    const statusField = page.getByRole('combobox', {
       name: 'Status',
       exact: true,
     });
     await statusField.click();
     await page.getByRole('option', { name: 'Enabled' }).click();
-    await expect(statusField).toHaveValue('Enabled');
+    await expect(statusField).toContainText('Enabled');
 
     // Add SSL Protocols
-    const sslProtocolsField = page.getByRole('textbox', {
+    const sslProtocolsField = page.getByRole('combobox', {
       name: 'SSL Protocols',
     });
     await sslProtocolsField.click();
@@ -123,14 +123,14 @@ test('should CRUD SSL with all fields', async ({ page }) => {
     await expect(cert1Field).toBeDisabled();
 
     // Verify Status
-    const statusField = page.getByRole('textbox', {
+    const statusField = page.getByRole('combobox', {
       name: 'Status',
       exact: true,
     });
-    await expect(statusField).toHaveValue('Enabled');
+    await expect(statusField).toContainText('Enabled');
 
     // Verify SSL Protocols
-    const protocolsField = page.getByRole('textbox', {
+    const protocolsField = page.getByRole('combobox', {
       name: 'SSL Protocols',
     });
     const protocolsContainer = protocolsField.locator('..');

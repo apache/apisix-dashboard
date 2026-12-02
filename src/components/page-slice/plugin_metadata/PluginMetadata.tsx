@@ -27,11 +27,11 @@ import {
   PluginCardList,
   PluginCardListSearch,
 } from '@/components/form-slice/FormItemPlugins/PluginCardList';
-import { SelectPluginsDrawer } from '@/components/form-slice/FormItemPlugins/SelectPluginsDrawer';
 import {
   type PluginConfig,
   PluginEditorDrawer,
-} from '@/components/legacy/form-slice/FormItemPlugins/PluginEditorDrawer';
+} from '@/components/form-slice/FormItemPlugins/PluginEditorDrawer';
+import { SelectPluginsDrawer } from '@/components/form-slice/FormItemPlugins/SelectPluginsDrawer';
 
 import { usePluginMetadataList } from './hooks';
 

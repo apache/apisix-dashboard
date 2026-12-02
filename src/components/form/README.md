@@ -61,13 +61,9 @@ Shared form parts live in `../form-slice/`. `FormPartBasic` takes a `before` slo
 
 `FormSectionService` (in `../form-slice/`) is the `service_id` of a route or a stream route, bound with `fields={{ service_id: 'service_id' }}`, and `readOnly` keeps it fixed. `FormPartStreamRoute` is a whole stream route, bound with `fields={streamRouteFields}` from `FormPartStreamRoute/fields.ts`, with the same `readOnly` and `serviceIdReadOnly` as the route part. It has no status and no `plugin_config_id`. `protocol.conf` is a JSON object and `protocol.logger` a JSON array, and `produceStreamRoute` drops `protocol` when it has no name. Load and submit a stream route as a route: `toNestedUpstreamForm` without defaults for a stored one, `withUpstreamDefaults` for a new one, `produceRmDisabledChecksOfNested` before `parse`.
 
-`JsonEditor` is the Monaco editor without any form library. It keeps the `window.__monacoEditor__` seam of the e2e helpers, so new Monaco editors must be created through it. The legacy editor sets the same seam until its last user is migrated.
+`JsonEditor` is the Monaco editor without any form library. It keeps the `window.__monacoEditor__` seam of the e2e helpers, so new Monaco editors must be created through it.
 
 The fields of the library (`TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `SwitchField` and the others) are available on `field` as well.
-
-## legacy
-
-The react-hook-form code of the forms that are not migrated yet lives in `../legacy/`, together with the guard hooks in `src/hooks/legacy/`. Do not import it from new code. A part with the same name exists in both places until its last legacy user is migrated, and then the legacy one is deleted. The pure helpers that both generations use (`labels-conversion`, `ref-id`, `resource-ref`, the section layout) stay outside `legacy/`.
 
 ## Tests
 

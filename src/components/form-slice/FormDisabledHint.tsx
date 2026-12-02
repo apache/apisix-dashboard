@@ -14,36 +14,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { TextInput, type TextInputProps } from '@mantine/core';
-import {
-  type FieldValues,
-  useController,
-  type UseControllerProps,
-} from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
-import { genControllerProps } from './util';
-
-export type FormItemTextInputProps<T extends FieldValues> =
-  UseControllerProps<T> & TextInputProps;
-
-export const FormItemTextInput = <T extends FieldValues>(
-  props: FormItemTextInputProps<T>
-) => {
-  const { controllerProps, restProps } = genControllerProps(props, '');
-  const {
-    field: { value, onChange: fOnChange, ...restField },
-    fieldState,
-  } = useController<T>(controllerProps);
+/** The text of a section whose switch is off. */
+export const FormDisabledHint = () => {
+  const { t } = useTranslation();
   return (
-    <TextInput
-      value={value}
-      error={fieldState.error?.message}
-      onChange={(e) => {
-        fOnChange(e);
-        restProps.onChange?.(e);
-      }}
-      {...restField}
-      {...restProps}
-    />
+    <p className="m-0 text-sm text-muted-foreground">{t('form.disabled')}</p>
   );
 };
