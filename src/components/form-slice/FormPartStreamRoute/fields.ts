@@ -14,17 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createContext, use } from 'react';
-
-import type { RoutePostType } from '../components/form-slice/FormPartRoute/schema';
-
-export const CommonFormContext = createContext<{
-  readOnlyFields: (keyof RoutePostType)[];
-}>({
-  readOnlyFields: [],
-});
-
-export const useFormReadOnlyFields = () => {
-  const { readOnlyFields } = use(CommonFormContext);
-  return readOnlyFields || [];
-};
+/** Binds every field of the stream route part to the field of the same name. */
+export const streamRouteFields = {
+  name: 'name',
+  desc: 'desc',
+  labels: 'labels',
+  server_addr: 'server_addr',
+  server_port: 'server_port',
+  remote_addr: 'remote_addr',
+  sni: 'sni',
+  service_id: 'service_id',
+  upstream_id: 'upstream_id',
+  upstream: 'upstream',
+  plugins: 'plugins',
+  protocol: 'protocol',
+} as const;

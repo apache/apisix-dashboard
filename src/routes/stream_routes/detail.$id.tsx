@@ -14,9 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Group, Skeleton } from '@mantine/core';
+import { Skeleton, toast } from '@api7/ui-components';
+import { Button, Group } from '@mantine/core';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -24,60 +23,58 @@ import {
   useParams,
 } from '@tanstack/react-router';
 import { Suspense, useEffect } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useBoolean } from 'react-use';
+import type { z } from 'zod';
 
 import { getStreamRouteQueryOptions } from '@/apis/hooks';
 import { putStreamRouteReq } from '@/apis/stream_routes';
+import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelButton } from '@/components/form/FormActions';
+import { FormPartStreamRoute } from '@/components/form-slice/FormPartStreamRoute';
+import { streamRouteFields } from '@/components/form-slice/FormPartStreamRoute/fields';
 import { produceStreamRoute } from '@/components/form-slice/FormPartStreamRoute/util';
-import { produceToNestedUpstreamForm } from '@/components/form-slice/FormPartUpstream/util';
+import type { UpstreamFormValues } from '@/components/form-slice/FormPartUpstream/schema';
+import {
+  produceRmDisabledChecksOfNested,
+  toNestedUpstreamForm,
+} from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartStreamRoute } from '@/components/legacy/form-slice/FormPartStreamRoute';
-import { FormSectionGeneral } from '@/components/legacy/form-slice/FormSectionGeneral';
+import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import PageHeader from '@/components/page/PageHeader';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
 import { API_STREAM_ROUTES } from '@/config/constant';
 import { req } from '@/config/req';
-import { useEditCancelGuard } from '@/hooks/legacy/useEditCancelGuard';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 
 type Props = {
   readOnly: boolean;
   setReadOnly: (v: boolean) => void;
   id: string;
+  /** Keeps the service id read only in edit mode too. */
+  serviceIdReadOnly?: boolean;
 };
 
+type StreamRouteDetailValues = Omit<
+  z.input<typeof APISIX.StreamRoute>,
+  'upstream'
+> & { upstream?: UpstreamFormValues };
+
+// A stored stream route is loaded as it is, without defaults, so that saving
+// it without a change sends back what was stored.
+const toFormValues = (route: APISIXType['StreamRoute']) =>
+  toNestedUpstreamForm(route) as unknown as StreamRouteDetailValues;
+
 const StreamRouteDetailForm = (props: Props) => {
-  const { readOnly, setReadOnly, id } = props;
+  const { readOnly, setReadOnly, id, serviceIdReadOnly } = props;
   const { t } = useTranslation();
 
   const streamRouteQuery = useSuspenseQuery(getStreamRouteQueryOptions(id));
   const { data: streamRouteData, refetch } = streamRouteQuery;
-
-  const form = useForm({
-    resolver: zodResolver(APISIX.StreamRoute),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-    disabled: readOnly,
-    // producer required here too: the root-level __checksEnabled flags
-    // must exist from the first mount (see services detail)
-    defaultValues: produceToNestedUpstreamForm(
-      streamRouteData.value
-    ) as typeof streamRouteData.value,
-  });
-
-  useEffect(() => {
-    // derive the root-level __checksEnabled flags from the nested
-    // upstream, or the checks section unmounts and drops upstream.checks
-    // from the next PUT (#3414)
-    form.reset(produceToNestedUpstreamForm(streamRouteData.value));
-  }, [streamRouteData, form]);
 
   const putStreamRoute = useMutation({
     mutationFn: (d: APISIXType['StreamRoute']) =>
@@ -89,35 +86,65 @@ const StreamRouteDetailForm = (props: Props) => {
     },
   });
 
+  const form = useAppForm({
+    defaultValues: toFormValues(streamRouteData.value),
+    validators: { onChange: APISIX.StreamRoute },
+    onSubmit: async ({ value }) => {
+      await putStreamRoute.mutateAsync(
+        APISIX.StreamRoute.parse(produceRmDisabledChecksOfNested(value))
+      );
+    },
+  });
+
+  // Saved data becomes the reference the unsaved changes guard compares to.
+  useEffect(() => {
+    form.reset(toFormValues(streamRouteData.value));
+  }, [streamRouteData, form]);
+
   useUnsavedChangesGuard(form, { disabled: readOnly });
   const handleCancel = useEditCancelGuard(form, () => setReadOnly(true));
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => putStreamRoute.mutateAsync(d))}>
-        <FormSectionGeneral readOnly />
-        <FormPartStreamRoute />
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormSectionGeneral
+          form={form}
+          fields={{
+            id: 'id',
+            create_time: 'create_time',
+            update_time: 'update_time',
+          }}
+          readOnly
+        />
+        <FormPartStreamRoute
+          form={form}
+          fields={streamRouteFields}
+          readOnly={readOnly}
+          serviceIdReadOnly={serviceIdReadOnly}
+        />
         {!readOnly && (
-          <Group>
-            <FormSubmitBtn>{t('form.btn.save')}</FormSubmitBtn>
-            <Button variant="outline" onClick={handleCancel}>
-              {t('form.btn.cancel')}
-            </Button>
-          </Group>
+          <FormActions>
+            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
+            <FormCancelButton onClick={handleCancel} />
+          </FormActions>
         )}
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
-
-
-type StreamRouteDetailProps = Pick<Props, 'id'> & {
+type StreamRouteDetailProps = Pick<Props, 'id' | 'serviceIdReadOnly'> & {
   onDeleteSuccess: () => void;
 };
 
 export const StreamRouteDetail = (props: StreamRouteDetailProps) => {
-  const { id, onDeleteSuccess } = props;
+  const { id, onDeleteSuccess, serviceIdReadOnly } = props;
   const { t } = useTranslation();
   const [readOnly, setReadOnly] = useBoolean(true);
 
@@ -153,7 +180,7 @@ export const StreamRouteDetail = (props: StreamRouteDetailProps) => {
       <Suspense
         fallback={
           <FormTOCBox>
-            <Skeleton height={400} />
+            <Skeleton className="h-[400px]" />
           </FormTOCBox>
         }
       >
@@ -162,6 +189,7 @@ export const StreamRouteDetail = (props: StreamRouteDetailProps) => {
             readOnly={readOnly}
             setReadOnly={setReadOnly}
             id={id}
+            serviceIdReadOnly={serviceIdReadOnly}
           />
         </FormTOCBox>
       </Suspense>

@@ -25,6 +25,7 @@ import { FormSectionTimeout } from '../FormPartUpstream/FormSectionTimeout';
 import type { UpstreamFormValues } from '../FormPartUpstream/schema';
 import { FormSection } from '../FormSection';
 import { FormSectionPlugins } from '../FormSectionPlugins';
+import { FormSectionService } from '../FormSectionService';
 import { FormSectionUpstream } from '../FormSectionUpstream';
 
 type RouteValues = {
@@ -139,19 +140,11 @@ export const FormPartRoute = withFieldGroup({
               {(f) => <f.TextareaField label={t('form.routes.filterFunc')} />}
             </group.AppField>
           </FormSection>
-          <FormSection
-            legend={t('form.routes.service')}
-            disabled={serviceIdReadOnly}
-          >
-            <group.AppField name="service_id">
-              {(f) => (
-                <f.ResourceRefField
-                  resource="services"
-                  label={t('form.upstreams.serviceId')}
-                />
-              )}
-            </group.AppField>
-          </FormSection>
+          <FormSectionService
+            form={group}
+            fields={{ service_id: 'service_id' }}
+            readOnly={serviceIdReadOnly}
+          />
           <FormSectionTimeout form={group} fields={{ timeout: 'timeout' }} />
           <FormSectionUpstream
             form={group}
