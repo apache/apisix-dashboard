@@ -21,7 +21,7 @@ The frame around every page and the parts shared by pages, built from `@api7/ui-
 - The detail page headers pass `PageHeader` an `extra` made of library `Button`s in a flex row.
 - `form-slice/FormSection/` is a native `fieldset` with a `legend`, and `FormTOCBox` renders the table of contents next to the form. A section registers itself by the `form-section` class and its `data-label` and `data-depth`, only a string `legend` gets an entry, and the contents are rescanned (debounced) whenever the children of a section change or a section unmounts. The active entry is the first section on screen, found with an `IntersectionObserver`. The `nav` is named by `a11y.tableOfContents`, so `getByLabel('Content')` in e2e matches it too: use `exact: true` for a field whose label is a part of that name.
 - The plugin UI (`form-slice/FormItemPlugins/`) and `page/RouteTestDrawer` use the library `Drawer`. The plugin editor drawer ignores Escape on purpose, because the editor uses it for its own popups, and every other way to close it asks for confirmation when there are edits. The confirm dialogs open above a drawer, because both layers are portals and the later one paints on top.
-- Mantine is gone: there is no `MantineProvider`, no `@mantine/*` package and no PostCSS plugin. `styles/tailwind.css` still leaves out Tailwind's preflight, because antd is in the app until the list pages are migrated.
+- Mantine is gone: there is no `MantineProvider`, no `@mantine/*` package and no PostCSS plugin. There is no antd either. `styles/tailwind.css` imports Tailwind's preflight into the `base` layer, so a bare `h1`, `p`, `ul`, `a` or `button` has no browser default style: give it the classes it needs.
 
 ## Tables
 
