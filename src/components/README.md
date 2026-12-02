@@ -16,4 +16,7 @@ The frame around every page, built from `@api7/ui-components` and Tailwind.
 - A dialog of the library is modal, so everything behind it leaves the accessibility tree while it is open. An e2e step that looks for a role on the page behind a dialog has to close the dialog first.
 - A link that looks like a button is a link for the accessibility tree. Locate it with `getByRole('link')`.
 - Style an anchor or a router link with `buttonVariants()`. Do not render it through `Button`, whose Base UI parent forces button semantics.
-- The page header, the shared buttons, the plugin UI and the form sections still use Mantine, until their own layers are migrated.
+- `Btn.tsx` has `RouteLinkBtn`, a router link styled by `buttonVariants()` (`variant`, `size`). `ToAddPageBtn` and `ToDetailPageBtn` use it, so the Add and View controls of a list are links for the accessibility tree and e2e locates them with `getByRole('link')`. A control that acts on the page is a `Button`, for example Edit, Delete and the plugin card buttons.
+- `page/DeleteResourceBtn.tsx` asks through `confirm()` (see `confirm/README.md`) and takes `mode="detail"` for the header variant. `page/Tabs.tsx` wraps the library tabs with `items`, a controlled `value` and `onChange`. `page/CopyableId.tsx` copies through the clipboard API and shows a tooltip.
+- The detail page headers pass `PageHeader` an `extra` made of library `Button`s in a flex row.
+- The plugin UI and the form sections still use Mantine, until their own layers are migrated.

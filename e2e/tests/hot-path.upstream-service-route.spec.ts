@@ -363,7 +363,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
     // Navigate to route detail to verify service and plugin
     await page
       .getByRole('row', { name: route.name })
-      .getByRole('button', { name: 'View' })
+      .getByRole('link', { name: 'View' })
       .click();
     await routesPom.isDetailPage(page);
 
@@ -390,7 +390,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await servicesPom.isIndexPage(page);
     await page
       .getByRole('row', { name: service.name })
-      .getByRole('button', { name: 'View' })
+      .getByRole('link', { name: 'View' })
       .click();
 
     // Verify limit-count plugin is present
@@ -411,7 +411,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await upstreamsPom.isIndexPage(page);
     await page
       .getByRole('row', { name: upstream.name })
-      .getByRole('button', { name: 'View' })
+      .getByRole('link', { name: 'View' })
       .click();
 
     // Verify nodes are present

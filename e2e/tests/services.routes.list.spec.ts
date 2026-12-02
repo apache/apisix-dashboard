@@ -119,7 +119,7 @@ test('should only show routes with current service_id', async ({ page }) => {
 
     await page
       .getByRole('row', { name: serviceName })
-      .getByRole('button', { name: 'View' })
+      .getByRole('link', { name: 'View' })
       .click();
     await servicesPom.isDetailPage(page);
 
@@ -165,7 +165,7 @@ test('should display routes list under service', async ({ page }) => {
   // Click on the service to go to detail page
   await page
     .getByRole('row', { name: serviceName })
-    .getByRole('button', { name: 'View' })
+    .getByRole('link', { name: 'View' })
     .click();
   await servicesPom.isDetailPage(page);
 
@@ -196,7 +196,7 @@ test('should display routes list under service', async ({ page }) => {
     // Click on the first route's View button
     await page
       .getByRole('row', { name: routes[0].name })
-      .getByRole('button', { name: 'View' })
+      .getByRole('link', { name: 'View' })
       .click();
 
     await servicesPom.isServiceRouteDetailPage(page);
