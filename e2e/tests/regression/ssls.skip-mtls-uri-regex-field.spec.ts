@@ -75,8 +75,8 @@ test('client skip_mtls_uri_regex displays and round-trips', async ({
   // a regex legitimately containing a comma (quantifier {1,3}) must stay
   // ONE tag — the field must not comma-split it (#3435 review)
   const commaRegex = '^/v[0-9]{1,3}$';
-  // type character by character so the comma keystroke would trigger
-  // Mantine's default comma-split (the actual user path)
+  // type character by character, the way a user does, so that the comma
+  // is a keystroke that could split the tag
   await field.pressSequentially(commaRegex);
   await field.press('Enter');
   await expect(page.getByText(commaRegex, { exact: true })).toBeVisible();

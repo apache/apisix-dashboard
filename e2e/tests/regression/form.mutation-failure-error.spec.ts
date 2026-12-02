@@ -16,7 +16,7 @@
  */
 
 // Positive regression: the global Axios interceptor in src/config/req.ts
-// shows a red Mantine notification whenever a mutation returns a 4xx/5xx
+// shows an error toast whenever a mutation returns a 4xx/5xx
 // with a response body. This test pins that contract so a future refactor
 // of the interceptor doesn't silently break user feedback on failures.
 //

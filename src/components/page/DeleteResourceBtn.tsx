@@ -38,6 +38,16 @@ type DeleteResourceProps = DeleteResourceOptions & {
   mode?: 'detail' | 'list';
 } & ButtonProps;
 
+/**
+ * Forgets the cached data that nothing on screen reads. A route loader takes
+ * what is cached, however old, and `useSuspenseQuery` does not fetch again for
+ * a second, so after a delete a cached list would still show the resource.
+ * A query that is being fetched is left alone: removing it cancels the fetch,
+ * and the one who waits for it gets the cancellation as an error.
+ */
+const dropCachedQueries = () =>
+  queryClient.removeQueries({ type: 'inactive', fetchStatus: 'idle' });
+
 /** Asks for the confirmation and deletes the resource when it is given. */
 const useDeleteResource = (options: DeleteResourceOptions) => {
   const { name, target, api, onSuccess } = options;
@@ -62,20 +72,14 @@ const useDeleteResource = (options: DeleteResourceOptions) => {
     if (!ok) return;
     try {
       const res = await req.delete(api);
+      dropCachedQueries();
       await onSuccess?.(res);
       toast.success(t('info.delete.success', { name: name }));
-      // force invalidate all queries
-      // because in playwright, if without this, the navigated page will not refresh
-      // and the deleted source will not be removed from the list
-      // And in normal use, I haven't reproduced this problem.
-      // So this is a workaround for now
-      // TODO: remove this
-      queryClient.invalidateQueries();
     } catch (e) {
       // the axios interceptor owns the error toast for HTTP/network
       // failures; swallow only those so a failed delete does not
       // surface as an unhandled rejection, while real bugs thrown
-      // by onSuccess/invalidate still propagate
+      // by onSuccess still propagate
       if (!isAxiosError(e)) throw e;
     }
   }, [t, name, target, api, onSuccess]);

@@ -17,11 +17,9 @@
 
 // Regression for apache/apisix-dashboard#3414: opening a route/service whose
 // INLINE upstream has health checks, clicking Edit, and saving WITHOUT
-// changing anything silently deleted `upstream.checks`. Root cause: the
-// detail pages reset the form with `produceToNestedUpstreamForm`, which set
-// the `__checksEnabled` UI flag nested under `upstream.` while the checks
-// section reads it from the form ROOT — the section unmounted and
-// `shouldUnregister: true` dropped `checks` from the PUT body.
+// changing anything silently deleted `upstream.checks`. The health check
+// switches of the stored upstream must be derived where the checks section
+// reads them, or the section shows as disabled and the checks are lost.
 //
 // A save that changes nothing must be a no-op.
 

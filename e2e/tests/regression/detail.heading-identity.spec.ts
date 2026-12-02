@@ -55,11 +55,8 @@ test('the detail heading names the resource, and edit mode is unchanged', async 
 }) => {
   await uiGoto(page, '/routes/detail/$id', { id: ROUTE_ID });
 
-  // Scoped to the page body: Mantine renders a modal's title as an `h2` too
-  // (the settings modal lets itself in uninvited — hence
-  // `uiEnsureSettingsClosed`), and an unscoped level-2 lookup would then
-  // resolve two elements and die on strict mode instead of on the assertion
-  // below.
+  // Scoped to the page body, so that a heading of a dialog (the settings
+  // dialog can open by itself) cannot make the lookup resolve two elements.
   const heading = page.getByRole('main').getByRole('heading', { level: 2 });
   await expect(heading).toHaveText(`Route · ${ROUTE_ID}`);
 

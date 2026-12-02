@@ -77,8 +77,7 @@ test('removing a plugin from a route requires confirmation', async ({
   if (await removeBtn.isVisible().catch(() => false)) {
     await removeBtn.click();
   } else {
-    // Fall back to clicking any icon inside the chip — Mantine often uses
-    // ActionIcon without an accessible name.
+    // Fall back to the last button of the chip.
     await pluginChip.locator('button').last().click();
   }
 

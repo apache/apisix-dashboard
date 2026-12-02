@@ -59,8 +59,8 @@ test('route detail Edit → Cancel with unsaved changes warns the user', async (
 
   await test.step('enter edit mode and modify a tracked field', async () => {
     await page.getByRole('button', { name: 'Edit' }).click();
-    // URI is part of the route schema and definitely tracked by
-    // react-hook-form — mutate it to a non-empty new value.
+    // URI is part of the route schema and so a value of the form. Change it
+    // to a new value that is not empty.
     const uriField = page.getByLabel('URI', { exact: true });
     await uriField.fill('/regression/edit-cancel-dirty');
     await expect(uriField).toHaveValue('/regression/edit-cancel-dirty');

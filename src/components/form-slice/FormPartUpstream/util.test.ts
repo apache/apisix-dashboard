@@ -34,8 +34,8 @@ import {
 //
 // The inline upstream section of the route / service / stream-route forms is
 // always rendered, and its Select / Switch / JSON widgets register a value
-// the moment they mount: scheme=http, type=roundrobin, hash_on=vars,
-// pass_host=pass, tls.verify=false, discovery_args={}. react-hook-form keeps
+// a value: scheme=http, type=roundrobin, hash_on=vars,
+// pass_host=pass, tls.verify=false, discovery_args={}. The form keeps
 // those in the submit values, so a form whose upstream section the user
 // never opened still submitted `upstream: { scheme, type, hash_on, ... }` —
 // an upstream with neither nodes nor discovery, which the Admin API rejects:
@@ -43,13 +43,8 @@ import {
 //   schema, but matches none
 // A plugins-only route (the public-api example) could not be created, and a
 // route created that way through the Admin API could not be edit-saved.
-//
-// `vite dev` and the NODE_ENV=test e2e build never showed this: under React
-// StrictMode the double-invoked controller effects run the shouldUnregister
-// cleanup, which wipes the mount-time values again. Only a production build
-// (the one shipped inside APISIX) sends them.
 
-/** exactly what react-hook-form holds for a never-opened upstream section */
+/** exactly what the form holds for a never-opened upstream section */
 const untouchedInlineUpstream = () => ({
   name: '',
   desc: '',

@@ -16,12 +16,9 @@
  */
 /* eslint-disable playwright/no-conditional-in-test -- regression test stabilization */
 
-// Regression: typed values inside an upstream-nodes cell must be synced
-// to react-hook-form *before* the user clicks Save. Master ships a
-// `ob.save()` call on add/remove (so those paths sync), but
-// `onValuesChange` (keystrokes inside a cell) does NOT — so a user who
-// edits a host/port/weight and clicks Save without blurring first loses
-// the change.
+// Regression: a value typed inside a cell of the upstream nodes must be in
+// the form *before* the user clicks Save, so that a user who edits a host,
+// port or weight and saves without leaving the cell does not lose it.
 //
 // Related issue:
 //   - apache/apisix-dashboard#3293 (OPEN, PR open with conflicts) — same
