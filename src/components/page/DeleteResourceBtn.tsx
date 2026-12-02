@@ -14,10 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { toast } from '@api7/ui-components';
-import { Button, type ButtonProps } from '@mantine/core';
-import { useCallbackRef } from '@mantine/hooks';
+import { Button, type ButtonProps, toast } from '@api7/ui-components';
 import { type AxiosResponse, isAxiosError } from 'axios';
+import { useCallback } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { confirm } from '@/components/confirm/store';
@@ -33,7 +32,6 @@ type DeleteResourceProps = {
     | ((res: AxiosResponse<unknown, unknown>) => Promise<void>)
     | (() => void)
     | (() => Promise<void>);
-  DeleteBtn?: typeof Button;
   mode?: 'detail' | 'list';
 } & ButtonProps;
 export const DeleteResourceBtn = (props: DeleteResourceProps) => {
@@ -42,12 +40,11 @@ export const DeleteResourceBtn = (props: DeleteResourceProps) => {
     target,
     api,
     onSuccess,
-    DeleteBtn,
     mode = 'list',
     ...btnProps
   } = props;
   const { t } = useTranslation();
-  const openModal = useCallbackRef(async () => {
+  const openModal = useCallback(async () => {
     const ok = await confirm({
       title: t('info.delete.title', { name: name }),
       // One locale-owned sentence with the identifier in a bold slot. The old
@@ -83,20 +80,14 @@ export const DeleteResourceBtn = (props: DeleteResourceProps) => {
       // by onSuccess/invalidate still propagate
       if (!isAxiosError(e)) throw e;
     }
-  });
-  if (DeleteBtn) {
-    return <DeleteBtn onClick={openModal} />;
-  }
+  }, [t, name, target, api, onSuccess]);
   return (
     <Button
+      type="button"
       onClick={openModal}
-      size="compact-xs"
-      variant="light"
-      {...(mode === 'detail' && {
-        size: 'compact-sm',
-        variant: 'filled',
-      })}
-      color="red"
+      size="sm"
+      variant={mode === 'detail' ? 'destructive' : 'ghost'}
+      className={mode === 'detail' ? undefined : 'text-destructive'}
       {...btnProps}
     >
       {t('form.btn.delete')}

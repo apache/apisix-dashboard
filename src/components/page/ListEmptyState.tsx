@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Empty } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import type { Resources } from '@/config/i18n';
@@ -36,9 +35,8 @@ export const ListEmptyState = (props: ListEmptyStateProps) => {
   const { resource } = props;
   const { t } = useTranslation();
   return (
-    <Empty
-      image={Empty.PRESENTED_IMAGE_SIMPLE}
-      description={t('empty.description', { name: t(`sources.${resource}`) })}
-    />
+    <p className="m-0 py-8 text-center text-sm text-muted-foreground">
+      {t('empty.description', { name: t(`sources.${resource}`) })}
+    </p>
   );
 };

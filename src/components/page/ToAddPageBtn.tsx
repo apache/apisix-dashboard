@@ -29,12 +29,13 @@ export type ToAddPageBtnProps = {
 export const ToAddPageBtn = ({ to, params, label }: ToAddPageBtnProps) => {
   return (
     <RouteLinkBtn
-      leftSection={<IconPlus />}
-      size="compact-sm"
-      variant="gradient"
+      size="sm"
+      variant="primary"
       to={to}
       params={params}
     >
+      <IconPlus aria-hidden focusable="false" />
+      <IconPlus aria-hidden focusable="false" />
       {label}
     </RouteLinkBtn>
   );
@@ -50,7 +51,7 @@ export const ToDetailPageBtn = (props: ToDetailPageBtnProps) => {
   const { params, to } = props;
   const { t } = useTranslation();
   return (
-    <RouteLinkBtn size="compact-xs" variant="light" to={to} params={params}>
+    <RouteLinkBtn size="sm" variant="secondary" to={to} params={params}>
       {t('form.btn.view')}
     </RouteLinkBtn>
   );

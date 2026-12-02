@@ -14,7 +14,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { ActionIcon, CopyButton, Group, Tooltip } from '@mantine/core';
+import {
+  Button,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@api7/ui-components';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import IconCheck from '~icons/tabler/check';
@@ -23,6 +29,8 @@ import IconCopy from '~icons/tabler/copy';
 export type CopyableIdProps = {
   value?: string;
 };
+
+const COPIED_MS = 2000;
 
 /**
  * A resource identifier plus a control to copy it.
@@ -33,36 +41,55 @@ export type CopyableIdProps = {
  *
  * This lives in the table cell rather than on the detail page's id field:
  * detail sections render as a disabled `<fieldset>` to express read-only,
- * and the HTML spec disables every form control inside one — so a button
+ * and the HTML spec disables every form control inside one, so a button
  * there would be dead exactly where it is most wanted.
  */
 export const CopyableId = (props: CopyableIdProps) => {
   const { value } = props;
   const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    []
+  );
 
   if (!value) return '-';
 
+  const label = copied ? t('form.btn.copied') : t('form.btn.copy');
+  const copy = async () => {
+    await navigator.clipboard.writeText(value);
+    setCopied(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), COPIED_MS);
+  };
+
   return (
-    <Group gap={4} wrap="nowrap">
+    <span className="inline-flex items-center gap-1">
       <span>{value}</span>
-      <CopyButton value={value} timeout={2000}>
-        {({ copied, copy }) => {
-          const label = copied ? t('form.btn.copied') : t('form.btn.copy');
-          return (
-            <Tooltip label={label} withArrow>
-              <ActionIcon
-                size="sm"
-                variant="subtle"
-                color={copied ? 'teal' : 'gray'}
-                onClick={copy}
-                aria-label={label}
-              >
-                {copied ? <IconCheck /> : <IconCopy />}
-              </ActionIcon>
-            </Tooltip>
-          );
-        }}
-      </CopyButton>
-    </Group>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-6"
+              aria-label={label}
+              onClick={copy}
+            />
+          }
+        >
+          {copied ? (
+            <IconCheck aria-hidden focusable="false" />
+          ) : (
+            <IconCopy aria-hidden focusable="false" />
+          )}
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+    </span>
   );
 };

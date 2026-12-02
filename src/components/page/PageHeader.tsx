@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Box, Group, Stack,Text, Title } from '@mantine/core';
 import { type FC } from 'react';
 
 type PageHeaderProps = {
@@ -26,19 +25,13 @@ type PageHeaderProps = {
 const PageHeader: FC<PageHeaderProps> = (props) => {
   const { title, desc, extra } = props;
   return (
-    <Box py="md" mb="lg">
-      <Group justify="space-between" align="center">
-        <Stack gap="xs">
-          <Title order={2}>{title}</Title>
-          {desc && (
-            <Text c="gray" size="sm">
-              {desc}
-            </Text>
-          )}
-        </Stack>
-        {extra}
-      </Group>
-    </Box>
+    <div className="mb-6 flex items-center justify-between gap-4 py-4">
+      <div className="flex flex-col gap-2">
+        <h2 className="m-0 text-2xl font-bold">{title}</h2>
+        {desc && <p className="m-0 text-sm text-muted-foreground">{desc}</p>}
+      </div>
+      {extra}
+    </div>
   );
 };
 
