@@ -430,6 +430,7 @@
     "close": "Close",
     "openSettings": "Open settings",
     "selectLanguage": "Select language",
+    "tableOfContents": "Table of contents",
     "toggleNavigation": "Toggle navigation"
   }
 }

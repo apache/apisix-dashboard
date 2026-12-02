@@ -54,7 +54,7 @@ test.describe('cancelling the edit mode of a proto', () => {
   test('keeps the edit and the changes when the discard is declined', async ({
     page,
   }) => {
-    const content = page.getByLabel('Content');
+    const content = page.getByLabel('Content', { exact: true });
     await content.fill('changed');
     await page.getByRole('button', { name: 'Cancel' }).click();
 
@@ -74,7 +74,7 @@ test.describe('cancelling the edit mode of a proto', () => {
     page.on('request', (r) => {
       if (r.method() !== 'GET') writes.push(`${r.method()} ${r.url()}`);
     });
-    const content = page.getByLabel('Content');
+    const content = page.getByLabel('Content', { exact: true });
     await content.fill('changed');
     await page.getByRole('button', { name: 'Cancel' }).click();
 

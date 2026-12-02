@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { Drawer, Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { difference } from 'rambdax';
 import { useCallback, useMemo, useState } from 'react';
@@ -135,8 +134,8 @@ export const PluginMetadata = () => {
   );
 
   return (
-    <Drawer.Stack>
-      <Group>
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-2">
         <PluginCardListSearch search={search} setSearch={setSearch} />
         <SelectPluginsDrawer
           plugins={unSelected}
@@ -144,7 +143,7 @@ export const PluginMetadata = () => {
           opened={selectPluginsOpened}
           setOpened={setSelectPluginsOpened}
         />
-      </Group>
+      </div>
       <PluginCardList
         mode="edit"
         placeholder={t('pluginMetadata.search')}
@@ -162,6 +161,6 @@ export const PluginMetadata = () => {
         plugin={curPlugin}
         onSave={handleUpdate}
       />
-    </Drawer.Stack>
+    </div>
   );
 };

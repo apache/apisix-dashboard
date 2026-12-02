@@ -18,7 +18,7 @@
 // Regression for a UX item of apache/apisix-dashboard#3417: the form
 // table of contents never refreshed when sections appeared or
 // disappeared dynamically — `refreshTOC` built a debounced function on
-// every call and discarded it without invoking, so Mantine's
+// every call and discarded it without invoking, so 
 // TableOfContents reinitialize hook was never actually called. Enabling
 // the health-check switch rendered the new sections in the form while
 // the TOC kept showing the stale initial list.
@@ -31,7 +31,7 @@ test('TOC gains and loses entries as sections toggle', async ({ page }) => {
   await upstreamsPom.toAdd(page);
   await upstreamsPom.isAddPage(page);
 
-  const toc = page.locator('.mantine-TableOfContents-root');
+  const toc = page.getByRole('navigation', { name: 'Table of contents' });
   await expect(toc).toBeVisible();
   // the always-present Nodes section proves the TOC scanned the form
   await expect(toc.getByText('Nodes', { exact: true })).toBeVisible();

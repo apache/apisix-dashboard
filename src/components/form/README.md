@@ -61,6 +61,8 @@ Shared form parts live in `../form-slice/`. `FormPartBasic` takes a `before` slo
 
 `FormSectionService` (in `../form-slice/`) is the `service_id` of a route or a stream route, bound with `fields={{ service_id: 'service_id' }}`, and `readOnly` keeps it fixed. `FormPartStreamRoute` is a whole stream route, bound with `fields={streamRouteFields}` from `FormPartStreamRoute/fields.ts`, with the same `readOnly` and `serviceIdReadOnly` as the route part. It has no status and no `plugin_config_id`. `protocol.conf` is a JSON object and `protocol.logger` a JSON array, and `produceStreamRoute` drops `protocol` when it has no name. Load and submit a stream route as a route: `toNestedUpstreamForm` without defaults for a stored one, `withUpstreamDefaults` for a new one, `produceRmDisabledChecksOfNested` before `parse`.
 
+The sections of a form are `FormSection` (a `fieldset` with a legend) inside a `FormTOCBox`, which adds the table of contents. See `../README.md` for how the contents follow the sections.
+
 `JsonEditor` is the Monaco editor without any form library. It keeps the `window.__monacoEditor__` seam of the e2e helpers, so new Monaco editors must be created through it.
 
 The fields of the library (`TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `SwitchField` and the others) are available on `field` as well.

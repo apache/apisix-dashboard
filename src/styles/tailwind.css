@@ -1,6 +1,6 @@
-/* Preflight is deliberately not imported while Mantine is still in the app, as
-   it would reset Mantine's elements. The base layer below keeps only the two
-   resets the library components rely on. */
+/* Preflight is deliberately not imported while antd is still in the app, as it
+   would reset antd's elements. The base layer below keeps only the two resets
+   the library components rely on. */
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);

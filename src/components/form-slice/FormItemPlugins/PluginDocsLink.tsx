@@ -14,7 +14,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Anchor, Group, Tooltip } from '@mantine/core';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@api7/ui-components';
 import { useTranslation } from 'react-i18next';
 
 import { getPluginDocsUrl } from '@/utils/pluginDocs';
@@ -49,28 +53,32 @@ export const PluginDocsLink = (props: PluginDocsLinkProps) => {
     interpolation: { escapeValue: false },
   });
 
-  const link = (
-    <Anchor
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      underline="never"
-      size="sm"
-      // With a visible label the label IS the accessible name; overriding
-      // it with text that does not contain the visible label would break
-      // WCAG 2.5.3. Icon-only has no visible text, so it needs one.
-      {...(!withLabel && { 'aria-label': named })}
-    >
-      {withLabel ? (
-        <Group component="span" gap={4} wrap="nowrap">
-          <IconExternalLink aria-hidden focusable="false" />
-          {t('docs')}
-        </Group>
-      ) : (
-        <IconExternalLink aria-hidden focusable="false" />
-      )}
-    </Anchor>
-  );
+  const linkClass = 'text-sm text-primary-text no-underline hover:underline';
+  const anchorProps = {
+    href,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+  } as const;
 
-  return withLabel ? link : <Tooltip label={named}>{link}</Tooltip>;
+  // With a visible label the label IS the accessible name; overriding it with
+  // text that does not contain the visible label would break WCAG 2.5.3.
+  // Icon-only has no visible text, so it needs one.
+  if (withLabel) {
+    return (
+      <a {...anchorProps} className={`${linkClass} inline-flex items-center gap-1`}>
+        <IconExternalLink aria-hidden focusable="false" />
+        {t('docs')}
+      </a>
+    );
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={<a {...anchorProps} className={linkClass} aria-label={named} />}
+      >
+        <IconExternalLink aria-hidden focusable="false" />
+      </TooltipTrigger>
+      <TooltipContent>{named}</TooltipContent>
+    </Tooltip>
+  );
 };

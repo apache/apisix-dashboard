@@ -14,34 +14,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  Fieldset,
-  type FieldsetProps,
-  Group,
-  TableOfContents,
-  type TableOfContentsProps,
-} from '@mantine/core';
-import { useShallowEffect } from '@mantine/hooks';
-import { clsx } from 'clsx';
 import { debounce } from 'rambdax';
 import {
+  type ComponentProps,
   createContext,
   type PropsWithChildren,
   type ReactNode,
   useContext,
+  useEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
-
-import { APPSHELL_HEADER_HEIGHT } from '@/config/constant';
-
-import classes from './style.module.css';
+import { useTranslation } from 'react-i18next';
 
 const SectionDepthCtx = createContext<number>(0);
 
 const SectionDepthProvider = SectionDepthCtx.Provider;
 
-// `form-section` class is for TableOfContents
+// `form-section` class is for the table of contents
 const tocSelector = 'form-section';
 const tocValue = 'data-label';
 const tocDepth = 'data-depth';
@@ -52,7 +43,8 @@ const FormTOCCtx = createContext<{
   refreshTOC: () => {},
 });
 
-export type FormSectionProps = Omit<FieldsetProps, 'form'> & {
+export type FormSectionProps = Omit<ComponentProps<'fieldset'>, 'form'> & {
+  legend?: ReactNode;
   extra?: ReactNode;
 };
 
@@ -67,10 +59,12 @@ const LegendGroup = ({
     return null;
   }
   return (
-    <Group>
-      {legend}
-      {extra}
-    </Group>
+    <legend className="px-2 text-sm font-medium">
+      <span className="flex items-center gap-2">
+        {legend}
+        {extra}
+      </span>
+    </legend>
   );
 };
 
@@ -78,69 +72,104 @@ export const FormSection = (props: FormSectionProps) => {
   const { className, legend, extra, children, ...restProps } = props;
   const parentDepth = useContext(SectionDepthCtx);
   const { refreshTOC } = useContext(FormTOCCtx);
-  const depth = useMemo(() => parentDepth + 1, [parentDepth]);
-  const dataAttrs = useMemo(
-    () => ({
-      [tocValue]: legend,
-      [tocDepth]: depth,
-    }),
-    [legend, depth]
-  );
+  const depth = parentDepth + 1;
+  const label = typeof legend === 'string' ? legend : '';
 
-  // refresh TOC when children change, and again on unmount — a section
+  // refresh the TOC when the children change, and again on unmount: a section
   // that disappears must also drop out of the TOC
-  useShallowEffect(() => {
+  useEffect(() => {
     refreshTOC();
     return refreshTOC;
-  }, [children]);
+  }, [children, refreshTOC]);
 
   return (
     <SectionDepthProvider value={depth}>
-      <Fieldset
-        className={clsx(tocSelector, classes.root, className)}
-        legend={<LegendGroup legend={legend} extra={extra} />}
+      <fieldset
+        className={[
+          tocSelector,
+          'my-4 min-w-0 scroll-mt-[calc(var(--app-header-height,60px)+20px)] rounded-md border border-border p-4',
+          className,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         {...restProps}
-        {...dataAttrs}
+        {...{ [tocValue]: label, [tocDepth]: depth }}
       >
+        <LegendGroup legend={legend} extra={extra} />
         {children}
-      </Fieldset>
+      </fieldset>
     </SectionDepthProvider>
   );
 };
 
-const TOC = (props: Pick<TableOfContentsProps, 'reinitializeRef'>) => {
+type TocItem = { el: HTMLElement; label: string; depth: number };
+
+const scanSections = (root: HTMLElement): TocItem[] =>
+  Array.from(root.querySelectorAll<HTMLElement>(`.${tocSelector}`))
+    .map((el) => ({
+      el,
+      label: el.getAttribute(tocValue) ?? '',
+      depth: Number(el.getAttribute(tocDepth)),
+    }))
+    .filter((item) => item.label);
+
+const sameItems = (a: TocItem[], b: TocItem[]) =>
+  a.length === b.length &&
+  a.every(
+    (item, i) =>
+      item.el === b[i].el &&
+      item.label === b[i].label &&
+      item.depth === b[i].depth
+  );
+
+const TOC = ({ items }: { items: TocItem[] }) => {
+  const { t } = useTranslation();
+  const [active, setActive] = useState<HTMLElement | null>(null);
+
+  // The active entry is the first section that is on screen, in page order.
+  useEffect(() => {
+    const visible = new Set<HTMLElement>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target as HTMLElement);
+          else visible.delete(entry.target as HTMLElement);
+        }
+        setActive(items.find((item) => visible.has(item.el))?.el ?? null);
+      },
+      { rootMargin: '-80px 0px -60% 0px' }
+    );
+    items.forEach((item) => observer.observe(item.el));
+    return () => observer.disconnect();
+  }, [items]);
+
   return (
-    <TableOfContents
-      variant="light"
-      color="blue"
-      size="sm"
-      radius="sm"
-      style={{
-        flexShrink: 0,
-        position: 'sticky',
-        top: APPSHELL_HEADER_HEIGHT + 20,
-      }}
-      w={200}
-      mt={10}
-      minDepthToOffset={0}
-      depthOffset={20}
-      scrollSpyOptions={{
-        selector: `.${tocSelector}`,
-        getDepth: (el) => Number(el.getAttribute(tocDepth)),
-        getValue: (el) => el.getAttribute(tocValue) || '',
-      }}
-      getControlProps={({ data }) => ({
-        onClick: () => {
-          return data.getNode().scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-            inline: 'end',
-          });
-        },
-        children: data.value,
-      })}
-      {...props}
-    />
+    <nav
+      aria-label={t('a11y.tableOfContents')}
+      className="sticky top-[calc(var(--app-header-height,60px)+20px)] mt-2.5 w-[200px] shrink-0"
+    >
+      <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+        {items.map((item) => (
+          <li key={item.label + item.depth} className="m-0">
+            <button
+              type="button"
+              aria-current={item.el === active ? 'location' : undefined}
+              style={{ paddingInlineStart: 8 + (item.depth - 1) * 20 }}
+              className="w-full cursor-pointer rounded-sm border-0 bg-transparent py-1 pr-2 text-left text-sm text-foreground hover:bg-accent aria-[current=location]:bg-secondary aria-[current=location]:text-primary-text"
+              onClick={() =>
+                item.el.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                  inline: 'end',
+                })
+              }
+            >
+              {item.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 };
 
@@ -148,31 +177,28 @@ export type FormTOCBoxProps = PropsWithChildren;
 
 export const FormTOCBox = (props: FormTOCBoxProps) => {
   const { children } = props;
-  const reinitializeRef = useRef(() => {});
-  // one stable debounced function, invoked through the ref so it always
-  // reaches Mantine's latest reinitialize. The previous version built a
-  // debounced wrapper on every call and discarded it — the TOC only kept
-  // refreshing because React treated that discarded return value as an
-  // effect CLEANUP and invoked it on the next change (see #3417).
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [items, setItems] = useState<TocItem[]>([]);
+  // One stable debounced function, so that every call shares one timer. The
+  // result only replaces the state when the sections changed, so that a
+  // refresh that finds nothing new does not render again.
   const refreshTOC = useMemo(() => {
-    const run = debounce(() => reinitializeRef.current(), 200);
+    const run = debounce(() => {
+      if (!contentRef.current) return;
+      const next = scanSections(contentRef.current);
+      setItems((prev) => (sameItems(prev, next) ? prev : next));
+    }, 200);
     return () => run(undefined);
   }, []);
 
   return (
-    <Group
-      preventGrowOverflow={false}
-      wrap="nowrap"
-      align="start"
-      gap={30}
-      style={{ paddingInlineEnd: '10%', position: 'relative' }}
-    >
-      <TOC reinitializeRef={reinitializeRef} />
-      <div style={{ width: '80%' }}>
+    <div className="relative flex items-start gap-[30px] pe-[10%]">
+      <TOC items={items} />
+      <div ref={contentRef} className="w-[80%]">
         <FormTOCCtx.Provider value={{ refreshTOC }}>
           {children}
         </FormTOCCtx.Provider>
       </div>
-    </Group>
+    </div>
   );
 };

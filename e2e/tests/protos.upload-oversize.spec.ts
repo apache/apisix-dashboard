@@ -24,7 +24,7 @@ test('a proto file over the size limit is rejected and leaves the content untouc
   await protosPom.toAdd(page);
   await protosPom.isAddPage(page);
 
-  const content = page.getByLabel('Content');
+  const content = page.getByLabel('Content', { exact: true });
   await content.fill('syntax = "proto3";');
 
   await page.locator('input[type="file"]').setInputFiles({

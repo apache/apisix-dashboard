@@ -1,6 +1,6 @@
 .monaco-editor,
 .monaco-editor .overflow-guard {
-  border-radius: var(--mantine-radius-sm);
+  border-radius: 0.25rem;
 }
 
 /* This is to fix the suggest widget offset problem */
@@ -14,23 +14,23 @@
 }
 
 .editor-wrapper {
-  border: 1px solid var(--mantine-color-gray-4);
-  border-radius: var(--mantine-radius-sm);
+  border: 1px solid var(--color-input);
+  border-radius: 0.25rem;
   position: relative;
   height: 100%;
 
   &:focus-within {
-    border-color: var(--mantine-color-blue-6);
+    border-color: var(--color-primary);
   }
 }
 
 .editor-wrapper--disabled {
-  background-color: var(--mantine-color-gray-0);
-  border-color: var(--mantine-color-gray-3);
+  background-color: var(--color-muted);
+  border-color: var(--color-border);
   cursor: not-allowed !important;
 
   &:focus-within {
-    border-color: var(--mantine-color-gray-3);
+    border-color: var(--color-border);
   }
 
   & * {
@@ -42,7 +42,7 @@
   .monaco-editor .monaco-editor-background,
   .monaco-editor .overflow-guard,
   .monaco-editor .margin-view-overlays {
-    background-color: var(--mantine-color-gray-0) !important;
+    background-color: var(--color-muted) !important;
   }
 
   /* Allow scrolling on disabled Monaco editor */
@@ -52,10 +52,10 @@
     pointer-events: auto !important;
   }
 
-  /* gray-7 on the gray-0 background clears WCAG AA (~7:1); gray-5 was
-     ~2:1 and unreadable on the primary read path (#3417) */
+  /* The muted foreground on the muted background must keep the contrast of
+     WCAG AA: a lighter text was unreadable on the primary read path (#3417) */
   .monaco-editor .view-lines,
   .monaco-editor .view-line * {
-    color: var(--mantine-color-gray-7) !important;
+    color: var(--color-muted-foreground) !important;
   }
 }

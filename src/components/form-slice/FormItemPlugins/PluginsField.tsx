@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { FormItem, type FormItemProps, useFieldContext } from '@api7/ui-components/form';
-import { Drawer, Group } from '@mantine/core';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { difference } from 'rambdax';
 import { useCallback, useMemo, useState } from 'react';
@@ -125,8 +124,8 @@ export const PluginsField = (props: PluginsFieldProps) => {
 
   return (
     <FormItem label={t('form.plugins.label')} {...itemProps}>
-      <Drawer.Stack>
-        <Group>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-2">
           <PluginCardListSearch search={search} setSearch={setSearch} />
           <SelectPluginsDrawer
             plugins={unSelected}
@@ -135,7 +134,7 @@ export const PluginsField = (props: PluginsFieldProps) => {
             onAdd={(name) => handleOpen('add', name)}
             disabled={readOnly}
           />
-        </Group>
+        </div>
         <PluginCardList
           mode={readOnly ? 'view' : 'edit'}
           placeholder={t('form.plugins.searchForSelectedPlugins')}
@@ -154,7 +153,7 @@ export const PluginsField = (props: PluginsFieldProps) => {
           plugin={curPlugin}
           onSave={handleUpdate}
         />
-      </Drawer.Stack>
+      </div>
     </FormItem>
   );
 };
