@@ -14,6 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { randomInt } from 'node:crypto';
+
 import { streamRoutesPom } from '@e2e/pom/stream_routes';
 import { randomId } from '@e2e/utils/common';
 import { test } from '@e2e/utils/test';
@@ -39,10 +41,12 @@ test('CRUD stream route with required fields', async ({ page }) => {
 
   // Use unique server addresses to avoid collisions when running tests in parallel
   const uniqueId = randomId('test');
-  const uniqueIpSuffix = parseInt(uniqueId.slice(-6), 36) % 240 + 10; // 10-249
+  // numbers of their own: the id has characters that are not digits of any base
+  const uniqueIpSuffix = randomInt(10, 250);
+  const uniquePortOffset = randomInt(1000);
   const streamRouteData = {
     server_addr: `127.0.1.${uniqueIpSuffix}`,
-    server_port: 9000 + parseInt(uniqueId.slice(-4), 36) % 1000, // Unique port
+    server_port: 9000 + uniquePortOffset, // Unique port
   };
 
   // Fill required fields
