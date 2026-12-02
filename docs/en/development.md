@@ -50,6 +50,14 @@ pnpm dev
 
 You can then modify the code and preview the updated page in the browser in real-time.
 
+Format the files you change with Prettier, whose options are in `.prettierrc.json`:
+
+```sh
+pnpm exec prettier --write <files>
+```
+
+Not every older file is formatted yet, so pass the files rather than the whole project.
+
 ### 4. Admin Key
 
 ![Insert Admin Key](./assets/development/insert-admin-key.png)
