@@ -26,11 +26,12 @@ import { getConsumerQueryOptions } from '@/apis/hooks';
 import { ParentResourceFrame } from '@/components/page/ParentResourceFrame';
 import { DetailCredentialsTabs } from '@/components/page-slice/consumers/DetailCredentialsTabs';
 import { API_CONSUMERS } from '@/config/constant';
+import { isNotFoundError } from '@/utils/error';
 
 function RouteComponent() {
   const { username } = useParams({ from: '/consumers/detail/$username' });
   const navigate = useNavigate();
-  const { data } = useQuery(getConsumerQueryOptions(username));
+  const { data, error } = useQuery(getConsumerQueryOptions(username));
 
   return (
     <ParentResourceFrame
@@ -38,6 +39,7 @@ function RouteComponent() {
       resource="consumers"
       id={username}
       record={data?.value}
+      missing={isNotFoundError(error)}
       name={username}
       back={{ to: '/consumers' }}
       home={{ to: '/consumers/detail/$username', params: { username } }}

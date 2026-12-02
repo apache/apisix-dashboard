@@ -38,6 +38,7 @@ Every page sits on cards. The shape, shadow and inset of a card are the `rounded
 - **The card comes from the route.** `RouteDetail` and `StreamRouteDetail` are shown both alone and below a service, so they take `back` and render no card; the top-level route component wraps them in `ContentCard`, and the frame already provides one below a service.
 - **Headers read without suspending.** A detail header takes its record from `useQuery` with the same options as the form's `useSuspenseQuery`, so it shows the ID until the data arrives and changes with every refetch. A failed load is still thrown by the form and handled by the route.
 - **Editing.** A page stays one page with a read-only and an edit mode. On a resource without pages below it, edit mode changes the title to `Edit <resource>` with the name after it and drops the `Actions` menu. For a service or a consumer the header keeps the name, the menu only loses its Edit item, and the frame holds the mode (`page/detail-edit.ts`), because its menu starts the editing from any tab; leaving the first tab ends it.
+- **A missing resource is not framed.** When the record of a service or a consumer answers 404, the frame renders only the card with the page, so the not-found panel stands alone.
 - **Which pages are tabs** is given to the frame as the route ids of the tabs, first tab first. A new page below a service or a consumer is a step unless its route id is added there.
 
 ## Tables

@@ -30,6 +30,7 @@ import { getServiceQueryOptions } from '@/apis/hooks';
 import { ParentResourceFrame } from '@/components/page/ParentResourceFrame';
 import { Tabs, type TabsItem } from '@/components/page/Tabs';
 import { API_SERVICES } from '@/config/constant';
+import { isNotFoundError } from '@/utils/error';
 
 const defaultTab = 'detail';
 export const DetailTabs = () => {
@@ -82,7 +83,7 @@ export const DetailTabs = () => {
 function RouteComponent() {
   const { id } = useParams({ from: '/services/detail/$id' });
   const navigate = useNavigate();
-  const { data } = useQuery(getServiceQueryOptions(id));
+  const { data, error } = useQuery(getServiceQueryOptions(id));
 
   return (
     <ParentResourceFrame
@@ -90,6 +91,7 @@ function RouteComponent() {
       resource="services"
       id={id}
       record={data?.value}
+      missing={isNotFoundError(error)}
       back={{ to: '/services' }}
       home={{ to: '/services/detail/$id', params: { id } }}
       tabRouteIds={[

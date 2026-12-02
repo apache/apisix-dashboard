@@ -34,6 +34,8 @@ type ParentResourceFrameProps = {
   resource: DetailResource;
   id: string;
   record?: HeaderRecord;
+  /** The resource does not exist, so nothing of it frames the page. */
+  missing?: boolean;
   name?: string;
   /** The list that the resource is part of. */
   back: BackTarget;
@@ -76,6 +78,14 @@ export const ParentResourceFrame = (props: ParentResourceFrameProps) => {
   };
 
   const name = props.name ?? (record?.name || id);
+  if (props.missing) {
+    // the first tab still renders, up to where its load fails
+    return (
+      <DetailEditContext.Provider value={[true, setReadOnly]}>
+        <ContentCard>{children}</ContentCard>
+      </DetailEditContext.Provider>
+    );
+  }
   return (
     <DetailEditContext.Provider value={[!edit.editing, setReadOnly]}>
       <div className="flex flex-col gap-workspace">
