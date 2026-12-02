@@ -38,11 +38,13 @@
       "add": "新增",
       "addARow": "新增一行",
       "cancel": "取消",
+      "confirm": "确认",
       "copied": "已复制",
       "copy": "复制",
       "delete": "删除",
       "edit": "编辑",
       "save": "保存",
+      "skip": "跳过",
       "upload": "上传",
       "view": "查看"
     },
@@ -364,6 +366,8 @@
   },
   "settings": {
     "adminKey": "管理员密钥",
+    "adminKeyHint": "如果 Admin API 不校验密钥，请留空。",
+    "adminKeyRejected": "Admin API 拒绝了该管理员密钥。",
     "title": "设置",
     "ui-commit-sha": "UI Commit SHA"
   },

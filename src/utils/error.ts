@@ -16,6 +16,9 @@
  */
 import { HttpStatusCode, isAxiosError } from 'axios';
 
+export const isUnauthorizedError = (error: unknown): boolean =>
+  isAxiosError(error) && error.response?.status === HttpStatusCode.Unauthorized;
+
 /**
  * A 404 from the Admin API means the resource does not exist.
  *

@@ -38,11 +38,13 @@
       "add": "Add",
       "addARow": "Add a row",
       "cancel": "Cancel",
+      "confirm": "Confirm",
       "copied": "Copied",
       "copy": "Copy",
       "delete": "Delete",
       "edit": "Edit",
       "save": "Save",
+      "skip": "Skip",
       "upload": "Upload",
       "view": "View"
     },
@@ -364,6 +366,8 @@
   },
   "settings": {
     "adminKey": "Admin Key",
+    "adminKeyHint": "Leave it empty if the Admin API does not require a key.",
+    "adminKeyRejected": "The Admin API rejected the Admin Key.",
     "title": "Settings",
     "ui-commit-sha": "UI Commit SHA"
   },

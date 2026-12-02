@@ -14,28 +14,34 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Sidebar,SidebarItem } from '@api7/ui-components';
+import { Sidebar, SidebarItem } from '@api7/ui-components';
 import { Link, useMatchRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { UICommitSha } from '@/components/UICommitSha';
 import { navRoutes } from '@/config/navRoutes';
 
 export const Navbar = () => {
   const { t } = useTranslation();
   const matchRoute = useMatchRoute();
   return (
-    <Sidebar className="w-full">
-      {navRoutes.map(({ icon: Icon, to, label }) => (
-        <SidebarItem
-          key={to}
-          render={<Link to={to} />}
-          active={!!matchRoute({ to, fuzzy: true })}
-          // decorative: the link's accessible name must stay the label alone
-          icon={<Icon aria-hidden focusable="false" />}
-        >
-          {t(`sources.${label}`)}
-        </SidebarItem>
-      ))}
-    </Sidebar>
+    <div className="flex min-h-full flex-col">
+      <Sidebar className="w-full flex-1">
+        {navRoutes.map(({ icon: Icon, to, label }) => (
+          <SidebarItem
+            key={to}
+            render={<Link to={to} />}
+            active={!!matchRoute({ to, fuzzy: true })}
+            // decorative: the link's accessible name must stay the label alone
+            icon={<Icon aria-hidden focusable="false" />}
+          >
+            {t(`sources.${label}`)}
+          </SidebarItem>
+        ))}
+      </Sidebar>
+      <div className="flex px-2 pb-2">
+        <UICommitSha />
+      </div>
+    </div>
   );
 };

@@ -38,11 +38,13 @@
       "add": "Añadir",
       "addARow": "Añadir una fila",
       "cancel": "Cancelar",
+      "confirm": "Confirmar",
       "copied": "Copiado",
       "copy": "Copiar",
       "delete": "Eliminar",
       "edit": "Editar",
       "save": "Guardar",
+      "skip": "Omitir",
       "upload": "Subir",
       "view": "Ver"
     },
@@ -364,6 +366,8 @@
   },
   "settings": {
     "adminKey": "Clave de Administrador",
+    "adminKeyHint": "Déjela vacía si la Admin API no requiere una clave.",
+    "adminKeyRejected": "La Admin API rechazó la clave de administrador.",
     "title": "Configuraciones",
     "ui-commit-sha": "SHA de Commit de la UI"
   },

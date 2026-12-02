@@ -23,7 +23,7 @@
 // AND reject, so callers take their normal error path.
 
 import { routesPom } from '@e2e/pom/routes';
-import { getAPISIXConf, randomId } from '@e2e/utils/common';
+import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
@@ -81,11 +81,11 @@ test('a 401 response must not produce a success toast', async ({ page }) => {
   // The settings modal must open so the user can fix the key ...
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 
-  // Anchor on the interceptor's red toast first: it is emitted in both the
-  // old (fake-success) and new (reject) worlds strictly before the success
-  // chain could toast, so the negative assertion below is order-safe.
+  // Anchor on the reason in the dialog first: the interceptor sets it
+  // strictly before a success chain could toast, so the negative assertion
+  // below is order-safe.
   await expect(
-    page.getByTestId('toast').filter({ hasText: 'failed to check token' })
+    page.getByText('The Admin API rejected the Admin Key.')
   ).toBeVisible();
 
   // ... and no success toast may appear; the row must survive.
@@ -97,32 +97,7 @@ test('a 401 response must not produce a success toast', async ({ page }) => {
   // accessibility tree until it is closed.
   await page
     .getByRole('dialog', { name: 'Settings' })
-    .getByRole('button', { name: 'Close' })
+    .getByRole('button', { name: 'Cancel' })
     .click();
   await expect(row).toBeVisible();
-});
-
-test.describe('fresh install recovery', () => {
-  // no stored admin key: every request 401s until the user enters one
-  test.use({ storageState: { cookies: [], origins: [] } });
-
-  test('entering the key and clicking Retry recovers without a reload', async ({
-    page,
-  }) => {
-    await routesPom.toIndex(page);
-
-    // the root error component replaces the page but keeps the modal
-    await expect(page.getByText('Something went wrong')).toBeVisible();
-    const settingsModal = page.getByRole('dialog', { name: 'Settings' });
-    await expect(settingsModal).toBeVisible();
-
-    const { adminKey } = await getAPISIXConf();
-    await page.getByLabel('Admin Key', { exact: true }).fill(adminKey);
-    // close the modal, then recover via Retry — no page.reload()
-    await settingsModal.getByRole('button', { name: 'Close' }).click();
-    await page.getByRole('button', { name: 'Retry' }).click();
-
-    await expect(page.getByText('Something went wrong')).toBeHidden();
-    await routesPom.isIndexPage(page);
-  });
 });

@@ -61,7 +61,7 @@ export const uiEnsureSettingsClosed = async (page: Page) => {
   // Wait a bit for modal to potentially appear
   await page.waitForTimeout(500);
   if (await settingsModal.isVisible()) {
-    await settingsModal.getByRole('button', { name: 'Close' }).click();
+    await settingsModal.getByRole('button', { name: 'Cancel' }).click();
     await expect(settingsModal).toBeHidden();
   }
 };

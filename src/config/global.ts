@@ -16,14 +16,19 @@
  */
 import { QueryClient } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
-import { HttpStatusCode, isAxiosError } from 'axios';
 
+import { PageError } from '@/components/page/PageError';
 import { routeTree } from '@/routeTree.gen';
-import { isNotFoundError } from '@/utils/error';
+import { isNotFoundError, isUnauthorizedError } from '@/utils/error';
 
 import { BASE_PATH } from './constant';
 
-export const router = createRouter({ routeTree, basepath: BASE_PATH });
+export const router = createRouter({
+  routeTree,
+  basepath: BASE_PATH,
+  // keeps the frame of the page around the failure of a route
+  defaultErrorComponent: PageError,
+});
 
 export type Router = typeof router;
 
@@ -33,10 +38,7 @@ export const queryClient = new QueryClient({
       retry: (failureCount, error) => {
         // retrying a 401 cannot succeed until the user fixes the admin
         // key; fail fast so the settings modal appears immediately
-        if (
-          isAxiosError(error) &&
-          error.response?.status === HttpStatusCode.Unauthorized
-        ) {
+        if (isUnauthorizedError(error)) {
           return false;
         }
         // A 404 means the resource does not exist; no number of retries

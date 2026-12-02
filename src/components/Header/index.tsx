@@ -47,7 +47,6 @@ const DocsBtn = () => {
       aria-label={t('docs')}
       className={buttonVariants({
         variant: 'secondary',
-        size: 'sm',
         className: 'max-md:size-8 max-md:px-0',
       })}
     >

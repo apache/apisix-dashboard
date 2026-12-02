@@ -23,6 +23,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 
+import { AdminKeyGate } from './components/AdminKeyGate';
 import { UIProvider } from './components/UIProvider';
 import { queryClient, router } from './config/global';
 
@@ -33,10 +34,12 @@ if (!rootElement.innerHTML) {
   root.render(
     <StrictMode>
       <UIProvider>
-          <QueryClientProvider client={queryClient}>
+        <QueryClientProvider client={queryClient}>
+          <AdminKeyGate>
             <RouterProvider router={router} />
-          </QueryClientProvider>
-        </UIProvider>
+          </AdminKeyGate>
+        </QueryClientProvider>
+      </UIProvider>
     </StrictMode>
   );
 }
