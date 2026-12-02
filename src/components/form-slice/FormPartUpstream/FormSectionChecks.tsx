@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { withFieldGroup } from '@/components/form';
 import { APISIX } from '@/types/schema/apisix';
 
+import { FormDisabledHint } from '../FormDisabledHint';
 import { FormSection } from '../FormSection';
 import type { UpstreamFormValues } from './schema';
 
@@ -31,10 +32,6 @@ type ChecksValues = Pick<
 const typeItems = (options: readonly { value: string }[]) =>
   options.map((o) => ({ label: o.value, value: o.value }));
 
-const Disabled = () => {
-  const { t } = useTranslation();
-  return <p className="m-0 text-sm text-muted-foreground">{t('form.disabled')}</p>;
-};
 
 /**
  * The health checks. The two switches decide what is sent: the fields of a
@@ -78,7 +75,7 @@ export const FormSectionChecks = withFieldGroup({
         <group.Subscribe selector={(s) => s.values.__checksEnabled}>
           {(enabled) =>
             !enabled ? (
-              <Disabled />
+              <FormDisabledHint />
             ) : (
               <>
                 <FormSection legend={t(`${pre}.active.title`)}>
@@ -220,7 +217,7 @@ export const FormSectionChecks = withFieldGroup({
                   >
                     {(passive) =>
                       !passive ? (
-                        <Disabled />
+                        <FormDisabledHint />
                       ) : (
                         <>
                           <group.AppField
