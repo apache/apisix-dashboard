@@ -20,7 +20,7 @@ import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
 import { uiDeleteRoute } from '@e2e/utils/ui/routes';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect, type Page } from '@playwright/test';
 
 import { getRouteReq } from '@/apis/routes';
@@ -58,8 +58,9 @@ async function fillBasicRouteFields(
   await page.getByLabel('URI', { exact: true }).fill(routeUri);
 
   // Select HTTP method
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: method }).click();
+  await page.keyboard.press('Escape');
 }
 
 async function fillUpstreamFields(

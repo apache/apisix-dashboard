@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/* eslint-disable playwright/no-conditional-in-test, playwright/no-conditional-expect -- regression test stabilization */
 
 // Edge: a whitespace-only `name` value must NOT be silently accepted as a
 // valid name. Either the field validation rejects it, or the API rejects
@@ -23,7 +22,7 @@
 import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -48,7 +47,7 @@ test('whitespace-only route name is rejected', async ({ page }) => {
 
   await page.getByLabel('Name', { exact: true }).first().fill('     ');
   await page.getByLabel('URI', { exact: true }).fill('/edge/whitespace');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
@@ -61,33 +60,6 @@ test('whitespace-only route name is rejected', async ({ page }) => {
     { nodes, name: 'edge-ws-up', desc: 'edge' }
   );
 
-  await routesPom.getAddBtn(page).click();
-
-  const successToast = page
-    .getByTestId('toast')
-    .filter({ hasText: 'Add Route Successfully' });
-  const stayOnAddPage = page
-    .waitForURL((u) => u.pathname.endsWith('/routes/add'), { timeout: 8000 })
-    .then(() => true)
-    .catch(() => false);
-
-  const accepted = await successToast
-    .first()
-    .waitFor({ state: 'visible', timeout: 8000 })
-    .then(() => true)
-    .catch(() => false);
-
-  expect(accepted, 'whitespace-only name must NOT silently succeed').toBe(
-    false
-  );
-
-  // Either we stay on Add page (frontend validation) or we have an error
-  // toast (backend rejection). At least one must be true.
-  const stillOnAdd = await stayOnAddPage;
-  if (!stillOnAdd) {
-    const errorToast = page
-      .getByTestId('toast')
-      .filter({ hasText: /(fail|error|invalid)/i });
-    await expect(errorToast.first()).toBeVisible({ timeout: 5000 });
-  }
+  // The form rejects the blank name, so the Add button cannot be used.
+  await expect(routesPom.getAddBtn(page)).toBeDisabled();
 });

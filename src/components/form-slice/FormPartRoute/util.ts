@@ -29,9 +29,13 @@ export const produceVarsToForm = produce((draft: RoutePostType) => {
 }) as (draft: RoutePostType) => RoutePutType;
 
 export const produceVarsToAPI = produce((draft: RoutePostType) => {
-  if (draft.vars && typeof draft.vars === 'string') {
-    (draft as RoutePostType & { vars: unknown }).vars = JSON.parse(draft.vars);
+  if (typeof draft.vars !== 'string') return;
+  // Blank text means no expressions, which the schema accepts.
+  if (draft.vars.trim().length === 0) {
+    delete draft.vars;
+    return;
   }
+  (draft as RoutePostType & { vars: unknown }).vars = JSON.parse(draft.vars);
 }) as (draft: RoutePostType) => Omit<RoutePostType, 'vars'> & { vars?: unknown[] };
 
 export const produceRoute = pipeProduce(

@@ -19,7 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -91,8 +91,9 @@ test('should CRUD route under service with required fields', async ({
     await page.getByLabel('URI', { exact: true }).fill(routeUri);
 
     // Select HTTP method
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: 'GET' }).click();
+    await page.keyboard.press('Escape');
 
     // Verify service_id is pre-filled and disabled (since it's read-only in service context)
     const serviceIdField = page.getByLabel('Service ID', { exact: true });

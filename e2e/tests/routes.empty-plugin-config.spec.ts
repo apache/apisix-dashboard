@@ -24,7 +24,7 @@ import {
   uiGetMonacoEditorValue,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -51,8 +51,9 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
     await page.getByLabel('URI', { exact: true }).fill(routeUri);
 
     // Select HTTP method
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: 'GET' }).click();
+    await page.keyboard.press('Escape');
 
     // Add upstream nodes
     const upstreamSection = page.getByRole('group', {
@@ -182,8 +183,9 @@ test('should preserve plugin with empty configuration (key-auth) during creation
     await page.getByLabel('URI', { exact: true }).fill(routeUriCreate);
 
     // Select HTTP method
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: 'GET' }).click();
+    await page.keyboard.press('Escape');
 
     // Add upstream nodes
     const upstreamSection = page.getByRole('group', {

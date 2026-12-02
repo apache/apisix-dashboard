@@ -25,7 +25,7 @@ import {
   uiGetMonacoEditor,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
-import { uiFillUpstreamAllFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUpstreamAllFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -51,7 +51,7 @@ test('should CRUD route with all fields', async ({ page }) => {
   await uiEnsureSettingsClosed(page);
   test.slow();
 
-  const varsSection = page.getByRole('group', { name: 'Match Rules' }).getByText('Vars').locator('..');
+  const varsSection = page.getByRole('group', { name: 'Match Rules' });
 
   // Navigate to the route list page
   await routesPom.toIndex(page);
@@ -71,7 +71,7 @@ test('should CRUD route with all fields', async ({ page }) => {
     await page.getByLabel('URI', { exact: true }).fill(routeUri);
 
     // Select HTTP methods
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: 'GET' }).click();
     await page.getByRole('option', { name: 'POST' }).click();
     await page.getByRole('option', { name: 'PUT' }).click();
@@ -91,11 +91,11 @@ test('should CRUD route with all fields', async ({ page }) => {
     await page.getByLabel('Priority', { exact: true }).first().fill('100');
 
     // Toggle Status
-    const status = page.getByRole('textbox', { name: 'Status', exact: true });
+    const status = page.getByRole('combobox', { name: 'Status', exact: true });
     await status.click();
     // Ensure it's checked after the click
     await page.getByRole('option', { name: 'Disabled' }).click();
-    await expect(status).toHaveValue('Disabled');
+    await expect(status).toContainText('Disabled');
 
     // Fill in Vars field
     const varsEditor = await uiGetMonacoEditor(page, varsSection);
@@ -245,7 +245,7 @@ test('should CRUD route with all fields', async ({ page }) => {
 
     // Verify HTTP methods
     const methods = page
-      .getByRole('textbox', { name: 'HTTP Methods' })
+      .getByRole('combobox', { name: 'HTTP Methods' })
       .locator('..');
     await expect(methods).toContainText('GET');
     await expect(methods).toContainText('POST');
@@ -268,8 +268,8 @@ test('should CRUD route with all fields', async ({ page }) => {
     ).toHaveValue('100');
 
     // Verify Status
-    const status = page.getByRole('textbox', { name: 'Status', exact: true });
-    await expect(status).toHaveValue('Disabled');
+    const status = page.getByRole('combobox', { name: 'Status', exact: true });
+    await expect(status).toContainText('Disabled');
 
     // Verify Vars field
     await uiGetMonacoEditor(page, varsSection, false);
@@ -366,7 +366,7 @@ test('should CRUD route with all fields', async ({ page }) => {
     await routesPom.isDetailPage(page);
 
     // Delete the route
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
 
     await page
       .getByRole('dialog', { name: 'Delete Route' })

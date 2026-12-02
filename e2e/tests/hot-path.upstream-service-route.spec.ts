@@ -281,7 +281,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await page.getByLabel('URI', { exact: true }).fill(route.uri);
 
     // Select HTTP methods
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: 'GET' }).click();
     await page.keyboard.press('Escape');
 
@@ -373,7 +373,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
 
     // Verify HTTP methods
     const methods = page
-      .getByRole('textbox', { name: 'HTTP Methods' })
+      .getByRole('combobox', { name: 'HTTP Methods' })
       .locator('..');
     await expect(methods).toContainText('GET');
 

@@ -22,7 +22,6 @@ import {
 
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
 import { RouteDetail } from '@/routes/routes/detail.$id';
-import { CommonFormContext } from '@/utils/form-context';
 
 function RouteComponent() {
   const { id, routeId } = useParams({
@@ -30,9 +29,10 @@ function RouteComponent() {
   });
   const navigate = useNavigate();
   return (
-    <CommonFormContext.Provider value={{ readOnlyFields: ['service_id'] }}>
+    <>
       <RouteDetail
         id={routeId}
+        serviceIdReadOnly
         onDeleteSuccess={() =>
           navigate({
             to: '/services/detail/$id/routes',
@@ -40,7 +40,7 @@ function RouteComponent() {
           })
         }
       />
-    </CommonFormContext.Provider>
+    </>
   );
 }
 

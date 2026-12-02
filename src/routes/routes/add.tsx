@@ -15,51 +15,54 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import type { z } from 'zod';
 
 import { postRouteReq } from '@/apis/routes';
+import { useAppForm } from '@/components/form';
+import {
+  FormActions,
+  FormCancelBtn,
+  type FormCancelBtnProps,
+} from '@/components/form/FormActions';
+import { FormPartRoute } from '@/components/form-slice/FormPartRoute';
+import { routeFields } from '@/components/form-slice/FormPartRoute/fields';
 import {
   RoutePostSchema,
   type RoutePostType,
 } from '@/components/form-slice/FormPartRoute/schema';
 import { produceRoute } from '@/components/form-slice/FormPartRoute/util';
-import { produceRmEmptyUpstreamFields } from '@/components/form-slice/FormPartUpstream/util';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
+import type { UpstreamFormValues } from '@/components/form-slice/FormPartUpstream/schema';
 import {
-  FormCancelBtn,
-  type FormCancelBtnProps,
-  FormSubmitBtn,
-} from '@/components/legacy/form/Btn';
-import { FormPartRoute } from '@/components/legacy/form-slice/FormPartRoute';
+  produceRmDisabledChecksOfNested,
+  produceRmEmptyUpstreamFields,
+  withUpstreamDefaults,
+} from '@/components/form-slice/FormPartUpstream/util';
+import { FormTOCBox } from '@/components/form-slice/FormSection';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
+
+export type RouteFormValues = Omit<
+  z.input<typeof RoutePostSchema>,
+  'upstream'
+> & { upstream?: UpstreamFormValues };
 
 type Props = {
   navigate: (res: APISIXType['RespRouteDetail']) => Promise<void>;
   defaultValues?: Partial<RoutePostType>;
   cancelLink: FormCancelBtnProps;
+  /** Keeps the service id as it is given in `defaultValues`. */
+  serviceIdReadOnly?: boolean;
 };
 
 export const RouteAddForm = (props: Props) => {
-  const { navigate, defaultValues, cancelLink } = props;
+  const { navigate, defaultValues, cancelLink, serviceIdReadOnly } = props;
   const { t } = useTranslation();
-
-  const form = useForm({
-    resolver: zodResolver(RoutePostSchema),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-    defaultValues,
-  });
-  const { bypass } = useUnsavedChangesGuard(form);
 
   const postRoute = useMutation({
     mutationFn: (d: RoutePostType) =>
@@ -77,16 +80,45 @@ export const RouteAddForm = (props: Props) => {
     },
   });
 
+  const form = useAppForm({
+    defaultValues: {
+      status: 1,
+      priority: 0,
+      upstream: withUpstreamDefaults({
+        __checksEnabled: false,
+        __checksPassiveEnabled: false,
+      }),
+      ...defaultValues,
+    } as RouteFormValues,
+    validators: { onChange: RoutePostSchema },
+    onSubmit: async ({ value }) => {
+      await postRoute.mutateAsync(
+        RoutePostSchema.parse(produceRmDisabledChecksOfNested(value))
+      );
+    },
+  });
+  const { bypass } = useUnsavedChangesGuard(form);
+
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => postRoute.mutateAsync(d))}>
-        <FormPartRoute />
-        <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormPartRoute
+          form={form}
+          fields={routeFields}
+          serviceIdReadOnly={serviceIdReadOnly}
+        />
+        <FormActions>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn {...cancelLink} />
-        </Group>
+        </FormActions>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 

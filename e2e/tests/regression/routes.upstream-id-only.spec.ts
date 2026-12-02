@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/* eslint-disable playwright/no-wait-for-timeout -- regression test stabilization */
 
 // Regression: routes upstream_id from form.
 // Related issues:
@@ -31,6 +30,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq } from '@/apis/routes';
@@ -81,7 +81,7 @@ test.describe('routes upstream_id only', () => {
   await test.step('fill required fields and only upstream_id', async () => {
     await page.getByLabel('Name', { exact: true }).first().fill(routeName);
     await page.getByLabel('URI', { exact: true }).fill(routeUri);
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: 'GET' }).click();
     await page.keyboard.press('Escape');
 
@@ -124,28 +124,11 @@ test.describe('routes upstream_id only', () => {
   await test.step('create route with inline upstream first', async () => {
     await page.getByLabel('Name', { exact: true }).first().fill(editRouteName);
     await page.getByLabel('URI', { exact: true }).fill(editRouteUri);
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: 'POST' }).click();
     await page.keyboard.press('Escape');
 
-    const upstreamSection = page.getByRole('group', {
-      name: 'Upstream',
-      exact: true,
-    });
-    const addNodeBtn = page.getByRole('button', { name: 'Add a Node' });
-    await addNodeBtn.click();
-    const rows = upstreamSection.locator('tr.ant-table-row');
-    const hostInput = rows.first().locator('input').first();
-    const portInput = rows.first().locator('input').nth(1);
-    const weightInput = rows.first().locator('input').nth(2);
-    await hostInput.click();
-    await hostInput.fill('inline.local');
-    await portInput.click();
-    await portInput.fill('80');
-    await weightInput.click();
-    await weightInput.fill('1');
-    await weightInput.blur();
-    await page.waitForTimeout(500);
+    await uiAddNode(page, { host: 'inline.local', port: 80, weight: 1 });
 
     await routesPom.getAddBtn(page).click();
     await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });

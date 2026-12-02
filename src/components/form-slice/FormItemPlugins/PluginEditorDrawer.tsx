@@ -72,6 +72,17 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
   const [text, setText] = useState(() => toConfigStr(displayConfig));
   const [markerError, setMarkerError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Text that is not JSON is reported while it is typed, so that the user sees
+  // it before the save. The other errors come with the save.
+  const parseError = useMemo(() => {
+    try {
+      JSON.parse(text);
+      return null;
+    } catch {
+      return t('form.json.parseError');
+    }
+  }, [text, t]);
+  const shownError = submitError ?? parseError;
 
   useEffect(() => {
     setText(toConfigStr(displayConfig));
@@ -177,13 +188,13 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
         loading={!schema}
         height={500}
       />
-      {submitError && (
+      {shownError && (
         <p
           role="alert"
           data-testid="plugin-config-error"
           className="m-0 mt-1 text-sm text-destructive-text"
         >
-          {submitError}
+          {shownError}
         </p>
       )}
       {!isView && (
