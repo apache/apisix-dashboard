@@ -14,129 +14,135 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { ProColumns } from '@ant-design/pro-components';
-import { ProTable } from '@ant-design/pro-components';
+import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getStreamRouteListQueryOptions, useStreamRouteList } from '@/apis/hooks';
 import type { WithServiceIdFilter } from '@/apis/routes';
 import { CopyableId } from '@/components/page/CopyableId';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
 import PageHeader from '@/components/page/PageHeader';
-import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
+import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { TableText } from '@/components/page/TableCells';
+import { TableLink } from '@/components/page/TableLink';
+import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
-import { AntdConfigProvider } from '@/config/antdConfigProvider';
-import { API_STREAM_ROUTES } from '@/config/constant';
+import { API_STREAM_ROUTES, LIST_PAGE_SIZES } from '@/config/constant';
 import { queryClient } from '@/config/global';
+import { useStableColumns } from '@/hooks/useStableColumns';
+import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
+import type { APISIXListResponse } from '@/types/schema/apisix/type';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
-import type { ListPageKeys } from '@/utils/useTablePagination';
+import type { ListPageKeys } from '@/utils/listPageKeys';
+
+export type StreamRouteRow = APISIXListResponse<APISIXType['StreamRoute']>['list'][number];
+type Row = StreamRouteRow;
+const helper = createDataTableColumnHelper<Row>();
 
 export type StreamRouteListProps = {
   routeKey: Extract<
     ListPageKeys,
     '/stream_routes/' | '/services/detail/$id/stream_routes/'
   >;
-  ToDetailBtn: (props: {
-    record: APISIXType['RespStreamRouteItem'];
+  /** Wraps the identifier in a link to the detail page of the stream route. */
+  DetailLink: (props: {
+    record: StreamRouteRow;
+    children: React.ReactNode;
   }) => React.ReactNode;
   defaultParams?: Partial<WithServiceIdFilter>;
 };
 
 export const StreamRouteList = (props: StreamRouteListProps) => {
-  const { routeKey, ToDetailBtn, defaultParams } = props;
-  const { data, isLoading, refetch, pagination } = useStreamRouteList(
-    routeKey,
-    defaultParams
-  );
+  const { routeKey, DetailLink, defaultParams } = props;
   const { t } = useTranslation();
+  const { data, isLoading, refetch } = useStreamRouteList(routeKey, defaultParams);
+  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
+  const rows = data?.list ?? [];
 
-  const columns = useMemo<
-    ProColumns<APISIXType['RespStreamRouteItem']>[]
-  >(() => {
-    return [
-      {
-        dataIndex: ['value', 'id'],
-        title: 'ID',
-        key: 'id',
-        valueType: 'text',
-        render: (_, record) => <CopyableId value={record.value.id} />,
-      },
-      {
-        dataIndex: ['value', 'server_addr'],
-        title: t('form.streamRoutes.serverAddr'),
-        key: 'server_addr',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'server_port'],
-        title: t('form.streamRoutes.serverPort'),
-        key: 'server_port',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'desc'],
-        title: t('form.basic.desc'),
-        key: 'desc',
-        valueType: 'text',
-      },
-      {
-        title: t('table.actions'),
-        valueType: 'option',
-        key: 'option',
-        width: 120,
-        render: (_, record) => [
-          <ToDetailBtn key="detail" record={record} />,
-          <DeleteResourceBtn
-            key="delete"
+  // The last row of a page that is not the first is gone: show the page before
+  // it, which loads by itself. Otherwise read the list again.
+  const afterDelete = () => {
+    if (rows.length === 1 && page.pageIndex > 0) {
+      setPage({ ...page, pageIndex: page.pageIndex - 1 });
+      return;
+    }
+    return refetch();
+  };
+
+  const columns = useStableColumns([
+    helper.accessor((row) => row.value.id, {
+      id: 'id',
+      header: 'ID',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <CopyableId value={row.original.value.id}>
+          <DetailLink record={row.original}>{row.original.value.id}</DetailLink>
+        </CopyableId>
+      ),
+    }),
+    helper.accessor((row) => row.value.server_addr, {
+      id: 'server_addr',
+      header: t('form.streamRoutes.serverAddr'),
+      enableSorting: false,
+      meta: { className: 'w-48' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.accessor((row) => row.value.server_port, {
+      id: 'server_port',
+      header: t('form.streamRoutes.serverPort'),
+      enableSorting: false,
+      meta: { className: 'w-32' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.accessor((row) => row.value.desc, {
+      id: 'desc',
+      header: t('form.basic.desc'),
+      enableSorting: false,
+      meta: { className: 'w-56' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.display({
+      id: 'actions',
+      ...actionsColumn(t),
+      cell: ({ row }) => (
+        <RowActions label={row.original.value.id}>
+          <DeleteResourceMenuItem
             name={t('streamRoutes.singular')}
-            target={record.value.id}
-            api={`${API_STREAM_ROUTES}/${record.value.id}`}
-            onSuccess={refetch}
-          />,
-        ],
-      },
-    ];
-  }, [t, ToDetailBtn, refetch]);
+            target={row.original.value.id}
+            api={`${API_STREAM_ROUTES}/${row.original.value.id}`}
+            onSuccess={afterDelete}
+          />
+        </RowActions>
+      ),
+    }),
+  ]);
 
   return (
-    <AntdConfigProvider>
-      <ProTable
-        locale={{
-          emptyText: <ListEmptyState resource="streamRoutes" />,
-        }}
+    <>
+      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+        <ToAddPageBtn
+          to={`${routeKey}add`}
+          label={t('info.add.title', { name: t('streamRoutes.singular') })}
+        />
+      </div>
+      <DataTable
+        className="[&_table]:min-w-[760px] [&_table]:table-fixed"
         columns={columns}
-        dataSource={data.list}
-        rowKey="id"
+        data={rows}
+        getRowId={(row) => row.value.id}
         loading={isLoading}
-        search={false}
-        options={false}
-        pagination={pagination}
-        cardProps={{ bodyStyle: { padding: 0 } }}
-        toolbar={{
-          menu: {
-            type: 'inline',
-            items: [
-              {
-                key: 'add',
-                label: (
-                  <ToAddPageBtn
-                    key="add"
-                    label={t('info.add.title', {
-                      name: t('streamRoutes.singular'),
-                    })}
-                    to={`${routeKey}add`}
-                  />
-                ),
-              },
-            ],
-          },
-        }}
+        manualPagination
+        rowCount={data?.total ?? 0}
+        pageSizeOptions={LIST_PAGE_SIZES}
+        pagination={page}
+        onPaginationChange={setPage}
+        paginationLabel={t('sources.streamRoutes')}
+        empty={<ListEmptyState resource="streamRoutes" />}
       />
-    </AntdConfigProvider>
+    </>
   );
 };
 
@@ -148,12 +154,14 @@ function StreamRouteComponent() {
       <PageHeader title={t('sources.streamRoutes')} />
       <StreamRouteList
         routeKey="/stream_routes/"
-        ToDetailBtn={({ record }) => (
-          <ToDetailPageBtn
-            key="detail"
+        DetailLink={({ record, children }) => (
+          <TableLink
             to="/stream_routes/detail/$id"
             params={{ id: record.value.id }}
-          />
+            title={record.value.id}
+          >
+            {children}
+          </TableLink>
         )}
       />
     </>

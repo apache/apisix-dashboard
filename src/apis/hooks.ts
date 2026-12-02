@@ -25,11 +25,8 @@ import type {
   APISIXListResponse,
 } from '@/types/schema/apisix/type';
 import { type PageSearchType } from '@/types/schema/pageSearch';
+import type { ListPageKeys } from '@/utils/listPageKeys';
 import { useSearchParams } from '@/utils/useSearchParams';
-import {
-  type ListPageKeys,
-  useTablePagination,
-} from '@/utils/useTablePagination';
 
 import {
   getConsumerGroupListReq,
@@ -89,9 +86,7 @@ export const genUseList = <
       listQueryOptions({ ...defaultParams, ...params })
     );
     const { data, isLoading, refetch } = listQuery;
-    const opts = { data, setParams, params };
-    const pagination = useTablePagination(opts);
-    return { data, isLoading, refetch, pagination, setParams };
+    return { data, isLoading, refetch, setParams };
   };
 };
 

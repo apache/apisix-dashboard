@@ -14,24 +14,29 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { ProColumns } from '@ant-design/pro-components';
-import { ProTable } from '@ant-design/pro-components';
+import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
 import { createFileRoute, useParams } from '@tanstack/react-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
   getCredentialListQueryOptions,
   useCredentialsList,
 } from '@/apis/hooks';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { CopyableId } from '@/components/page/CopyableId';
+import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
 import PageHeader from '@/components/page/PageHeader';
-import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
-import { AntdConfigProvider } from '@/config/antdConfigProvider';
+import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { TableText, TableTime } from '@/components/page/TableCells';
+import { TableLink } from '@/components/page/TableLink';
+import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
 import { API_CREDENTIALS } from '@/config/constant';
 import { queryClient } from '@/config/global';
+import { useStableColumns } from '@/hooks/useStableColumns';
 import type { APISIXType } from '@/types/schema/apisix';
+
+type Row = APISIXType['RespCredentialItem'];
+const helper = createDataTableColumnHelper<Row>();
 
 function CredentialsList() {
   const { t } = useTranslation();
@@ -39,96 +44,77 @@ function CredentialsList() {
     from: '/consumers/detail/$username/credentials/',
   });
   const { data, isLoading, refetch } = useCredentialsList(username);
+  const rows = data?.list ?? [];
 
-  const columns = useMemo<
-    ProColumns<APISIXType['RespCredentialItem']>[]
-  >(() => {
-    return [
-      {
-        dataIndex: ['value', 'id'],
-        title: 'ID',
-        key: 'id',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'desc'],
-        title: t('form.basic.desc'),
-        key: 'desc',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'update_time'],
-        title: t('form.info.update_time'),
-        key: 'update_time',
-        valueType: 'dateTime',
-        sorter: true,
-        renderText: (text) => {
-          if (!text) return '-';
-          return new Date(Number(text) * 1000).toISOString();
-        },
-      },
-      {
-        title: t('table.actions'),
-        valueType: 'option',
-        key: 'option',
-        width: 120,
-        render: (_, record) => [
-          <ToDetailPageBtn
-            key="detail"
+  const columns = useStableColumns([
+    helper.accessor((row) => row.value.id, {
+      id: 'id',
+      header: 'ID',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <CopyableId value={row.original.value.id}>
+          <TableLink
             to="/consumers/detail/$username/credentials/detail/$id"
-            params={{
-              username: username as string,
-              id: record.value.id,
-            }}
-          />,
-          <DeleteResourceBtn
-            key="delete"
+            params={{ username, id: row.original.value.id }}
+            title={row.original.value.id}
+          >
+            {row.original.value.id}
+          </TableLink>
+        </CopyableId>
+      ),
+    }),
+    helper.accessor((row) => row.value.desc, {
+      id: 'desc',
+      header: t('form.basic.desc'),
+      enableSorting: false,
+      meta: { className: 'w-64' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.accessor((row) => row.value.update_time, {
+      id: 'update_time',
+      header: t('form.info.update_time'),
+      enableSorting: false,
+      meta: { className: 'w-44' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
+    }),
+    helper.display({
+      id: 'actions',
+      ...actionsColumn(t),
+      cell: ({ row }) => (
+        <RowActions label={row.original.value.id}>
+          <DeleteResourceMenuItem
             name={t('credentials.singular')}
-            target={record.value.id}
-            api={`${API_CREDENTIALS(username)}/${record.value.id}`}
+            target={row.original.value.id}
+            api={`${API_CREDENTIALS(username)}/${row.original.value.id}`}
             onSuccess={refetch}
-          />,
-        ],
-      },
-    ];
-  }, [refetch, t, username]);
+          />
+        </RowActions>
+      ),
+    }),
+  ]);
 
+  // The Admin API returns every credential of the consumer, so there are no pages.
   return (
-    <AntdConfigProvider>
-      <ProTable
-        locale={{
-          emptyText: <ListEmptyState resource="credentials" />,
-        }}
+    <>
+      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+        <ToAddPageBtn
+          to="/consumers/detail/$username/credentials/add"
+          params={{ username }}
+          label={t('info.add.title', { name: t('credentials.singular') })}
+        />
+      </div>
+      <DataTable
+        className="[&_table]:min-w-[640px] [&_table]:table-fixed"
         columns={columns}
-        dataSource={data.list}
-        rowKey="id"
+        data={rows}
+        getRowId={(row) => row.value.id}
         loading={isLoading}
-        search={false}
-        options={false}
-        pagination={false}
-        cardProps={{ bodyStyle: { padding: 0 } }}
-        toolbar={{
-          menu: {
-            type: 'inline',
-            items: [
-              {
-                key: 'add',
-                label: (
-                  <ToAddPageBtn
-                    key="add"
-                    to="/consumers/detail/$username/credentials/add"
-                    params={{ username }}
-                    label={t('info.add.title', {
-                      name: t('credentials.singular'),
-                    })}
-                  />
-                ),
-              },
-            ],
-          },
-        }}
+        manualPagination
+        hidePagination
+        rowCount={rows.length}
+        empty={<ListEmptyState resource="credentials" />}
       />
-    </AntdConfigProvider>
+    </>
   );
 }
 

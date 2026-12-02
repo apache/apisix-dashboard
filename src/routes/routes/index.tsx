@@ -14,123 +14,129 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { ProColumns } from '@ant-design/pro-components';
-import { ProTable } from '@ant-design/pro-components';
+import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getRouteListQueryOptions, useRouteList } from '@/apis/hooks';
 import type { WithServiceIdFilter } from '@/apis/routes';
 import { CopyableId } from '@/components/page/CopyableId';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
 import PageHeader from '@/components/page/PageHeader';
-import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
-import { AntdConfigProvider } from '@/config/antdConfigProvider';
-import { API_ROUTES } from '@/config/constant';
+import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { TableText } from '@/components/page/TableCells';
+import { TableLink } from '@/components/page/TableLink';
+import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
+import { API_ROUTES, LIST_PAGE_SIZES } from '@/config/constant';
 import { queryClient } from '@/config/global';
+import { useStableColumns } from '@/hooks/useStableColumns';
+import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
-import type { ListPageKeys } from '@/utils/useTablePagination';
+import type { ListPageKeys } from '@/utils/listPageKeys';
+
+type Row = APISIXType['RespRouteItem'];
+const helper = createDataTableColumnHelper<Row>();
 
 export type RouteListProps = {
   routeKey: Extract<ListPageKeys, '/routes/' | '/services/detail/$id/routes/'>;
   defaultParams?: Partial<WithServiceIdFilter>;
-  ToDetailBtn: (props: {
+  /** Wraps the identifier in a link to the detail page of the route. */
+  DetailLink: (props: {
     record: APISIXType['RespRouteItem'];
+    children: React.ReactNode;
   }) => React.ReactNode;
 };
 
 export const RouteList = (props: RouteListProps) => {
-  const { routeKey, ToDetailBtn, defaultParams } = props;
-  const { data, isLoading, refetch, pagination } = useRouteList(
-    routeKey,
-    defaultParams
-  );
+  const { routeKey, DetailLink, defaultParams } = props;
   const { t } = useTranslation();
+  const { data, isLoading, refetch } = useRouteList(routeKey, defaultParams);
+  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
+  const rows = data?.list ?? [];
 
-  const columns = useMemo<ProColumns<APISIXType['RespRouteItem']>[]>(() => {
-    return [
-      {
-        dataIndex: ['value', 'id'],
-        title: 'ID',
-        key: 'id',
-        valueType: 'text',
-        render: (_, record) => <CopyableId value={record.value.id} />,
-      },
-      {
-        dataIndex: ['value', 'name'],
-        title: t('form.basic.name'),
-        key: 'name',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'desc'],
-        title: t('form.basic.desc'),
-        key: 'desc',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'uri'],
-        title: 'URI',
-        key: 'uri',
-        valueType: 'text',
-      },
-      {
-        title: t('table.actions'),
-        valueType: 'option',
-        key: 'option',
-        width: 120,
-        render: (_, record) => [
-          <ToDetailBtn key="detail" record={record} />,
-          <DeleteResourceBtn
-            key="delete"
+  // The last row of a page that is not the first is gone: show the page before
+  // it, which loads by itself. Otherwise read the list again.
+  const afterDelete = () => {
+    if (rows.length === 1 && page.pageIndex > 0) {
+      setPage({ ...page, pageIndex: page.pageIndex - 1 });
+      return;
+    }
+    return refetch();
+  };
+
+  const columns = useStableColumns([
+    helper.accessor((row) => row.value.id, {
+      id: 'id',
+      header: 'ID',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <CopyableId value={row.original.value.id}>
+          <DetailLink record={row.original}>{row.original.value.id}</DetailLink>
+        </CopyableId>
+      ),
+    }),
+    helper.accessor((row) => row.value.name, {
+      id: 'name',
+      header: t('form.basic.name'),
+      enableSorting: false,
+      meta: { className: 'w-48' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.accessor((row) => row.value.desc, {
+      id: 'desc',
+      header: t('form.basic.desc'),
+      enableSorting: false,
+      meta: { className: 'w-56' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.accessor((row) => row.value.uri, {
+      id: 'uri',
+      header: 'URI',
+      enableSorting: false,
+      meta: { className: 'w-64' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.display({
+      id: 'actions',
+      ...actionsColumn(t),
+      cell: ({ row }) => (
+        <RowActions label={row.original.value.id}>
+          <DeleteResourceMenuItem
             name={t('routes.singular')}
-            target={record.value.id}
-            api={`${API_ROUTES}/${record.value.id}`}
-            onSuccess={refetch}
-          />,
-        ],
-      },
-    ];
-  }, [t, ToDetailBtn, refetch]);
+            target={row.original.value.id}
+            api={`${API_ROUTES}/${row.original.value.id}`}
+            onSuccess={afterDelete}
+          />
+        </RowActions>
+      ),
+    }),
+  ]);
 
   return (
-    <AntdConfigProvider>
-      <ProTable
-        locale={{
-          emptyText: <ListEmptyState resource="routes" />,
-        }}
+    <>
+      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+        <ToAddPageBtn
+          to={`${routeKey}add`}
+          label={t('info.add.title', { name: t('routes.singular') })}
+        />
+      </div>
+      <DataTable
+        className="[&_table]:min-w-[900px] [&_table]:table-fixed"
         columns={columns}
-        dataSource={data.list}
-        rowKey="id"
+        data={rows}
+        getRowId={(row) => row.value.id}
         loading={isLoading}
-        search={false}
-        options={false}
-        pagination={pagination}
-        cardProps={{ bodyStyle: { padding: 0 } }}
-        toolbar={{
-          menu: {
-            type: 'inline',
-            items: [
-              {
-                key: 'add',
-                label: (
-                  <ToAddPageBtn
-                    key="add"
-                    label={t('info.add.title', {
-                      name: t('routes.singular'),
-                    })}
-                    to={`${routeKey}add`}
-                  />
-                ),
-              },
-            ],
-          },
-        }}
+        manualPagination
+        rowCount={data?.total ?? 0}
+        pageSizeOptions={LIST_PAGE_SIZES}
+        pagination={page}
+        onPaginationChange={setPage}
+        paginationLabel={t('sources.routes')}
+        empty={<ListEmptyState resource="routes" />}
       />
-    </AntdConfigProvider>
+    </>
   );
 };
 
@@ -141,12 +147,14 @@ function RouteComponent() {
       <PageHeader title={t('sources.routes')} />
       <RouteList
         routeKey="/routes/"
-        ToDetailBtn={({ record }) => (
-          <ToDetailPageBtn
-            key="detail"
+        DetailLink={({ record, children }) => (
+          <TableLink
             to="/routes/detail/$id"
             params={{ id: record.value.id }}
-          />
+            title={record.value.id}
+          >
+            {children}
+          </TableLink>
         )}
       />
     </>

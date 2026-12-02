@@ -20,10 +20,11 @@ import { useCallback } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { confirm } from '@/components/confirm/store';
+import { RowAction } from '@/components/page/RowActions';
 import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
 
-type DeleteResourceProps = {
+type DeleteResourceOptions = {
   name: string;
   api: string;
   target?: string;
@@ -32,19 +33,16 @@ type DeleteResourceProps = {
     | ((res: AxiosResponse<unknown, unknown>) => Promise<void>)
     | (() => void)
     | (() => Promise<void>);
+};
+type DeleteResourceProps = DeleteResourceOptions & {
   mode?: 'detail' | 'list';
 } & ButtonProps;
-export const DeleteResourceBtn = (props: DeleteResourceProps) => {
-  const {
-    name,
-    target,
-    api,
-    onSuccess,
-    mode = 'list',
-    ...btnProps
-  } = props;
+
+/** Asks for the confirmation and deletes the resource when it is given. */
+const useDeleteResource = (options: DeleteResourceOptions) => {
+  const { name, target, api, onSuccess } = options;
   const { t } = useTranslation();
-  const openModal = useCallback(async () => {
+  return useCallback(async () => {
     const ok = await confirm({
       title: t('info.delete.title', { name: name }),
       // One locale-owned sentence with the identifier in a bold slot. The old
@@ -81,6 +79,12 @@ export const DeleteResourceBtn = (props: DeleteResourceProps) => {
       if (!isAxiosError(e)) throw e;
     }
   }, [t, name, target, api, onSuccess]);
+};
+
+export const DeleteResourceBtn = (props: DeleteResourceProps) => {
+  const { name, target, api, onSuccess, mode = 'list', ...btnProps } = props;
+  const { t } = useTranslation();
+  const openModal = useDeleteResource({ name, target, api, onSuccess });
   return (
     <Button
       type="button"
@@ -92,5 +96,16 @@ export const DeleteResourceBtn = (props: DeleteResourceProps) => {
     >
       {t('form.btn.delete')}
     </Button>
+  );
+};
+
+/** The Delete item of the menu of a row. */
+export const DeleteResourceMenuItem = (props: DeleteResourceOptions) => {
+  const { t } = useTranslation();
+  const openModal = useDeleteResource(props);
+  return (
+    <RowAction destructive onClick={openModal}>
+      {t('form.btn.delete')}
+    </RowAction>
   );
 };
