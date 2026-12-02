@@ -15,7 +15,10 @@
  * limitations under the License.
  */
 import { streamRoutesPom } from '@e2e/pom/stream_routes';
-import { setupPaginationTests } from '@e2e/utils/pagination-test-helper';
+import {
+  setupPaginationTests,
+  wholeNumbered,
+} from '@e2e/utils/pagination-test-helper';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { expect, type Page } from '@playwright/test';
@@ -94,7 +97,7 @@ test.describe('page and page_size should work correctly', () => {
     items: streamRoutes,
     filterItemsNotInPage,
     getCell: (page, item) =>
-      page.getByRole('cell', { name: item.id }).first(),
+      page.getByRole('cell', { name: wholeNumbered(item.id) }).first(),
   });
 });
 

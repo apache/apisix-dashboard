@@ -16,7 +16,10 @@
  */
 
 import { globalRulePom } from '@e2e/pom/global_rules';
-import { setupPaginationTests } from '@e2e/utils/pagination-test-helper';
+import {
+  setupPaginationTests,
+  wholeNumbered,
+} from '@e2e/utils/pagination-test-helper';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { expect, type Page } from '@playwright/test';
@@ -121,6 +124,6 @@ test.describe('page and page_size should work correctly', () => {
     pom: globalRulePom,
     items: globalRules,
     filterItemsNotInPage,
-    getCell: (page, item) => page.getByRole('cell', { name: item.id }).first(),
+    getCell: (page, item) => page.getByRole('cell', { name: wholeNumbered(item.id) }).first(),
   });
 });

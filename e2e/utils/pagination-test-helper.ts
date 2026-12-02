@@ -19,6 +19,12 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { test as realTest } from './test';
 
+/**
+ * Matches a numbered identifier but not a longer one that starts the same, as
+ * `item_1` does `item_10`. A cell can hold more than the identifier.
+ */
+export const wholeNumbered = (value: string) => new RegExp(`${value}(?!\\d)`);
+
 export interface PaginationTestConfig<T> {
   pom: {
     toIndex: (page: Page) => Promise<unknown>;
