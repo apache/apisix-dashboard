@@ -37,7 +37,7 @@ const ROUTES = [
     id: `${PREFIX}-dot`,
     name: `${PREFIX} Order (v1.0)`,
     uri: `/${PREFIX}/orders`,
-    labels: { regsearchteam: 'a' },
+    labels: { regsearchteam: 'a', second: 'b', third: 'c', fourth: 'd' },
     service_id: SERVICE,
   },
   {
@@ -211,3 +211,29 @@ test('credentials are searched by name', async ({ page }) => {
   await expect(link(page, 'first-credential')).toBeVisible();
   await expect(link(page, 'second-credential')).toBeHidden();
 });
+
+test('a row shows three labels and counts the others', async ({ page }) => {
+  await uiGoto(page, `/routes?name=${PREFIX}`);
+  const row = page.getByRole('row').filter({ has: link(page, dot.name) });
+
+  await expect(row.getByText('+1', { exact: true })).toBeVisible();
+});
+
+for (const list of ['routes', 'stream_routes']) {
+  test(`the ${list} list fits a laptop screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await uiGoto(page, `/${list}`);
+    const table = page.getByRole('table');
+    await expect(table).toBeVisible();
+
+    // nothing scrolls sideways, and Add stays beside the first search box
+    const overflow = await table.evaluate((node) => {
+      const frame = node.parentElement!;
+      return frame.scrollWidth - frame.clientWidth;
+    });
+    expect(overflow).toBe(0);
+    const search = await box(page, 'Search by name').boundingBox();
+    const add = await page.getByRole('link', { name: /^Add / }).boundingBox();
+    expect(add!.y).toBeLessThan(search!.y + search!.height);
+  });
+}

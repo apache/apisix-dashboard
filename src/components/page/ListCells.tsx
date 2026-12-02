@@ -74,7 +74,7 @@ export const ChipList = ({
 
 export const LabelsCell = ({ labels }: { labels?: Record<string, string> }) =>
   labels && Object.keys(labels).length > 0 ? (
-    <LabelBadges labels={labels} />
+    <LabelBadges labels={labels} limit={3} />
   ) : (
     '-'
   );

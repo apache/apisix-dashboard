@@ -71,19 +71,26 @@ export function ResourceList<T extends object>(props: ResourceListProps<T>) {
           </AlertDescription>
         </Alert>
       )}
-      <div className="flex flex-wrap items-center gap-3 pb-3">
-        {fields.map((field, index) => (
-          <Input
+      <div className="flex items-start gap-3 pb-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+          {fields.map((field, index) => (
+            <Input
             key={field}
             type="search"
             aria-label={t(PLACEHOLDERS[field])}
             placeholder={t(PLACEHOLDERS[field])}
             value={search.texts[field] ?? ''}
             onChange={(event) => search.setText(field, event.target.value)}
-            className={index === 0 ? 'w-full max-w-xs' : 'w-40'}
+            className={
+                index === 0
+                  ? 'min-w-48 max-w-xs flex-[2]'
+                  : 'min-w-28 max-w-40 flex-1'
+              }
           />
-        ))}
-        <div className="ml-auto">{add}</div>
+          ))}
+        </div>
+        {/* in line with the first row of boxes, however many rows there are */}
+        <div className="flex h-8 items-center">{add}</div>
       </div>
       <DataTable
         className={`[&_table]:table-fixed ${className ?? ''}`}

@@ -105,13 +105,19 @@ export const DetailHeader = (props: DetailHeaderProps) => {
 };
 
 /** The first labels as badges, then how many more there are. */
-export const LabelBadges = ({ labels }: { labels: Record<string, string> }) => {
+export const LabelBadges = ({
+  labels,
+  limit = SHOWN_LABELS,
+}: {
+  labels: Record<string, string>;
+  limit?: number;
+}) => {
   const entries = Object.entries(labels).map(([k, v]) => `${k}: ${v}`);
   if (!entries.length) return null;
-  const hidden = entries.slice(SHOWN_LABELS);
+  const hidden = entries.slice(limit);
   return (
     <div className="flex min-w-0 flex-wrap gap-1.5">
-      {entries.slice(0, SHOWN_LABELS).map((text) => (
+      {entries.slice(0, limit).map((text) => (
         <Badge
           key={text}
           color="blue"

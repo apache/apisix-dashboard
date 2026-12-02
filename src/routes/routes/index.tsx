@@ -75,7 +75,7 @@ export const RouteList = (props: RouteListProps) => {
     helper.display({
       id: 'uri',
       header: 'URI',
-      meta: { className: 'w-56' },
+      meta: { className: 'w-52' },
       cell: ({ row }) => {
         const { uri, uris } = row.original.value;
         return <ChipList values={uri ? [uri] : (uris ?? [])} />;
@@ -84,7 +84,7 @@ export const RouteList = (props: RouteListProps) => {
     helper.display({
       id: 'methods',
       header: t('list.methods'),
-      meta: { className: 'w-40' },
+      meta: { className: 'w-36' },
       cell: ({ row }) => {
         const methods = row.original.value.methods ?? [];
         if (methods.length === 0) {
@@ -108,20 +108,20 @@ export const RouteList = (props: RouteListProps) => {
     helper.display({
       id: 'status',
       header: t('form.basic.status'),
-      meta: { className: 'w-28' },
+      meta: { className: 'w-24' },
       cell: ({ row }) => <StatusCell status={row.original.value.status} />,
     }),
     helper.display({
       id: 'labels',
       header: t('form.basic.labels.title'),
-      meta: { className: 'w-48' },
+      meta: { className: 'w-40' },
       cell: ({ row }) => <LabelsCell labels={row.original.value.labels} />,
     }),
     helper.accessor((row) => row.value.update_time, {
       id: 'update_time',
       header: t('form.info.update_time'),
       enableSorting: false,
-      meta: { className: 'w-36' },
+      meta: { className: 'w-28' },
       cell: ({ getValue }) => <TableTime value={getValue()} />,
     }),
     helper.display({
@@ -142,7 +142,7 @@ export const RouteList = (props: RouteListProps) => {
 
   return (
     <ResourceList
-      className="[&_table]:min-w-[1100px]"
+      className="[&_table]:min-w-[920px]"
       list={list}
       columns={columns}
       getRowId={(row) => row.value.id}

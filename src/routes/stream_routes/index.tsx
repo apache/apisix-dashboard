@@ -85,7 +85,7 @@ export const StreamRouteList = (props: StreamRouteListProps) => {
         id: 'server',
         header: t('list.server'),
         enableSorting: false,
-        meta: { className: 'w-48' },
+        meta: { className: 'w-40' },
         cell: ({ getValue }) => <TableText value={getValue()} />,
       }
     ),
@@ -93,20 +93,20 @@ export const StreamRouteList = (props: StreamRouteListProps) => {
       id: 'desc',
       header: t('form.basic.desc'),
       enableSorting: false,
-      meta: { className: 'w-56' },
+      meta: { className: 'w-48' },
       cell: ({ getValue }) => <TableText value={getValue()} />,
     }),
     helper.display({
       id: 'labels',
       header: t('form.basic.labels.title'),
-      meta: { className: 'w-48' },
+      meta: { className: 'w-40' },
       cell: ({ row }) => <LabelsCell labels={row.original.value.labels} />,
     }),
     helper.accessor((row) => row.value.update_time, {
       id: 'update_time',
       header: t('form.info.update_time'),
       enableSorting: false,
-      meta: { className: 'w-36' },
+      meta: { className: 'w-28' },
       cell: ({ getValue }) => <TableTime value={getValue()} />,
     }),
     helper.display({
@@ -127,7 +127,7 @@ export const StreamRouteList = (props: StreamRouteListProps) => {
 
   return (
     <ResourceList
-      className="[&_table]:min-w-[1000px]"
+      className="[&_table]:min-w-[920px]"
       list={list}
       columns={columns}
       getRowId={(row) => row.value.id}
