@@ -19,6 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiDeleteRoute } from '@e2e/utils/ui/routes';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect, type Page } from '@playwright/test';
@@ -118,7 +119,7 @@ async function editRouteAndAddUpstream(
   upstreamDesc: string
 ) {
   // Click Edit button to enter edit mode
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
 
   // Verify we're in edit mode
   const nameField = page.getByLabel('Name', { exact: true }).first();

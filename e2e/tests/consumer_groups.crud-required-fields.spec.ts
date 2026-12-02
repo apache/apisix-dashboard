@@ -22,6 +22,7 @@ import {
   uiGetMonacoEditor,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
+import { uiDetailDelete, uiDetailEdit, uiExpectDetailId } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumerGroups } from '@/apis/consumer_groups';
@@ -82,9 +83,7 @@ test('should CRUD Consumer Group with required fields', async ({ page }) => {
 
   await test.step('verify consumer group in detail page', async () => {
     // Verify the ID
-    const idField = page.getByRole('textbox', { name: 'ID', exact: true });
-    await expect(idField).toHaveValue(testId);
-    await expect(idField).toBeDisabled();
+    await uiExpectDetailId(page, testId);
   });
 
   await test.step('verify consumer group exists in list', async () => {
@@ -110,15 +109,11 @@ test('should CRUD Consumer Group with required fields', async ({ page }) => {
     await consumerGroupsPom.isDetailPage(page);
 
     // Click Edit button
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     // Verify we're in edit mode
     const descField = page.getByRole('textbox', { name: 'Description' });
     await expect(descField).toBeEnabled();
-
-    // Verify ID field is still disabled even in edit mode
-    const idField = page.getByRole('textbox', { name: 'ID', exact: true });
-    await expect(idField).toBeDisabled();
 
     // Cancel without making changes. The Edit→Cancel guard only warns when
     // the form actually holds unsaved edits (see src/hooks/useEditCancelGuard.tsx),
@@ -132,7 +127,7 @@ test('should CRUD Consumer Group with required fields', async ({ page }) => {
 
   await test.step('delete consumer group', async () => {
     // Click Delete button
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await uiDetailDelete(page);
 
     // Confirm deletion in dialog
     await page

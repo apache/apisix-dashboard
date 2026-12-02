@@ -22,6 +22,7 @@ import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect, type Page } from '@playwright/test';
 
 import {
@@ -96,7 +97,7 @@ const refInput = (page: Page, name: string) =>
   page.locator(`input[name="${name}"]`);
 
 const saveUntouched = async (page: Page, resource: string) => {
-  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await uiDetailEdit(page);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText(`Edit ${resource} Successfully`)).toBeVisible();
   await expect(page.getByText('Expected string, received number')).toHaveCount(

@@ -28,6 +28,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect, type Page } from '@playwright/test';
 
@@ -184,7 +185,7 @@ test('Edit then Cancel with nothing changed does not interrogate the user', asyn
   await uiGoto(page, '/routes/detail/$id', { id });
   await routesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
 
   await expect(unsavedModal(page)).toBeHidden();
@@ -206,7 +207,7 @@ test('leaving a dirty detail form via the sidebar warns', async ({ page }) => {
   await uiGoto(page, '/routes/detail/$id', { id });
   await routesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   // The route detail page renders two "Description" fields (the route's own
   // and the nested upstream's), so target the route-level one by name.
   await page.locator('textarea[name="desc"]').fill('changed by the guard spec');

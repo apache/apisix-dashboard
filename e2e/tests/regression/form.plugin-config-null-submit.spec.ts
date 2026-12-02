@@ -30,6 +30,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -70,7 +71,7 @@ test('edit-save succeeds for a route whose plugin config contains null', async (
   await uiGoto(page, '/routes/detail/$id', { id });
   await routesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await page.getByRole('button', { name: 'Save' }).click();
 
   // unfixed, the submit pipeline throws before the request is built:

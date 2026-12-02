@@ -19,6 +19,7 @@ import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailActions } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumers } from '@/apis/consumers';
@@ -96,17 +97,12 @@ test('a missing route is requested once, states its absence, and offers a way ba
   // Scoped to the page body, so that a heading of a dialog cannot make the
   // lookup resolve two elements.
   await expect(
-    page.getByRole('main').getByRole('heading', { level: 2 })
+    page.getByRole('main').getByRole('heading', { level: 1 })
   ).toHaveText(`Route · ${MISSING_ROUTE_ID}`);
 
-  // Edit and Delete must be absent, not merely disabled: acting on a
+  // The actions must be absent, not merely disabled: acting on a
   // resource that is not there cannot succeed.
-  await expect(
-    page.getByRole('button', { name: 'Edit', exact: true })
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole('button', { name: 'Delete', exact: true })
-  ).toHaveCount(0);
+  await expect(uiDetailActions(page)).toHaveCount(0);
 
   // The nav must survive — the old behaviour replaced the whole app shell.
   // `exact` because an accessible-name substring also matches the
@@ -115,7 +111,7 @@ test('a missing route is requested once, states its absence, and offers a way ba
     page.getByRole('link', { name: 'Routes', exact: true })
   ).toBeVisible();
 
-  await page.getByRole('link', { name: 'Back to Routes' }).click();
+  await page.getByRole('link', { name: 'Back to Routes' }).last().click();
   await expect(page.getByRole('table')).toBeVisible();
 });
 
@@ -156,7 +152,7 @@ test('the not-found state does not outlive the resource being re-created', async
     upstream: { type: 'roundrobin', nodes: { 'recreated.local:80': 1 } },
   } as APISIXType['Route']);
 
-  await page.getByRole('link', { name: 'Back to Routes' }).click();
+  await page.getByRole('link', { name: 'Back to Routes' }).last().click();
   await routesPom.isIndexPage(page);
   const row = page.locator('tr').filter({ hasText: RECREATED_ROUTE_ID });
   await expect(row).toBeVisible();
@@ -171,7 +167,7 @@ test('the not-found state does not outlive the resource being re-created', async
     RECREATED_ROUTE_NAME
   );
   await expect(
-    page.getByRole('button', { name: 'Edit', exact: true })
+    uiDetailActions(page)
   ).toBeVisible();
 });
 
@@ -186,9 +182,12 @@ test('a missing consumer is keyed by username, not id', async ({ page }) => {
     page.getByText('This Consumer does not exist. It may have been deleted.')
   ).toBeVisible();
   await expect(
-    page.getByRole('main').getByRole('heading', { level: 2 })
+    page.getByRole('main').getByRole('heading', { level: 1 })
   ).toHaveText(`Consumer · ${MISSING_USERNAME}`);
-  await page.getByRole('link', { name: 'Back to Consumers' }).click();
+  // nothing of a consumer that is not there frames the panel
+  await expect(page.getByRole('tab')).toHaveCount(0);
+  await expect(uiDetailActions(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Back to Consumers' }).first().click();
   await expect(page.getByRole('table')).toBeVisible();
 });
 
@@ -205,7 +204,7 @@ test('a missing route under a service links back to that service', async ({
   await expect(
     page.getByText('This Route does not exist. It may have been deleted.')
   ).toBeVisible();
-  await page.getByRole('link', { name: 'Back to Routes' }).click();
+  await page.getByRole('link', { name: 'Back to Routes' }).last().click();
   // The path must be the service's routes tab, not `/routes` and not
   // `/services`; the list adds its own pagination search params.
   await expect(page).toHaveURL(

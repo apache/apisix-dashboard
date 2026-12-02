@@ -18,6 +18,7 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
 import { uiAddNode, uiSelectOption } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
@@ -69,7 +70,7 @@ test('should preserve pass_host value when editing upstream nodes', async ({
   });
 
   await test.step('click edit and add a new node', async () => {
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     await uiAddNode(page, {
       host: 'another-service.svc',
@@ -192,7 +193,7 @@ test('should preserve pass_host value "rewrite" when editing upstream nodes', as
   });
 
   await test.step('edit and modify nodes', async () => {
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     const nodesSection = page.getByRole('group', { name: 'Nodes' });
     const firstRow = nodesSection.getByRole('row').nth(1);

@@ -18,6 +18,7 @@ import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import {
@@ -132,7 +133,7 @@ test('the resolved state follows what is typed into the field', async ({
   await uiGoto(page, '/routes/detail/$id', { id: ROUTE_ID });
   await expect(page.getByRole('link', { name: UPSTREAM_NAME })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await uiDetailEdit(page);
 
   // The field carries no label of its own — "Upstream ID" is the legend of
   // the fieldset around it, which names the group, not the input.

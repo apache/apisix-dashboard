@@ -15,11 +15,12 @@
  * limitations under the License.
  */
 import { uiGoto } from '@e2e/utils/ui';
+import { uiIsReadOnlyDetail } from '@e2e/utils/ui/detail';
 import { expect, type Page } from '@playwright/test';
 
 const locator = {
   getSecretNavBtn: (page: Page) =>
-    page.getByRole('link', { name: 'Secrets' }),
+    page.getByRole('link', { name: 'Secrets', exact: true }),
   getAddSecretBtn: (page: Page) =>
     page.getByRole('link', { name: 'Add Secret' }),
   getAddBtn: (page: Page) =>
@@ -43,8 +44,7 @@ const assert = {
     await expect(page).toHaveURL((url) =>
       url.pathname.includes('/secrets/detail')
     );
-    const title = page.getByRole('heading', { name: /^Secret · /u });
-    await expect(title).toBeVisible();
+    await uiIsReadOnlyDetail(page);
   },
 };
 

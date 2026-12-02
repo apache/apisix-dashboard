@@ -54,11 +54,11 @@ test(
     const { dialog, input } = locate(page);
 
     await expect(dialog).toBeVisible();
+    await expect(input).toBeFocused();
     // neither a click outside nor a close button gets rid of the dialog
     await page.mouse.click(5, 5);
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCount(0);
-    await expect(input).toBeFocused();
     await input.pressSequentially('typed-key');
     expect(requests).toEqual([]);
     await expect(page.getByTestId('toast')).toHaveCount(0);

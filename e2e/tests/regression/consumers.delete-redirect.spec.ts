@@ -23,6 +23,7 @@ import { consumersPom } from '@e2e/pom/consumers';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
+import { uiDetailDelete } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumers, putConsumerReq } from '@/apis/consumers';
@@ -50,7 +51,7 @@ test('deleting a consumer redirects to the consumers list', async ({
     .click();
   await consumersPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await uiDetailDelete(page);
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Delete' })

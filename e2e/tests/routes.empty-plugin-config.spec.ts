@@ -24,6 +24,7 @@ import {
   uiGetMonacoEditorValue,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -116,7 +117,7 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
 
   await test.step('edit plugin to have empty configuration and verify it persists', async () => {
     // Click the Edit button in the detail page
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     // Verify we're in edit mode
     const nameField = page.getByLabel('Name', { exact: true }).first();

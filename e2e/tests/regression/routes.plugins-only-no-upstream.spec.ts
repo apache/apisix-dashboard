@@ -39,6 +39,7 @@ import {
   uiGoto,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect, type Page, type Request } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq, putRouteReq } from '@/apis/routes';
@@ -147,7 +148,7 @@ test('edit page: a no-op save keeps an API-created plugins-only route upstream-f
   await routesPom.isDetailPage(page);
 
   await test.step('enter edit mode and save without changes', async () => {
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
     await expect(
       page.getByLabel('Name', { exact: true }).first()
     ).toBeEnabled();

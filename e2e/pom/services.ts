@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 import { uiGoto } from '@e2e/utils/ui';
+import { uiIsReadOnlyDetail } from '@e2e/utils/ui/detail';
 import { expect, type Page } from '@playwright/test';
 
 const locator = {
@@ -53,8 +54,7 @@ const assert = {
     await expect(page).toHaveURL((url) =>
       url.pathname.includes('/services/detail')
     );
-    const title = page.getByRole('heading', { name: /^Service · /u });
-    await expect(title).toBeVisible();
+    await uiIsReadOnlyDetail(page);
   },
   // Service routes assertions
   isServiceRoutesPage: async (page: Page) => {
@@ -65,8 +65,9 @@ const assert = {
     );
     // Wait for page to load completely
     await page.waitForLoadState('networkidle');
-    const title = page.getByRole('heading', { name: 'Routes' });
-    await expect(title).toBeVisible();
+    await expect(
+      page.getByRole('tab', { name: 'Routes', exact: true })
+    ).toHaveAttribute('aria-selected', 'true');
   },
   isServiceRouteAddPage: async (page: Page) => {
     await expect(page).toHaveURL(
@@ -83,8 +84,7 @@ const assert = {
         url.pathname.includes('/services/detail') &&
         url.pathname.includes('/routes/detail')
     );
-    const title = page.getByRole('heading', { name: /^Route · /u });
-    await expect(title).toBeVisible();
+    await uiIsReadOnlyDetail(page);
   },
   // Service stream routes assertions
   isServiceStreamRoutesPage: async (page: Page) => {
@@ -95,8 +95,9 @@ const assert = {
     );
     // Wait for page to load completely
     await page.waitForLoadState('networkidle');
-    const title = page.getByRole('heading', { name: 'Stream Routes' });
-    await expect(title).toBeVisible();
+    await expect(
+      page.getByRole('tab', { name: 'Stream Routes', exact: true })
+    ).toHaveAttribute('aria-selected', 'true');
   },
   isServiceStreamRouteAddPage: async (page: Page) => {
     await expect(page).toHaveURL(
@@ -113,8 +114,7 @@ const assert = {
         url.pathname.includes('/services/detail') &&
         url.pathname.includes('/stream_routes/detail')
     );
-    const title = page.getByRole('heading', { name: /^Stream Route · /u });
-    await expect(title).toBeVisible();
+    await uiIsReadOnlyDetail(page);
   },
 };
 

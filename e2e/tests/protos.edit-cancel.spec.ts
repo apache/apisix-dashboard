@@ -18,6 +18,7 @@ import { protosPom } from '@e2e/pom/protos';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailActions, uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { API_PROTOS } from '@/config/constant';
@@ -34,7 +35,7 @@ test.describe('cancelling the edit mode of a proto', () => {
   test.beforeEach(async ({ page }) => {
     await uiGoto(page, '/protos/detail/$id', { id: protoId });
     await protosPom.isDetailPage(page);
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
   });
 
   test.afterAll(async () => {
@@ -48,7 +49,7 @@ test.describe('cancelling the edit mode of a proto', () => {
     await expect(
       page.getByRole('dialog', { name: 'Unsaved Changes' })
     ).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Edit' })).toBeVisible();
+    await expect(uiDetailActions(page)).toBeVisible();
   });
 
   test('keeps the edit and the changes when the discard is declined', async ({
@@ -81,7 +82,7 @@ test.describe('cancelling the edit mode of a proto', () => {
     const confirmDialog = page.getByRole('dialog', { name: 'Unsaved Changes' });
     await confirmDialog.getByRole('button', { name: 'Discard Changes' }).click();
 
-    await expect(page.getByRole('button', { name: 'Edit' })).toBeVisible();
+    await expect(uiDetailActions(page)).toBeVisible();
     await expect(content).toHaveValue(original);
 
     // Nothing was written, and the stored content is untouched.

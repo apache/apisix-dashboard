@@ -22,6 +22,7 @@ import {
   uiGetMonacoEditor,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
+import { uiDetailDelete, uiDetailEdit, uiExpectDetailId } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumerGroups } from '@/apis/consumer_groups';
@@ -94,9 +95,7 @@ test('should CRUD Consumer Group with all fields', async ({ page }) => {
 
   await test.step('verify all fields in detail page', async () => {
     // Verify ID
-    const idField = page.getByRole('textbox', { name: 'ID', exact: true });
-    await expect(idField).toHaveValue(testId);
-    await expect(idField).toBeDisabled();
+    await uiExpectDetailId(page, testId);
 
     // Verify description
     const descField = page.getByRole('textbox', { name: 'Description' });
@@ -109,7 +108,7 @@ test('should CRUD Consumer Group with all fields', async ({ page }) => {
 
   await test.step('edit and update consumer group', async () => {
     // Click Edit button
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     // Verify we're in edit mode
     const descField = page.getByRole('textbox', { name: 'Description' });
@@ -159,7 +158,7 @@ test('should CRUD Consumer Group with all fields', async ({ page }) => {
     await consumerGroupsPom.isDetailPage(page);
 
     // Delete consumer group
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await uiDetailDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete Consumer Group' })

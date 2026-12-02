@@ -37,6 +37,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect, type Page } from '@playwright/test';
 
 import type { FileRouteTypes } from '@/routeTree.gen';
@@ -199,7 +200,7 @@ const cases: RoundTripCase[] = [
 ];
 
 const noopEditSave = async (page: Page) => {
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await uiHasToastMsg(page, { hasText: /success/i });
 };

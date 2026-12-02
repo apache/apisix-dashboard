@@ -19,6 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiFillHTTPStatuses, uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -82,7 +83,7 @@ test('the health check switches decide what is sent', async ({ page }) => {
   await expect(checks).toBeDisabled();
   await expect(passive).toBeDisabled();
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await checks.click();
   await expect(health.getByRole('group', { name: 'Active' })).toBeHidden();
   await page.getByRole('button', { name: 'Save' }).click();

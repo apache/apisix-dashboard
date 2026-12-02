@@ -20,6 +20,7 @@ import { credentialsPom } from '@e2e/pom/credentials';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
+import { uiDetailEdit, uiExpectDetailId } from '@e2e/utils/ui/detail';
 import { uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
 import { expect } from '@playwright/test';
 
@@ -234,8 +235,7 @@ test('should be able to navigate to credential detail', async ({ page }) => {
 
   await test.step('verify credential detail page', async () => {
     // Verify we're on the correct credential detail page
-    const idField = page.getByLabel('ID', { exact: true }).first();
-    await expect(idField).toHaveValue(credentials[0].id);
+    await uiExpectDetailId(page, credentials[0].id);
 
     const descField = page.getByLabel('Description', { exact: true });
     await expect(descField).toHaveValue(credentials[0].desc || '');
@@ -334,9 +334,7 @@ test('should be able to edit credential', async ({ page }) => {
   });
 
   await test.step('enable edit mode', async () => {
-    const editBtn = page.getByRole('button', { name: 'Edit' });
-    await expect(editBtn).toBeVisible();
-    await editBtn.click();
+    await uiDetailEdit(page);
   });
 
   await test.step('update credential description', async () => {
@@ -366,8 +364,7 @@ test('should be able to edit credential', async ({ page }) => {
 
   await test.step('restore original description', async () => {
     // Edit again to restore original value
-    const editBtn = page.getByRole('button', { name: 'Edit' });
-    await editBtn.click();
+    await uiDetailEdit(page);
 
     const descField = page.getByLabel('Description', { exact: true });
     await descField.clear();

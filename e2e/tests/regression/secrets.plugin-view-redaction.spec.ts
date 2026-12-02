@@ -27,6 +27,7 @@
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumers, putConsumerReq } from '@/apis/consumers';
@@ -86,7 +87,7 @@ test('edit mode receives the real config, never the redacted one', async ({
 
   // The plugin card shows View while the page is read-only and Edit once
   // the page form is editable, so the page's Edit must be clicked first.
-  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await uiDetailEdit(page);
   await page.getByRole('button', { name: 'Edit', exact: true }).last().click();
 
   const drawer = page.getByRole('dialog');
