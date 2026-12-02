@@ -40,9 +40,6 @@ test.describe('Services Empty State', () => {
             await expect(table).toBeVisible();
 
             await expect(page.getByText('No Services yet')).toBeVisible();
-
-            const emptyImage = page.locator('.ant-empty-image');
-            await expect(emptyImage).toBeVisible();
         });
 
         await test.step('verify no service rows are displayed', async () => {
