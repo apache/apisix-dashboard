@@ -69,8 +69,7 @@ test('closing Add Plugin drawer with unsaved edits warns the user', async ({
     JSON.stringify({ allow_origins: 'https://reg-unsaved.local' })
   );
 
-  // Try the drawer Close affordance — Mantine drawers typically have a
-  // close X button, otherwise click outside / press Escape.
+  // Try the Close button of the drawer, otherwise press Escape.
   const closeBtn = addPluginDialog.getByRole('button', { name: /close/i });
   if (await closeBtn.first().isVisible().catch(() => false)) {
     await closeBtn.first().click();

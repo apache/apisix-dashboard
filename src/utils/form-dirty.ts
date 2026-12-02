@@ -71,12 +71,9 @@ const canonicalizeNodesDeep = (value: unknown): void => {
  * Reduce a form value to the shape that decides whether the user has
  * unsaved work.
  *
- * Add pages seed `useForm` with little or nothing, and the widgets
- * normalize `undefined` into `""` / `[]` / `{}` as they mount. Comparing
- * raw values — or trusting react-hook-form's `isDirty`, which is computed
- * from the same raw values — reports 5 of 11 add pages as dirty before the
- * user has typed anything (measured: ssls, secrets, global_rules,
- * plugin_configs, consumer_groups).
+ * An add page starts with little or nothing, and its fields can turn
+ * `undefined` into `""`, `[]` or `{}`. Comparing the raw values would report
+ * such a page as dirty before the user has typed anything.
  *
  * The `plugins` subtree is deliberately NOT cleaned: an added plugin whose
  * config is still empty is a real edit, and cleaning would erase the only

@@ -93,9 +93,8 @@ test('a missing route is requested once, states its absence, and offers a way ba
   await expect(page.getByTestId('toast')).toHaveCount(0);
 
   // The heading identifies the resource even though it was never fetched.
-  // Scoped to the page body: a Mantine modal title is an `h2` as well, so an
-  // unscoped level-2 lookup would resolve two elements and die on strict
-  // mode rather than on this assertion.
+  // Scoped to the page body, so that a heading of a dialog cannot make the
+  // lookup resolve two elements.
   await expect(
     page.getByRole('main').getByRole('heading', { level: 2 })
   ).toHaveText(`Route · ${MISSING_ROUTE_ID}`);

@@ -18,9 +18,8 @@
 // Regression for the dirty-form navigation guard: leaving a form with
 // unsaved edits — by sidebar link or the Cancel button — must confirm
 // before discarding. Conversely a form the user has not actually changed
-// must never interrogate them, which is the failure mode the raw
-// react-hook-form `isDirty` flag produces on add pages whose widgets
-// normalize `undefined` to empty values on mount.
+// must never interrogate them, which is the failure mode of comparing raw
+// values on add pages whose fields turn `undefined` into empty values.
 
 import { routesPom } from '@e2e/pom/routes';
 import { secretsPom } from '@e2e/pom/secrets';
@@ -116,9 +115,8 @@ test('a successful submit navigates without a warning', async ({ page }) => {
 test('a pristine add page navigates away without interrogating the user', async ({
   page,
 }) => {
-  // ssls/add is one of five add pages whose widgets normalize `undefined`
-  // to empty values on mount (certs: [], keys: []), so react-hook-form
-  // reports it dirty with zero user input. The guard must not.
+  // ssls/add has empty lists as values (certs, keys) with no user input.
+  // The guard must not count them as changes.
   await sslsPom.toAdd(page);
   await sslsPom.isAddPage(page);
 

@@ -15,13 +15,11 @@
  * limitations under the License.
  */
 
-// Regression: the route `vars` Monaco editor's field-level JSON validate
-// rule is ignored by react-hook-form because the route forms attach a zod
-// resolver, and the schema typed vars as a plain optional string. Invalid
-// JSON therefore sailed through validation and JSON.parse threw inside
-// mutationFn — a non-axios error no interceptor sees — so clicking Add did
-// nothing at all. The schema now refines vars for JSON syntax, surfacing a
-// field error under the editor before any request is attempted.
+// Regression: invalid JSON in the route `vars` editor passed validation and
+// made JSON.parse throw inside mutationFn, a non-axios error that no
+// interceptor sees, so clicking Add did nothing at all. The schema of the
+// form checks the JSON syntax of vars and shows a field error under the
+// editor before any request is attempted.
 //
 // Part of apache/apisix-dashboard#3417 (error handling item 7).
 

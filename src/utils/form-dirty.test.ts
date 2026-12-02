@@ -20,11 +20,9 @@ import { objToUpstreamNodes } from '@/components/form-slice/FormPartUpstream/nod
 
 import { isFormDirty, normalizeForCompare } from './form-dirty';
 
-// Fixtures are real snapshots captured from the running app: on these add
-// pages the form widgets normalize `undefined` into empty values on mount,
-// so react-hook-form reports `isDirty === true` before the user types
-// anything. A navigation guard driven by the raw flag would interrogate
-// the user on 5 of 11 add pages for no reason.
+// Fixtures are snapshots of add pages whose fields turn `undefined` into
+// empty values. A navigation guard that compared the raw values would
+// interrogate the user before anything was typed.
 
 describe('isFormDirty — pristine add pages must compare clean', () => {
   it('ignores empty arrays introduced on mount (ssls/add)', () => {

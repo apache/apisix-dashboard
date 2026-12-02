@@ -44,12 +44,9 @@ export const produceToNestedUpstreamForm = produce((draft: Record<string, unknow
   if (d.upstream && typeof d.upstream === 'object' && !Array.isArray(d.upstream)) {
     const upstream = d.upstream as Partial<APISIXType['Upstream']>;
     d.upstream = produceToUpstreamForm(upstream, upstream) as Record<string, unknown>;
-    // The health-check switches live at the form ROOT: FormSectionChecks
-    // registers `__checksEnabled` unprefixed and reads it from the root.
-    // They must be derived from the nested upstream's checks — otherwise a
-    // reset with this producer leaves them undefined, the checks section
-    // renders "disabled", its inputs unmount, and `shouldUnregister: true`
-    // silently drops `upstream.checks` from the next PUT (#3414).
+    // The health check switches are also derived at the root of the values,
+    // from the checks of the nested upstream. A switch that is left unset
+    // shows the checks as disabled, and saving then drops them (#3414).
     d.__checksEnabled = !!upstream.checks && isNotEmpty(upstream.checks);
     d.__checksPassiveEnabled =
       !!upstream.checks?.passive && isNotEmpty(upstream.checks.passive);
@@ -90,7 +87,7 @@ const INLINE_UPSTREAM_MOUNT_DEFAULTS: Record<string, unknown> = {
  * registered on mount (#3395).
  *
  * The route / service / stream-route forms always render the inline upstream
- * section, so react-hook-form submits `upstream: { scheme: 'http', type:
+ * section, so the form submits `upstream: { scheme: 'http', type:
  * 'roundrobin', hash_on: 'vars', pass_host: 'pass', tls: { verify: false } }`
  * for a section the user never opened. The Admin API rejects that — an
  * upstream needs nodes or discovery — so a plugins-only route (public-api)
