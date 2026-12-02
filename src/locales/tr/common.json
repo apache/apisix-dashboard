@@ -390,6 +390,7 @@
   },
   "table": {
     "actions": "İşlemler",
+    "actionsFor": "{{label}} için eylemler",
     "disabled": "Pasif",
     "enabled": "Aktif"
   },
