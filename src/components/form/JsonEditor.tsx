@@ -19,7 +19,7 @@ import { Editor } from '@monaco-editor/react';
 import { clsx } from 'clsx';
 import { useEffect } from 'react';
 
-import { monaco, setupMonacoEditor } from '@/utils/monaco';
+import { jsonDefaults, monaco, setupMonacoEditor } from '@/utils/monaco';
 
 setupMonacoEditor();
 
@@ -67,7 +67,7 @@ export const JsonEditor = (props: JsonEditorProps) => {
   } = props;
 
   useEffect(() => {
-    monaco.json.jsonDefaults.setDiagnosticsOptions({
+    jsonDefaults.setDiagnosticsOptions({
       validate: true,
       schemas: schema
         ? [{ uri: 'https://apisix.apache.org', fileMatch: ['*'], schema }]

@@ -15,30 +15,39 @@
 # limitations under the License.
 #
 
-FROM node:22-alpine AS base
+# The order of the layers follows how often their inputs change, the ones that
+# change least come first, so that a change in the sources only rebuilds the
+# last two steps.
 
-# install deps
+# Tools that do not depend on the sources. git is for the commit sha that the
+# build reads.
+FROM node:22-alpine AS base
+RUN apk add --no-cache git
+RUN corepack enable pnpm
+
+# Install the dependencies. The version of pnpm is the one of `packageManager`
+# in package.json, corepack downloads it in this layer and the builder stage
+# below reuses it, because it starts from this stage. The store is a cache
+# mount, so a change of the lockfile downloads only the packages that changed.
 FROM base AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
-RUN \
-  if [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm install; \
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+  if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile --store-dir /pnpm/store; \
   else echo 'Lockfile not found.' && exit 1; \
   fi
 
 # build ui
-FROM base AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+# The files of the project are copied last, and `.dockerignore` keeps out what
+# a local build or test run changes (dist, test-results and so on).
+FROM deps AS builder
 COPY . .
-# we need git to get commit sha
-RUN apk add --no-cache git
 # `--mode test` (not NODE_ENV=test): the tests must run against the same
 # production React the release ships. NODE_ENV=test made Vite bundle
 # development React, whose StrictMode double effects wiped the form
 # widgets' mount-time values and hid #3395 from every e2e run; the Vite
 # mode still hides the devtools and enables the Monaco test seam.
-RUN corepack enable pnpm && pnpm build --mode test
+RUN pnpm build --mode test
 
 # embed dashboard ui into apisix
 FROM apache/apisix:dev
