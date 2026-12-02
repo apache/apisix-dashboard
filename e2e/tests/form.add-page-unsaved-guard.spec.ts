@@ -26,7 +26,7 @@ const cases = [
       await protosPom.toAdd(page);
       await protosPom.isAddPage(page);
     },
-    edit: (page: Page) => page.getByLabel('Content').fill('syntax = "proto3";'),
+    edit: (page: Page) => page.getByLabel('Content', { exact: true }).fill('syntax = "proto3";'),
   },
   {
     name: 'secrets',

@@ -1,6 +1,6 @@
 # Page skeleton
 
-The frame around every page, built from `@api7/ui-components` and Tailwind.
+The frame around every page and the parts shared by pages, built from `@api7/ui-components` and Tailwind.
 
 ## What is here
 
@@ -19,4 +19,6 @@ The frame around every page, built from `@api7/ui-components` and Tailwind.
 - `Btn.tsx` has `RouteLinkBtn`, a router link styled by `buttonVariants()` (`variant`, `size`). `ToAddPageBtn` and `ToDetailPageBtn` use it, so the Add and View controls of a list are links for the accessibility tree and e2e locates them with `getByRole('link')`. A control that acts on the page is a `Button`, for example Edit, Delete and the plugin card buttons.
 - `page/DeleteResourceBtn.tsx` asks through `confirm()` (see `confirm/README.md`) and takes `mode="detail"` for the header variant. `page/Tabs.tsx` wraps the library tabs with `items`, a controlled `value` and `onChange`. `page/CopyableId.tsx` copies through the clipboard API and shows a tooltip.
 - The detail page headers pass `PageHeader` an `extra` made of library `Button`s in a flex row.
-- The plugin UI and the form sections still use Mantine, until their own layers are migrated.
+- `form-slice/FormSection/` is a native `fieldset` with a `legend`, and `FormTOCBox` renders the table of contents next to the form. A section registers itself by the `form-section` class and its `data-label` and `data-depth`, only a string `legend` gets an entry, and the contents are rescanned (debounced) whenever the children of a section change or a section unmounts. The active entry is the first section on screen, found with an `IntersectionObserver`. The `nav` is named by `a11y.tableOfContents`, so `getByLabel('Content')` in e2e matches it too: use `exact: true` for a field whose label is a part of that name.
+- The plugin UI (`form-slice/FormItemPlugins/`) and `page/RouteTestDrawer` use the library `Drawer`. The plugin editor drawer ignores Escape on purpose, because the editor uses it for its own popups, and every other way to close it asks for confirmation when there are edits. The confirm dialogs open above a drawer, because both layers are portals and the later one paints on top.
+- Mantine is gone: there is no `MantineProvider`, no `@mantine/*` package and no PostCSS plugin. `styles/tailwind.css` still leaves out Tailwind's preflight, because antd is in the app until the list pages are migrated.

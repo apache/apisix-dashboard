@@ -54,7 +54,7 @@ test.describe('CRUD proto with all fields', () => {
 
     await test.step('fill in all fields', async () => {
       // Fill Content (ID is auto-generated, proto only has content field)
-      await page.getByLabel('Content').fill(protoContent);
+      await page.getByLabel('Content', { exact: true }).fill(protoContent);
     });
 
     await test.step('submit the form', async () => {
@@ -143,7 +143,7 @@ message UpdatedTestMessage {
       await page.getByRole('button', { name: 'Edit' }).click();
 
       // Clear and fill the content field
-      const contentField = page.getByLabel('Content');
+      const contentField = page.getByLabel('Content', { exact: true });
       await contentField.clear();
       await contentField.fill(updatedContent);
     });
