@@ -66,7 +66,7 @@ test('should CRUD route under service with required fields', async ({
   // Click on the service to go to detail page
   await page
     .getByRole('row', { name: serviceName })
-    .getByRole('link', { name: 'View' })
+    .getByRole('link')
     .click();
   await servicesPom.isDetailPage(page);
 
@@ -197,7 +197,7 @@ test('should CRUD route under service with required fields', async ({
     // Click on the route name to go to the detail page
     await page
       .getByRole('row', { name: routeName })
-      .getByRole('link', { name: 'View' })
+      .getByRole('link')
       .click();
     await servicesPom.isServiceRouteDetailPage(page);
   });

@@ -77,7 +77,7 @@ test('should CRUD upstream with all fields', async ({ page }) => {
 
     // Verify the created upstream is visible in the list - using a more reliable method
     // Using expect's toBeVisible method which has a retry mechanism
-    await expect(page.locator('.ant-table-tbody')).toBeVisible();
+    await expect(page.getByRole('table')).toBeVisible();
 
     // Use expect to wait for the upstream name to appear
     await expect(page.getByText(upstreamNameWithAllFields)).toBeVisible();
@@ -91,7 +91,7 @@ test('should CRUD upstream with all fields', async ({ page }) => {
     await expect(row).toBeVisible();
 
     // Click to view details
-    await row.getByRole('link', { name: 'View' }).click();
+    await row.getByRole('link').click();
 
     // Verify entered detail page
     await upstreamsPom.isDetailPage(page);

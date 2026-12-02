@@ -40,9 +40,8 @@ export function setupPaginationTests<T>(
 
   const getPageSizeSelection = (page: Page, size: number) => {
     return page
-      .locator('.ant-select-selection-item')
-      .filter({ hasText: new RegExp(`${size} / page`) })
-      .first();
+      .getByRole('combobox', { name: 'Rows per page' })
+      .filter({ hasText: new RegExp(`${size} / page`) });
   };
 
   const getPageSizeOption = (page: Page, size: number) => {
@@ -50,7 +49,7 @@ export function setupPaginationTests<T>(
   };
 
   const getPageNum = (page: Page, num: number) => {
-    return page.getByRole('listitem', { name: `${num}` });
+    return page.getByRole('button', { name: `Page ${num}`, exact: true });
   };
 
   const itemIsVisible = async (page: Page, item: T) => {

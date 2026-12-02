@@ -102,7 +102,7 @@ test('should CRUD consumer with required fields', async ({ page }) => {
     // Click on the view button to go to the detail page
     await page
       .getByRole('row', { name: consumerUsername })
-      .getByRole('link', { name: 'View' })
+      .getByRole('link')
       .click();
     await consumersPom.isDetailPage(page);
   });

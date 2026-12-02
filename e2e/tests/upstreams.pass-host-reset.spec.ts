@@ -18,6 +18,7 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
 import { uiAddNode, uiSelectOption } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -126,7 +127,7 @@ test('should preserve pass_host value when editing upstream nodes', async ({
     await upstreamsPom.isIndexPage(page);
 
     const row = page.getByRole('row', { name: upstreamName });
-    await row.getByRole('button', { name: 'Delete' }).click();
+    await uiRowMenuDelete(page, row);
 
     await page
       .getByRole('dialog', { name: 'Delete Upstream' })
@@ -233,7 +234,7 @@ test('should preserve pass_host value "rewrite" when editing upstream nodes', as
     await upstreamsPom.isIndexPage(page);
 
     const row = page.getByRole('row', { name: upstreamName });
-    await row.getByRole('button', { name: 'Delete' }).click();
+    await uiRowMenuDelete(page, row);
 
     await page
       .getByRole('dialog', { name: 'Delete Upstream' })

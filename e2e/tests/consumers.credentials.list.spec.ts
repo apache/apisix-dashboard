@@ -20,6 +20,7 @@ import { credentialsPom } from '@e2e/pom/credentials';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
+import { uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumers, putConsumerReq } from '@/apis/consumers';
@@ -120,7 +121,7 @@ test('should navigate to consumer credentials page', async ({ page }) => {
 
     await page
       .getByRole('row', { name: testConsumerUsername })
-      .getByRole('link', { name: 'View' })
+      .getByRole('link')
       .click();
     await consumersPom.isDetailPage(page);
   });
@@ -225,7 +226,7 @@ test('should be able to navigate to credential detail', async ({ page }) => {
     // Click on the first credential's View button
     await page
       .getByRole('row', { name: credentials[0].id })
-      .getByRole('link', { name: 'View' })
+      .getByRole('link')
       .click();
 
     await credentialsPom.isCredentialDetailPage(page);
@@ -296,10 +297,7 @@ test('should be able to delete credential', async ({ page }) => {
 
   await test.step('delete the credential', async () => {
     // Click delete button on the temporary credential
-    await page
-      .getByRole('row', { name: tempCredential.id })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await uiRowMenuDelete(page, page.getByRole('row', { name: tempCredential.id }));
 
     // Confirm deletion in modal
     const deleteDialog = page.getByRole('dialog', { name: 'Delete Credential' });

@@ -75,7 +75,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
       await secretsPom.isIndexPage(page);
 
       const row = page.locator('tr').filter({ hasText: createdSecretId });
-      await row.getByRole('link', { name: 'View' }).click();
+      await row.getByRole('link').click();
       await secretsPom.isDetailPage(page);
 
       const pageContent = await page.locator('body').textContent();
@@ -102,7 +102,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
       await secretsPom.isIndexPage(page);
 
       const row = page.locator('tr').filter({ hasText: createdSecretId });
-      await row.getByRole('link', { name: 'View' }).click();
+      await row.getByRole('link').click();
       await secretsPom.isDetailPage(page);
     });
 
@@ -135,7 +135,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
       await secretsPom.isIndexPage(page);
 
       const row = page.locator('tr').filter({ hasText: createdSecretId });
-      await row.getByRole('link', { name: 'View' }).click();
+      await row.getByRole('link').click();
       await secretsPom.isDetailPage(page);
 
       await page.getByRole('button', { name: 'Delete' }).click();

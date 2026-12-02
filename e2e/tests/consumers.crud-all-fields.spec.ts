@@ -124,7 +124,7 @@ test('should CRUD consumer with all fields', async ({ page }) => {
     // Navigate to detail page
     await page
       .getByRole('row', { name: consumerUsername })
-      .getByRole('link', { name: 'View' })
+      .getByRole('link')
       .click();
     await consumersPom.isDetailPage(page);
 

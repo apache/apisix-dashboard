@@ -84,7 +84,7 @@ test('should CRUD upstream with required fields', async ({ page }) => {
     // Click on the upstream name to go to the detail page
     await page
       .getByRole('row', { name: upstreamName })
-      .getByRole('link', { name: 'View' })
+      .getByRole('link')
       .click();
     await upstreamsPom.isDetailPage(page);
     const name = page.getByLabel('Name', { exact: true });

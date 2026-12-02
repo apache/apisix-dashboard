@@ -16,6 +16,8 @@
  */
 import { z } from 'zod';
 
+import { LIST_PAGE_SIZES } from '@/config/constant';
+
 
 // Search params come from the URL and can be arbitrary garbage
 // (hand-edited, stale bookmarks, duplicated keys parsed as arrays).
@@ -24,7 +26,13 @@ import { z } from 'zod';
 export const pageSearchSchema = z
   .object({
     page: z.coerce.number().int().min(1).catch(1),
-    page_size: z.coerce.number().int().min(1).catch(10),
+    // A size the table has no option for is the default, so that the rows
+    // that are asked for always match the size that the table shows.
+    page_size: z.coerce
+      .number()
+      .int()
+      .refine((size) => LIST_PAGE_SIZES.includes(size))
+      .catch(LIST_PAGE_SIZES[0]),
     name: z.string().optional(),
     label: z.string().optional(),
   })
