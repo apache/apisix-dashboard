@@ -71,9 +71,16 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom'],
-          'monaco-editor-vendor': ['monaco-editor', '@monaco-editor/react'],
+        // A function, not an object of package names: the name of a package
+        // as an entry pulls in its whole main module, and for `monaco-editor`
+        // that is every language and the CSS, HTML and TypeScript workers.
+        manualChunks(id) {
+          if (/node_modules\/(react|react-dom)\//.test(id)) {
+            return 'react-vendor';
+          }
+          if (/node_modules\/(monaco-editor|@monaco-editor)\//.test(id)) {
+            return 'monaco-editor-vendor';
+          }
         },
       },
     },

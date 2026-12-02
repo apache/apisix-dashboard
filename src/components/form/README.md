@@ -65,6 +65,8 @@ The sections of a form are `FormSection` (a `fieldset` with a legend) inside a `
 
 `JsonEditor` is the Monaco editor without any form library. It keeps the `window.__monacoEditor__` seam of the e2e helpers, so new Monaco editors must be created through it.
 
+Monaco is loaded from the bundle, and only for JSON: `src/utils/monaco.ts` imports the editor API, the JSON language service and the features listed in `src/utils/monaco-features.ts`. Do not import from `monaco-editor` itself, and do not name the package as a `manualChunks` entry in `vite.config.ts`. Both pull in every language and the CSS, HTML and TypeScript workers. A new language needs its own register import and worker. After an upgrade of `monaco-editor`, compare the feature list with the imports of its `editor.main.js`.
+
 The fields of the library (`TextField`, `TextareaField`, `NumberField`, `SelectField`, `ComboboxField`, `SwitchField` and the others) are available on `field` as well.
 
 ## Tests
