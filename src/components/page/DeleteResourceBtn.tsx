@@ -21,7 +21,7 @@ import { Trans, useTranslation } from 'react-i18next';
 
 import { confirm } from '@/components/confirm/store';
 import { RowAction } from '@/components/page/RowActions';
-import { queryClient } from '@/config/global';
+import { dropCachedQueries } from '@/config/query-client';
 import { req } from '@/config/req';
 
 type DeleteResourceOptions = {
@@ -34,16 +34,6 @@ type DeleteResourceOptions = {
     | (() => void)
     | (() => Promise<void>);
 };
-/**
- * Forgets the cached data that nothing on screen reads. A route loader takes
- * what is cached, however old, and `useSuspenseQuery` does not fetch again for
- * a second, so after a delete a cached list would still show the resource.
- * A query that is being fetched is left alone: removing it cancels the fetch,
- * and the one who waits for it gets the cancellation as an error.
- */
-const dropCachedQueries = () =>
-  queryClient.removeQueries({ type: 'inactive', fetchStatus: 'idle' });
-
 /** Asks for the confirmation and deletes the resource when it is given. */
 const useDeleteResource = (options: DeleteResourceOptions) => {
   const { name, target, api, onSuccess } = options;

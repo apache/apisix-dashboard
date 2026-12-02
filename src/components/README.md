@@ -18,7 +18,7 @@ The frame around every page and the parts shared by pages, built from `@api7/ui-
 - A link that looks like a button is a link for the accessibility tree. Locate it with `getByRole('link')`.
 - Style an anchor or a router link with `buttonVariants()`. Do not render it through `Button`, whose Base UI parent forces button semantics.
 - `Btn.tsx` has `RouteLinkBtn`, a router link styled by `buttonVariants()` (`variant`, `size`). `ToAddPageBtn` uses it, so the Add control of a list is a link for the accessibility tree and e2e locates it with `getByRole('link')`. A control that acts on the page is a `Button`, for example Test, Actions and the plugin card buttons. Edit and Delete of a resource are items of its `Actions` menu, so e2e locates them with the `menuitem` role.
-- `page/DeleteResourceBtn.tsx` exports `DeleteResourceMenuItem`, the Delete item of a menu of actions, which asks through `confirm()` (see `confirm/README.md`). After a delete it removes the cached queries that nothing on screen reads before it calls `onSuccess`, so `onSuccess` only has to navigate or to refetch the list that is shown. `page/Tabs.tsx` wraps the library tabs with `items`, a controlled `value` and `onChange`. `page/CopyableId.tsx` copies through the clipboard API and shows a tooltip.
+- `page/DeleteResourceBtn.tsx` exports `DeleteResourceMenuItem`, the Delete item of a menu of actions, which asks through `confirm()` (see `confirm/README.md`). After a delete it drops the cache as every write does (see [Cached data after a write](#cached-data-after-a-write)) before it calls `onSuccess`, so `onSuccess` only has to navigate or to refetch the list that is shown. `page/Tabs.tsx` wraps the library tabs with `items`, a controlled `value` and `onChange`. `page/CopyableId.tsx` copies through the clipboard API and shows a tooltip.
 - `form-slice/FormSection/` is a native `fieldset` with a `legend`, and `FormTOCBox` renders the table of contents next to the form. A section registers itself by the `form-section` class and its `data-label` and `data-depth`, only a string `legend` gets an entry, and the contents are rescanned (debounced) whenever the children of a section change or a section unmounts. The active entry is the first section on screen, found with an `IntersectionObserver`. The `nav` is named by `a11y.tableOfContents`, so `getByLabel('Content')` in e2e matches it too: use `exact: true` for a field whose label is a part of that name.
 - The plugin UI (`form-slice/FormItemPlugins/`) and `page/RouteTestDrawer` use the library `Drawer`. The plugin editor drawer ignores Escape on purpose, because the editor uses it for its own popups, and every other way to close it asks for confirmation when there are edits. The confirm dialogs open above a drawer, because both layers are portals and the later one paints on top.
 - `styles/tailwind.css` imports Tailwind's preflight into the `base` layer, so a bare `h1`, `p`, `ul`, `a` or `button` has no browser default style: give it the classes it needs.
@@ -40,6 +40,14 @@ Every page sits on cards. The shape, shadow and inset of a card are the `rounded
 - **Editing.** A page stays one page with a read-only and an edit mode. On a resource without pages below it, edit mode changes the title to `Edit <resource>` with the name after it and drops the `Actions` menu. For a service or a consumer the header keeps the name, the menu only loses its Edit item, and the frame holds the mode (`page/detail-edit.ts`), because its menu starts the editing from any tab; leaving the first tab ends it.
 - **A missing resource is not framed.** When the record of a service or a consumer answers 404, the frame renders only the card with the page, so the not-found panel stands alone.
 - **Which pages are tabs** is given to the frame as the route ids of the tabs, first tab first. A new page below a service or a consumer is a step unless its route id is added there.
+
+## Cached data after a write
+
+A route loader takes what is cached, however old, and `useSuspenseQuery` does not fetch again for a second. So every successful write drops the queries that nothing on screen reads, before the writer navigates (`config/query-client.ts`).
+
+- A write that goes through `useMutation` gets this from the mutation cache of the client. A page does not invalidate lists itself.
+- A write that calls `req` directly has to call `dropCachedQueries` after it succeeds, as `page/DeleteResourceBtn.tsx` does.
+- Queries on screen are kept, so a page that shows what it has just changed refetches that query itself.
 
 ## Tables
 
