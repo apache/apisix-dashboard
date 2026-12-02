@@ -19,9 +19,9 @@ import { type LinkProps, useNavigate } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** The row of buttons at the bottom of a form. */
+/** The buttons at the end of a form, the one that submits last. */
 export const FormActions = ({ children }: { children: ReactNode }) => (
-  <div className="mt-4 flex gap-2">{children}</div>
+  <div className="mt-4 flex justify-end gap-2">{children}</div>
 );
 
 export type FormCancelBtnProps = Pick<LinkProps, 'to' | 'params'>;

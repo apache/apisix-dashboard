@@ -177,7 +177,7 @@ test('should CRUD plugin config with required fields', async ({ page }) => {
     await pluginConfigsPom.getPluginConfigNavBtn(page).click();
     await pluginConfigsPom.isIndexPage(page);
     await expect(
-      page.getByRole('cell', { name: `${pluginConfigName}-updated` })
+      page.getByRole('link', { name: `${pluginConfigName}-updated` })
     ).toBeVisible();
 
     // Click on the plugin config name to go to the detail page
@@ -205,7 +205,7 @@ test('should CRUD plugin config with required fields', async ({ page }) => {
       hasText: 'Delete Plugin Config Successfully',
     });
     await expect(
-      page.getByRole('cell', { name: `${pluginConfigName}-updated` })
+      page.getByRole('link', { name: `${pluginConfigName}-updated` })
     ).toBeHidden();
   });
 });

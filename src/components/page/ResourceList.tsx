@@ -25,12 +25,25 @@ import {
   PopoverTrigger,
 } from '@api7/ui-components';
 import { DataTable } from '@api7/ui-components/data-table';
-import { type ChangeEvent, type ComponentProps, type ReactNode } from 'react';
+import {
+  type ChangeEvent,
+  type ComponentProps,
+  type ReactNode,
+  useMemo,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
+import {
+  BulkBar,
+  BulkFailures,
+  SelectionProvider,
+} from '@/components/page/bulk-selection';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
+import { SELECT_COLUMN } from '@/components/page/selectColumn';
+import { useBulkSelection } from '@/components/page/useBulkSelection';
 import { LIST_PAGE_SIZES } from '@/config/constant';
 import type { Resources } from '@/config/i18n';
+import type { DeleteTarget } from '@/utils/bulk-delete';
 import type { SearchField } from '@/utils/list-search';
 
 import type { useResourceList } from './useResourceList';
@@ -45,13 +58,21 @@ const PLACEHOLDERS = {
 
 type List = Pick<
   ReturnType<typeof useResourceList<unknown, readonly unknown[]>>,
-  'fields' | 'search' | 'total' | 'loading' | 'error' | 'retry'
+  | 'fields'
+  | 'search'
+  | 'total'
+  | 'loading'
+  | 'error'
+  | 'retry'
+  | 'afterDelete'
 >;
 
 export type ResourceListProps<T extends object> = {
   list: List & { rows: T[] };
   columns: ComponentProps<typeof DataTable<T>>['columns'];
   getRowId: (row: T) => string;
+  /** What deleting a row deletes. With it, rows can be selected. */
+  deleteTarget?: (row: T) => DeleteTarget;
   resource: keyof Resources['en']['common']['sources'];
   /** The control that adds a resource, at the end of the toolbar. */
   add: ReactNode;
@@ -115,12 +136,23 @@ function SearchToolbar({ fields, search }: Pick<List, 'fields' | 'search'>) {
 /** A list page: the search, the Add control and the table. */
 export function ResourceList<T extends object>(props: ResourceListProps<T>) {
   const { list, columns, getRowId, resource, add, className } = props;
-  const { paginated = true } = props;
+  const { paginated = true, deleteTarget } = props;
   const { t } = useTranslation();
   const { fields, search, rows, total, loading, error, retry } = list;
+  const selection = useBulkSelection({
+    rows,
+    target: deleteTarget,
+    scope: JSON.stringify([search.page, search.values]),
+    afterDelete: list.afterDelete,
+  });
+  const { selectable } = selection;
+  const shown = useMemo(
+    () => (selectable ? [SELECT_COLUMN, ...columns] : columns),
+    [selectable, columns]
+  );
 
   return (
-    <>
+    <SelectionProvider value={selection}>
       {error && (
         <Alert variant="destructive" className="mb-3">
           <AlertDescription className="flex flex-wrap items-center gap-2">
@@ -131,13 +163,17 @@ export function ResourceList<T extends object>(props: ResourceListProps<T>) {
           </AlertDescription>
         </Alert>
       )}
+      <BulkFailures selection={selection} />
       <div className="flex flex-wrap items-center gap-3 pb-3">
         <SearchToolbar fields={fields} search={search} />
-        <div className="ml-auto">{add}</div>
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          <BulkBar selection={selection} />
+          {add}
+        </div>
       </div>
       <DataTable
         className={`[&_table]:table-fixed ${className ?? ''}`}
-        columns={columns}
+        columns={shown}
         data={rows}
         getRowId={getRowId}
         loading={loading}
@@ -155,6 +191,6 @@ export function ResourceList<T extends object>(props: ResourceListProps<T>) {
           <ListEmptyState resource={resource} filtered={search.filtered} />
         }
       />
-    </>
+    </SelectionProvider>
   );
 }

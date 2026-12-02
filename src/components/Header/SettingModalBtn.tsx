@@ -32,7 +32,7 @@ export const SettingModalBtn = () => {
       size="icon"
       aria-label={t('a11y.openSettings')}
     >
-      <IconSettings aria-hidden focusable="false" />
+      <IconSettings aria-hidden focusable="false" className="size-4.5" />
     </Button>
   );
 };

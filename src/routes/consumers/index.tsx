@@ -104,6 +104,10 @@ const ConsumersList = () => {
       list={list}
       columns={columns}
       getRowId={(row) => row.value.username}
+      deleteTarget={(row) => ({
+        name: row.value.username,
+        api: `${API_CONSUMERS}/${row.value.username}`,
+      })}
       resource="consumers"
       add={
         <ToAddPageBtn

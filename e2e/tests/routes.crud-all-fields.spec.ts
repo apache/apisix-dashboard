@@ -378,7 +378,7 @@ test('should CRUD route with all fields', async ({ page }) => {
       hasText: 'Delete Route Successfully',
     });
     await expect(
-      page.getByRole('cell', { name: routeNameWithAllFields })
+      page.getByRole('link', { name: routeNameWithAllFields })
     ).toBeHidden();
 
     // Final verification: Reload the page and check again to ensure it's really gone
@@ -387,7 +387,7 @@ test('should CRUD route with all fields', async ({ page }) => {
 
     // After reload, the route should still be gone
     await expect(
-      page.getByRole('cell', { name: routeNameWithAllFields })
+      page.getByRole('link', { name: routeNameWithAllFields })
     ).toBeHidden();
   });
 });

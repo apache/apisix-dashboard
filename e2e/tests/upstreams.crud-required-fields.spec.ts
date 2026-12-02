@@ -77,7 +77,7 @@ test('should CRUD upstream with required fields', async ({ page }) => {
 
   await test.step('can see upstream in list page', async () => {
     await upstreamsPom.getUpstreamNavBtn(page).click();
-    await expect(page.getByRole('cell', { name: upstreamName })).toBeVisible();
+    await expect(page.getByRole('link', { name: upstreamName })).toBeVisible();
   });
 
   await test.step('navigate to upstream detail page', async () => {
@@ -172,6 +172,6 @@ test('should CRUD upstream with required fields', async ({ page }) => {
     await uiHasToastMsg(page, {
       hasText: 'Delete Upstream Successfully',
     });
-    await expect(page.getByRole('cell', { name: upstreamName })).toBeHidden();
+    await expect(page.getByRole('link', { name: upstreamName })).toBeHidden();
   });
 });

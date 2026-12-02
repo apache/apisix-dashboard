@@ -107,6 +107,10 @@ const PluginConfigsList = () => {
       list={list}
       columns={columns}
       getRowId={(row) => row.value.id}
+      deleteTarget={(row) => ({
+        name: (row.value as { name?: string }).name || row.value.id,
+        api: `${API_PLUGIN_CONFIGS}/${row.value.id}`,
+      })}
       resource="pluginConfigs"
       add={
         <ToAddPageBtn

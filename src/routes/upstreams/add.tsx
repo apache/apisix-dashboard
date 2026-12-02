@@ -96,8 +96,8 @@ const UpstreamAddForm = () => {
       >
         <FormPartUpstream form={form} fields="upstream" />
         <FormActions>
-          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/upstreams" />
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
         </FormActions>
       </form>
     </form.AppForm>

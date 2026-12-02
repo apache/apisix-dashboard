@@ -138,7 +138,7 @@ test('should preserve pass_host value when editing upstream nodes', async ({
     await uiHasToastMsg(page, {
       hasText: 'Delete Upstream Successfully',
     });
-    await expect(page.getByRole('cell', { name: upstreamName })).toBeHidden();
+    await expect(page.getByRole('link', { name: upstreamName })).toBeHidden();
   });
 });
 
@@ -245,6 +245,6 @@ test('should preserve pass_host value "rewrite" when editing upstream nodes', as
     await uiHasToastMsg(page, {
       hasText: 'Delete Upstream Successfully',
     });
-    await expect(page.getByRole('cell', { name: upstreamName })).toBeHidden();
+    await expect(page.getByRole('link', { name: upstreamName })).toBeHidden();
   });
 });

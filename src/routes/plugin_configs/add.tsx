@@ -85,8 +85,8 @@ const PluginConfigAddForm = () => {
         />
         <FormSectionPlugins form={form} fields={{ plugins: 'plugins' }} />
         <FormActions>
-          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/plugin_configs" />
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
         </FormActions>
       </form>
     </form.AppForm>

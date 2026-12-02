@@ -353,11 +353,13 @@
     "toggle": {
       "enable": "Activar",
       "disable": "Desactivar",
-      "enableTitle": "Activar {{name}}",
-      "disableTitle": "Desactivar {{name}}"
+      "enableTitle": "Activar plugin {{name}}",
+      "disableTitle": "Desactivar plugin {{name}}",
+      "enableText": "El plugin {{name}} de la regla global {{id}} se activará y se ejecutará en cada solicitud.",
+      "disableText": "El plugin {{name}} de la regla global {{id}} se desactivará. Su configuración se conserva."
     },
     "deleteRule": "Se elimina la regla {{id}}.",
-    "confirmSave": "Guardar {{name}}",
+    "confirmSave": "Guardar plugin {{name}}",
     "dropped": "También se quitan estos plugins desconocidos: {{names}}.",
     "clash": "Estos plugins seguirían en varias reglas, así que la puerta de enlace rechazaría la escritura: {{names}}. Elimine primero una de esas reglas.",
     "gone": "{{name}} ya no está en esta regla.",
@@ -486,7 +488,7 @@
       "title": "Añadir {{name}}"
     },
     "delete": {
-      "content": "¿Desea eliminar el {{name}}?",
+      "content": "Se eliminará {{name}}. Esta acción no se puede deshacer.",
       "success": "Eliminado {{name}} con éxito",
       "title": "Eliminar {{name}}",
       "confirm": "¿Está seguro de que desea eliminar <0>{{name}}</0>?"
@@ -521,7 +523,18 @@
       "serviceId": "ID de servicio",
       "upstreamId": "ID de upstream"
     },
-    "server": "Servidor"
+    "server": "Servidor",
+    "bulk": {
+      "select": "Seleccionar {{name}}",
+      "selectAll": "Seleccionar todas las filas de esta página",
+      "selected": "Seleccionados: {{total}}",
+      "delete": "Eliminar selección",
+      "title": "Eliminar elementos seleccionados",
+      "description": "Se eliminarán los siguientes elementos ({{total}}). Esta acción no se puede deshacer.",
+      "done": "Elementos eliminados: {{total}}",
+      "failed": "Elementos que no se pudieron eliminar: {{total}}. Elementos eliminados: {{done}}.",
+      "dismiss": "Cerrar"
+    }
   },
   "mark": {
     "question": "¿?"

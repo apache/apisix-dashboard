@@ -61,7 +61,7 @@ export const LanguageMenu = () => {
         className={buttonVariants({ variant: 'secondary' })}
         aria-label={`${t('a11y.selectLanguage')}: ${currentLabel}`}
       >
-        <IconLanguage aria-hidden focusable="false" />
+        <IconLanguage aria-hidden focusable="false" className="size-4.5" />
         {currentLabel}
       </MenuTrigger>
       <MenuContent align="end">

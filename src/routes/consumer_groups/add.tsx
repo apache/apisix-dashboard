@@ -86,8 +86,8 @@ const ConsumerGroupAddForm = () => {
         />
         <FormSectionPlugins form={form} fields={{ plugins: 'plugins' }} />
         <FormActions>
-          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/consumer_groups" />
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
         </FormActions>
       </form>
     </form.AppForm>

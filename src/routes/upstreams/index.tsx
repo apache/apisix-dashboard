@@ -114,6 +114,10 @@ const UpstreamList = () => {
       list={list}
       columns={columns}
       getRowId={(row) => row.value.id}
+      deleteTarget={(row) => ({
+        name: (row.value as { name?: string }).name || row.value.id,
+        api: `${API_UPSTREAMS}/${row.value.id}`,
+      })}
       resource="upstreams"
       add={
         <ToAddPageBtn

@@ -106,8 +106,8 @@ const SSLDetailForm = (props: Props & { id: string }) => {
         <FormPartSSL form={form} fields={sslFields} readOnly={readOnly} />
         {!readOnly && (
           <FormActions>
-            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
             <FormCancelButton onClick={handleCancel} />
+            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
           </FormActions>
         )}
       </form>

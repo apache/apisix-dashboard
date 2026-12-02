@@ -348,17 +348,17 @@ test('can create upstream -> service -> route', async ({ page }) => {
     // Verify upstream exists in list
     await upstreamsPom.toIndex(page);
     await upstreamsPom.isIndexPage(page);
-    await expect(page.getByRole('cell', { name: upstream.name })).toBeVisible();
+    await expect(page.getByRole('link', { name: upstream.name })).toBeVisible();
 
     // Verify service exists in list
     await page.getByRole('link', { name: 'Services' }).click();
     await expect(page.getByRole('heading', { name: 'Services' })).toBeVisible();
-    await expect(page.getByRole('cell', { name: service.name })).toBeVisible();
+    await expect(page.getByRole('link', { name: service.name })).toBeVisible();
 
     // Verify route exists in list
     await routesPom.toIndex(page);
     await routesPom.isIndexPage(page);
-    await expect(page.getByRole('cell', { name: route.name })).toBeVisible();
+    await expect(page.getByRole('link', { name: route.name })).toBeVisible();
 
     // Navigate to route detail to verify service and plugin
     await page

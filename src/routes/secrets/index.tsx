@@ -100,6 +100,10 @@ const SecretList = () => {
       list={list}
       columns={columns}
       getRowId={(row) => row.value.id}
+      deleteTarget={(row) => ({
+        name: row.value.id,
+        api: `${API_SECRETS}/${row.value.manager}/${row.value.id}`,
+      })}
       resource="secrets"
       add={
         <ToAddPageBtn

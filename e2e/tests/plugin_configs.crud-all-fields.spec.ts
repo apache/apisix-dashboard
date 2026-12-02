@@ -249,7 +249,7 @@ test('should CRUD plugin config with all fields', async ({ page }) => {
       hasText: 'Delete Plugin Config Successfully',
     });
     await expect(
-      page.getByRole('cell', { name: pluginConfigNameWithAllFields })
+      page.getByRole('link', { name: pluginConfigNameWithAllFields })
     ).toBeHidden();
 
     // Final verification: Reload the page and check again to ensure it's really gone
@@ -258,7 +258,7 @@ test('should CRUD plugin config with all fields', async ({ page }) => {
 
     // After reload, the plugin config should still be gone
     await expect(
-      page.getByRole('cell', { name: pluginConfigNameWithAllFields })
+      page.getByRole('link', { name: pluginConfigNameWithAllFields })
     ).toBeHidden();
   });
 });
