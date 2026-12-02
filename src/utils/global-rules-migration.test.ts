@@ -406,6 +406,7 @@ describe('every small set of rules', () => {
     }
   }
 
+  // thousands of plans, which takes longer than the default on a CI runner
   it('is migrated by writes the gateway accepts', () => {
     let count = 0;
     for (const a of SHAPES) {
@@ -436,7 +437,7 @@ describe('every small set of rules', () => {
       }
     }
     expect(count).toBeGreaterThan(5000);
-  });
+  }, 60_000);
 });
 
 describe('what can become of a rule', () => {
