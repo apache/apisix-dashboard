@@ -15,8 +15,6 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@ant-design/pro-components": "^2.8.7",
-    "@ant-design/v5-patch-for-react-19": "^1.0.3",
     "@api7/ui-components": "^0.9.0",
     "@fontsource-variable/inter": "^5.3.0",
     "@monaco-editor/react": "^4.7.0",
@@ -25,7 +23,6 @@
     "@tanstack/react-query": "^5.95.2",
     "@tanstack/react-router": "^1.170.44",
     "@tanstack/react-table": "^9.3.1",
-    "antd": "^5.24.8",
     "axios": "^1.20.0",
     "clsx": "^2.1.1",
     "dayjs": "^1.11.23",

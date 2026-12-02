@@ -74,11 +74,6 @@ export default defineConfig({
         manualChunks: {
           'react-vendor': ['react', 'react-dom'],
           'monaco-editor-vendor': ['monaco-editor', '@monaco-editor/react'],
-          'antd-vendor': [
-            'antd',
-            '@ant-design/pro-components',
-            '@ant-design/v5-patch-for-react-19',
-          ],
         },
       },
     },

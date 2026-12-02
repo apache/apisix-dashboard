@@ -19,8 +19,7 @@
 // - the language choice was never persisted or detected (`lng: 'en'`
 //   hardcoded): a reload reset a zh user to English while the admin key
 //   IS persisted right next to it;
-// - antd's ConfigProvider was hardwired to enUS, so antd-rendered
-//   surfaces (list pagination etc.) stayed English after switching;
+// - the list pagination stayed English after switching the language;
 // - the delete confirmation was assembled from three concatenated pieces
 //   (sentence + bold target + a '?'/'¿?' mark), producing garbled output
 //   in languages whose sentence already ends the question or places the
@@ -68,13 +67,13 @@ test('language choice survives a reload', async ({ page }) => {
   await expect(page.getByRole('link', { name: '路由', exact: true })).toBeVisible();
 });
 
-test('antd-rendered pagination follows the app language', async ({ page }) => {
-  const names = Array.from({ length: 11 }, () => randomId('reg-antd-locale'));
+test('list pagination follows the app language', async ({ page }) => {
+  const names = Array.from({ length: 11 }, () => randomId('reg-pagination-locale'));
   for (const name of names) {
     await e2eReq.put(`/routes/${name}`, {
       name,
-      uri: `/reg-antd-locale/${name}`,
-      upstream: { type: 'roundrobin', nodes: { 'antd-locale.local:80': 1 } },
+      uri: `/reg-pagination-locale/${name}`,
+      upstream: { type: 'roundrobin', nodes: { 'pagination-locale.local:80': 1 } },
     });
   }
 
@@ -83,8 +82,8 @@ test('antd-rendered pagination follows the app language', async ({ page }) => {
   await switchLanguage(page, '中文');
   await expect(page.getByRole('link', { name: '路由', exact: true })).toBeVisible();
 
-  // 11 rows → pagination size changer renders; its text comes from the
-  // antd locale (unfixed: hardwired enUS → "10 / page")
+  // 11 rows → the page size select renders; its text comes from the
+  // messages of the library, which follow the app language ("10 条/页")
   await expect(page.getByText(/条\/页/)).toBeVisible();
 });
 
