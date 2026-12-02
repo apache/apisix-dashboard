@@ -24,7 +24,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 test('can auth with admin key', { tag: '@auth' }, async ({ page }) => {
   const settingsModal = page.getByRole('dialog', { name: 'Settings' });
-  const adminKeyInput = page.getByLabel('Admin Key');
+  const adminKeyInput = page.getByLabel('Admin Key', { exact: true });
   // The library also renders a visually hidden copy of error toasts for
   // screen readers, so scope the query to the visible toast.
   const failedMsg = page
@@ -44,7 +44,7 @@ test('can auth with admin key', { tag: '@auth' }, async ({ page }) => {
     await adminKeyInput.fill('wrong-admin-key');
     await page
       .getByRole('dialog', { name: 'Settings' })
-      .getByRole('button')
+      .getByRole('button', { name: 'Close' })
       .click();
 
     await page.reload();
@@ -61,7 +61,7 @@ test('can auth with admin key', { tag: '@auth' }, async ({ page }) => {
     await adminKeyInput.fill(adminKey);
     await page
       .getByRole('dialog', { name: 'Settings' })
-      .getByRole('button')
+      .getByRole('button', { name: 'Close' })
       .click();
 
     await page.reload();
@@ -71,7 +71,7 @@ test('can auth with admin key', { tag: '@auth' }, async ({ page }) => {
 
 test('password input can toggle visibility', { tag: '@auth' }, async ({ page }) => {
   const settingsModal = page.getByRole('dialog', { name: 'Settings' });
-  const adminKeyInput = page.getByLabel('Admin Key');
+  const adminKeyInput = page.getByLabel('Admin Key', { exact: true });
   const testPassword = 'test-admin-key-12345';
 
   await expect(settingsModal).toBeVisible();
@@ -83,10 +83,9 @@ test('password input can toggle visibility', { tag: '@auth' }, async ({ page }) 
   });
 
   await test.step('reveal password by clicking visibility toggle', async () => {
-    // Mantine PasswordInput has a button with class mantine-PasswordInput-visibilityToggle
-    const toggleButton = settingsModal.locator(
-      '.mantine-PasswordInput-visibilityToggle'
-    );
+    const toggleButton = settingsModal.getByRole('button', {
+      name: /show/i,
+    });
 
     await toggleButton.click();
 
@@ -95,9 +94,9 @@ test('password input can toggle visibility', { tag: '@auth' }, async ({ page }) 
   });
 
   await test.step('hide password by clicking visibility toggle again', async () => {
-    const toggleButton = settingsModal.locator(
-      '.mantine-PasswordInput-visibilityToggle'
-    );
+    const toggleButton = settingsModal.getByRole('button', {
+      name: /hide/i,
+    });
 
     await toggleButton.click();
 

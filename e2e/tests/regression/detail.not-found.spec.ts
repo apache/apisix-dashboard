@@ -116,7 +116,7 @@ test('a missing route is requested once, states its absence, and offers a way ba
     page.getByRole('link', { name: 'Routes', exact: true })
   ).toBeVisible();
 
-  await page.getByRole('button', { name: 'Back to Routes' }).click();
+  await page.getByRole('link', { name: 'Back to Routes' }).click();
   await expect(page.getByRole('table')).toBeVisible();
 });
 
@@ -157,7 +157,7 @@ test('the not-found state does not outlive the resource being re-created', async
     upstream: { type: 'roundrobin', nodes: { 'recreated.local:80': 1 } },
   } as APISIXType['Route']);
 
-  await page.getByRole('button', { name: 'Back to Routes' }).click();
+  await page.getByRole('link', { name: 'Back to Routes' }).click();
   await routesPom.isIndexPage(page);
   const row = page.locator('tr').filter({ hasText: RECREATED_ROUTE_ID });
   await expect(row).toBeVisible();
@@ -189,7 +189,7 @@ test('a missing consumer is keyed by username, not id', async ({ page }) => {
   await expect(
     page.getByRole('main').getByRole('heading', { level: 2 })
   ).toHaveText(`Consumer · ${MISSING_USERNAME}`);
-  await page.getByRole('button', { name: 'Back to Consumers' }).click();
+  await page.getByRole('link', { name: 'Back to Consumers' }).click();
   await expect(page.getByRole('table')).toBeVisible();
 });
 
@@ -206,7 +206,7 @@ test('a missing route under a service links back to that service', async ({
   await expect(
     page.getByText('This Route does not exist. It may have been deleted.')
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Back to Routes' }).click();
+  await page.getByRole('link', { name: 'Back to Routes' }).click();
   // The path must be the service's routes tab, not `/routes` and not
   // `/services`; the list adds its own pagination search params.
   await expect(page).toHaveURL(
