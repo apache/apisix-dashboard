@@ -159,7 +159,10 @@ test('should only show stream routes with current service_id', async ({
     ).toBeVisible();
     for (const streamRoute of streamRoutes) {
       await expect(
-        page.getByRole('cell', { name: streamRoute.server_addr, exact: true })
+        page.getByRole('cell', {
+          name: `${streamRoute.server_addr}:${streamRoute.server_port}`,
+          exact: true,
+        })
       ).toBeVisible();
     }
   });
@@ -185,21 +188,20 @@ test('should display stream routes list under service', async ({ page }) => {
     // Verify all created stream routes are displayed
     for (const streamRoute of streamRoutes) {
       await expect(
-        page.getByRole('cell', { name: streamRoute.server_addr })
-      ).toBeVisible({ timeout: 30000 });
-      await expect(
-        page.getByRole('cell', { name: streamRoute.server_port.toString() })
+        page.getByRole('cell', {
+          name: `${streamRoute.server_addr}:${streamRoute.server_port}`,
+          exact: true,
+        })
       ).toBeVisible({ timeout: 30000 });
     }
   });
 
   await test.step('should have correct table headers', async () => {
-    await expect(page.getByRole('columnheader', { name: 'ID' })).toBeVisible();
     await expect(
-      page.getByRole('columnheader', { name: 'Server Address' })
+      page.getByRole('columnheader', { name: 'Name' })
     ).toBeVisible();
     await expect(
-      page.getByRole('columnheader', { name: 'Server Port' })
+      page.getByRole('columnheader', { name: 'Server', exact: true })
     ).toBeVisible();
     await expect(
       page.getByRole('columnheader', { name: 'Actions' })

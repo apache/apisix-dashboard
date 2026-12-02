@@ -26,9 +26,8 @@ import { deleteAllRoutes } from '@/apis/routes';
 import { deleteAllServices } from '@/apis/services';
 import { deleteAllUpstreams } from '@/apis/upstreams';
 
-// A route loader takes what is cached, however old, and `useSuspenseQuery`
-// does not fetch again for a second. A list read just before a write therefore
-// came back without it, and stayed so until something else fetched it.
+// A list read just before a write must show the write when it is opened again,
+// even when what was cached for it has not aged at all.
 
 const NAME = 'reg-list-after-write';
 const RENAMED = 'reg-list-after-write-renamed';
@@ -48,8 +47,8 @@ test('a list read just before a write shows the write', async ({ page }) => {
   // With the clock held still nothing cached ever ages, so the case does not
   // depend on how fast the steps below run.
   await page.clock.setFixedTime(new Date());
-  const cell = (name: string) =>
-    page.getByRole('cell', { name, exact: true });
+  const link = (name: string) =>
+    page.getByRole('link', { name, exact: true });
 
   await upstreamsPom.toIndex(page);
   await upstreamsPom.isIndexPage(page);
@@ -63,9 +62,9 @@ test('a list read just before a write shows the write', async ({ page }) => {
   await upstreamsPom.isDetailPage(page);
 
   await upstreamsPom.getUpstreamNavBtn(page).click();
-  await expect(cell(NAME)).toBeVisible();
+  await expect(link(NAME)).toBeVisible();
 
-  await page.getByRole('row', { name: NAME }).getByRole('link').click();
+  await link(NAME).click();
   await upstreamsPom.isDetailPage(page);
   await uiDetailEdit(page);
   await page.getByLabel('Name', { exact: true }).fill(RENAMED);
@@ -73,5 +72,5 @@ test('a list read just before a write shows the write', async ({ page }) => {
   await upstreamsPom.isDetailPage(page);
 
   await upstreamsPom.getUpstreamNavBtn(page).click();
-  await expect(cell(RENAMED)).toBeVisible();
+  await expect(link(RENAMED)).toBeVisible();
 });

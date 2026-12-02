@@ -76,18 +76,14 @@ export function setupPaginationTests<T>(
     });
 
     await test.step('default page info should exists', async () => {
-      // page_size should exist in url
+      // a default is not written to the url
       await expect(page).toHaveURL(
         (url) =>
-          url.searchParams.get('page_size') === defaultPageSize.toString()
+          !url.searchParams.has('page') && !url.searchParams.has('page_size')
       );
       // page_size should exist in table
       await expect(getPageSizeSelection(page, defaultPageSize)).toBeVisible();
 
-      // pageNum should exist in url
-      await expect(page).toHaveURL(
-        (url) => url.searchParams.get('page') === defaultPageNum.toString()
-      );
       // pageNum should exist in table
       await expect(getPageNum(page, defaultPageNum)).toBeVisible();
 
@@ -112,10 +108,8 @@ export function setupPaginationTests<T>(
       await expect(page).toHaveURL(
         (url) => url.searchParams.get('page_size') === newPageSize.toString()
       );
-      // pageNum should exist in url
-      await expect(page).toHaveURL(
-        (url) => url.searchParams.get('page') === defaultPageNum.toString()
-      );
+      // the first page is not written to the url
+      await expect(page).toHaveURL((url) => !url.searchParams.has('page'));
 
       // all items should be visible
       for (const item of items) {
@@ -158,18 +152,14 @@ export function setupPaginationTests<T>(
     });
 
     await test.step('default page info should exists', async () => {
-      // page_size should exist in url
+      // a default is not written to the url
       await expect(page).toHaveURL(
         (url) =>
-          url.searchParams.get('page_size') === defaultPageSize.toString()
+          !url.searchParams.has('page') && !url.searchParams.has('page_size')
       );
       // page_size should exist in table
       await expect(getPageSizeSelection(page, defaultPageSize)).toBeVisible();
 
-      // pageNum should exist in url
-      await expect(page).toHaveURL(
-        (url) => url.searchParams.get('page') === defaultPageNum.toString()
-      );
       // pageNum should exist in table
       await expect(getPageNum(page, defaultPageNum)).toBeVisible();
 
@@ -194,7 +184,7 @@ export function setupPaginationTests<T>(
       await expect(page).toHaveURL((url) => {
         return (
           url.searchParams.get('page_size') === newPageSize.toString() &&
-          url.searchParams.get('page') === defaultPageNum.toString()
+          !url.searchParams.has('page')
         );
       });
 
