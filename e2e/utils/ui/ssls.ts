@@ -52,12 +52,6 @@ export async function uiCheckSSLRequiredFields(
   ctx: Page | Locator,
   ssl: Partial<APISIXType['SSL']>
 ) {
-  const ID = ctx.getByRole('textbox', { name: 'ID', exact: true });
-  if (await ID.isVisible()) {
-    await expect(ID).toBeVisible();
-    await expect(ID).toBeDisabled();
-  }
-
   const certField = ctx.getByRole('textbox', { name: 'Certificate 1' });
   await expect(certField).toBeVisible();
   if (ssl.cert) {

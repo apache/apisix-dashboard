@@ -14,16 +14,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, toast } from '@api7/ui-components';
+import { toast } from '@api7/ui-components';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
-import {
-  createFileRoute,
-  useNavigate,
-  useParams,
-} from '@tanstack/react-router';
+import { createFileRoute, useParams } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useBoolean } from 'react-use';
 import type { z } from 'zod';
 
 import { putConsumerReq } from '@/apis/consumers';
@@ -32,11 +27,8 @@ import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelButton } from '@/components/form/FormActions';
 import { FormPartConsumer } from '@/components/form-slice/FormPartConsumer';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { useDetailEdit } from '@/components/page/detail-edit';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
-import PageHeader from '@/components/page/PageHeader';
-import { API_CONSUMERS } from '@/config/constant';
 import { req } from '@/config/req';
 import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -103,12 +95,6 @@ const ConsumerDetailForm = (props: Props) => {
           void form.handleSubmit();
         }}
       >
-        <FormSectionGeneral
-          form={form}
-          fields={{ create_time: 'create_time', update_time: 'update_time' }}
-          showID={false}
-          readOnly
-        />
         <FormPartConsumer
           form={form}
           fields={consumerFields}
@@ -127,47 +113,16 @@ const ConsumerDetailForm = (props: Props) => {
 };
 
 const ConsumerDetailTab = () => {
-  const { t } = useTranslation();
-  const [readOnly, setReadOnly] = useBoolean(true);
-  const { username } = useParams({ from: '/consumers/detail/$username' });
-  const navigate = useNavigate();
+  const [readOnly, setReadOnly] = useDetailEdit();
 
   return (
     <>
-      <PageHeader
-        title={t('info.edit.title', { name: t('consumers.singular') })}
-        {...(readOnly && {
-          title: t('info.detail.titleWithId', {
-            name: t('consumers.singular'),
-            id: username,
-          }),
-          extra: (
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => setReadOnly(false)}
-                size="sm"
-                variant="primary"
-              >
-                {t('form.btn.edit')}
-              </Button>
-              <DeleteResourceBtn
-                mode="detail"
-                name={t('consumers.singular')}
-                target={username}
-                api={`${API_CONSUMERS}/${username}`}
-                onSuccess={() => navigate({ to: '/consumers' })}
-              />
-            </div>
-          ),
-        })}
-      />
       <FormTOCBox>
         <ConsumerDetailForm readOnly={readOnly} setReadOnly={setReadOnly} />
       </FormTOCBox>
     </>
   );
 };
-
 
 export const Route = createFileRoute('/consumers/detail/$username/')({
   component: ConsumerDetailTab,

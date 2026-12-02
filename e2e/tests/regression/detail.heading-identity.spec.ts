@@ -18,6 +18,7 @@ import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailEdit, uiExpectDetailId } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -50,19 +51,20 @@ test.beforeAll(async () => {
 
 test.afterAll(clean);
 
-test('the detail heading names the resource, and edit mode is unchanged', async ({
+test('the detail heading names the resource, and edit mode says so', async ({
   page,
 }) => {
   await uiGoto(page, '/routes/detail/$id', { id: ROUTE_ID });
 
   // Scoped to the page body, so that a heading of a dialog (the settings
   // dialog can open by itself) cannot make the lookup resolve two elements.
-  const heading = page.getByRole('main').getByRole('heading', { level: 2 });
-  await expect(heading).toHaveText(`Route · ${ROUTE_ID}`);
+  const heading = page.getByRole('main').getByRole('heading', { level: 1 });
+  await expect(heading).toHaveText(ROUTE_NAME);
+  await uiExpectDetailId(page, ROUTE_ID);
 
-  // The identity belongs to the read-only heading only. Edit mode has its
-  // own string (`info.edit.title`); wiring the new key into that branch by
-  // mistake would leave the user with no "you are editing" signal.
-  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  // Edit mode has its own string (`info.edit.title`), or the user is left
+  // with no "you are editing" signal.
+  await uiDetailEdit(page);
   await expect(heading).toHaveText('Edit Route');
+  await expect(page.getByRole('main')).toContainText(`(${ROUTE_NAME})`);
 });

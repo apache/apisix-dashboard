@@ -26,6 +26,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailDelete } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -69,7 +70,7 @@ test('attempting to delete an in-use upstream surfaces an Admin API error', asyn
   await uiGoto(page, '/upstreams/detail/$id', { id: upstreamId });
   await upstreamsPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await uiDetailDelete(page);
   await page
     .getByRole('dialog', { name: 'Delete Upstream' })
     .getByRole('button', { name: 'Delete' })

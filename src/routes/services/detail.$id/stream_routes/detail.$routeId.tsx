@@ -32,6 +32,7 @@ function RouteComponent() {
   return (
     <>
       <StreamRouteDetail
+        back={{ to: '/services/detail/$id/stream_routes', params: { id } }}
         id={routeId}
         serviceIdReadOnly
         onDeleteSuccess={() =>

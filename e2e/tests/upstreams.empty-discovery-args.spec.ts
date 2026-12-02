@@ -18,6 +18,7 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams, putUpstreamReq } from '@/apis/upstreams';
@@ -72,7 +73,7 @@ test('should preserve empty discovery_args after editing upstream', async ({
 
   await test.step('edit upstream description and save', async () => {
     // Click Edit button
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     // Verify we're in edit mode
     const nameField = page.getByLabel('Name', { exact: true }).first();
@@ -122,7 +123,7 @@ test('should refuse to save invalid discovery_args', async ({ page }) => {
   const row = page.locator('tr').filter({ hasText: upstream.name });
   await row.getByRole('link').click();
   await upstreamsPom.isDetailPage(page);
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
 
   await page.getByLabel('Discovery Args').fill('{ not json');
   await expect(page.getByText('JSON format is not valid')).toBeVisible();

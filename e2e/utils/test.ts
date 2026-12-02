@@ -57,8 +57,10 @@ export const test = baseTest.extend<object, { workerStorageState: string }>({
       await adminKeyInput.fill(adminKey);
       await page
         .getByRole('dialog', { name: 'Settings' })
-        .getByRole('button', { name: 'Close' })
+        .getByRole('button', { name: 'Confirm' })
         .click();
+      // the key is stored only after the Admin API accepted it
+      await expect(settingsModal).toBeHidden();
 
       await page.context().storageState({ path: fileName });
       await page.close();

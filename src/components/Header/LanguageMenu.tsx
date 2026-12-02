@@ -58,7 +58,7 @@ export const LanguageMenu = () => {
           the purpose of the control and contains the visible text, so it
           satisfies WCAG 2.5.3 (Label in Name). */}
       <MenuTrigger
-        className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+        className={buttonVariants({ variant: 'secondary' })}
         aria-label={`${t('a11y.selectLanguage')}: ${currentLabel}`}
       >
         <IconLanguage aria-hidden focusable="false" />

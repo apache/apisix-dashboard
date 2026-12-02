@@ -30,6 +30,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -136,7 +137,7 @@ test.describe('routes upstream_id only', () => {
   });
 
   await test.step('edit and switch to upstream_id', async () => {
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     const upstreamSection = page.getByRole('group', {
       name: 'Upstream',

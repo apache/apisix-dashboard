@@ -38,11 +38,13 @@
       "add": "Ekle",
       "addARow": "Satır ekle",
       "cancel": "İptal",
+      "confirm": "Onayla",
       "copied": "Kopyalandı",
       "copy": "Kopyala",
       "delete": "Sil",
       "edit": "Düzenle",
       "save": "Kaydet",
+      "skip": "Atla",
       "upload": "Yükle",
       "view": "Görüntüle"
     },
@@ -55,7 +57,6 @@
       "title": "Genel"
     },
     "info": {
-      "create_time": "Oluşturulma",
       "id": "ID",
       "title": "Bilgi",
       "update_time": "Güncellenme"
@@ -364,6 +365,8 @@
   },
   "settings": {
     "adminKey": "Admin Key",
+    "adminKeyHint": "Admin API anahtar gerektirmiyorsa boş bırakın.",
+    "adminKeyRejected": "Admin API, Admin Key değerini reddetti.",
     "title": "Ayarlar",
     "ui-commit-sha": "UI Commit SHA"
   },
@@ -433,5 +436,12 @@
     "selectLanguage": "Select language",
     "tableOfContents": "İçindekiler",
     "toggleNavigation": "Toggle navigation"
+  },
+  "header": {
+    "back": "Geri",
+    "backTo": "{{name}} listesine dön",
+    "created": "Oluşturulma",
+    "updated": "Güncellenme",
+    "viewId": "ID değerini göster"
   }
 }

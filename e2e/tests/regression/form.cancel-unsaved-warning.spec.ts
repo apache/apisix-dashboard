@@ -25,6 +25,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -58,7 +59,7 @@ test('route detail Edit → Cancel with unsaved changes warns the user', async (
   await routesPom.isDetailPage(page);
 
   await test.step('enter edit mode and modify a tracked field', async () => {
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
     // URI is part of the route schema and so a value of the form. Change it
     // to a new value that is not empty.
     const uriField = page.getByLabel('URI', { exact: true });
@@ -106,7 +107,7 @@ test('route detail Edit → Cancel modal is dismissable (Cancel in modal stays i
   await uiGoto(page, '/routes/detail/$id', { id: seededRouteId });
   await routesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await page
     .getByLabel('URI', { exact: true })
     .fill('/regression/edit-cancel-dismiss');

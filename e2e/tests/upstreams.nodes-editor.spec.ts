@@ -19,6 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -63,7 +64,7 @@ test('the nodes table sends what is on the screen', async ({ page }) => {
   });
 
   await test.step('an emptied port stays empty', async () => {
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
     const row = page
       .getByRole('group', { name: 'Nodes' })
       .getByRole('row')
@@ -78,7 +79,7 @@ test('the nodes table sends what is on the screen', async ({ page }) => {
   });
 
   await test.step('a row can be removed and a bad host shows its error', async () => {
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
     const nodes = page.getByRole('group', { name: 'Nodes' });
     const row = await uiAddNode(page, { host: 'b.example.com' });
     await row.getByLabel('Host', { exact: true }).fill('');

@@ -14,25 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { type FC } from 'react';
-
-type PageHeaderProps = {
-  title: string;
-  desc?: string;
-  extra?: React.ReactNode;
-};
-
-const PageHeader: FC<PageHeaderProps> = (props) => {
-  const { title, desc, extra } = props;
-  return (
-    <div className="mb-6 flex items-center justify-between gap-4 py-4">
-      <div className="flex flex-col gap-2">
-        <h2 className="m-0 text-2xl font-bold">{title}</h2>
-        {desc && <p className="m-0 text-sm text-muted-foreground">{desc}</p>}
-      </div>
-      {extra}
-    </div>
-  );
-};
-
-export default PageHeader;
+/**
+ * Space between the rows of a fieldset. The fields of the library bring no
+ * margin of their own.
+ */
+export const FORM_ROWS = '[&>:not(legend)+*]:mt-4';

@@ -38,11 +38,13 @@
       "add": "Hinzufügen",
       "addARow": "Zeile hinzufügen",
       "cancel": "Abbrechen",
+      "confirm": "Bestätigen",
       "copied": "Kopiert",
       "copy": "Kopieren",
       "delete": "Löschen",
       "edit": "Bearbeiten",
       "save": "Speichern",
+      "skip": "Überspringen",
       "upload": "Hochladen",
       "view": "Anzeigen"
     },
@@ -55,7 +57,6 @@
       "title": "Allgemein"
     },
     "info": {
-      "create_time": "Erstellt am",
       "id": "ID",
       "title": "Information",
       "update_time": "Geändert am"
@@ -364,6 +365,8 @@
   },
   "settings": {
     "adminKey": "Admin Key",
+    "adminKeyHint": "Leer lassen, wenn die Admin API keinen Key verlangt.",
+    "adminKeyRejected": "Die Admin API hat den Admin Key abgelehnt.",
     "title": "Einstellungen",
     "ui-commit-sha": "UI Commit SHA"
   },
@@ -433,5 +436,12 @@
     "selectLanguage": "Select language",
     "tableOfContents": "Inhaltsverzeichnis",
     "toggleNavigation": "Toggle navigation"
+  },
+  "header": {
+    "back": "Zurück",
+    "backTo": "Zurück zu {{name}}",
+    "created": "Erstellt",
+    "updated": "Aktualisiert",
+    "viewId": "ID anzeigen"
   }
 }

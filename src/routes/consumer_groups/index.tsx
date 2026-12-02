@@ -14,16 +14,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
+import {
+  createDataTableColumnHelper,
+  DataTable,
+} from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { getConsumerGroupListQueryOptions, useConsumerGroupList } from '@/apis/hooks';
+import {
+  getConsumerGroupListQueryOptions,
+  useConsumerGroupList,
+} from '@/apis/hooks';
+import { ContentCard } from '@/components/page/ContentCard';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
-import PageHeader from '@/components/page/PageHeader';
-import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { actionsColumn, RowActions } from '@/components/page/RowActions';
 import { TableText, TableTime } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
@@ -36,7 +42,6 @@ import { pageSearchSchema } from '@/types/schema/pageSearch';
 
 type Row = APISIXType['RespConsumerGroupItem'];
 const helper = createDataTableColumnHelper<Row>();
-
 
 const ConsumerGroupsList = () => {
   const { t } = useTranslation();
@@ -137,10 +142,9 @@ const ConsumerGroupsList = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader title={t('sources.consumerGroups')} />
+    <ContentCard title={t('sources.consumerGroups')}>
       <ConsumerGroupsList />
-    </>
+    </ContentCard>
   );
 }
 

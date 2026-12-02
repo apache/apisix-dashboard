@@ -19,6 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailDelete } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -42,7 +43,7 @@ test('the list does not show a route that was just deleted on its page', async (
   const row = page.getByRole('row', { name });
   await row.getByRole('link').click();
   await routesPom.isDetailPage(page);
-  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await uiDetailDelete(page);
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Delete' })

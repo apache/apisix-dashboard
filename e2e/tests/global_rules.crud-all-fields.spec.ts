@@ -22,6 +22,7 @@ import {
   uiGetMonacoEditor,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
+import { uiDetailDelete } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 test('should CRUD global rule with multiple plugins', async ({ page }) => {
@@ -121,7 +122,7 @@ test('should CRUD global rule with multiple plugins', async ({ page }) => {
   });
 
   await test.step('delete global rule from detail page', async () => {
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await uiDetailDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete Global Rule' })

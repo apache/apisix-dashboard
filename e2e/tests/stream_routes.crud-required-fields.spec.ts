@@ -18,6 +18,7 @@ import { streamRoutesPom } from '@e2e/pom/stream_routes';
 import { randomId } from '@e2e/utils/common';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailDelete, uiDetailEdit } from '@e2e/utils/ui/detail';
 import {
   uiCheckStreamRouteRequiredFields,
   uiFillStreamRouteRequiredFields,
@@ -64,7 +65,7 @@ test('CRUD stream route with required fields', async ({ page }) => {
   await uiCheckStreamRouteRequiredFields(page, streamRouteData);
 
   // Enter edit mode from detail page
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await expect(page.getByRole('heading', { name: 'Edit Stream Route' })).toBeVisible();
 
   // Verify pre-filled values
@@ -103,7 +104,7 @@ test('CRUD stream route with required fields', async ({ page }) => {
   await uiCheckStreamRouteRequiredFields(page, updatedData);
 
   // Delete from the detail page
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await uiDetailDelete(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await page.waitForURL((url) => url.pathname.endsWith('/stream_routes'));
 

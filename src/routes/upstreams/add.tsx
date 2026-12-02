@@ -34,7 +34,8 @@ import {
   withUpstreamDefaults,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import PageHeader from '@/components/page/PageHeader';
+import { ContentCard } from '@/components/page/ContentCard';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { pipeProduce } from '@/utils/producer';
@@ -106,14 +107,16 @@ const UpstreamAddForm = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader
+    <ContentCard>
+      <StepHeader
+        resource="upstreams"
+        back={{ to: '/upstreams' }}
         title={t('info.add.title', { name: t('upstreams.singular') })}
       />
       <FormTOCBox>
         <UpstreamAddForm />
       </FormTOCBox>
-    </>
+    </ContentCard>
   );
 }
 

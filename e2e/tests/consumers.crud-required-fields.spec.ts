@@ -18,6 +18,7 @@ import { consumersPom } from '@e2e/pom/consumers';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailDelete, uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
 
@@ -66,7 +67,7 @@ test('should CRUD consumer with required fields', async ({ page }) => {
 
   await test.step('edit and update consumer in detail page', async () => {
     // Click the Edit button in the detail page
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     // Verify username remains readonly in edit mode
     const username = page.getByRole('textbox', { name: 'Username' });
@@ -111,7 +112,7 @@ test('should CRUD consumer with required fields', async ({ page }) => {
     // We're already on the detail page from the previous step
 
     // Delete the consumer
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await uiDetailDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete Consumer' })

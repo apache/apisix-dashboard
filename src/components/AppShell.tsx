@@ -58,8 +58,8 @@ export const AppShell = (props: AppShellProps) => {
       >
         {navbar}
       </aside>
-      <main className="pt-(--app-header-height) md:pl-(--app-navbar-width)">
-        <div className="p-4">{children}</div>
+      <main className="min-h-screen bg-page pt-(--app-header-height) md:pl-(--app-navbar-width)">
+        <div className="p-workspace">{children}</div>
       </main>
     </div>
   );

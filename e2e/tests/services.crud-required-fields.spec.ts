@@ -19,6 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailDelete, uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
 import {
   uiCheckServiceRequiredFields,
   uiFillServiceRequiredFields,
@@ -73,9 +74,7 @@ test('should CRUD service with required fields', async ({ page }) => {
   await test.step('auto navigate to service detail page', async () => {
     await servicesPom.isDetailPage(page);
     // Verify ID exists
-    const ID = page.getByRole('textbox', { name: 'ID', exact: true });
-    await expect(ID).toBeVisible();
-    await expect(ID).toBeDisabled();
+    await expect(uiViewIdBtn(page)).toBeVisible();
     await uiCheckServiceRequiredFields(page, {
       name: serviceName,
     });
@@ -99,7 +98,7 @@ test('should CRUD service with required fields', async ({ page }) => {
 
   await test.step('edit and update service in detail page', async () => {
     // Click the Edit button in the detail page
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
     const nameField = page.getByRole('textbox', { name: 'Name' }).first();
@@ -160,7 +159,7 @@ test('should CRUD service with required fields', async ({ page }) => {
       .click();
     await servicesPom.isDetailPage(page);
 
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await uiDetailDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete Service' })

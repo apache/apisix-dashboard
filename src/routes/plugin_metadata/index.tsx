@@ -17,17 +17,16 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import PageHeader from '@/components/page/PageHeader';
+import { ContentCard } from '@/components/page/ContentCard';
 import { PluginMetadata } from '@/components/page-slice/plugin_metadata/PluginMetadata';
 
 function RouteComponent() {
   const { t } = useTranslation();
 
   return (
-    <>
-      <PageHeader title={t('sources.pluginMetadata')} />
+    <ContentCard title={t('sources.pluginMetadata')}>
       <PluginMetadata />
-    </>
+    </ContentCard>
   );
 }
 

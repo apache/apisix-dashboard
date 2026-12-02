@@ -23,6 +23,7 @@ import {
   uiGetMonacoEditor,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect, type Request } from '@playwright/test';
 
 import {
@@ -96,7 +97,7 @@ test('a service without an upstream stays without one after an edit', async ({
   await servicesPom.toIndex(page);
   await page.goto(`./services/detail/${id}`);
   await servicesPom.isDetailPage(page);
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await page.getByLabel('Description').first().fill('edited');
   await page.getByRole('button', { name: 'Save' }).click();
   await uiHasToastMsg(page, { hasText: 'Edit Service Successfully' });

@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 import { uiGoto } from '@e2e/utils/ui';
+import { uiIsReadOnlyDetail } from '@e2e/utils/ui/detail';
 import { expect, type Page } from '@playwright/test';
 
 const locator = {
@@ -45,8 +46,7 @@ const assert = {
     await expect(page).toHaveURL((url) =>
       url.pathname.includes('/global_rules/detail')
     );
-    const title = page.getByRole('heading', { name: /^Global Rule · /u });
-    await expect(title).toBeVisible();
+    await uiIsReadOnlyDetail(page);
   },
 };
 

@@ -19,6 +19,7 @@ import { genTLS } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailDelete, uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
 import { uiCheckLabels } from '@e2e/utils/ui/labels';
 import { uiFillSSLRequiredFields } from '@e2e/utils/ui/ssls';
 import { expect } from '@playwright/test';
@@ -108,9 +109,7 @@ test('should CRUD SSL with all fields', async ({ page }) => {
     await sslsPom.isDetailPage(page);
 
     // Verify ID exists
-    const ID = page.getByRole('textbox', { name: 'ID', exact: true });
-    await expect(ID).toBeVisible();
-    await expect(ID).toBeDisabled();
+    await expect(uiViewIdBtn(page)).toBeVisible();
 
     // Verify SNIs
     for (const sniValue of snis) {
@@ -143,7 +142,7 @@ test('should CRUD SSL with all fields', async ({ page }) => {
 
   await test.step('verify can enter edit mode', async () => {
     // Click the Edit button
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     // Verify we're in edit mode
     const cert1Field = page.getByRole('textbox', { name: 'Certificate 1' });
@@ -169,7 +168,7 @@ test('should CRUD SSL with all fields', async ({ page }) => {
     await sslsPom.isDetailPage(page);
 
     // Delete the SSL
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await uiDetailDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete SSL' })

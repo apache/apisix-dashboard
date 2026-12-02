@@ -28,6 +28,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams } from '@/apis/upstreams';
@@ -71,7 +72,7 @@ test('active health-check request headers display and round-trip', async ({
   await expect(page.getByText(headers[0], { exact: true })).toBeVisible();
   await expect(page.getByText(headers[1], { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
 
   // typed input must survive submit as an array member
   const field = page.getByRole('textbox', {

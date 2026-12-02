@@ -38,11 +38,13 @@
       "add": "新增",
       "addARow": "新增一行",
       "cancel": "取消",
+      "confirm": "确认",
       "copied": "已复制",
       "copy": "复制",
       "delete": "删除",
       "edit": "编辑",
       "save": "保存",
+      "skip": "跳过",
       "upload": "上传",
       "view": "查看"
     },
@@ -55,7 +57,6 @@
       "title": "常规"
     },
     "info": {
-      "create_time": "创建时间",
       "id": "ID",
       "title": "信息",
       "update_time": "更新时间"
@@ -364,6 +365,8 @@
   },
   "settings": {
     "adminKey": "管理员密钥",
+    "adminKeyHint": "如果 Admin API 不校验密钥，请留空。",
+    "adminKeyRejected": "Admin API 拒绝了该管理员密钥。",
     "title": "设置",
     "ui-commit-sha": "UI Commit SHA"
   },
@@ -433,5 +436,12 @@
     "selectLanguage": "选择语言",
     "tableOfContents": "目录",
     "toggleNavigation": "切换导航"
+  },
+  "header": {
+    "back": "返回",
+    "backTo": "返回{{name}}",
+    "created": "创建于",
+    "updated": "更新于",
+    "viewId": "查看 ID"
   }
 }

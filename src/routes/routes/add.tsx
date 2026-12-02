@@ -41,7 +41,8 @@ import {
   withUpstreamDefaults,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import PageHeader from '@/components/page/PageHeader';
+import { ContentCard } from '@/components/page/ContentCard';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
@@ -126,8 +127,12 @@ function RouteComponent() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   return (
-    <>
-      <PageHeader title={t('info.add.title', { name: t('routes.singular') })} />
+    <ContentCard>
+      <StepHeader
+        resource="routes"
+        back={{ to: '/routes' }}
+        title={t('info.add.title', { name: t('routes.singular') })}
+      />
       <FormTOCBox>
         <RouteAddForm
           navigate={(res) =>
@@ -139,7 +144,7 @@ function RouteComponent() {
           cancelLink={{ to: '/routes' }}
         />
       </FormTOCBox>
-    </>
+    </ContentCard>
   );
 }
 

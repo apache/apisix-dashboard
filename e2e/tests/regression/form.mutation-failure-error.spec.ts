@@ -30,6 +30,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailDelete, uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -130,7 +131,7 @@ test('route edit-save surfaces a visible error when the Admin API replies 500', 
   await routesPom.isDetailPage(page);
 
   // A no-op edit still issues the PUT — enough to exercise the failure path.
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
 
   const errorToast = page
@@ -160,7 +161,7 @@ test('route delete surfaces a visible error when the Admin API replies 500', asy
   await uiGoto(page, '/routes/detail/$id', { id });
   await routesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await uiDetailDelete(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 
   const errorToast = page

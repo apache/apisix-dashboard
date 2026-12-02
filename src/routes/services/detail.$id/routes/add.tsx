@@ -22,7 +22,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import PageHeader from '@/components/page/PageHeader';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { RouteAddForm } from '@/routes/routes/add';
 
 function RouteComponent() {
@@ -31,7 +31,11 @@ function RouteComponent() {
   const { id } = useParams({ from: '/services/detail/$id/routes/add' });
   return (
     <>
-      <PageHeader title={t('info.add.title', { name: t('routes.singular') })} />
+      <StepHeader
+        resource="routes"
+        back={{ to: '/services/detail/$id/routes', params: { id } }}
+        title={t('info.add.title', { name: t('routes.singular') })}
+      />
       <FormTOCBox>
         <RouteAddForm
           navigate={(res) =>

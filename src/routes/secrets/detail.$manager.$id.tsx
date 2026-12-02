@@ -14,8 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, toast } from '@api7/ui-components';
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import { toast } from '@api7/ui-components';
+import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   useNavigate,
@@ -32,11 +32,11 @@ import { FormActions, FormCancelButton } from '@/components/form/FormActions';
 import { FormDisabledScope } from '@/components/form/FormDisabledScope';
 import { FormPartSecret } from '@/components/form-slice/FormPartSecret';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import type { SecretFormValues } from '@/components/form-slice/secret-form';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { ContentCard } from '@/components/page/ContentCard';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
-import PageHeader from '@/components/page/PageHeader';
+import type { HeaderRecord } from '@/components/page/ResourceHeader';
+import { ResourcePage } from '@/components/page/ResourcePage';
 import { API_SECRETS } from '@/config/constant';
 import { req } from '@/config/req';
 import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
@@ -96,12 +96,6 @@ const SecretDetailForm = (props: Props) => {
           void form.handleSubmit();
         }}
       >
-        <FormSectionGeneral
-          form={form}
-          fields={{ id: 'id' }}
-          readOnly
-          showDate={false}
-        />
         <FormDisabledScope disabled={readOnly}>
           <FormPartSecret form={form} readOnlyManager />
         </FormDisabledScope>
@@ -117,44 +111,34 @@ const SecretDetailForm = (props: Props) => {
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   const [readOnly, setReadOnly] = useBoolean(true);
   const { manager, id } = useParams({ from: '/secrets/detail/$manager/$id' });
   const navigate = useNavigate();
 
+  const { data: detail } = useQuery(
+    getSecretQueryOptions({
+      id,
+      manager: manager as APISIXType['Secret']['manager'],
+    })
+  );
   return (
-    <>
-      <PageHeader
-        title={t('info.edit.title', { name: t('secrets.singular') })}
-        {...(readOnly && {
-          title: t('info.detail.titleWithId', {
-            name: t('secrets.singular'),
-            id,
-          }),
-          extra: (
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => setReadOnly(false)}
-                size="sm"
-                variant="primary"
-              >
-                {t('form.btn.edit')}
-              </Button>
-              <DeleteResourceBtn
-                mode="detail"
-                name={t('secrets.singular')}
-                target={id}
-                api={`${API_SECRETS}/${manager}/${id}`}
-                onSuccess={() => navigate({ to: '/secrets' })}
-              />
-            </div>
-          ),
-        })}
-      />
-      <FormTOCBox>
-        <SecretDetailForm readOnly={readOnly} setReadOnly={setReadOnly} />
-      </FormTOCBox>
-    </>
+    <ContentCard>
+      <ResourcePage
+        resource="secrets"
+        id={id}
+        back={{ to: '/secrets' }}
+        record={detail?.value as HeaderRecord | undefined}
+        name={`${manager}/${id}`}
+        readOnly={readOnly}
+        onEdit={() => setReadOnly(false)}
+        deleteApi={`${API_SECRETS}/${manager}/${id}`}
+        onDeleted={() => navigate({ to: '/secrets' })}
+      >
+        <FormTOCBox>
+          <SecretDetailForm readOnly={readOnly} setReadOnly={setReadOnly} />
+        </FormTOCBox>
+      </ResourcePage>
+    </ContentCard>
   );
 }
 

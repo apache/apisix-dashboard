@@ -19,6 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailDelete, uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllServices, postServiceReq } from '@/apis/services';
@@ -89,9 +90,7 @@ test('should CRUD stream route under service', async ({ page }) => {
 
     // Verify the stream route details
     // Verify ID exists
-    const ID = page.getByRole('textbox', { name: 'ID', exact: true });
-    await expect(ID).toBeVisible();
-    await expect(ID).toBeDisabled();
+    await expect(uiViewIdBtn(page)).toBeVisible();
 
     // Verify service_id is still pre-filled and disabled
     const serviceIdField = page.getByLabel('Service ID', { exact: true });
@@ -109,7 +108,7 @@ test('should CRUD stream route under service', async ({ page }) => {
 
   await test.step('edit and update stream route with some fields', async () => {
     // Click the Edit button in the detail page
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
     const serverAddrField = page.getByLabel('Server Address', { exact: true });
@@ -147,7 +146,7 @@ test('should CRUD stream route under service', async ({ page }) => {
 
   await test.step('edit again and update with different values', async () => {
     // Click the Edit button again
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     // Update with different values
     const serverAddrField = page.getByLabel('Server Address', { exact: true });
@@ -199,7 +198,7 @@ test('should CRUD stream route under service', async ({ page }) => {
     // We're already on the detail page from the previous step
 
     // Delete the stream route
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await uiDetailDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete Stream Route' })
@@ -240,7 +239,7 @@ test('should CRUD stream route under service', async ({ page }) => {
     ).toHaveValue('192.168.1.1');
 
     // Clean up - delete this stream route too
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await uiDetailDelete(page);
     await page
       .getByRole('dialog', { name: 'Delete Stream Route' })
       .getByRole('button', { name: 'Delete' })

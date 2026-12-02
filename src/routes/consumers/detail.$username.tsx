@@ -14,19 +14,48 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createFileRoute, Outlet } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import {
+  createFileRoute,
+  Outlet,
+  useNavigate,
+  useParams,
+} from '@tanstack/react-router';
 
+import { getConsumerQueryOptions } from '@/apis/hooks';
+import { ParentResourceFrame } from '@/components/page/ParentResourceFrame';
 import { DetailCredentialsTabs } from '@/components/page-slice/consumers/DetailCredentialsTabs';
+import { API_CONSUMERS } from '@/config/constant';
+import { isNotFoundError } from '@/utils/error';
 
 function RouteComponent() {
+  const { username } = useParams({ from: '/consumers/detail/$username' });
+  const navigate = useNavigate();
+  const { data, error } = useQuery(getConsumerQueryOptions(username));
+
   return (
-    <>
-      <DetailCredentialsTabs />
+    <ParentResourceFrame
+      key={username}
+      resource="consumers"
+      id={username}
+      record={data?.value}
+      missing={isNotFoundError(error)}
+      name={username}
+      back={{ to: '/consumers' }}
+      home={{ to: '/consumers/detail/$username', params: { username } }}
+      tabRouteIds={[
+        '/consumers/detail/$username/',
+        '/consumers/detail/$username/credentials/',
+      ]}
+      tabs={<DetailCredentialsTabs />}
+      deleteApi={`${API_CONSUMERS}/${username}`}
+      onDeleted={() => navigate({ to: '/consumers' })}
+    >
       <Outlet />
-    </>
+    </ParentResourceFrame>
   );
 }
 
 export const Route = createFileRoute('/consumers/detail/$username')({
   component: RouteComponent,
-}); 
+});

@@ -18,6 +18,7 @@
 import { protosPom } from '@e2e/pom/protos';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
+import { uiDetailDelete, uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { API_PROTOS } from '@/config/constant';
@@ -140,7 +141,7 @@ message UpdatedTestMessage {
 
     await test.step('enter edit mode and update content', async () => {
       // Click Edit button to enter edit mode
-      await page.getByRole('button', { name: 'Edit' }).click();
+      await uiDetailEdit(page);
 
       // Clear and fill the content field
       const contentField = page.getByLabel('Content', { exact: true });
@@ -186,7 +187,7 @@ message UpdatedTestMessage {
       await protosPom.isDetailPage(page);
 
       // Click Delete button
-      await page.getByRole('button', { name: 'Delete' }).click();
+      await uiDetailDelete(page);
 
       // Confirm deletion in the dialog
       const deleteDialog = page.getByRole('dialog', { name: 'Delete Proto' });

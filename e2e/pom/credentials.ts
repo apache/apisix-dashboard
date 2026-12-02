@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 import { uiGoto } from '@e2e/utils/ui';
+import { uiIsReadOnlyDetail } from '@e2e/utils/ui/detail';
 import { expect, type Page } from '@playwright/test';
 
 const locator = {
@@ -31,8 +32,9 @@ const assert = {
     await expect(page).toHaveURL((url) =>
       url.pathname.includes(`/consumers/detail/${username}/credentials`)
     );
-    const title = page.getByRole('heading', { name: 'Credentials' });
-    await expect(title).toBeVisible();
+    await expect(
+      page.getByRole('tab', { name: 'Credentials', exact: true })
+    ).toHaveAttribute('aria-selected', 'true');
   },
   isCredentialAddPage: async (page: Page, username: string) => {
     await expect(page).toHaveURL((url) =>
@@ -46,8 +48,7 @@ const assert = {
       url.pathname.includes('/consumers/detail/') &&
       url.pathname.includes('/credentials/detail/')
     );
-    const title = page.getByRole('heading', { name: /^Credential · /u });
-    await expect(title).toBeVisible();
+    await uiIsReadOnlyDetail(page);
   },
 };
 

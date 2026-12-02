@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 
 /** The row of buttons at the bottom of a form. */
 export const FormActions = ({ children }: { children: ReactNode }) => (
-  <div className="flex gap-2">{children}</div>
+  <div className="mt-4 flex gap-2">{children}</div>
 );
 
 export type FormCancelBtnProps = Pick<LinkProps, 'to' | 'params'>;

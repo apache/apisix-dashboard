@@ -27,6 +27,7 @@ import { genTLS, randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllSSLs } from '@/apis/ssls';
@@ -61,7 +62,7 @@ test('no-op edit-save preserves the mTLS client block', async ({ page }) => {
   await uiGoto(page, '/ssls/detail/$id', { id });
   await sslsPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   // the API never returns the private key, so a save always needs it
   // re-entered — everything else must survive untouched
   await page.getByRole('textbox', { name: 'Key 1' }).fill(key);

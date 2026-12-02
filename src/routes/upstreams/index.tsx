@@ -14,16 +14,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
+import {
+  createDataTableColumnHelper,
+  DataTable,
+} from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { getUpstreamListQueryOptions, useUpstreamList } from '@/apis/hooks';
+import { ContentCard } from '@/components/page/ContentCard';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
-import PageHeader from '@/components/page/PageHeader';
-import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { actionsColumn, RowActions } from '@/components/page/RowActions';
 import { TableText, TableTime } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
@@ -36,7 +39,6 @@ import { pageSearchSchema } from '@/types/schema/pageSearch';
 
 type Row = APISIXType['RespUpstreamList']['data']['list'][number];
 const helper = createDataTableColumnHelper<Row>();
-
 
 const UpstreamList = () => {
   const { t } = useTranslation();
@@ -85,13 +87,16 @@ const UpstreamList = () => {
       meta: { className: 'w-32' },
       cell: ({ getValue }) => <TableText value={getValue()} />,
     }),
-    helper.accessor((row) => (row.value as { update_time?: number }).update_time, {
-      id: 'update_time',
-      header: t('form.upstreams.updateTime'),
-      enableSorting: false,
-      meta: { className: 'w-44' },
-      cell: ({ getValue }) => <TableTime value={getValue()} />,
-    }),
+    helper.accessor(
+      (row) => (row.value as { update_time?: number }).update_time,
+      {
+        id: 'update_time',
+        header: t('form.upstreams.updateTime'),
+        enableSorting: false,
+        meta: { className: 'w-44' },
+        cell: ({ getValue }) => <TableTime value={getValue()} />,
+      }
+    ),
     helper.display({
       id: 'actions',
       ...actionsColumn(t),
@@ -137,10 +142,9 @@ const UpstreamList = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader title={t('sources.upstreams')} />
+    <ContentCard title={t('sources.upstreams')}>
       <UpstreamList />
-    </>
+    </ContentCard>
   );
 }
 

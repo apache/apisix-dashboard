@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 import { uiGoto } from '@e2e/utils/ui';
+import { uiIsReadOnlyDetail } from '@e2e/utils/ui/detail';
 import { expect, type Page } from '@playwright/test';
 
 const locator = {
@@ -44,10 +45,7 @@ const assert = {
       page,
       { timeout: 20000 }
     ).toHaveURL((url) => url.pathname.includes('/stream_routes/detail'));
-    const title = page.getByRole('heading', {
-      name: /^Stream Route · /u,
-    });
-    await expect(title).toBeVisible({ timeout: 30000 });
+    await uiIsReadOnlyDetail(page, 30000);
   },
 };
 

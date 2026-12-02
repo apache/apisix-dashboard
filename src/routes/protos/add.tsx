@@ -26,7 +26,8 @@ import { postProtoReq } from '@/apis/protos';
 import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
 import { FormPartProto } from '@/components/form-slice/FormPartProto';
-import PageHeader from '@/components/page/PageHeader';
+import { ContentCard } from '@/components/page/ContentCard';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
@@ -80,10 +81,14 @@ const ProtoAddForm = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader title={t('info.add.title', { name: t('protos.singular') })} />
+    <ContentCard>
+      <StepHeader
+        resource="protos"
+        back={{ to: '/protos' }}
+        title={t('info.add.title', { name: t('protos.singular') })}
+      />
       <ProtoAddForm />
-    </>
+    </ContentCard>
   );
 }
 

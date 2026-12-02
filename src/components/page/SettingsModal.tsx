@@ -15,85 +15,156 @@
  * limitations under the License.
  */
 import {
+  Button,
   Dialog,
   DialogBody,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   LabeledField,
-  Separator,
 } from '@api7/ui-components';
-import { useAtom } from 'jotai';
+import { isAxiosError } from 'axios';
+import { useAtom, useSetAtom } from 'jotai';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { checkAdminKey } from '@/apis/admin-key';
 import { PasswordInput } from '@/components/form/PasswordInput';
-import { queryClient } from '@/config/global';
-import { useDebouncedCallback } from '@/hooks/useDebouncedCallback';
-import { adminKeyAtom, isSettingsOpenAtom } from '@/stores/global';
-import { sha } from '~build/git';
+import { queryClient, router } from '@/config/global';
+import type { APISIXRespErr } from '@/config/req';
+import {
+  adminKeyAtom,
+  isAdminKeyRejectedAtom,
+  isSettingsOpenAtom,
+} from '@/stores/global';
+import { isUnauthorizedError } from '@/utils/error';
 
-const REFRESH_DEBOUNCE_MS = 500;
+/**
+ * Loads the data of the page again with the new key. `refetchQueries` reaches
+ * the failed queries that nothing observes, and `invalidate` runs the loaders
+ * again and clears the error page of a route.
+ */
+const reloadData = async () => {
+  await queryClient.invalidateQueries({ refetchType: 'none' });
+  await queryClient.refetchQueries();
+  await router.invalidate();
+};
 
-const AdminKey = () => {
+type SettingsFormProps = {
+  /** No router is mounted yet, so there is nothing to load again. */
+  firstRun: boolean;
+  onClose: () => void;
+};
+
+/**
+ * The key being typed is a draft: it is stored only when the Admin API
+ * accepts it. Closing the dialog drops it.
+ */
+const SettingsForm = ({ firstRun, onClose }: SettingsFormProps) => {
   const { t } = useTranslation();
   const [adminKey, setAdminKey] = useAtom(adminKeyAtom);
+  const [rejected, setRejected] = useAtom(isAdminKeyRejectedAtom);
+  const [draft, setDraft] = useState(adminKey ?? '');
+  const [failure, setFailure] = useState<string>();
+  const [checking, setChecking] = useState(false);
+  const pending = useRef<AbortController>(null);
+  useEffect(() => () => pending.current?.abort(), []);
 
-  // The atom must update per keystroke (controlled input, and the axios
-  // interceptor reads it), but refreshing every mounted query per keystroke
-  // hammered the Admin API: typing a 32 character key fired 32 full refetch
-  // storms. Refresh once the user pauses.
-  // - Invalidate with refetchType 'none' plus a single refetchQueries(): it
-  //   marks everything stale and issues exactly one fetch per query (the old
-  //   invalidate plus refetch pair double fetched active queries), while it
-  //   still refetches observer-less error-state queries, which the recovery
-  //   from a wrong key depends on.
-  // - The pending refresh runs on unmount: pasting a key and closing the
-  //   dialog at once unmounts this component, and the refresh must still
-  //   fire.
-  const refreshQueries = useDebouncedCallback(() => {
-    queryClient.invalidateQueries({ refetchType: 'none' });
-    queryClient.refetchQueries();
-  }, REFRESH_DEBOUNCE_MS);
+  const error = failure ?? (rejected ? t('settings.adminKeyRejected') : null);
+
+  const confirm = async (event: FormEvent) => {
+    event.preventDefault();
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    setChecking(true);
+    try {
+      await checkAdminKey(draft, controller.signal);
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      setChecking(false);
+      if (isUnauthorizedError(err)) {
+        setFailure(t('settings.adminKeyRejected'));
+      } else if (isAxiosError<APISIXRespErr>(err)) {
+        const data = err.response?.data;
+        setFailure(data?.error_msg || data?.message || err.message);
+      } else {
+        setFailure(String(err));
+      }
+      return;
+    }
+    if (controller.signal.aborted) return;
+    setRejected(false);
+    setAdminKey(draft);
+    if (firstRun) return;
+    onClose();
+    await reloadData();
+  };
 
   return (
-    <LabeledField label={t('settings.adminKey')}>
-      <PasswordInput
-        label={t('settings.adminKey')}
-        value={adminKey}
-        onValueChange={(value) => {
-          setAdminKey(value);
-          refreshQueries();
-        }}
-        required
-      />
-    </LabeledField>
+    <form className="contents" onSubmit={confirm} noValidate>
+      <DialogBody>
+        <LabeledField
+          label={t('settings.adminKey')}
+          description={t('settings.adminKeyHint')}
+          invalid={!!error}
+          errors={error ? [error] : undefined}
+        >
+          <PasswordInput
+            label={t('settings.adminKey')}
+            value={draft}
+            autoFocus
+            onValueChange={(value) => {
+              setDraft(value);
+              setFailure(undefined);
+              setRejected(false);
+            }}
+          />
+        </LabeledField>
+      </DialogBody>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t(firstRun ? 'form.btn.skip' : 'form.btn.cancel')}
+        </Button>
+        <Button type="submit" loading={checking}>
+          {t('form.btn.confirm')}
+        </Button>
+      </DialogFooter>
+    </form>
   );
 };
 
-const UICommitSha = () => {
-  const { t } = useTranslation();
-  return (
-    <LabeledField label={t('settings.ui-commit-sha')}>
-      <p className="m-0 text-sm text-muted-foreground">{sha}</p>
-    </LabeledField>
-  );
-};
-
+/**
+ * Open on demand, and on its own while no Admin Key was ever set. Skipping it
+ * in that state stores an empty key, which serves an Admin API without key
+ * authentication. A click outside does not close it, so that a draft is not
+ * lost by accident. The footer and the Escape key do.
+ */
 export const SettingsModal = () => {
   const { t } = useTranslation();
+  const [adminKey, setAdminKey] = useAtom(adminKeyAtom);
   const [isSettingsOpen, setIsSettingsOpen] = useAtom(isSettingsOpenAtom);
+  const setRejected = useSetAtom(isAdminKeyRejectedAtom);
+  const firstRun = adminKey === null;
+
+  const close = () => {
+    setIsSettingsOpen(false);
+    setRejected(false);
+    if (firstRun) setAdminKey('');
+  };
 
   return (
-    <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-      <DialogContent size="md">
+    <Dialog
+      open={firstRun || isSettingsOpen}
+      onOpenChange={(open) => (open ? setIsSettingsOpen(true) : close())}
+      disablePointerDismissal
+    >
+      <DialogContent size="md" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>{t('settings.title')}</DialogTitle>
         </DialogHeader>
-        <DialogBody>
-          <AdminKey />
-          <Separator className="my-6" />
-          <UICommitSha />
-        </DialogBody>
+        <SettingsForm firstRun={firstRun} onClose={close} />
       </DialogContent>
     </Dialog>
   );

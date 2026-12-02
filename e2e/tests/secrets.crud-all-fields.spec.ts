@@ -17,6 +17,7 @@
 import { secretsPom } from '@e2e/pom/secrets';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
+import { uiDetailDelete, uiDetailEdit, uiExpectDetailId } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { API_SECRETS } from '@/config/constant';
@@ -80,7 +81,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
 
       const pageContent = await page.locator('body').textContent();
       expect(pageContent).toContain('Secret Manager');
-      await expect(page.locator('input[name="id"]')).toHaveValue(createdSecretId);
+      await uiExpectDetailId(page, createdSecretId);
       // Verify AWS-specific fields are present (labels)
       expect(pageContent).toContain('Access Key ID');
       expect(pageContent).toContain('Secret Access Key');
@@ -107,7 +108,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
     });
 
     await test.step('enter edit mode and update fields', async () => {
-      await page.getByRole('button', { name: 'Edit' }).click();
+      await uiDetailEdit(page);
 
       // Update AWS fields
       for (const [label, value] of Object.entries(updatedFields)) {
@@ -138,7 +139,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
       await row.getByRole('link').click();
       await secretsPom.isDetailPage(page);
 
-      await page.getByRole('button', { name: 'Delete' }).click();
+      await uiDetailDelete(page);
 
       const deleteDialog = page.getByRole('dialog', { name: 'Delete Secret' });
       await expect(deleteDialog).toBeVisible();

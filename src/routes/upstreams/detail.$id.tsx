@@ -14,8 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Skeleton, toast } from '@api7/ui-components';
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import { Skeleton, toast } from '@api7/ui-components';
+import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   useNavigate,
@@ -41,10 +41,9 @@ import {
   produceToUpstreamForm,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { ContentCard } from '@/components/page/ContentCard';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
-import PageHeader from '@/components/page/PageHeader';
+import { ResourcePage } from '@/components/page/ResourcePage';
 import { API_UPSTREAMS } from '@/config/constant';
 import { req } from '@/config/req';
 import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
@@ -129,20 +128,7 @@ const UpstreamDetailForm = (
             void form.handleSubmit();
           }}
         >
-          <FormSectionGeneral
-            form={form}
-            fields={{
-              id: 'upstream.id',
-              create_time: 'upstream.create_time',
-              update_time: 'upstream.update_time',
-            }}
-            readOnly
-          />
-          <FormPartUpstream
-            form={form}
-            fields="upstream"
-            readOnly={readOnly}
-          />
+          <FormPartUpstream form={form} fields="upstream" readOnly={readOnly} />
           {!readOnly && (
             <FormActions>
               <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
@@ -156,44 +142,32 @@ const UpstreamDetailForm = (
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   const { id } = useParams({ from: '/upstreams/detail/$id' });
   const [readOnly, setReadOnly] = useBoolean(true);
   const navigate = useNavigate();
 
+  const { data: detail } = useQuery(getUpstreamQueryOptions(id));
   return (
-    <>
-      <PageHeader
-        title={t('info.edit.title', { name: t('upstreams.singular') })}
-        {...(readOnly && {
-          title: t('info.detail.titleWithId', {
-            name: t('upstreams.singular'),
-            id,
-          }),
-          extra: (
-            <div className="flex items-center gap-2">
-              <Button type="button" onClick={() => setReadOnly(false)}>
-                {t('form.btn.edit')}
-              </Button>
-              <DeleteResourceBtn
-                mode="detail"
-                name={t('upstreams.singular')}
-                target={id}
-                api={`${API_UPSTREAMS}/${id}`}
-                onSuccess={() => navigate({ to: '/upstreams' })}
-              />
-            </div>
-          ),
-        })}
-      />
-      <Suspense fallback={<Skeleton className="h-[400px]" />}>
-        <UpstreamDetailForm
-          id={id}
-          readOnly={readOnly}
-          setReadOnly={setReadOnly}
-        />
-      </Suspense>
-    </>
+    <ContentCard>
+      <ResourcePage
+        resource="upstreams"
+        id={id}
+        back={{ to: '/upstreams' }}
+        record={detail?.value}
+        readOnly={readOnly}
+        onEdit={() => setReadOnly(false)}
+        deleteApi={`${API_UPSTREAMS}/${id}`}
+        onDeleted={() => navigate({ to: '/upstreams' })}
+      >
+        <Suspense fallback={<Skeleton className="h-[400px]" />}>
+          <UpstreamDetailForm
+            id={id}
+            readOnly={readOnly}
+            setReadOnly={setReadOnly}
+          />
+        </Suspense>
+      </ResourcePage>
+    </ContentCard>
   );
 }
 

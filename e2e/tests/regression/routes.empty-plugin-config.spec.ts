@@ -33,6 +33,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq, putRouteReq } from '@/apis/routes';
@@ -79,7 +80,7 @@ test('Dashboard must preserve plugin entry with {} config on no-op save', async 
   });
 
   await test.step('enter edit mode and save without changes', async () => {
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await uiDetailEdit(page);
 
     // Confirm we are in edit mode (Name becomes enabled).
     const nameField = page.getByLabel('Name', { exact: true }).first();

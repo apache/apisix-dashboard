@@ -31,6 +31,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams } from '@/apis/upstreams';
@@ -70,7 +71,7 @@ test('object-form nodes survive display and no-op edit-save', async ({
   await expect(portlessRow).toBeVisible();
   await expect(portlessRow.getByRole('cell', { name: '1', exact: true })).toHaveCount(1); // weight only, no port=1 cell
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })

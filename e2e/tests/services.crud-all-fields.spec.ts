@@ -19,6 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailDelete } from '@e2e/utils/ui/detail';
 import {
   uiCheckServiceAllFields,
   uiFillServiceAllFields,
@@ -94,7 +95,7 @@ test('should CRUD service with all fields', async ({ page }) => {
     await servicesPom.isDetailPage(page);
 
     // Delete the service
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await uiDetailDelete(page);
 
     // Confirm deletion
     const deleteDialog = page.getByRole('dialog', { name: 'Delete Service' });

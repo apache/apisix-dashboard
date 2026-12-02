@@ -28,6 +28,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -63,7 +64,7 @@ test('removing a plugin from a route requires confirmation', async ({
   await uiGoto(page, '/routes/detail/$id', { id: routeId });
   await routesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
 
   const pluginsSection = page.getByRole('group', { name: 'Plugins' });
   const pluginChip = pluginsSection.getByTestId(`plugin-${pluginName}`);

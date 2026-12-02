@@ -33,6 +33,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -78,7 +79,7 @@ test('no-op edit-save preserves inline upstream name/desc/labels', async ({
     upstreamSection.getByLabel('Name', { exact: true })
   ).toHaveValue(seededUpstream.name);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })

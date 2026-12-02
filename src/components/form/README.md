@@ -34,6 +34,11 @@ return (
 - **Unsaved changes.** `useUnsavedChangesGuard(form, { disabled })` blocks navigation and tab close while the values differ from the defaults. The comparison is `isFormDirty` from `src/utils/form-dirty.ts`, which treats unset values, empty strings and empty lists as equal, so typing into an optional field and clearing it again is not a change. Call the returned `bypass()` before the redirect that follows a successful submit. `useEditCancelGuard` asks for confirmation before the cancel of an edit mode throws changes away.
 - **Accessibility in e2e.** A modal dialog hides the rest of the page from role queries, so assert on the page behind it after the dialog closes. See `../confirm/README.md`.
 
+## Layout of a form
+
+- The fields of the library bring no margin, and preflight removes the browser defaults. `FormSection` and `FormDisabledScope` space their direct children with `FORM_ROWS` (`rows.ts`). A new wrapper that holds several fields needs the same class, or the fields touch.
+- The id of a resource is entered only when adding it, in `form-slice/FormSectionGeneral.tsx`. A detail page has no such section, because its header shows the id and the timestamps.
+
 ## App fields
 
 | Field | Use |

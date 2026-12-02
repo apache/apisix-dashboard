@@ -31,6 +31,7 @@ function RouteComponent() {
   return (
     <>
       <RouteDetail
+        back={{ to: '/services/detail/$id/routes', params: { id } }}
         id={routeId}
         serviceIdReadOnly
         onDeleteSuccess={() =>

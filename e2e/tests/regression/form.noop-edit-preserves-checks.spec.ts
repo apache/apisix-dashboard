@@ -29,6 +29,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -111,7 +112,7 @@ test('no-op edit-save preserves route inline upstream health checks', async ({
   // symptom was this switch reading off
   await expect(page.getByRole('switch', { name: 'Health Check' })).toBeChecked();
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })
@@ -157,7 +158,7 @@ test('no-op edit-save preserves service inline upstream health checks', async ({
   // deterministic discriminator (see the route variant above)
   await expect(page.getByRole('switch', { name: 'Health Check' })).toBeChecked();
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await uiDetailEdit(page);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })

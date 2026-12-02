@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 import { Button, Skeleton, toast } from '@api7/ui-components';
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   useNavigate,
@@ -47,10 +47,10 @@ import {
   toNestedUpstreamForm,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import type { BackTarget } from '@/components/page/BackLink';
+import { ContentCard } from '@/components/page/ContentCard';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
-import PageHeader from '@/components/page/PageHeader';
+import { ResourcePage } from '@/components/page/ResourcePage';
 import { RouteTestDrawer } from '@/components/page/RouteTestDrawer';
 import { API_ROUTES } from '@/config/constant';
 import { req } from '@/config/req';
@@ -130,15 +130,6 @@ const RouteDetailForm = (props: Props) => {
           void form.handleSubmit();
         }}
       >
-        <FormSectionGeneral
-          form={form}
-          fields={{
-            id: 'id',
-            create_time: 'create_time',
-            update_time: 'update_time',
-          }}
-          readOnly
-        />
         <FormPartRoute
           form={form}
           fields={routeFields}
@@ -157,54 +148,32 @@ const RouteDetailForm = (props: Props) => {
 };
 
 type RouteDetailProps = Pick<Props, 'id' | 'serviceIdReadOnly'> & {
+  back: BackTarget;
   onDeleteSuccess: () => void;
 };
 export const RouteDetail = (props: RouteDetailProps) => {
-  const { id, onDeleteSuccess, serviceIdReadOnly } = props;
+  const { id, back, onDeleteSuccess, serviceIdReadOnly } = props;
   const { t } = useTranslation();
   const [readOnly, setReadOnly] = useBoolean(true);
   const [testOpened, setTestOpened] = useBoolean(false);
 
+  const { data: detail } = useQuery(getRouteQueryOptions(id));
   return (
-    <>
-      <PageHeader
-        title={t('info.edit.title', { name: t('routes.singular') })}
-        extra={
-          <div className="flex items-center gap-2">
-            <Button
-              onClick={() => setTestOpened(true)}
-              size="sm"
-              variant="secondary"
-            >
-              {t('test.entry')}
-            </Button>
-            {readOnly && (
-              <>
-                <Button
-                  onClick={() => setReadOnly(false)}
-                  size="sm"
-                  variant="primary"
-                >
-                  {t('form.btn.edit')}
-                </Button>
-                <DeleteResourceBtn
-                  mode="detail"
-                  name={t('routes.singular')}
-                  target={id}
-                  api={`${API_ROUTES}/${id}`}
-                  onSuccess={onDeleteSuccess}
-                />
-              </>
-            )}
-          </div>
-        }
-        {...(readOnly && {
-          title: t('info.detail.titleWithId', {
-            name: t('routes.singular'),
-            id,
-          }),
-        })}
-      />
+    <ResourcePage
+      resource="routes"
+      id={id}
+      back={back}
+      record={detail?.value}
+      readOnly={readOnly}
+      onEdit={() => setReadOnly(false)}
+      deleteApi={`${API_ROUTES}/${id}`}
+      onDeleted={onDeleteSuccess}
+      extra={
+        <Button onClick={() => setTestOpened(true)} variant="outline">
+          {t('test.entry')}
+        </Button>
+      }
+    >
       <RouteTestDrawer
         opened={testOpened}
         onClose={() => setTestOpened(false)}
@@ -226,7 +195,7 @@ export const RouteDetail = (props: RouteDetailProps) => {
           />
         </FormTOCBox>
       </Suspense>
-    </>
+    </ResourcePage>
   );
 };
 
@@ -234,7 +203,13 @@ function RouteComponent() {
   const { id } = useParams({ from: '/routes/detail/$id' });
   const navigate = useNavigate();
   return (
-    <RouteDetail id={id} onDeleteSuccess={() => navigate({ to: '/routes' })} />
+    <ContentCard>
+      <RouteDetail
+        back={{ to: '/routes' }}
+        id={id}
+        onDeleteSuccess={() => navigate({ to: '/routes' })}
+      />
+    </ContentCard>
   );
 }
 
