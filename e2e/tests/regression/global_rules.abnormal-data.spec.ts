@@ -113,7 +113,10 @@ test('an unknown plugin can only be viewed and deleted, and saving a neighbour d
   await expect(unknown.getByRole('button', { name: 'View' })).toBeVisible();
 
   const card = pom.getCard(page, 'request-id', 'mixed');
-  await expect(card).toContainText('Saving removes gone from this rule');
+  await card.getByRole('button', { name: /Multiple plugins/ }).hover();
+  await expect(
+    page.getByText('Saving removes gone from this rule')
+  ).toBeVisible();
   await card.getByRole('switch').click();
   const confirm = page.getByRole('dialog', { name: 'Disable request-id' });
   await expect(confirm).toContainText('removed as well: gone.');
@@ -136,7 +139,10 @@ test('two rules with the same two plugins cannot be saved one by one', async ({
     b: { cors: {}, 'request-id': {} },
   });
   const card = pom.getCard(page, 'request-id', 'a');
-  await expect(card).toContainText('cannot be saved before cors is resolved');
+  await card.getByRole('button', { name: /In several rules/ }).hover();
+  await expect(
+    page.getByText('cannot be saved before cors is resolved')
+  ).toBeVisible();
   await card.getByRole('switch').click();
   await page
     .getByRole('dialog', { name: 'request-id is in several rules' })
@@ -146,5 +152,27 @@ test('two rules with the same two plugins cannot be saved one by one', async ({
   await expect(page.getByTestId('toast')).toContainText(
     'Delete one of those rules first'
   );
+  expect(writes).toEqual([]);
+});
+
+test('the copies of a duplicate are compared and none is chosen beforehand', async ({
+  page,
+}) => {
+  const writes = await serve(page, {
+    first: { 'request-id': { header_name: 'X-First' } },
+    'request-id': { 'request-id': { header_name: 'X-Second' } },
+  });
+  await page.getByRole('link', { name: 'Migrate' }).click();
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  await next.click();
+  await expect(page.getByText('X-First')).toBeVisible();
+  await expect(next).toBeDisabled();
+  await page
+    .getByRole('radio', { name: 'Keep the copy of rule first' })
+    .click();
+  await next.click();
+  await expect(
+    page.getByText('Delete rule request-id (plugins: request-id)')
+  ).toBeVisible();
   expect(writes).toEqual([]);
 });

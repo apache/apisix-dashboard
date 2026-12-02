@@ -23,7 +23,10 @@ import { GlobalRuleCards } from '@/components/page-slice/global_rules/GlobalRule
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard title={t('sources.globalRules')}>
+    <ContentCard
+      title={t('sources.globalRules')}
+      description={t('sourceDescriptions.globalRules')}
+    >
       <GlobalRuleCards />
     </ContentCard>
   );

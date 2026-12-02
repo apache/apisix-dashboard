@@ -15,6 +15,7 @@ import { Route as Consumer_groupsAddRouteImport } from './routes/consumer_groups
 import { Route as ConsumersIndexRouteImport } from './routes/consumers/index'
 import { Route as ConsumersAddRouteImport } from './routes/consumers/add'
 import { Route as Global_rulesIndexRouteImport } from './routes/global_rules/index'
+import { Route as Global_rulesMigrateRouteImport } from './routes/global_rules/migrate'
 import { Route as Plugin_configsIndexRouteImport } from './routes/plugin_configs/index'
 import { Route as Plugin_configsAddRouteImport } from './routes/plugin_configs/add'
 import { Route as Plugin_metadataIndexRouteImport } from './routes/plugin_metadata/index'
@@ -82,6 +83,11 @@ const ConsumersAddRoute = ConsumersAddRouteImport.update({
 const Global_rulesIndexRoute = Global_rulesIndexRouteImport.update({
   id: '/global_rules/',
   path: '/global_rules/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Global_rulesMigrateRoute = Global_rulesMigrateRouteImport.update({
+  id: '/global_rules/migrate',
+  path: '/global_rules/migrate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Plugin_configsIndexRoute = Plugin_configsIndexRouteImport.update({
@@ -289,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
   '/consumers/add': typeof ConsumersAddRoute
+  '/global_rules/migrate': typeof Global_rulesMigrateRoute
   '/plugin_configs/add': typeof Plugin_configsAddRoute
   '/protos/add': typeof ProtosAddRoute
   '/routes/add': typeof RoutesAddRoute
@@ -335,6 +342,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
   '/consumers/add': typeof ConsumersAddRoute
+  '/global_rules/migrate': typeof Global_rulesMigrateRoute
   '/plugin_configs/add': typeof Plugin_configsAddRoute
   '/protos/add': typeof ProtosAddRoute
   '/routes/add': typeof RoutesAddRoute
@@ -380,6 +388,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
   '/consumers/add': typeof ConsumersAddRoute
+  '/global_rules/migrate': typeof Global_rulesMigrateRoute
   '/plugin_configs/add': typeof Plugin_configsAddRoute
   '/protos/add': typeof ProtosAddRoute
   '/routes/add': typeof RoutesAddRoute
@@ -428,6 +437,7 @@ export interface FileRouteTypes {
     | '/'
     | '/consumer_groups/add'
     | '/consumers/add'
+    | '/global_rules/migrate'
     | '/plugin_configs/add'
     | '/protos/add'
     | '/routes/add'
@@ -474,6 +484,7 @@ export interface FileRouteTypes {
     | '/'
     | '/consumer_groups/add'
     | '/consumers/add'
+    | '/global_rules/migrate'
     | '/plugin_configs/add'
     | '/protos/add'
     | '/routes/add'
@@ -518,6 +529,7 @@ export interface FileRouteTypes {
     | '/'
     | '/consumer_groups/add'
     | '/consumers/add'
+    | '/global_rules/migrate'
     | '/plugin_configs/add'
     | '/protos/add'
     | '/routes/add'
@@ -565,6 +577,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   Consumer_groupsAddRoute: typeof Consumer_groupsAddRoute
   ConsumersAddRoute: typeof ConsumersAddRoute
+  Global_rulesMigrateRoute: typeof Global_rulesMigrateRoute
   Plugin_configsAddRoute: typeof Plugin_configsAddRoute
   ProtosAddRoute: typeof ProtosAddRoute
   RoutesAddRoute: typeof RoutesAddRoute
@@ -639,6 +652,13 @@ declare module '@tanstack/react-router' {
       path: '/global_rules'
       fullPath: '/global_rules/'
       preLoaderRoute: typeof Global_rulesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/global_rules/migrate': {
+      id: '/global_rules/migrate'
+      path: '/global_rules/migrate'
+      fullPath: '/global_rules/migrate'
+      preLoaderRoute: typeof Global_rulesMigrateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plugin_configs/': {
@@ -963,6 +983,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   Consumer_groupsAddRoute: Consumer_groupsAddRoute,
   ConsumersAddRoute: ConsumersAddRoute,
+  Global_rulesMigrateRoute: Global_rulesMigrateRoute,
   Plugin_configsAddRoute: Plugin_configsAddRoute,
   ProtosAddRoute: ProtosAddRoute,
   RoutesAddRoute: RoutesAddRoute,

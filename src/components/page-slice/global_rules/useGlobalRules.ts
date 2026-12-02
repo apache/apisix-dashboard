@@ -18,11 +18,12 @@ import { useQuery } from '@tanstack/react-query';
 
 import { putGlobalRuleReq } from '@/apis/global_rules';
 import { getPluginsListWithSchemaQueryOptions } from '@/apis/plugins';
-import { API_GLOBAL_RULES } from '@/config/constant';
+import { API_GLOBAL_RULES, SKIP_INTERCEPTOR_HEADER } from '@/config/constant';
 import { req } from '@/config/req';
 import type { APISIXType } from '@/types/schema/apisix';
 import {
   type GlobalRuleData,
+  type PluginConf,
   type RuleStep,
   serverRefusesDuplicates,
 } from '@/utils/global-rules';
@@ -41,16 +42,24 @@ const getRules = async () => {
   };
 };
 
+/** Writes the plugins of a rule, or deletes it when there are none. */
+export const writeRule = async (
+  id: string,
+  plugins?: Record<string, PluginConf>,
+  /** The caller reads a refusal itself, so no notification tells it. */
+  quiet = false
+) => {
+  if (!plugins) return req.delete(`${API_GLOBAL_RULES}/${id}`);
+  return putGlobalRuleReq(
+    req,
+    { id, plugins } as APISIXType['GlobalRulePut'],
+    quiet ? { headers: { [SKIP_INTERCEPTOR_HEADER]: ['400'] } } : undefined
+  );
+};
+
 export const writeSteps = async (steps: RuleStep[]) => {
   for (const step of steps) {
-    if (step.op === 'delete') {
-      await req.delete(`${API_GLOBAL_RULES}/${step.ruleId}`);
-    } else {
-      await putGlobalRuleReq(req, {
-        id: step.ruleId,
-        plugins: step.plugins,
-      } as APISIXType['GlobalRulePut']);
-    }
+    await writeRule(step.ruleId, step.op === 'put' ? step.plugins : undefined);
   }
 };
 

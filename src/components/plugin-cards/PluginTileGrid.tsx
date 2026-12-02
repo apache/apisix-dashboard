@@ -40,6 +40,11 @@ type PluginTileGridProps = {
 const GRID =
   'm-0 grid list-none grid-cols-[repeat(auto-fill,minmax(max(20rem,calc((100%-5rem)/6)),1fr))] gap-4 p-0';
 
+// As many skeletons as the widest grid has columns, with the rows after the
+// first one cut off, fill exactly one row at any width.
+const MOST_COLUMNS = 6;
+const ONE_ROW = 'grid-rows-1 auto-rows-[0px] gap-y-0 overflow-hidden';
+
 /** The toolbar and the cards of a page of plugins. */
 export const PluginTileGrid = (props: PluginTileGridProps) => {
   const { resource, search, setSearch, add, loading, error, retry } = props;
@@ -68,10 +73,10 @@ export const PluginTileGrid = (props: PluginTileGridProps) => {
         {add}
       </div>
       {loading ? (
-        <ul className={GRID} aria-busy="true">
-          {[0, 1, 2, 3].map((i) => (
+        <ul className={`${GRID} ${ONE_ROW}`} aria-busy="true">
+          {Array.from({ length: MOST_COLUMNS }, (_, i) => (
             <li key={i}>
-              <Skeleton className="h-48 w-full" />
+              <Skeleton className="h-37 w-full" />
             </li>
           ))}
         </ul>

@@ -45,7 +45,7 @@ test('nav icons stay decorative: link names are the label alone', async ({
     'Plugin Metadata',
     'Plugin Configs',
     'Secrets',
-    'Protos',
+    'Protobuf Definitions',
   ];
   for (const name of names) {
     await expect(

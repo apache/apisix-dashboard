@@ -145,7 +145,10 @@ export const StreamRouteList = (props: StreamRouteListProps) => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard title={t('sources.streamRoutes')}>
+    <ContentCard
+      title={t('sources.streamRoutes')}
+      description={t('sourceDescriptions.streamRoutes')}
+    >
       <StreamRouteList
         routeKey="/stream_routes/"
         DetailLink={({ record, text }) => (

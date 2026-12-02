@@ -63,7 +63,7 @@ const RESOURCES: Resource[] = [
     label: 'Plugin Configs',
     apiPath: '/plugin_configs',
   },
-  { path: '/protos', label: 'Protos', apiPath: '/protos' },
+  { path: '/protos', label: 'Protobuf Definitions', apiPath: '/protos' },
   {
     path: '/stream_routes',
     label: 'Stream Routes',

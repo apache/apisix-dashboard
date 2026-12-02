@@ -1,3 +1,9 @@
+/* Pages that scroll and pages that do not must be equally wide, or the same
+   grid has other column widths on each. */
+html {
+  scrollbar-gutter: stable;
+}
+
 .monaco-editor,
 .monaco-editor .overflow-guard {
   border-radius: 0.25rem;

@@ -314,7 +314,8 @@
     "singular": "Global Rule",
     "card": {
       "rule": "Kural {{id}}",
-      "empty": "Boş kural"
+      "empty": "Boş kural",
+      "noPlugins": "Bu kuralda eklenti yok"
     },
     "issue": {
       "duplicate": "Birden fazla kuralda",
@@ -335,7 +336,8 @@
     },
     "alert": {
       "duplicate": "Bu eklentiler birden fazla kuralda: {{names}}.",
-      "nonStandard": "Bazı genel kurallar, eklentinin adını taşıyan kural başına tek eklenti biçiminde değil. Bu biçime geçmeniz önemle tavsiye edilir."
+      "nonStandard": "Bazı genel kurallar, eklentinin adını taşıyan kural başına tek eklenti biçiminde değil. Bu biçime geçmeniz önemle tavsiye edilir.",
+      "unfinished": "Genel kuralların bir geçişi tamamlanmadı."
     },
     "duplicate": {
       "title": "{{name}} birden fazla kuralda",
@@ -360,7 +362,122 @@
     "clash": "Bu eklentiler hâlâ birden fazla kuralda olurdu, bu yüzden ağ geçidi yazmayı reddeder: {{names}}. Önce bu kurallardan birini silin.",
     "gone": "{{name}} artık bu kuralda değil.",
     "exists": "{{name}} zaten bir genel kural.",
-    "idTaken": "{{id}} kimlikli genel kural başka eklentiler içeriyor. Önce o kuralı değiştirin."
+    "idTaken": "{{id}} kimlikli genel kural başka eklentiler içeriyor. Önce o kuralı değiştirin.",
+    "migrate": {
+      "title": "Genel kuralları taşı",
+      "open": "Taşı",
+      "next": "İleri",
+      "previous": "Geri",
+      "steps": {
+        "check": "Denetle",
+        "decide": "Karar ver",
+        "preview": "Önizleme",
+        "backup": "Yedekle",
+        "run": "Taşı",
+        "result": "Sonuç"
+      },
+      "intro": "Standart biçimde her genel kural tek bir eklenti içerir ve onun adını taşır. Aşağıdaki kurallar bu biçime uymuyor. Yedekleme adımında geçişi başlatana kadar hiçbir veri yazılmaz.",
+      "clean": "Tüm genel kurallar standart biçime uyuyor. Geçiş gerekmiyor.",
+      "count": {
+        "rules": "Taşınacak kurallar",
+        "duplicates": "Yinelenen eklentiler",
+        "unknown": "Bilinmeyen eklentili kurallar",
+        "empty": "Boş kurallar"
+      },
+      "columns": {
+        "rule": "Kural kimliği",
+        "plugins": "Eklentiler",
+        "problems": "Sorunlar",
+        "change": "Değişiklik",
+        "decision": "Gereken karar"
+      },
+      "change": {
+        "none": "Yok",
+        "delete": "Sil",
+        "rename": "{{names}} olarak yeniden adlandır",
+        "split": "{{names}} olarak böl",
+        "or": "{{first}} veya {{second}}",
+        "partial": "{{change}} (saklanan kopyalara bağlı)"
+      },
+      "decision": {
+        "none": "Yok",
+        "copy": "{{names}} kopyası",
+        "unknown": "Bilinmeyen eklenti {{names}}",
+        "empty": "Sakla veya sil (varsayılan: sil)"
+      },
+      "unknown": "{{id}} kuralındaki bilinmeyen eklentiler: {{names}}",
+      "leaveRule": "Kuralı değiştirmeden bırak",
+      "dropUnknown": "Bilinmeyen eklentileri kaldır ve kalanları taşı",
+      "duplicateTitle": "Yinelenen eklenti: {{name}}",
+      "duplicateHint": "Birden fazla kuralda bulunan eklenti çalıştırılmaz. Saklanan kopya yeniden etkili olur.",
+      "keepCopy": "{{id}} kuralındaki kopyayı sakla",
+      "removeAll": "Tüm kopyaları kaldır",
+      "deleteEmpty": "Boş {{id}} kuralını sil",
+      "nothingToDecide": "Karar gerektiren bir konu yok.",
+      "before": "Mevcut kurallar",
+      "after": "Geçiş sonrası kurallar",
+      "step": {
+        "delete": "{{id}} kuralını sil (eklentiler: {{names}})",
+        "create": "{{id}} kuralını oluştur (eklentiler: {{names}})",
+        "change": "{{id}} kuralını güncelle (kalan eklentiler: {{names}})"
+      },
+      "impact": {
+        "protective": "Şu eklentiler taşınırken istekleri kısa süreliğine denetlemez: {{names}}. Geçişi trafiğin düşük olduğu bir dönemde çalıştırın.",
+        "same": "Verilen kararlar dışında eklenti yapılandırmaları değiştirilmeden taşınır ve çalışma sırasını korur.",
+        "window": "Şu eklentilerin her biri kaldırılması ile yeniden oluşturulması arasında etkin değildir: {{names}}.",
+        "counters": "Taşınan hız sınırlama eklentilerinin sayaçları sıfırlanır.",
+        "ids": "Kural kimlikleri değişir. Bunlara başvuran betikler ve bildirimsel yapılandırmalar güncellenmelidir.",
+        "remaining": "Şu kurallar standart dışı biçimde kalır: {{names}}."
+      },
+      "backup": {
+        "title": "Genel kuralları yedekle",
+        "file": "global-rules-backup.json (kural sayısı: {{count}})",
+        "secrets": "Yedek dosyası eklenti sırlarını düz metin olarak içerir. Güvenli biçimde saklayın. Geçiş tamamlanana kadar bu tarayıcı aynı verileri saklar.",
+        "writes": "Yapılacak yazma işlemleri: {{count}}",
+        "inactive": "Geçiş sırasında kısa süre etkin olmayan eklentiler: {{names}}",
+        "required": "Geçişi etkinleştirmek için yedeği indirin.",
+        "requiredConfirm": "Geçişi etkinleştirmek için yedeği indirin ve silmeleri onaylayın.",
+        "confirmOnly": "Geçişi etkinleştirmek için silmeleri onaylayın."
+      },
+      "download": "Yedeği indir",
+      "start": "Geçişi başlat",
+      "runningTitle": "Geçiş sürüyor",
+      "running": "Tamamlanan yazma işlemleri: {{done}} / {{total}}. Bu sayfayı açık tutun.",
+      "done": "Tamam",
+      "leave": "Geçiş hâlâ sürüyor. Bu sekme açık kaldığı sürece devam eder, ancak ilerlemesi artık gösterilmez.",
+      "resultTitle": "Geçiş sonucu",
+      "success": "Geçiş başarıyla tamamlandı.",
+      "changed": "{{id}} kuralı geçiş sırasında değişti. Geçiş durduruldu.",
+      "failed": "Geçiş bir hata nedeniyle durdu: {{message}}.",
+      "restored": "Kaldırılan tüm eklentiler özgün kurallarına geri yüklendi.",
+      "notRestored": "Bazı eklentiler geri yüklenemedi. Geçişi sürdürün veya bu sayfadan geri yükleyin.",
+      "again": "Yeniden denetle",
+      "unfinishedTitle": "Tamamlanmamış geçiş",
+      "unfinished": "Geçiş {{total}} yazma işleminden {{done}} tanesinden sonra durdu. Şu anda kurallarından kaldırılmış eklentiler: {{names}}.",
+      "resume": "Geçişi sürdür",
+      "putBack": "Eklentileri geri yükle",
+      "forget": "Kaydı at",
+      "forgetHint": "Bu tarayıcıda saklanan kayıt silinir. Kaldırılan eklentiler geri yüklenmez.",
+      "upgrade": "Geçiş için APISIX 3.15.0 veya üstü gerekir. Önceki sürümler eklentileri kural kural çalıştırır, bu nedenle bölmek çalışma sırasını değiştirir. Önce APISIX'i yükseltin.",
+      "deletes": {
+        "copies": "Şu kurallardaki kopyayı kalıcı olarak siler: {{ids}}",
+        "plugins": "Kalıcı olarak siler: {{names}}"
+      },
+      "deleted": {
+        "title": "Kalıcı olarak silinecek içerik",
+        "plugin": "{{id}} kuralındaki {{plugin}}",
+        "emptyRule": "Boş {{id}} kuralı",
+        "confirm": "Bu içeriğin kalıcı olarak silineceğini anlıyorum."
+      },
+      "rejected": "{{id}} kuralı mevcut haliyle yazılamıyor: {{message}}. Geçiş başlatılmadı ve hiçbir şey kaldırılmadı.",
+      "lost": "Geri yüklenemeyenler: {{names}}. Özgün yapılandırmalar yedekte bulunur.",
+      "resumeBlocked": "Kurallar artık bu kayıtla eşleşmiyor, bu nedenle geçiş sürdürülemez. Eklentileri geri yükleyin veya kaydı silin.",
+      "confirmRecord": "Bu kayıt {{time}} tarihinde saklandı. Kayıttaki eklenti yapılandırmaları, gizli bilgiler dahil, şu anda bağlı olan ağ geçidine yazılır. Yalnızca geçiş bu ağ geçidinde başlatıldıysa devam edin.",
+      "leaveTitle": "Geçiş sırasında ayrıl",
+      "leaveConfirm": "Ayrıl",
+      "stillRunning": "Bu sekmede bir geçiş hâlâ sürüyor. Tamamlandığında sayfa güncellenir.",
+      "rulesChanged": "Kurallar değişti. Kararları gözden geçirin."
+    }
   },
   "help-us-translate": "Çeviri Yapmak İster misiniz?",
   "info": {
@@ -421,7 +538,7 @@
     "loadFailed": "Şunların meta verisi yüklenemedi: {{names}}"
   },
   "protos": {
-    "singular": "Proto"
+    "singular": "Protobuf Tanımı"
   },
   "routes": {
     "singular": "Route"
@@ -447,7 +564,7 @@
     "globalRules": "Global Rule'lar",
     "pluginConfigs": "Plugin Config'ler",
     "pluginMetadata": "Plugin Metadata",
-    "protos": "Proto'lar",
+    "protos": "Protobuf Tanımları",
     "routes": "Route'lar",
     "secrets": "Secret'lar",
     "services": "Service'ler",
@@ -515,6 +632,22 @@
   },
   "pluginCards": {
     "search": "Eklenti adına göre ara",
-    "enable": "{{name}} eklentisini etkinleştir"
+    "enable": "{{name}} eklentisini etkinleştir",
+    "noDescription": "Açıklama yok"
+  },
+  "sourceDescriptions": {
+    "routes": "İstemci isteklerini eşleştirip uygulanacak eklentilerle bir upstream'e ileten kurallar.",
+    "services": "Birden fazla Route'un paylaştığı upstream ve eklenti ayarları.",
+    "upstreams": "Yük dengeleme ve sağlık denetimi ayarlarıyla arka uç düğüm grupları.",
+    "streamRoutes": "TCP ve UDP bağlantılarını eşleştirip bir upstream'e ileten kurallar.",
+    "ssls": "APISIX'in TLS bağlantılarında kullandığı sertifika ve anahtarlar.",
+    "consumers": "Kimlik bilgileri ve eklentileriyle API'lerinizin istemcileri.",
+    "credentials": "Bir Consumer'ı tanımlayan kimlik doğrulama anahtarları ve gizli bilgiler.",
+    "consumerGroups": "Birden fazla Consumer'a uygulanan eklenti kümeleri.",
+    "pluginConfigs": "Route'ların başvurduğu yeniden kullanılabilir eklenti kümeleri.",
+    "globalRules": "APISIX'in aldığı her istekte çalışan eklentiler.",
+    "pluginMetadata": "Bir eklentinin kullanıldığı her yerde geçerli olan ayarları.",
+    "secrets": "Yapılandırmaların hassas değerleri okuduğu gizli bilgi yöneticisi bağlantıları.",
+    "protos": "gRPC hizmetlerini ve mesajlarını tanımlayan ve grpc-transcode eklentisinin bunları HTTP üzerinden sunmak için kullandığı Protocol Buffers (.proto) dosyaları."
   }
 }

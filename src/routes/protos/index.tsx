@@ -128,7 +128,10 @@ const ProtoList = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard title={t('sources.protos')}>
+    <ContentCard
+      title={t('sources.protos')}
+      description={t('sourceDescriptions.protos')}
+    >
       <ProtoList />
     </ContentCard>
   );

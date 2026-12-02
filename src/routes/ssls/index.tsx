@@ -126,7 +126,10 @@ const SSLList = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard title={t('sources.ssls')}>
+    <ContentCard
+      title={t('sources.ssls')}
+      description={t('sourceDescriptions.ssls')}
+    >
       <SSLList />
     </ContentCard>
   );

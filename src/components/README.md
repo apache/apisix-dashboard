@@ -37,6 +37,7 @@ Every page sits on cards. The shape, shadow and inset of a card are the `rounded
 | A service or a consumer, on one of its tabs | a Back link, a header card, and a card with the tabs and the page | `page/ParentResourceFrame.tsx` |
 | A step below such a tab (adding, or one item) | the header card shrinks to the name, which links to the first tab; the card below has the step with its own arrow back | `ParentResourceFrame`, then `StepHeader` or `ResourcePage` without a card of its own |
 
+- **Titles carry what the resource is for**: `ContentCard` and `StepHeader` take the text `sourceDescriptions.<resource>`. A detail page shows the description of its record instead.
 - **The card comes from the route.** `RouteDetail` and `StreamRouteDetail` are shown both alone and below a service, so they take `back` and render no card; the top-level route component wraps them in `ContentCard`, and the frame already provides one below a service.
 - **Headers read without suspending.** A detail header takes its record from `useQuery` with the same options as the form's `useSuspenseQuery`, so it shows the ID until the data arrives and changes with every refetch. A failed load is still thrown by the form and handled by the route.
 - **Editing.** A page stays one page with a read-only and an edit mode. On a resource without pages below it, edit mode changes the title to `Edit <resource>` with the name after it and drops the `Actions` menu. For a service or a consumer the header keeps the name, the menu only loses its Edit item, and the frame holds the mode (`page/detail-edit.ts`), because its menu starts the editing from any tab; leaving the first tab ends it.
@@ -68,4 +69,4 @@ Every list page is a `ResourceList` (`page/ResourceList.tsx`): the search, the A
 
 ## Pages of plugin cards
 
-Global rules and plugin metadata are not lists but grids of cards, one per plugin. Before changing them, know [how the shared cards are built and located in e2e](plugin-cards/README.md), [what the gateway does with global rules](page-slice/global_rules/README.md#what-the-gateway-does) and [what a write to a rule must respect](page-slice/global_rules/README.md#rules-for-changes).
+Global rules and plugin metadata are not lists but grids of cards, one per plugin. Before changing them, know [how the shared cards are built and located in e2e](plugin-cards/README.md), [what the gateway does with global rules](page-slice/global_rules/README.md#what-the-gateway-does), [what a write to a rule must respect](page-slice/global_rules/README.md#rules-for-changes) and [how rules are migrated](page-slice/global_rules/README.md#migration).

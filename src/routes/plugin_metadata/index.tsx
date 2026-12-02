@@ -24,7 +24,10 @@ function RouteComponent() {
   const { t } = useTranslation();
 
   return (
-    <ContentCard title={t('sources.pluginMetadata')}>
+    <ContentCard
+      title={t('sources.pluginMetadata')}
+      description={t('sourceDescriptions.pluginMetadata')}
+    >
       <PluginMetadata />
     </ContentCard>
   );

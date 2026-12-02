@@ -22,7 +22,12 @@ import { useTranslation } from 'react-i18next';
 import { getRouteListQueryOptions } from '@/apis/hooks';
 import { ContentCard } from '@/components/page/ContentCard';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
-import { ChipList, IdentityCell, LabelsCell, StatusCell } from '@/components/page/ListCells';
+import {
+  ChipList,
+  IdentityCell,
+  LabelsCell,
+  StatusCell,
+} from '@/components/page/ListCells';
 import { ResourceList } from '@/components/page/ResourceList';
 import { actionsColumn, RowActions } from '@/components/page/RowActions';
 import { TableTime } from '@/components/page/TableCells';
@@ -39,10 +44,7 @@ type Row = APISIXType['RespRouteItem'];
 const helper = createDataTableColumnHelper<Row>();
 
 export type RouteListProps = {
-  routeKey: Extract<
-    ListPageKeys,
-    '/routes/' | '/services/detail/$id/routes/'
-  >;
+  routeKey: Extract<ListPageKeys, '/routes/' | '/services/detail/$id/routes/'>;
   /** The service of the tab that shows the list. */
   serviceId?: string;
   /** The link to the detail page of a row, around the given text. */
@@ -52,7 +54,13 @@ export type RouteListProps = {
 export const RouteList = (props: RouteListProps) => {
   const { routeKey, serviceId, DetailLink } = props;
   const { t } = useTranslation();
-  const fields: SearchField[] = ['name', 'uri', 'label', 'service_id', 'upstream_id'];
+  const fields: SearchField[] = [
+    'name',
+    'uri',
+    'label',
+    'service_id',
+    'upstream_id',
+  ];
   const list = useResourceList({
     // a tab of a service sets the service itself
     fields: serviceId ? fields.filter((f) => f !== 'service_id') : fields,
@@ -160,7 +168,10 @@ export const RouteList = (props: RouteListProps) => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard title={t('sources.routes')}>
+    <ContentCard
+      title={t('sources.routes')}
+      description={t('sourceDescriptions.routes')}
+    >
       <RouteList
         routeKey="/routes/"
         DetailLink={({ record, text }) => (

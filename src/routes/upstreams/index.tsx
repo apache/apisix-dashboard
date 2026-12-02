@@ -128,7 +128,10 @@ const UpstreamList = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard title={t('sources.upstreams')}>
+    <ContentCard
+      title={t('sources.upstreams')}
+      description={t('sourceDescriptions.upstreams')}
+    >
       <UpstreamList />
     </ContentCard>
   );

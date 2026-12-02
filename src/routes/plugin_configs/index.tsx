@@ -121,7 +121,10 @@ const PluginConfigsList = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard title={t('sources.pluginConfigs')}>
+    <ContentCard
+      title={t('sources.pluginConfigs')}
+      description={t('sourceDescriptions.pluginConfigs')}
+    >
       <PluginConfigsList />
     </ContentCard>
   );

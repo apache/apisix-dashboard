@@ -114,7 +114,10 @@ const SecretList = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard title={t('sources.secrets')}>
+    <ContentCard
+      title={t('sources.secrets')}
+      description={t('sourceDescriptions.secrets')}
+    >
       <SecretList />
     </ContentCard>
   );

@@ -20,6 +20,7 @@ import { isAxiosError } from 'axios';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { RouteLinkBtn } from '@/components/Btn';
 import { confirm } from '@/components/confirm/store';
 import {
   type PluginConfig,
@@ -38,29 +39,14 @@ import {
   planSave,
   type PluginConf,
   type RuleCard,
-  type RuleIssue,
   type RuleStep,
   setDisabled,
 } from '@/utils/global-rules';
 
+import { ISSUE_COLORS, ISSUE_LABELS } from './issues';
+import { readProgress } from './migration/progress';
 import { DeleteSharedDialog, DuplicateDialog } from './RuleDialogs';
 import { useGlobalRules, writeSteps } from './useGlobalRules';
-
-const COLORS = {
-  duplicate: 'red',
-  unavailable: 'red',
-  shared: 'orange',
-  renamed: 'orange',
-  empty: 'gray',
-} as const;
-
-const ISSUES = {
-  duplicate: 'globalRules.issue.duplicate',
-  unavailable: 'globalRules.issue.unavailable',
-  shared: 'globalRules.issue.shared',
-  renamed: 'globalRules.issue.renamed',
-  empty: 'globalRules.issue.empty',
-} as const satisfies Record<RuleIssue, string>;
 
 type Target = { ruleId: string; plugin: string };
 type Editor = Target & { mode: 'add' | 'edit' | 'view'; config: PluginConf };
@@ -99,6 +85,7 @@ export const GlobalRuleCards = () => {
     ),
   ];
   const nonStandard = cards.some((c) => c.issues.length > 0);
+  const unfinished = readProgress() !== null;
   const effect =
     data?.refusesDuplicates === true
       ? t('globalRules.effect.notRun')
@@ -305,27 +292,37 @@ export const GlobalRuleCards = () => {
         t('globalRules.note.blocked', {
           names: neighbours.map((c) => c.plugin).join(', '),
         }),
-    ].filter(Boolean);
+    ].filter((note): note is string => Boolean(note));
+    const labels = issues
+      .filter((i) => i !== 'empty')
+      .map((i) => t(ISSUE_LABELS[i]));
     return (
       <PluginTile
         key={`${ruleId}/${plugin ?? ''}`}
         plugin={plugin}
         title={plugin ?? t('globalRules.card.empty')}
+        noDescription={plugin ? undefined : t('globalRules.card.noPlugins')}
         ruleId={ruleId}
-        badges={[
-          ...(issues.length
-            ? [
-                {
-                  label: t('globalRules.card.rule', { id: ruleId }),
-                  color: 'gray' as const,
-                },
-              ]
-            : []),
-          ...issues
-            .filter((i) => i !== 'empty')
-            .map((i) => ({ label: t(ISSUES[i]), color: COLORS[i] })),
-        ]}
-        note={notes.join(' ') || undefined}
+        status={
+          issues.length
+            ? {
+                text: [
+                  labels.join(', '),
+                  t('globalRules.card.rule', { id: ruleId }),
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+                tone: issues.some(
+                  (i) => ISSUE_COLORS[i] === ISSUE_COLORS.duplicate
+                )
+                  ? 'danger'
+                  : labels.length
+                    ? 'warning'
+                    : 'muted',
+                details: notes,
+              }
+            : undefined
+        }
         toggle={
           plugin
             ? {
@@ -376,10 +373,24 @@ export const GlobalRuleCards = () => {
           </AlertDescription>
         </Alert>
       )}
-      {nonStandard && (
-        <Alert variant="warning" className="mb-3">
-          <AlertDescription>
-            {t('globalRules.alert.nonStandard')}
+      {(nonStandard || unfinished) && (
+        <Alert
+          variant="warning"
+          className="mb-3 items-center py-1.5 [&>svg]:mt-0"
+        >
+          <AlertDescription className="flex flex-wrap items-center gap-3">
+            <span>
+              {unfinished
+                ? t('globalRules.alert.unfinished')
+                : t('globalRules.alert.nonStandard')}
+              {data?.refusesDuplicates !== true &&
+                ` ${t('globalRules.migrate.upgrade')}`}
+            </span>
+            {(unfinished || data?.refusesDuplicates === true) && (
+              <RouteLinkBtn to="/global_rules/migrate" size="sm">
+                {t('globalRules.migrate.open')}
+              </RouteLinkBtn>
+            )}
           </AlertDescription>
         </Alert>
       )}

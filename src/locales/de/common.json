@@ -314,7 +314,8 @@
     "singular": "Globale Regel",
     "card": {
       "rule": "Regel {{id}}",
-      "empty": "Leere Regel"
+      "empty": "Leere Regel",
+      "noPlugins": "Diese Regel enthält keine Plugins"
     },
     "issue": {
       "duplicate": "In mehreren Regeln",
@@ -335,7 +336,8 @@
     },
     "alert": {
       "duplicate": "Diese Plugins stehen in mehreren Regeln: {{names}}.",
-      "nonStandard": "Einige globale Regeln entsprechen nicht der Form „ein Plugin pro Regel, benannt nach dem Plugin“. Die Umstellung wird dringend empfohlen."
+      "nonStandard": "Einige globale Regeln entsprechen nicht der Form „ein Plugin pro Regel, benannt nach dem Plugin“. Die Umstellung wird dringend empfohlen.",
+      "unfinished": "Eine Migration der globalen Regeln ist nicht abgeschlossen."
     },
     "duplicate": {
       "title": "{{name}} steht in mehreren Regeln",
@@ -360,7 +362,122 @@
     "clash": "Diese Plugins stünden weiterhin in mehreren Regeln, daher würde das Gateway das Schreiben ablehnen: {{names}}. Löschen Sie zuerst eine dieser Regeln.",
     "gone": "{{name}} ist nicht mehr in dieser Regel.",
     "exists": "{{name}} ist bereits eine globale Regel.",
-    "idTaken": "Eine globale Regel mit der ID {{id}} enthält bereits andere Plugins. Ändern Sie zuerst diese Regel."
+    "idTaken": "Eine globale Regel mit der ID {{id}} enthält bereits andere Plugins. Ändern Sie zuerst diese Regel.",
+    "migrate": {
+      "title": "Globale Regeln migrieren",
+      "open": "Migrieren",
+      "next": "Weiter",
+      "previous": "Zurück",
+      "steps": {
+        "check": "Prüfen",
+        "decide": "Entscheiden",
+        "preview": "Vorschau",
+        "backup": "Sichern",
+        "run": "Migrieren",
+        "result": "Ergebnis"
+      },
+      "intro": "In der Standardform enthält jede globale Regel ein Plugin und ist nach diesem benannt. Die folgenden Regeln entsprechen dieser Form nicht. Bis zum Start der Migration im Schritt „Sichern“ werden keine Daten geschrieben.",
+      "clean": "Alle globalen Regeln entsprechen der Standardform. Eine Migration ist nicht erforderlich.",
+      "count": {
+        "rules": "Zu migrierende Regeln",
+        "duplicates": "Doppelte Plugins",
+        "unknown": "Regeln mit unbekannten Plugins",
+        "empty": "Leere Regeln"
+      },
+      "columns": {
+        "rule": "Regel-ID",
+        "plugins": "Plugins",
+        "problems": "Probleme",
+        "change": "Änderung",
+        "decision": "Erforderliche Entscheidung"
+      },
+      "change": {
+        "none": "Keine",
+        "delete": "Löschen",
+        "rename": "Umbenennen in {{names}}",
+        "split": "Aufteilen in {{names}}",
+        "or": "{{first}} oder {{second}}",
+        "partial": "{{change}}, abhängig von den behaltenen Kopien"
+      },
+      "decision": {
+        "none": "Keine",
+        "copy": "Kopie von {{names}}",
+        "unknown": "Unbekanntes Plugin {{names}}",
+        "empty": "Behalten oder löschen (Standard: löschen)"
+      },
+      "unknown": "Unbekannte Plugins in Regel {{id}}: {{names}}",
+      "leaveRule": "Regel unverändert lassen",
+      "dropUnknown": "Unbekannte Plugins entfernen und den Rest migrieren",
+      "duplicateTitle": "Doppeltes Plugin: {{name}}",
+      "duplicateHint": "Ein Plugin, das in mehreren Regeln vorkommt, wird nicht ausgeführt. Die behaltene Kopie wird wieder wirksam.",
+      "keepCopy": "Kopie der Regel {{id}} behalten",
+      "removeAll": "Alle Kopien entfernen",
+      "deleteEmpty": "Leere Regel {{id}} löschen",
+      "nothingToDecide": "Es sind keine Entscheidungen erforderlich.",
+      "before": "Aktuelle Regeln",
+      "after": "Regeln nach der Migration",
+      "step": {
+        "delete": "Regel {{id}} löschen (Plugins: {{names}})",
+        "create": "Regel {{id}} anlegen (Plugins: {{names}})",
+        "change": "Regel {{id}} aktualisieren (verbleibende Plugins: {{names}})"
+      },
+      "impact": {
+        "protective": "Die folgenden Plugins prüfen Anfragen während des Verschiebens kurzzeitig nicht: {{names}}. Führen Sie die Migration bei geringer Last aus.",
+        "same": "Abgesehen von den getroffenen Entscheidungen werden die Konfigurationen unverändert verschoben und behalten ihre Ausführungsreihenfolge.",
+        "window": "Jedes der folgenden Plugins ist zwischen Entfernen und Neuanlegen inaktiv: {{names}}.",
+        "counters": "Zähler verschobener Ratenbegrenzungs-Plugins werden zurückgesetzt.",
+        "ids": "Regel-IDs ändern sich. Skripte und deklarative Konfigurationen, die darauf verweisen, müssen angepasst werden.",
+        "remaining": "Die folgenden Regeln bleiben in einer abweichenden Form: {{names}}."
+      },
+      "backup": {
+        "title": "Globale Regeln sichern",
+        "file": "global-rules-backup.json (Regeln: {{count}})",
+        "secrets": "Die Sicherungsdatei enthält Plugin-Geheimnisse im Klartext. Bewahren Sie sie sicher auf. Dieser Browser speichert dieselben Daten, bis die Migration abgeschlossen ist.",
+        "writes": "Auszuführende Schreibvorgänge: {{count}}",
+        "inactive": "Während der Migration kurzzeitig inaktive Plugins: {{names}}",
+        "required": "Laden Sie die Sicherung herunter, um die Migration zu ermöglichen.",
+        "requiredConfirm": "Laden Sie die Sicherung herunter und bestätigen Sie die Löschungen, um die Migration zu ermöglichen.",
+        "confirmOnly": "Bestätigen Sie die Löschungen, um die Migration zu ermöglichen."
+      },
+      "download": "Sicherung herunterladen",
+      "start": "Migration starten",
+      "runningTitle": "Migration läuft",
+      "running": "Abgeschlossene Schreibvorgänge: {{done}} von {{total}}. Lassen Sie diese Seite geöffnet.",
+      "done": "Erledigt",
+      "leave": "Die Migration läuft noch. Sie wird fortgesetzt, solange dieser Tab geöffnet bleibt, ihr Fortschritt wird jedoch nicht mehr angezeigt.",
+      "resultTitle": "Ergebnis der Migration",
+      "success": "Die Migration wurde erfolgreich abgeschlossen.",
+      "changed": "Regel {{id}} wurde während der Migration geändert. Die Migration wurde angehalten.",
+      "failed": "Die Migration wurde aufgrund eines Fehlers angehalten: {{message}}.",
+      "restored": "Alle entfernten Plugins wurden in ihren ursprünglichen Regeln wiederhergestellt.",
+      "notRestored": "Einige Plugins konnten nicht wiederhergestellt werden. Setzen Sie die Migration fort oder stellen Sie sie auf dieser Seite wieder her.",
+      "again": "Erneut prüfen",
+      "unfinishedTitle": "Nicht abgeschlossene Migration",
+      "unfinished": "Die Migration wurde nach {{done}} von {{total}} Schreibvorgängen angehalten. Derzeit aus ihren Regeln entfernte Plugins: {{names}}.",
+      "resume": "Migration fortsetzen",
+      "putBack": "Plugins wiederherstellen",
+      "forget": "Eintrag verwerfen",
+      "forgetHint": "Der in diesem Browser gespeicherte Eintrag wird gelöscht. Entfernte Plugins werden nicht wiederhergestellt.",
+      "upgrade": "Die Migration erfordert APISIX 3.15.0 oder neuer. Frühere Versionen führen Plugins regelweise aus, ein Aufteilen würde die Ausführungsreihenfolge ändern. Aktualisieren Sie zuerst APISIX.",
+      "deletes": {
+        "copies": "Löscht die Kopie dauerhaft in: {{ids}}",
+        "plugins": "Löscht dauerhaft: {{names}}"
+      },
+      "deleted": {
+        "title": "Inhalte, die dauerhaft gelöscht werden",
+        "plugin": "{{plugin}} in Regel {{id}}",
+        "emptyRule": "Leere Regel {{id}}",
+        "confirm": "Mir ist bewusst, dass diese Inhalte dauerhaft gelöscht werden."
+      },
+      "rejected": "Regel {{id}} kann in ihrer jetzigen Form nicht geschrieben werden: {{message}}. Die Migration wurde nicht gestartet, nichts wurde entfernt.",
+      "lost": "Nicht wiederhergestellt: {{names}}. Die ursprünglichen Konfigurationen sind in der Sicherung enthalten.",
+      "resumeBlocked": "Die Regeln stimmen nicht mehr mit diesem Eintrag überein, daher kann die Migration nicht fortgesetzt werden. Stellen Sie die Plugins wieder her oder verwerfen Sie den Eintrag.",
+      "confirmRecord": "Dieser Eintrag wurde am {{time}} gespeichert. Die gespeicherten Plugin-Konfigurationen einschließlich Secrets werden in das aktuell verbundene Gateway geschrieben. Fahren Sie nur fort, wenn die Migration auf diesem Gateway gestartet wurde.",
+      "leaveTitle": "Während der Migration verlassen",
+      "leaveConfirm": "Verlassen",
+      "stillRunning": "In diesem Tab läuft noch eine Migration. Die Seite wird aktualisiert, sobald sie abgeschlossen ist.",
+      "rulesChanged": "Die Regeln wurden geändert. Prüfen Sie die Entscheidungen."
+    }
   },
   "help-us-translate": "Helfen Sie uns übersetzen!",
   "info": {
@@ -421,7 +538,7 @@
     "loadFailed": "Metadaten konnten nicht geladen werden für: {{names}}"
   },
   "protos": {
-    "singular": "Proto"
+    "singular": "Protobuf-Definition"
   },
   "routes": {
     "singular": "Route"
@@ -447,7 +564,7 @@
     "globalRules": "Globale Regeln",
     "pluginConfigs": "Plugin Konfigurationen",
     "pluginMetadata": "Plugin Metadaten",
-    "protos": "Protos",
+    "protos": "Protobuf-Definitionen",
     "routes": "Routen",
     "secrets": "Secrets",
     "services": "Services",
@@ -515,6 +632,22 @@
   },
   "pluginCards": {
     "search": "Nach Plugin-Namen suchen",
-    "enable": "{{name}} aktivieren"
+    "enable": "{{name}} aktivieren",
+    "noDescription": "Keine Beschreibung"
+  },
+  "sourceDescriptions": {
+    "routes": "Regeln, die Client-Anfragen zuordnen und mit den anzuwendenden Plugins an einen Upstream weiterleiten.",
+    "services": "Upstream- und Plugin-Einstellungen, die sich mehrere Routen teilen.",
+    "upstreams": "Gruppen von Backend-Knoten mit Lastverteilung und Health Checks.",
+    "streamRoutes": "Regeln, die TCP- und UDP-Verbindungen zuordnen und an einen Upstream weiterleiten.",
+    "ssls": "Zertifikate und Schlüssel, die APISIX für TLS-Verbindungen verwendet.",
+    "consumers": "Clients Ihrer APIs samt Anmeldeinformationen und Plugins.",
+    "credentials": "Authentifizierungsschlüssel und Geheimnisse, die einen Konsumenten identifizieren.",
+    "consumerGroups": "Plugin-Sätze, die für mehrere Konsumenten gelten.",
+    "pluginConfigs": "Wiederverwendbare Plugin-Sätze, auf die Routen verweisen.",
+    "globalRules": "Plugins, die bei jeder Anfrage an APISIX ausgeführt werden.",
+    "pluginMetadata": "Einstellungen eines Plugins, die überall gelten, wo es verwendet wird.",
+    "secrets": "Verbindungen zu Geheimnisverwaltungen, aus denen Konfigurationen sensible Werte lesen.",
+    "protos": "Protocol-Buffers-Dateien (.proto), die gRPC-Dienste und Nachrichten beschreiben und mit denen das Plugin grpc-transcode sie über HTTP bereitstellt."
   }
 }

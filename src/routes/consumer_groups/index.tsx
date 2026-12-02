@@ -121,7 +121,10 @@ const ConsumerGroupsList = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard title={t('sources.consumerGroups')}>
+    <ContentCard
+      title={t('sources.consumerGroups')}
+      description={t('sourceDescriptions.consumerGroups')}
+    >
       <ConsumerGroupsList />
     </ContentCard>
   );
