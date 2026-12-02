@@ -147,7 +147,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
 
     await test.step('verify deletion and redirect', async () => {
       await secretsPom.isIndexPage(page);
-      await expect(page.getByRole('cell', { name: createdSecretId })).toBeHidden();
+      await expect(page.getByRole('link', { name: createdSecretId, exact: true })).toBeHidden();
     });
 
     await test.step('verify secret was deleted via API', async () => {

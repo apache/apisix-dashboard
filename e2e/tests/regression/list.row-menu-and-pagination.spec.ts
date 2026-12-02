@@ -18,22 +18,25 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
-import { uiOpenRowMenu } from '@e2e/utils/ui/list-rows';
+import { uiOpenRowMenu, uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
 import { expect } from '@playwright/test';
 
-import { putRouteReq } from '@/apis/routes';
-import type { APISIXType } from '@/types/schema/apisix';
+import { deleteAllRoutes } from '@/apis/routes';
+
+
+test.beforeEach(async () => {
+  await deleteAllRoutes(e2eReq);
+});
 
 test('a row has one link to its detail and a menu named after it', async ({
   page,
 }) => {
   const name = randomId('list-menu');
-  await putRouteReq(e2eReq, {
+  await e2eReq.put(`/routes/${name}`, {
     name,
     uri: `/list-menu/${name}`,
-    methods: ['GET'],
     upstream: { type: 'roundrobin', nodes: { 'list-menu.local:80': 1 } },
-  } as APISIXType['Route']);
+  });
 
   await uiGoto(page, '/routes');
   const row = page.getByRole('row', { name });
@@ -59,6 +62,13 @@ test('a row has one link to its detail and a menu named after it', async ({
 test('a page size that the table has no option for is the default', async ({
   page,
 }) => {
+  // The pagination is only shown for a list that has rows.
+  const name = randomId('list-size');
+  await e2eReq.put(`/routes/${name}`, {
+    name,
+    uri: `/${name}`,
+    upstream: { type: 'roundrobin', nodes: { 'list-size.local:80': 1 } },
+  });
   await uiGoto(page, '/routes');
   const url = new URL(page.url());
   url.searchParams.set('page_size', '7');
@@ -75,4 +85,37 @@ test('a page size that the table has no option for is the default', async ({
       u.searchParams.get('page_size') === '10' &&
       u.searchParams.get('page') === '1'
   );
+});
+
+test('deleting the last row of the last page shows the page before it', async ({
+  page,
+}) => {
+  const tag = randomId('list-last');
+  for (let i = 0; i < 11; i++) {
+    const name = `${tag}-${String(i).padStart(2, '0')}`;
+    await e2eReq.put(`/routes/${name}`, {
+      name,
+      uri: `/${name}`,
+      upstream: { type: 'roundrobin', nodes: { 'list-last.local:80': 1 } },
+    });
+  }
+
+  await uiGoto(page, '/routes');
+  const url = new URL(page.url());
+  url.searchParams.set('page', '2');
+  await page.goto(url.toString());
+
+  // 11 routes with 10 per page leave one on the second page, whichever other
+  // routes exist, so look at the rows themselves.
+  const rows = page.getByRole('row').filter({ has: page.getByRole('link') });
+  await expect(rows).toHaveCount(1);
+
+  await uiRowMenuDelete(page, rows.first());
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Delete' })
+    .click();
+
+  await expect(page).toHaveURL((u) => u.searchParams.get('page') === '1');
+  await expect(rows).toHaveCount(10);
 });

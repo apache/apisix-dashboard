@@ -19,6 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiCannotSubmitEmptyForm, uiHasToastMsg } from '@e2e/utils/ui';
+import { uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
 import {
   uiCheckUpstreamRequiredFields,
   uiFillUpstreamRequiredFields,
@@ -160,7 +161,7 @@ test('should CRUD upstream with required fields', async ({ page }) => {
 
   await test.step('delete upstream in detail page', async () => {
     // Delete the upstream
-    await page.getByRole('button', { name: 'Delete', exact: true }).first().click();
+    await uiRowMenuDelete(page, page.getByRole('row', { name: upstreamName }));
 
     await page
       .getByRole('dialog', { name: 'Delete Upstream' })

@@ -199,7 +199,7 @@ message UpdatedTestMessage {
       await protosPom.isIndexPage(page);
 
       // Verify proto is not in the list (check in table cells specifically)
-      await expect(page.getByRole('cell', { name: createdProtoId })).toBeHidden();
+      await expect(page.getByRole('link', { name: createdProtoId, exact: true })).toBeHidden();
     });
 
     await test.step('verify proto was deleted via API', async () => {

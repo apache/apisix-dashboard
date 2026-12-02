@@ -71,6 +71,6 @@ test('pagination shows ≥ 10 pages at default page_size=10', async ({
   await routesPom.isIndexPage(page);
 
   // page=10 must be reachable (100 rows / 10 per page = 10 pages).
-  const page10 = page.getByRole('listitem', { name: '10' });
+  const page10 = page.getByRole('button', { name: 'Page 10', exact: true });
   await expect(page10).toBeVisible();
 });
