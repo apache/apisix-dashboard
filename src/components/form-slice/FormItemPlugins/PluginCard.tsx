@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Card,Group, Text } from '@mantine/core';
+import { Button } from '@api7/ui-components';
 import { useTranslation } from 'react-i18next';
 
 import { confirm } from '@/components/confirm/store';
@@ -35,52 +35,37 @@ export const PluginCard = (props: PluginCardProps) => {
   const { name, desc, mode, onAdd, onEdit, onView, onDelete } = props;
   const { t } = useTranslation();
   return (
-    <Card withBorder radius="md" p="md" data-testid={`plugin-${name}`}>
-      <Card.Section withBorder inheritPadding py="xs">
-        <Group justify="space-between" wrap="nowrap">
-          <Text fw={500}>{name}</Text>
-          <PluginDocsLink name={name} />
-        </Group>
-      </Card.Section>
+    <div
+      className="rounded-md border border-border p-4"
+      data-testid={`plugin-${name}`}
+    >
+      <div className="-mx-4 -mt-4 flex items-center justify-between gap-2 border-b border-border px-4 py-2">
+        <span className="font-medium">{name}</span>
+        <PluginDocsLink name={name} />
+      </div>
 
-      <Text size="sm" c="dimmed" mt="xs">
-        {desc}
-      </Text>
+      {desc && <p className="m-0 mt-2 text-sm text-muted-foreground">{desc}</p>}
 
-      <Group mt="md" justify="flex-end">
+      <div className="mt-4 flex items-center justify-end gap-2">
         {mode === 'add' && (
-          <Button
-            size="compact-xs"
-            variant="light"
-            color="blue"
-            onClick={() => onAdd?.(name)}
-          >
+          <Button size="sm" variant="secondary" onClick={() => onAdd?.(name)}>
             {t('form.btn.add')}
           </Button>
         )}
         {mode === 'view' && (
-          <Button
-            size="compact-xs"
-            variant="light"
-            onClick={() => onView?.(name)}
-          >
+          <Button size="sm" variant="secondary" onClick={() => onView?.(name)}>
             {t('form.btn.view')}
           </Button>
         )}
         {mode === 'edit' && (
           <>
-            <Button
-              size="compact-xs"
-              variant="light"
-              color="blue"
-              onClick={() => onEdit?.(name)}
-            >
+            <Button size="sm" variant="secondary" onClick={() => onEdit?.(name)}>
               {t('form.btn.edit')}
             </Button>
             <Button
-              size="compact-xs"
-              variant="light"
-              color="red"
+              size="sm"
+              variant="outline"
+              className="text-destructive-text"
               onClick={async () => {
                 const ok = await confirm({
                   title: t('info.delete.title', { name }),
@@ -96,7 +81,7 @@ export const PluginCard = (props: PluginCardProps) => {
             </Button>
           </>
         )}
-      </Group>
-    </Card>
+      </div>
+    </div>
   );
 };

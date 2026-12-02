@@ -14,8 +14,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button } from '@api7/ui-components';
-import { Drawer, Group, Title } from '@mantine/core';
+import {
+  Button,
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from '@api7/ui-components';
 import { isAxiosError } from 'axios';
 import { isEmpty, isNil } from 'rambdax';
 import { useEffect, useMemo, useState } from 'react';
@@ -144,67 +151,81 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
     close();
   };
 
+  const title =
+    mode === 'add'
+      ? t('form.plugins.addPlugin')
+      : mode === 'edit'
+        ? t('form.plugins.editPlugin')
+        : t('form.plugins.viewPlugin');
+
   return (
     <Drawer
-      offset={0}
-      radius="md"
-      position="right"
-      size="md"
-      closeOnEscape={false}
-      opened={opened}
-      onClose={handleClose}
-      closeButtonProps={{ 'aria-label': t('a11y.close') }}
-      styles={{ body: { paddingTop: '18px' } }}
-      {...(mode === 'add' && { title: t('form.plugins.addPlugin') })}
-      {...(mode === 'edit' && { title: t('form.plugins.editPlugin') })}
-      {...(isView && { title: t('form.plugins.viewPlugin') })}
+      open={opened}
+      onOpenChange={(open, details) => {
+        if (open) return;
+        // Escape belongs to the editor (Monaco closes its own popups with
+        // it), so it must not drop the edits. Everything else closes the
+        // drawer, after a confirmation when there are edits.
+        if (details.reason === 'escape-key') {
+          details.cancel();
+          return;
+        }
+        handleClose();
+      }}
     >
-      <Group gap="xs" mb={10} align="center">
-        <Title order={3}>{name}</Title>
-        <PluginDocsLink name={name} withLabel />
-      </Group>
-      {isView && hasSecrets && (
-        <Button
-          className="mb-2"
-          size="sm"
-          variant="secondary"
-          aria-pressed={revealed}
-          onClick={() => setRevealed((v) => !v)}
-        >
-          {revealed
-            ? t('form.plugins.hideSecrets')
-            : t('form.plugins.showSecrets')}
-        </Button>
-      )}
-      <JsonEditor
-        value={text}
-        onChange={(v) => {
-          setText(v);
-          setSubmitError(null);
-        }}
-        onValidate={setMarkerError}
-        readOnly={isView}
-        schema={schema}
-        loading={!schema}
-        height={500}
-      />
-      {shownError && (
-        <p
-          role="alert"
-          data-testid="plugin-config-error"
-          className="m-0 mt-1 text-sm text-destructive-text"
-        >
-          {shownError}
-        </p>
-      )}
-      {!isView && (
-        <Group justify="flex-end" mt={8}>
-          <Button size="sm" variant="secondary" onClick={handleSave}>
-            {mode === 'add' && t('form.btn.add')}
-            {mode === 'edit' && t('form.btn.save')}
-          </Button>
-        </Group>
-      )}
+      <DrawerContent size="md" closeLabel={t('a11y.close')}>
+        <DrawerHeader>
+          <DrawerTitle>{title}</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody>
+          <div className="mb-2.5 flex items-center gap-2">
+            <h3 className="m-0 text-lg font-bold">{name}</h3>
+            <PluginDocsLink name={name} withLabel />
+          </div>
+          {isView && hasSecrets && (
+            <Button
+              className="mb-2"
+              size="sm"
+              variant="secondary"
+              aria-pressed={revealed}
+              onClick={() => setRevealed((v) => !v)}
+            >
+              {revealed
+                ? t('form.plugins.hideSecrets')
+                : t('form.plugins.showSecrets')}
+            </Button>
+          )}
+          <JsonEditor
+            value={text}
+            onChange={(v) => {
+              setText(v);
+              setSubmitError(null);
+            }}
+            onValidate={setMarkerError}
+            readOnly={isView}
+            schema={schema}
+            loading={!schema}
+            height={500}
+          />
+          {shownError && (
+            <p
+              role="alert"
+              data-testid="plugin-config-error"
+              className="m-0 mt-1 text-sm text-destructive-text"
+            >
+              {shownError}
+            </p>
+          )}
+        </DrawerBody>
+        {!isView && (
+          <DrawerFooter>
+            <Button size="sm" variant="secondary" onClick={handleSave}>
+              {mode === 'add' && t('form.btn.add')}
+              {mode === 'edit' && t('form.btn.save')}
+            </Button>
+          </DrawerFooter>
+        )}
+      </DrawerContent>
     </Drawer>
   );
 };

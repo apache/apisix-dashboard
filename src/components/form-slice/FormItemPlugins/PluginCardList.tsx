@@ -14,20 +14,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  CloseButton,
-  ScrollArea,
-  SimpleGrid,
-  Text,
-  TextInput,
-  type TextInputProps,
-} from '@mantine/core';
+import { Button, Input, InputGroup } from '@api7/ui-components';
+import { X } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PluginCard, type PluginCardProps } from './PluginCard';
 
-type PluginCardListSearchProps = Pick<TextInputProps, 'placeholder'> & {
+type PluginCardListSearchProps = {
+  placeholder?: string;
   search: string;
   setSearch: (search: string) => void;
 };
@@ -35,27 +30,23 @@ export const PluginCardListSearch = (props: PluginCardListSearchProps) => {
   const { placeholder, search, setSearch } = props;
   const { t } = useTranslation();
   return (
-    <TextInput
-      placeholder={placeholder || t('form.search')}
-      value={search}
-      style={{ flexGrow: 1, position: 'sticky', top: 0 }}
-      onChange={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        setSearch(event.currentTarget.value);
-      }}
-      rightSectionPointerEvents="all"
-      rightSection={
-        <CloseButton
-          aria-label={t('a11y.clearSearch')}
-          onClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            setSearch('');
-          }}
-        />
-      }
-    />
+    <InputGroup className="grow">
+      <Input
+        placeholder={placeholder || t('form.search')}
+        aria-label={placeholder || t('form.search')}
+        value={search}
+        onValueChange={(value) => setSearch(value)}
+      />
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        aria-label={t('a11y.clearSearch')}
+        onClick={() => setSearch('')}
+      >
+        <X aria-hidden="true" />
+      </Button>
+    </InputGroup>
   );
 };
 
@@ -93,7 +84,8 @@ const PluginListItems = (props: { list: PluginListItemProps[] }) => {
 };
 
 export type PluginCardListProps = Omit<PluginListItemProps, 'name'> &
-  Pick<TextInputProps, 'placeholder'> & {
+  {
+    placeholder?: string;
     cols?: number;
     h?: number | string;
     mah?: number | string;
@@ -122,20 +114,22 @@ export const PluginCardList = (props: PluginCardListProps) => {
   }, [search, plugins, mode, onAdd, onEdit, onDelete, onView]);
 
   return (
-    <ScrollArea.Autosize mt="1em" h={h} mah={mah} type="scroll">
+    <div
+      className="mt-4 overflow-y-auto"
+      style={{ height: h, maxHeight: mah }}
+    >
       {!list.length ? (
-        <Text c="dimmed" ta="center" py="sm">
+        <p className="m-0 py-2 text-center text-muted-foreground">
           {t('noData')}
-        </Text>
+        </p>
       ) : (
-        <SimpleGrid
-          component="ul"
-          cols={cols}
-          style={{ listStyle: 'none', margin: 0, padding: 0 }}
+        <ul
+          className="m-0 grid list-none gap-4 p-0"
+          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
         >
           <PluginListItems list={list} />
-        </SimpleGrid>
+        </ul>
       )}
-    </ScrollArea.Autosize>
+    </div>
   );
 };
