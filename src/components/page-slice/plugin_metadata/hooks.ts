@@ -23,7 +23,7 @@ import {
   getPluginMetadataQueryOptions,
   getPluginsListWithSchemaQueryOptions,
 } from '@/apis/plugins';
-import type { PluginConfig } from '@/components/legacy/form-slice/FormItemPlugins/PluginEditorDrawer';
+import type { PluginConfig } from '@/components/form-slice/FormItemPlugins/PluginEditorDrawer';
 import { SKIP_INTERCEPTOR_HEADER } from '@/config/constant';
 
 export type PluginInfo = PluginConfig & { schema: object };

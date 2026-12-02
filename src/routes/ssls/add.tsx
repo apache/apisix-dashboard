@@ -15,36 +15,33 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { postSSLReq } from '@/apis/ssls';
+import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { FormPartSSL } from '@/components/form-slice/FormPartSSL';
+import { sslFields } from '@/components/form-slice/FormPartSSL/fields';
 import {
   SSLPostSchema,
   type SSLPostType,
 } from '@/components/form-slice/FormPartSSL/schema';
+import {
+  produceRmDisabledClient,
+  type SSLFormValues,
+} from '@/components/form-slice/FormPartSSL/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartSSL } from '@/components/legacy/form-slice/FormPartSSL';
 import PageHeader from '@/components/page/PageHeader';
 import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { pipeProduce } from '@/utils/producer';
 
 const SSLAddForm = () => {
   const { t } = useTranslation();
   const router = useRouter();
-  const form = useForm({
-    resolver: zodResolver(SSLPostSchema),
-    shouldUnregister: true,
-    mode: 'all',
-  });
-  const { bypass } = useUnsavedChangesGuard(form);
 
   const postSSL = useMutation({
     mutationFn: (d: SSLPostType) => postSSLReq(req, pipeProduce()(d)),
@@ -59,16 +56,40 @@ const SSLAddForm = () => {
     },
   });
 
+  const form = useAppForm({
+    defaultValues: {
+      status: 1,
+      type: 'server',
+      certs: [],
+      keys: [],
+    } as SSLFormValues,
+    // The lists of the form are always arrays, which the schema does not
+    // require, so its input type is wider than the values of the form.
+    validators: { onChange: SSLPostSchema as never },
+    onSubmit: async ({ value }) => {
+      await postSSL.mutateAsync(
+        SSLPostSchema.parse(produceRmDisabledClient(value))
+      );
+    },
+  });
+  const { bypass } = useUnsavedChangesGuard(form);
+
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => postSSL.mutateAsync(d))}>
-        <FormPartSSL />
-        <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormPartSSL form={form} fields={sslFields} />
+        <FormActions>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/ssls" />
-        </Group>
+        </FormActions>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 

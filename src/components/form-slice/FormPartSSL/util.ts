@@ -15,6 +15,27 @@
  * limitations under the License.
  */
 import { produce } from 'immer';
+import type { z } from 'zod';
+
+import type { SSLPostSchema, SSLPutSchema } from './schema';
+
+/**
+ * The values of the form. The certificate and key lists are always arrays in
+ * the form, which the stored resource may not have.
+ */
+export type SSLFormValues = Omit<z.input<typeof SSLPostSchema>, 'certs' | 'keys'> & {
+  certs: string[];
+  keys: string[];
+};
+
+/** The values of the detail form, which also hold the id and the timestamps. */
+export type SSLDetailFormValues = Omit<
+  z.input<typeof SSLPutSchema>,
+  'certs' | 'keys'
+> & {
+  certs: string[];
+  keys: string[];
+};
 
 /**
  * The mTLS client block is only sent while its switch is on. The fields of a
