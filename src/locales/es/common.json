@@ -338,6 +338,22 @@
       "title": "Cambios sin guardar"
     }
   },
+  "list": {
+    "addHint": "Use el botón de arriba para añadir uno.",
+    "allMethods": "TODOS",
+    "methods": "Métodos",
+    "noMatch": "No hay resultados coincidentes",
+    "noMatchHint": "Cambie la búsqueda para ver más.",
+    "plugins": "Plugins",
+    "server": "Servidor",
+    "search": {
+      "name": "Buscar por nombre",
+      "uri": "Buscar por URI",
+      "label": "Clave de etiqueta",
+      "serviceId": "ID de servicio",
+      "upstreamId": "ID de upstream"
+    }
+  },
   "mark": {
     "question": "¿?"
   },

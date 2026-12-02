@@ -88,15 +88,28 @@ export type ListEmptyStateProps = {
    * `sources.*`. Typing it this way means a typo cannot compile.
    */
   resource: keyof Resources['en']['common']['sources'];
+  /** A condition is on, so nothing matching is not the same as nothing there. */
+  filtered?: boolean;
 };
 
 /**
- * Shown in place of an empty list. Deliberately text-only: the toolbar's Add
- * button sits directly above the table, so repeating it here would be a
- * duplicate control rather than a shortcut.
+ * Shown in the body of an empty table. Deliberately without a button: the Add
+ * control of the toolbar sits right above it.
  */
-export const ListEmptyState = (props: ListEmptyStateProps) => {
-  const { resource } = props;
+export const ListEmptyState = ({ resource, filtered }: ListEmptyStateProps) => {
   const { t } = useTranslation();
-  return <ListEmpty description={t('empty.description', { name: t(`sources.${resource}`) })} />;
+  if (filtered) {
+    return (
+      <ListEmpty
+        description={t('list.noMatch')}
+        helperText={t('list.noMatchHint')}
+      />
+    );
+  }
+  return (
+    <ListEmpty
+      description={t('empty.description', { name: t(`sources.${resource}`) })}
+      helperText={t('list.addHint')}
+    />
+  );
 };

@@ -338,6 +338,22 @@
       "title": "Kaydedilmemiş Değişiklikler"
     }
   },
+  "list": {
+    "addHint": "Eklemek için yukarıdaki düğmeyi kullanın.",
+    "allMethods": "TÜMÜ",
+    "methods": "Yöntemler",
+    "noMatch": "Eşleşen sonuç yok",
+    "noMatchHint": "Daha fazlasını görmek için aramayı değiştirin.",
+    "plugins": "Eklentiler",
+    "server": "Sunucu",
+    "search": {
+      "name": "Ada göre ara",
+      "uri": "URI'ye göre ara",
+      "label": "Etiket anahtarı",
+      "serviceId": "Servis ID",
+      "upstreamId": "Upstream ID"
+    }
+  },
   "mark": {
     "question": "?"
   },

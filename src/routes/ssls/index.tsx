@@ -14,54 +14,42 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Badge } from '@api7/ui-components';
-import {
-  createDataTableColumnHelper,
-  DataTable,
-} from '@api7/ui-components/data-table';
+import { createDataTableColumnHelper } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { getSSLListQueryOptions, useSSLList } from '@/apis/hooks';
+import { getSSLListQueryOptions } from '@/apis/hooks';
 import { ContentCard } from '@/components/page/ContentCard';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
-import { ListEmptyState } from '@/components/page/ListEmptyState';
+import { ChipList, LabelsCell, StatusCell } from '@/components/page/ListCells';
+import { ResourceList } from '@/components/page/ResourceList';
 import { actionsColumn, RowActions } from '@/components/page/RowActions';
-import { TableText } from '@/components/page/TableCells';
+import { TableTime } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
-import { API_SSLS, LIST_PAGE_SIZES } from '@/config/constant';
-import { queryClient } from '@/config/global';
+import { useResourceList } from '@/components/page/useResourceList';
+import { API_SSLS } from '@/config/constant';
 import { useStableColumns } from '@/hooks/useStableColumns';
-import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
-import { pageSearchSchema } from '@/types/schema/pageSearch';
 
 type Row = APISIXType['RespSSLItem'];
 const helper = createDataTableColumnHelper<Row>();
+const FIELDS = ['label'] as const;
+const UPDATED = (row: Row) =>
+  (row.value as { update_time?: number }).update_time;
 
 const SSLList = () => {
   const { t } = useTranslation();
-  const { data, isLoading, refetch } = useSSLList();
-  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
-  const rows = data?.list ?? [];
-
-  // The last row of a page that is not the first is gone: show the page before
-  // it, which loads by itself. Otherwise read the list again.
-  const afterDelete = () => {
-    if (rows.length === 1 && page.pageIndex > 0) {
-      setPage({ ...page, pageIndex: page.pageIndex - 1 });
-      return;
-    }
-    return refetch();
-  };
+  const list = useResourceList({
+    fields: FIELDS,
+    queryOptions: getSSLListQueryOptions,
+  });
 
   const columns = useStableColumns([
-    helper.accessor((row) => row.value.id, {
+    helper.display({
       id: 'id',
       header: 'ID',
-      enableSorting: false,
       cell: ({ row }) => (
         <CopyableId value={row.original.value.id}>
           <TableLink
@@ -79,20 +67,28 @@ const SSLList = () => {
       header: 'SNI',
       meta: { className: 'w-64' },
       cell: ({ row }) => {
-        // Show sni if available, otherwise the snis entries
         const { sni, snis } = row.original.value;
-        return <TableText value={sni || snis?.join(', ')} />;
+        return <ChipList values={sni ? [sni] : (snis ?? [])} />;
       },
     }),
-    helper.accessor((row) => row.value.status, {
+    helper.display({
       id: 'status',
       header: t('form.basic.status'),
-      meta: { className: 'w-32' },
-      cell: ({ getValue }) => (
-        <Badge color={getValue() === 1 ? 'green' : 'red'} dot>
-          {getValue() === 1 ? t('table.enabled') : t('table.disabled')}
-        </Badge>
-      ),
+      meta: { className: 'w-28' },
+      cell: ({ row }) => <StatusCell status={row.original.value.status} />,
+    }),
+    helper.display({
+      id: 'labels',
+      header: t('form.basic.labels.title'),
+      meta: { className: 'w-56' },
+      cell: ({ row }) => <LabelsCell labels={row.original.value.labels} />,
+    }),
+    helper.accessor(UPDATED, {
+      id: 'update_time',
+      header: t('form.info.update_time'),
+      enableSorting: false,
+      meta: { className: 'w-36' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
     }),
     helper.display({
       id: 'actions',
@@ -103,7 +99,7 @@ const SSLList = () => {
             name={t('ssls.singular')}
             target={row.original.value.id}
             api={`${API_SSLS}/${row.original.value.id}`}
-            onSuccess={afterDelete}
+            onSuccess={list.afterDelete}
           />
         </RowActions>
       ),
@@ -111,28 +107,19 @@ const SSLList = () => {
   ]);
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+    <ResourceList
+      className="[&_table]:min-w-[940px]"
+      list={list}
+      columns={columns}
+      getRowId={(row) => row.value.id}
+      resource="ssls"
+      add={
         <ToAddPageBtn
           to="/ssls/add"
           label={t('info.add.title', { name: t('ssls.singular') })}
         />
-      </div>
-      <DataTable
-        className="[&_table]:min-w-[760px] [&_table]:table-fixed"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => row.value.id}
-        loading={isLoading}
-        manualPagination
-        rowCount={data?.total ?? 0}
-        pageSizeOptions={LIST_PAGE_SIZES}
-        pagination={page}
-        onPaginationChange={setPage}
-        paginationLabel={t('sources.ssls')}
-        empty={<ListEmptyState resource="ssls" />}
-      />
-    </>
+      }
+    />
   );
 };
 
@@ -147,8 +134,4 @@ function RouteComponent() {
 
 export const Route = createFileRoute('/ssls/')({
   component: RouteComponent,
-  validateSearch: pageSearchSchema,
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    queryClient.ensureQueryData(getSSLListQueryOptions(deps)),
 });

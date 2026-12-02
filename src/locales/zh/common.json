@@ -338,6 +338,22 @@
       "title": "未保存的更改"
     }
   },
+  "list": {
+    "addHint": "点击上方按钮添加。",
+    "allMethods": "全部",
+    "methods": "请求方法",
+    "noMatch": "没有匹配的结果",
+    "noMatchHint": "修改搜索条件后再试。",
+    "plugins": "插件",
+    "server": "服务地址",
+    "search": {
+      "name": "按名称搜索",
+      "uri": "按 URI 搜索",
+      "label": "标签键",
+      "serviceId": "服务 ID",
+      "upstreamId": "上游 ID"
+    }
+  },
   "mark": {
     "question": "?"
   },

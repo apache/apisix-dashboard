@@ -338,6 +338,22 @@
       "title": "Unsaved Changes"
     }
   },
+  "list": {
+    "addHint": "Use the button above to add one.",
+    "allMethods": "ALL",
+    "methods": "Methods",
+    "noMatch": "No matching results",
+    "noMatchHint": "Change the search to see more.",
+    "plugins": "Plugins",
+    "server": "Server",
+    "search": {
+      "name": "Search by name",
+      "uri": "Search by URI",
+      "label": "Label key",
+      "serviceId": "Service ID",
+      "upstreamId": "Upstream ID"
+    }
+  },
   "mark": {
     "question": "?"
   },

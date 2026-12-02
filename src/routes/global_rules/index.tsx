@@ -14,52 +14,42 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  createDataTableColumnHelper,
-  DataTable,
-} from '@api7/ui-components/data-table';
+import { createDataTableColumnHelper } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { getGlobalRuleListQueryOptions, useGlobalRuleList } from '@/apis/hooks';
+import { getGlobalRuleListQueryOptions } from '@/apis/hooks';
 import { ContentCard } from '@/components/page/ContentCard';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
-import { ListEmptyState } from '@/components/page/ListEmptyState';
+import { ChipList } from '@/components/page/ListCells';
+import { ResourceList } from '@/components/page/ResourceList';
 import { actionsColumn, RowActions } from '@/components/page/RowActions';
+import { TableTime } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
-import { API_GLOBAL_RULES, LIST_PAGE_SIZES } from '@/config/constant';
-import { queryClient } from '@/config/global';
+import { useResourceList } from '@/components/page/useResourceList';
+import { API_GLOBAL_RULES } from '@/config/constant';
 import { useStableColumns } from '@/hooks/useStableColumns';
-import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
-import { pageSearchSchema } from '@/types/schema/pageSearch';
 
-type Row = APISIXType['RespConsumerGroupItem'];
+type Row = APISIXType['RespGlobalRuleItem'];
 const helper = createDataTableColumnHelper<Row>();
+const FIELDS = [] as const;
+const UPDATED = (row: Row) =>
+  (row.value as { update_time?: number }).update_time;
 
 const GlobalRulesList = () => {
   const { t } = useTranslation();
-  const { data, isLoading, refetch } = useGlobalRuleList();
-  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
-  const rows = data?.list ?? [];
-
-  // The last row of a page that is not the first is gone: show the page before
-  // it, which loads by itself. Otherwise read the list again.
-  const afterDelete = () => {
-    if (rows.length === 1 && page.pageIndex > 0) {
-      setPage({ ...page, pageIndex: page.pageIndex - 1 });
-      return;
-    }
-    return refetch();
-  };
+  const list = useResourceList({
+    fields: FIELDS,
+    queryOptions: getGlobalRuleListQueryOptions,
+  });
 
   const columns = useStableColumns([
-    helper.accessor((row) => row.value.id, {
+    helper.display({
       id: 'id',
       header: 'ID',
-      enableSorting: false,
       cell: ({ row }) => (
         <CopyableId value={row.original.value.id}>
           <TableLink
@@ -73,6 +63,23 @@ const GlobalRulesList = () => {
       ),
     }),
     helper.display({
+      id: 'plugins',
+      header: t('list.plugins'),
+      cell: ({ row }) => (
+        <ChipList
+          values={Object.keys(row.original.value.plugins ?? {})}
+          limit={3}
+        />
+      ),
+    }),
+    helper.accessor(UPDATED, {
+      id: 'update_time',
+      header: t('form.info.update_time'),
+      enableSorting: false,
+      meta: { className: 'w-36' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
+    }),
+    helper.display({
       id: 'actions',
       ...actionsColumn(t),
       cell: ({ row }) => (
@@ -81,7 +88,7 @@ const GlobalRulesList = () => {
             name={t('globalRules.singular')}
             target={row.original.value.id}
             api={`${API_GLOBAL_RULES}/${row.original.value.id}`}
-            onSuccess={afterDelete}
+            onSuccess={list.afterDelete}
           />
         </RowActions>
       ),
@@ -89,34 +96,24 @@ const GlobalRulesList = () => {
   ]);
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+    <ResourceList
+      className="[&_table]:min-w-[640px]"
+      list={list}
+      columns={columns}
+      getRowId={(row) => row.value.id}
+      resource="globalRules"
+      add={
         <ToAddPageBtn
           to="/global_rules/add"
           label={t('info.add.title', { name: t('globalRules.singular') })}
         />
-      </div>
-      <DataTable
-        className="[&_table]:min-w-[360px] [&_table]:table-fixed"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => row.value.id}
-        loading={isLoading}
-        manualPagination
-        rowCount={data?.total ?? 0}
-        pageSizeOptions={LIST_PAGE_SIZES}
-        pagination={page}
-        onPaginationChange={setPage}
-        paginationLabel={t('sources.globalRules')}
-        empty={<ListEmptyState resource="globalRules" />}
-      />
-    </>
+      }
+    />
   );
 };
 
 function RouteComponent() {
   const { t } = useTranslation();
-
   return (
     <ContentCard title={t('sources.globalRules')}>
       <GlobalRulesList />
@@ -126,8 +123,4 @@ function RouteComponent() {
 
 export const Route = createFileRoute('/global_rules/')({
   component: RouteComponent,
-  validateSearch: pageSearchSchema,
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    queryClient.ensureQueryData(getGlobalRuleListQueryOptions(deps)),
 });

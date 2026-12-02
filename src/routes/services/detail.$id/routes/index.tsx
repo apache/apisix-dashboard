@@ -16,41 +16,28 @@
  */
 import { createFileRoute, useParams } from '@tanstack/react-router';
 
-import { getRouteListQueryOptions } from '@/apis/hooks';
 import { TableLink } from '@/components/page/TableLink';
-import { queryClient } from '@/config/global';
 import { RouteList } from '@/routes/routes';
-import { pageSearchSchema } from '@/types/schema/pageSearch';
 
 function RouteComponent() {
   const { id } = useParams({ from: '/services/detail/$id/routes/' });
   return (
-    <>
-      <RouteList
-        routeKey="/services/detail/$id/routes/"
-        defaultParams={{
-          filter: {
-            service_id: id,
-          },
-        }}
-        DetailLink={({ record, children }) => (
-          <TableLink
-            to="/services/detail/$id/routes/detail/$routeId"
-            params={{ id, routeId: record.value.id }}
-            title={record.value.id}
-          >
-            {children}
-          </TableLink>
-        )}
-      />
-    </>
+    <RouteList
+      routeKey="/services/detail/$id/routes/"
+      serviceId={id}
+      DetailLink={({ record, text }) => (
+        <TableLink
+          to="/services/detail/$id/routes/detail/$routeId"
+          params={{ id, routeId: record.value.id }}
+          title={text}
+        >
+          {text}
+        </TableLink>
+      )}
+    />
   );
 }
 
 export const Route = createFileRoute('/services/detail/$id/routes/')({
   component: RouteComponent,
-  validateSearch: pageSearchSchema,
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    queryClient.ensureQueryData(getRouteListQueryOptions(deps)),
 });

@@ -14,34 +14,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  createDataTableColumnHelper,
-  DataTable,
-} from '@api7/ui-components/data-table';
+import { createDataTableColumnHelper } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import {
-  getStreamRouteListQueryOptions,
-  useStreamRouteList,
-} from '@/apis/hooks';
-import type { WithServiceIdFilter } from '@/apis/routes';
+import { getStreamRouteListQueryOptions } from '@/apis/hooks';
 import { ContentCard } from '@/components/page/ContentCard';
-import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
-import { ListEmptyState } from '@/components/page/ListEmptyState';
+import { IdentityCell, LabelsCell } from '@/components/page/ListCells';
+import { ResourceList } from '@/components/page/ResourceList';
 import { actionsColumn, RowActions } from '@/components/page/RowActions';
-import { TableText } from '@/components/page/TableCells';
+import { TableText, TableTime } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
+import { useResourceList } from '@/components/page/useResourceList';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
-import { API_STREAM_ROUTES, LIST_PAGE_SIZES } from '@/config/constant';
-import { queryClient } from '@/config/global';
+import { API_STREAM_ROUTES } from '@/config/constant';
 import { useStableColumns } from '@/hooks/useStableColumns';
-import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
 import type { APISIXListResponse } from '@/types/schema/apisix/type';
-import { pageSearchSchema } from '@/types/schema/pageSearch';
+import type { SearchField } from '@/utils/list-search';
 import type { ListPageKeys } from '@/utils/listPageKeys';
 
 export type StreamRouteRow = APISIXListResponse<
@@ -55,65 +47,67 @@ export type StreamRouteListProps = {
     ListPageKeys,
     '/stream_routes/' | '/services/detail/$id/stream_routes/'
   >;
-  /** Wraps the identifier in a link to the detail page of the stream route. */
-  DetailLink: (props: {
-    record: StreamRouteRow;
-    children: React.ReactNode;
-  }) => React.ReactNode;
-  defaultParams?: Partial<WithServiceIdFilter>;
+  /** The service of the tab that shows the list. */
+  serviceId?: string;
+  /** The link to the detail page of a row, around the given text. */
+  DetailLink: (props: { record: Row; text: string }) => React.ReactNode;
 };
 
 export const StreamRouteList = (props: StreamRouteListProps) => {
-  const { routeKey, DetailLink, defaultParams } = props;
+  const { routeKey, serviceId, DetailLink } = props;
   const { t } = useTranslation();
-  const { data, isLoading, refetch } = useStreamRouteList(
-    routeKey,
-    defaultParams
-  );
-  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
-  const rows = data?.list ?? [];
-
-  // The last row of a page that is not the first is gone: show the page before
-  // it, which loads by itself. Otherwise read the list again.
-  const afterDelete = () => {
-    if (rows.length === 1 && page.pageIndex > 0) {
-      setPage({ ...page, pageIndex: page.pageIndex - 1 });
-      return;
-    }
-    return refetch();
-  };
+  const fields: SearchField[] = ['name', 'label', 'service_id', 'upstream_id'];
+  const list = useResourceList({
+    // a tab of a service sets the service itself
+    fields: serviceId ? fields.filter((f) => f !== 'service_id') : fields,
+    fixed: serviceId ? { service_id: serviceId } : undefined,
+    queryOptions: getStreamRouteListQueryOptions,
+  });
 
   const columns = useStableColumns([
-    helper.accessor((row) => row.value.id, {
-      id: 'id',
-      header: 'ID',
-      enableSorting: false,
+    helper.display({
+      id: 'identity',
+      header: t('form.basic.name'),
       cell: ({ row }) => (
-        <CopyableId value={row.original.value.id}>
-          <DetailLink record={row.original}>{row.original.value.id}</DetailLink>
-        </CopyableId>
+        <IdentityCell
+          id={row.original.value.id}
+          name={row.original.value.name}
+          link={(text) => <DetailLink record={row.original} text={text} />}
+        />
       ),
     }),
-    helper.accessor((row) => row.value.server_addr, {
-      id: 'server_addr',
-      header: t('form.streamRoutes.serverAddr'),
-      enableSorting: false,
-      meta: { className: 'w-48' },
-      cell: ({ getValue }) => <TableText value={getValue()} />,
-    }),
-    helper.accessor((row) => row.value.server_port, {
-      id: 'server_port',
-      header: t('form.streamRoutes.serverPort'),
-      enableSorting: false,
-      meta: { className: 'w-32' },
-      cell: ({ getValue }) => <TableText value={getValue()} />,
-    }),
+    helper.accessor(
+      ({ value }) =>
+        [value.server_addr, value.server_port]
+          .filter((part) => part !== undefined && part !== '')
+          .join(':'),
+      {
+        id: 'server',
+        header: t('list.server'),
+        enableSorting: false,
+        meta: { className: 'w-48' },
+        cell: ({ getValue }) => <TableText value={getValue()} />,
+      }
+    ),
     helper.accessor((row) => row.value.desc, {
       id: 'desc',
       header: t('form.basic.desc'),
       enableSorting: false,
       meta: { className: 'w-56' },
       cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.display({
+      id: 'labels',
+      header: t('form.basic.labels.title'),
+      meta: { className: 'w-48' },
+      cell: ({ row }) => <LabelsCell labels={row.original.value.labels} />,
+    }),
+    helper.accessor((row) => row.value.update_time, {
+      id: 'update_time',
+      header: t('form.info.update_time'),
+      enableSorting: false,
+      meta: { className: 'w-36' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
     }),
     helper.display({
       id: 'actions',
@@ -124,7 +118,7 @@ export const StreamRouteList = (props: StreamRouteListProps) => {
             name={t('streamRoutes.singular')}
             target={row.original.value.id}
             api={`${API_STREAM_ROUTES}/${row.original.value.id}`}
-            onSuccess={afterDelete}
+            onSuccess={list.afterDelete}
           />
         </RowActions>
       ),
@@ -132,45 +126,35 @@ export const StreamRouteList = (props: StreamRouteListProps) => {
   ]);
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+    <ResourceList
+      className="[&_table]:min-w-[1000px]"
+      list={list}
+      columns={columns}
+      getRowId={(row) => row.value.id}
+      resource="streamRoutes"
+      add={
         <ToAddPageBtn
           to={`${routeKey}add`}
           label={t('info.add.title', { name: t('streamRoutes.singular') })}
         />
-      </div>
-      <DataTable
-        className="[&_table]:min-w-[760px] [&_table]:table-fixed"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => row.value.id}
-        loading={isLoading}
-        manualPagination
-        rowCount={data?.total ?? 0}
-        pageSizeOptions={LIST_PAGE_SIZES}
-        pagination={page}
-        onPaginationChange={setPage}
-        paginationLabel={t('sources.streamRoutes')}
-        empty={<ListEmptyState resource="streamRoutes" />}
-      />
-    </>
+      }
+    />
   );
 };
 
-function StreamRouteComponent() {
+function RouteComponent() {
   const { t } = useTranslation();
-
   return (
     <ContentCard title={t('sources.streamRoutes')}>
       <StreamRouteList
         routeKey="/stream_routes/"
-        DetailLink={({ record, children }) => (
+        DetailLink={({ record, text }) => (
           <TableLink
             to="/stream_routes/detail/$id"
             params={{ id: record.value.id }}
-            title={record.value.id}
+            title={text}
           >
-            {children}
+            {text}
           </TableLink>
         )}
       />
@@ -179,10 +163,6 @@ function StreamRouteComponent() {
 }
 
 export const Route = createFileRoute('/stream_routes/')({
-  component: StreamRouteComponent,
+  component: RouteComponent,
   errorComponent: StreamRoutesErrorComponent,
-  validateSearch: pageSearchSchema,
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    queryClient.ensureQueryData(getStreamRouteListQueryOptions(deps)),
 });

@@ -14,69 +14,77 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  createDataTableColumnHelper,
-  DataTable,
-} from '@api7/ui-components/data-table';
+import { createDataTableColumnHelper } from '@api7/ui-components/data-table';
 import { createFileRoute, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import {
-  getCredentialListQueryOptions,
-  useCredentialsList,
-} from '@/apis/hooks';
-import { CopyableId } from '@/components/page/CopyableId';
+import { getCredentialListQueryOptions } from '@/apis/hooks';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
-import { ListEmptyState } from '@/components/page/ListEmptyState';
+import { IdentityCell, LabelsCell } from '@/components/page/ListCells';
+import { ResourceList } from '@/components/page/ResourceList';
 import { actionsColumn, RowActions } from '@/components/page/RowActions';
 import { TableText, TableTime } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
+import { useResourceList } from '@/components/page/useResourceList';
 import { API_CREDENTIALS } from '@/config/constant';
-import { queryClient } from '@/config/global';
 import { useStableColumns } from '@/hooks/useStableColumns';
 import type { APISIXType } from '@/types/schema/apisix';
 
 type Row = APISIXType['RespCredentialItem'];
 const helper = createDataTableColumnHelper<Row>();
+const FIELDS = ['name', 'label'] as const;
 
 function CredentialsList() {
   const { t } = useTranslation();
   const { username } = useParams({
     from: '/consumers/detail/$username/credentials/',
   });
-  const { data, isLoading, refetch } = useCredentialsList(username);
-  const rows = data?.list ?? [];
+  const list = useResourceList({
+    fields: FIELDS,
+    // the Admin API gives every credential of a consumer, so there are no pages
+    queryOptions: ({ name, label }) =>
+      getCredentialListQueryOptions(username, { name, label }),
+  });
 
   const columns = useStableColumns([
-    helper.accessor((row) => row.value.id, {
-      id: 'id',
-      header: 'ID',
-      enableSorting: false,
+    helper.display({
+      id: 'identity',
+      header: t('form.basic.name'),
       cell: ({ row }) => (
-        <CopyableId value={row.original.value.id}>
-          <TableLink
-            to="/consumers/detail/$username/credentials/detail/$id"
-            params={{ username, id: row.original.value.id }}
-            title={row.original.value.id}
-          >
-            {row.original.value.id}
-          </TableLink>
-        </CopyableId>
+        <IdentityCell
+          id={row.original.value.id}
+          name={(row.original.value as { name?: string }).name}
+          link={(text) => (
+            <TableLink
+              to="/consumers/detail/$username/credentials/detail/$id"
+              params={{ username, id: row.original.value.id }}
+              title={text}
+            >
+              {text}
+            </TableLink>
+          )}
+        />
       ),
     }),
     helper.accessor((row) => row.value.desc, {
       id: 'desc',
       header: t('form.basic.desc'),
       enableSorting: false,
-      meta: { className: 'w-64' },
+      meta: { className: 'w-56' },
       cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.display({
+      id: 'labels',
+      header: t('form.basic.labels.title'),
+      meta: { className: 'w-48' },
+      cell: ({ row }) => <LabelsCell labels={row.original.value.labels} />,
     }),
     helper.accessor((row) => row.value.update_time, {
       id: 'update_time',
       header: t('form.info.update_time'),
       enableSorting: false,
-      meta: { className: 'w-44' },
+      meta: { className: 'w-36' },
       cell: ({ getValue }) => <TableTime value={getValue()} />,
     }),
     helper.display({
@@ -88,50 +96,34 @@ function CredentialsList() {
             name={t('credentials.singular')}
             target={row.original.value.id}
             api={`${API_CREDENTIALS(username)}/${row.original.value.id}`}
-            onSuccess={refetch}
+            onSuccess={list.afterDelete}
           />
         </RowActions>
       ),
     }),
   ]);
 
-  // The Admin API returns every credential of the consumer, so there are no pages.
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+    <ResourceList
+      className="[&_table]:min-w-[800px]"
+      list={list}
+      columns={columns}
+      getRowId={(row) => row.value.id}
+      resource="credentials"
+      paginated={false}
+      add={
         <ToAddPageBtn
           to="/consumers/detail/$username/credentials/add"
           params={{ username }}
           label={t('info.add.title', { name: t('credentials.singular') })}
         />
-      </div>
-      <DataTable
-        className="[&_table]:min-w-[640px] [&_table]:table-fixed"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => row.value.id}
-        loading={isLoading}
-        manualPagination
-        hidePagination
-        rowCount={rows.length}
-        empty={<ListEmptyState resource="credentials" />}
-      />
-    </>
-  );
-}
-
-function RouteComponent() {
-  return (
-    <>
-      <CredentialsList />
-    </>
+      }
+    />
   );
 }
 
 export const Route = createFileRoute(
   '/consumers/detail/$username/credentials/'
 )({
-  component: RouteComponent,
-  loader: ({ params }) =>
-    queryClient.ensureQueryData(getCredentialListQueryOptions(params.username)),
+  component: CredentialsList,
 });

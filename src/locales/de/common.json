@@ -338,6 +338,22 @@
       "title": "Nicht gespeicherte Änderungen"
     }
   },
+  "list": {
+    "addHint": "Über die Schaltfläche oben hinzufügen.",
+    "allMethods": "ALLE",
+    "methods": "Methoden",
+    "noMatch": "Keine passenden Ergebnisse",
+    "noMatchHint": "Ändern Sie die Suche, um mehr zu sehen.",
+    "plugins": "Plugins",
+    "server": "Server",
+    "search": {
+      "name": "Nach Name suchen",
+      "uri": "Nach URI suchen",
+      "label": "Label-Schlüssel",
+      "serviceId": "Service-ID",
+      "upstreamId": "Upstream-ID"
+    }
+  },
   "mark": {
     "question": "?"
   },
