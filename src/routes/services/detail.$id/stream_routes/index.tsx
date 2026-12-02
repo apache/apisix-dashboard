@@ -16,43 +16,30 @@
  */
 import { createFileRoute, useParams } from '@tanstack/react-router';
 
-import { getStreamRouteListQueryOptions } from '@/apis/hooks';
 import { TableLink } from '@/components/page/TableLink';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
-import { queryClient } from '@/config/global';
 import { StreamRouteList } from '@/routes/stream_routes';
-import { pageSearchSchema } from '@/types/schema/pageSearch';
 
-function StreamRouteComponent() {
+function RouteComponent() {
   const { id } = useParams({ from: '/services/detail/$id/stream_routes/' });
   return (
-    <>
-      <StreamRouteList
-        routeKey="/services/detail/$id/stream_routes/"
-        DetailLink={({ record, children }) => (
-          <TableLink
-            to="/services/detail/$id/stream_routes/detail/$routeId"
-            params={{ id, routeId: record.value.id }}
-            title={record.value.id}
-          >
-            {children}
-          </TableLink>
-        )}
-        defaultParams={{
-          filter: {
-            service_id: id,
-          },
-        }}
-      />
-    </>
+    <StreamRouteList
+      routeKey="/services/detail/$id/stream_routes/"
+      serviceId={id}
+      DetailLink={({ record, text }) => (
+        <TableLink
+          to="/services/detail/$id/stream_routes/detail/$routeId"
+          params={{ id, routeId: record.value.id }}
+          title={text}
+        >
+          {text}
+        </TableLink>
+      )}
+    />
   );
 }
 
 export const Route = createFileRoute('/services/detail/$id/stream_routes/')({
-  component: StreamRouteComponent,
+  component: RouteComponent,
   errorComponent: StreamRoutesErrorComponent,
-  validateSearch: pageSearchSchema,
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    queryClient.ensureQueryData(getStreamRouteListQueryOptions(deps)),
 });

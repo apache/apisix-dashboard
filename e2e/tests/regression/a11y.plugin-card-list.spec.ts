@@ -82,11 +82,11 @@ test('the card action buttons are reachable and operable by keyboard', async ({
   await expect(firstAdd).toBeFocused();
 });
 
-test('the search clear button and the drawer close button have names', async ({
+test('the search box and the drawer close button have names', async ({
   page,
 }) => {
   const drawer = await openSelectPluginsDrawer(page);
 
-  await expect(drawer.getByRole('button', { name: 'Clear search' })).toBeVisible();
+  await expect(drawer.getByRole('searchbox', { name: 'Search' })).toBeVisible();
   await expect(drawer.getByRole('button', { name: 'Close' })).toBeVisible();
 });

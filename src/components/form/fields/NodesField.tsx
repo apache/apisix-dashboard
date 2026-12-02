@@ -161,7 +161,6 @@ export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
                     <Button
                       type="button"
                       variant="ghost"
-                      size="sm"
                       onClick={() => remove(index)}
                     >
                       {t('form.btn.delete')}

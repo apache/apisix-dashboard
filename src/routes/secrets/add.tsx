@@ -33,7 +33,6 @@ import {
 } from '@/components/form-slice/secret-form';
 import { ContentCard } from '@/components/page/ContentCard';
 import { StepHeader } from '@/components/page/ResourcePage';
-import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
@@ -58,8 +57,6 @@ const SecretAddForm = () => {
       putSecretReq(req, pipeProduce()(d)),
     async onSuccess() {
       toast.success(t('info.add.success', { name: t('secrets.singular') }));
-      // Invalidate secrets list query to refetch fresh data
-      await queryClient.invalidateQueries({ queryKey: ['secrets'] });
       bypass();
       await router.navigate({
         to: '/secrets',

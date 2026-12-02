@@ -38,16 +38,19 @@ export const StepHeader = ({
 }) => {
   const { t } = useTranslation();
   return (
-    <DetailHeader
-      variant="inline"
-      leading={
-        <BackIconLink
-          {...back}
-          label={t('header.backTo', { name: t(`sources.${resource}`) })}
-        />
-      }
-      title={title}
-    />
+    <div className="mb-3">
+      <DetailHeader
+        variant="inline"
+        leading={
+          <BackIconLink
+            {...back}
+            label={t('header.backTo', { name: t(`sources.${resource}`) })}
+          />
+        }
+        title={title}
+        description={t(`sourceDescriptions.${resource}`)}
+      />
+    </div>
   );
 };
 

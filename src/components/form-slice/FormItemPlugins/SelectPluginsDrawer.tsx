@@ -38,6 +38,7 @@ export type SelectPluginsDrawerProps = Pick<PluginCardListProps, 'plugins'> & {
   opened: boolean;
   setOpened: (open: boolean) => void;
   disabled?: boolean;
+  triggerLabel?: string;
 };
 /**
  * The button is not rendered when disabled, but the drawer stays mounted, so
@@ -71,7 +72,7 @@ export const SelectPluginsDrawer = (props: SelectPluginsDrawerProps) => {
       </Drawer>
       {!disabled && (
         <Button onClick={() => setOpened(true)}>
-          {t('form.plugins.selectPlugins.title')}
+          {props.triggerLabel ?? t('form.plugins.selectPlugins.title')}
         </Button>
       )}
     </>

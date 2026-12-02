@@ -78,7 +78,7 @@ test('page load with unconfigured plugins shows no error toasts', async ({
 
   // The page must remain functional: the select drawer offers plugins to
   // configure even though every probe 404'd.
-  await page.getByRole('button', { name: 'Select Plugins' }).click();
+  await pluginMetadataPom.getAddBtn(page).click();
   const drawer = page.getByRole('dialog');
   await expect(drawer.getByRole('button', { name: 'Add' }).first())
     .toBeVisible();
@@ -108,7 +108,7 @@ test('a plugin whose metadata probe fails is not offered as an empty config', as
   ).toBeVisible({ timeout: 15000 });
 
   // ... and the failed plugin must not be offered in the select drawer.
-  await page.getByRole('button', { name: 'Select Plugins' }).click();
+  await pluginMetadataPom.getAddBtn(page).click();
   const drawer = page.getByRole('dialog');
   await expect(drawer.getByRole('button', { name: 'Add' }).first())
     .toBeVisible();

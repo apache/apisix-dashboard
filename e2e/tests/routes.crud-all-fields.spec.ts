@@ -276,8 +276,8 @@ test('should CRUD route with all fields', async ({ page }) => {
     await expect(varsSection.getByText('json')).toBeVisible();
 
     // Verify Plugins
-    await expect(page.getByText('basic-auth')).toBeHidden();
-    await expect(page.getByText('real-ip')).toBeVisible();
+    await expect(page.getByTestId('plugin-basic-auth')).toBeHidden();
+    await expect(page.getByTestId('plugin-real-ip')).toBeVisible();
   });
 
   await test.step('edit and update route in detail page', async () => {

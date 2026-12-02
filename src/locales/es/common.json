@@ -62,7 +62,8 @@
       "update_time": "Actualizado en"
     },
     "json": {
-      "parseError": "El formato JSON no es válido"
+      "parseError": "El formato JSON no es válido",
+      "format": "Formatear"
     },
     "password": {
       "hide": "Ocultar valor",
@@ -310,7 +311,173 @@
     }
   },
   "globalRules": {
-    "singular": "Regla Global"
+    "singular": "Regla Global",
+    "card": {
+      "rule": "Regla {{id}}",
+      "empty": "Regla vacía",
+      "noPlugins": "Esta regla no contiene plugins"
+    },
+    "issue": {
+      "duplicate": "En varias reglas",
+      "unavailable": "No disponible",
+      "shared": "Varios plugins",
+      "renamed": "ID no estándar",
+      "empty": "Vacía"
+    },
+    "note": {
+      "unavailable": "La puerta de enlace no tiene este plugin. Actívelo en la configuración de APISIX para editarlo.",
+      "drops": "Al guardar se quita {{names}} de esta regla, porque la puerta de enlace no puede escribirlo.",
+      "blocked": "Esta regla no se puede guardar hasta resolver {{names}}."
+    },
+    "effect": {
+      "notRun": "La puerta de enlace no ejecuta un plugin que está en varias reglas.",
+      "runTwice": "La puerta de enlace ejecuta cada copia, y las versiones nuevas no lo permiten.",
+      "unknown": "Desde APISIX 3.15.0 un plugin así no se ejecuta, y las versiones anteriores ejecutan cada copia."
+    },
+    "alert": {
+      "duplicate": "Estos plugins están en varias reglas: {{names}}.",
+      "nonStandard": "Algunas reglas globales no siguen la forma de un plugin por regla con el nombre del plugin. Se recomienda encarecidamente migrar a esta forma.",
+      "unfinished": "Hay una migración de reglas globales sin terminar."
+    },
+    "duplicate": {
+      "title": "{{name}} está en varias reglas",
+      "description": "Elija la copia que se conserva. Las demás se quitan al guardarla.",
+      "keep": "Conservar esta copia",
+      "remove": "Se quitan las copias de estas reglas: {{ids}}."
+    },
+    "deleteShared": {
+      "description": "La regla {{id}} tiene estos plugins: {{names}}.",
+      "plugin": "Quitar solo este plugin",
+      "rule": "Eliminar toda la regla"
+    },
+    "toggle": {
+      "enable": "Activar",
+      "disable": "Desactivar",
+      "enableTitle": "Activar {{name}}",
+      "disableTitle": "Desactivar {{name}}"
+    },
+    "deleteRule": "Se elimina la regla {{id}}.",
+    "confirmSave": "Guardar {{name}}",
+    "dropped": "También se quitan estos plugins desconocidos: {{names}}.",
+    "clash": "Estos plugins seguirían en varias reglas, así que la puerta de enlace rechazaría la escritura: {{names}}. Elimine primero una de esas reglas.",
+    "gone": "{{name}} ya no está en esta regla.",
+    "exists": "{{name}} ya es una regla global.",
+    "idTaken": "Una regla global con el ID {{id}} ya contiene otros plugins. Cambie primero esa regla.",
+    "migrate": {
+      "title": "Migrar reglas globales",
+      "open": "Migrar",
+      "next": "Siguiente",
+      "previous": "Anterior",
+      "steps": {
+        "check": "Comprobar",
+        "decide": "Decidir",
+        "preview": "Vista previa",
+        "backup": "Copia",
+        "run": "Migrar",
+        "result": "Resultado"
+      },
+      "intro": "En la forma estándar, cada regla global contiene un plugin y lleva su nombre. Las reglas siguientes no cumplen esta forma. No se escribe ningún dato hasta que inicie la migración en el paso de copia.",
+      "clean": "Todas las reglas globales cumplen la forma estándar. No se requiere ninguna migración.",
+      "count": {
+        "rules": "Reglas por migrar",
+        "duplicates": "Plugins duplicados",
+        "unknown": "Reglas con plugins desconocidos",
+        "empty": "Reglas vacías"
+      },
+      "columns": {
+        "rule": "ID de regla",
+        "plugins": "Plugins",
+        "problems": "Problemas",
+        "change": "Cambio",
+        "decision": "Decisión requerida"
+      },
+      "change": {
+        "none": "Ninguno",
+        "delete": "Eliminar",
+        "rename": "Renombrar a {{names}}",
+        "split": "Dividir en {{names}}",
+        "or": "{{first}}, o {{second}}",
+        "partial": "{{change}}, según las copias conservadas"
+      },
+      "decision": {
+        "none": "Ninguna",
+        "copy": "Copia de {{names}}",
+        "unknown": "Plugin desconocido {{names}}",
+        "empty": "Conservar o eliminar (por defecto: eliminar)"
+      },
+      "unknown": "Plugins desconocidos en la regla {{id}}: {{names}}",
+      "leaveRule": "Mantener la regla sin cambios",
+      "dropUnknown": "Quitar los plugins desconocidos y migrar el resto",
+      "duplicateTitle": "Plugin duplicado: {{name}}",
+      "duplicateHint": "Un plugin presente en varias reglas no se ejecuta. La copia conservada vuelve a tener efecto.",
+      "keepCopy": "Conservar la copia de la regla {{id}}",
+      "removeAll": "Quitar todas las copias",
+      "deleteEmpty": "Eliminar la regla vacía {{id}}",
+      "nothingToDecide": "No se requiere ninguna decisión.",
+      "before": "Reglas actuales",
+      "after": "Reglas tras la migración",
+      "step": {
+        "delete": "Eliminar la regla {{id}} (plugins: {{names}})",
+        "create": "Crear la regla {{id}} (plugins: {{names}})",
+        "change": "Actualizar la regla {{id}} (plugins restantes: {{names}})"
+      },
+      "impact": {
+        "protective": "Mientras se mueven, los plugins siguientes dejan de comprobar las solicitudes brevemente: {{names}}. Ejecute la migración en un periodo de poco tráfico.",
+        "same": "Salvo las decisiones tomadas, las configuraciones se mueven sin cambios y conservan su orden de ejecución.",
+        "window": "Cada uno de los plugins siguientes está inactivo entre su retirada y su nueva creación: {{names}}.",
+        "counters": "Los contadores de los plugins de límite que se mueven se restablecen.",
+        "ids": "Los ID de las reglas cambian. Deben actualizarse los scripts y las configuraciones declarativas que los usen.",
+        "remaining": "Las reglas siguientes permanecen en una forma no estándar: {{names}}."
+      },
+      "backup": {
+        "title": "Copia de las reglas globales",
+        "file": "global-rules-backup.json (reglas: {{count}})",
+        "secrets": "El archivo de copia contiene secretos de los plugins en texto plano. Guárdelo de forma segura. Este navegador conserva los mismos datos hasta que termine la migración.",
+        "writes": "Operaciones de escritura previstas: {{count}}",
+        "inactive": "Plugins inactivos brevemente durante la migración: {{names}}",
+        "required": "Descargue la copia para habilitar la migración.",
+        "requiredConfirm": "Descargue la copia y confirme las eliminaciones para habilitar la migración.",
+        "confirmOnly": "Confirme las eliminaciones para habilitar la migración."
+      },
+      "download": "Descargar copia",
+      "start": "Iniciar migración",
+      "runningTitle": "Migración en curso",
+      "running": "Operaciones de escritura completadas: {{done}} de {{total}}. Mantenga esta página abierta.",
+      "done": "Hecho",
+      "leave": "La migración sigue en curso. Continúa mientras esta pestaña permanezca abierta, pero su progreso deja de mostrarse.",
+      "resultTitle": "Resultado de la migración",
+      "success": "La migración se completó correctamente.",
+      "changed": "La regla {{id}} cambió durante la migración. La migración se ha detenido.",
+      "failed": "La migración se ha detenido por un error: {{message}}.",
+      "restored": "Todos los plugins retirados se han restituido a sus reglas originales.",
+      "notRestored": "Algunos plugins no se pudieron restituir. Continúe la migración o restitúyalos desde esta página.",
+      "again": "Comprobar de nuevo",
+      "unfinishedTitle": "Migración sin terminar",
+      "unfinished": "La migración se detuvo tras {{done}} de {{total}} operaciones de escritura. Plugins retirados actualmente de sus reglas: {{names}}.",
+      "resume": "Continuar migración",
+      "putBack": "Restituir plugins",
+      "forget": "Descartar registro",
+      "forgetHint": "Se elimina el registro guardado en este navegador. Los plugins retirados no se restituyen.",
+      "upgrade": "La migración requiere APISIX 3.15.0 o posterior. Las versiones anteriores ejecutan los plugins regla por regla, por lo que dividirlas cambiaría el orden de ejecución. Actualice APISIX primero.",
+      "deletes": {
+        "copies": "Elimina definitivamente la copia en: {{ids}}",
+        "plugins": "Elimina definitivamente: {{names}}"
+      },
+      "deleted": {
+        "title": "Contenido que se eliminará definitivamente",
+        "plugin": "{{plugin}} en la regla {{id}}",
+        "emptyRule": "Regla vacía {{id}}",
+        "confirm": "Entiendo que este contenido se elimina definitivamente."
+      },
+      "rejected": "La regla {{id}} no se puede escribir tal como está: {{message}}. La migración no se inició y no se eliminó nada.",
+      "lost": "Sin restituir: {{names}}. Las configuraciones originales están en la copia de seguridad.",
+      "resumeBlocked": "Las reglas ya no coinciden con este registro, por lo que no se puede continuar la migración. Restituya los plugins o descarte el registro.",
+      "confirmRecord": "Este registro se guardó el {{time}}. Las configuraciones de plugins registradas, incluidos los secretos, se escriben en la puerta de enlace conectada actualmente. Continúe solo si la migración se inició en ella.",
+      "leaveTitle": "Salir durante la migración",
+      "leaveConfirm": "Salir",
+      "stillRunning": "Hay una migración en curso en esta pestaña. La página se actualiza cuando termine.",
+      "rulesChanged": "Las reglas han cambiado. Revise las decisiones."
+    }
   },
   "help-us-translate": "¡Ayúdanos a Traducir!",
   "info": {
@@ -338,6 +505,24 @@
       "title": "Cambios sin guardar"
     }
   },
+  "list": {
+    "addHint": "Use el botón de arriba para añadir uno.",
+    "allMethods": "TODOS",
+    "clearFilters": "Borrar filtros",
+    "filters": "Filtros",
+    "methods": "Métodos",
+    "noMatch": "No hay resultados coincidentes",
+    "noMatchHint": "Cambie la búsqueda para ver más.",
+    "plugins": "Plugins",
+    "search": {
+      "name": "Buscar por nombre",
+      "uri": "URI",
+      "label": "Clave de etiqueta",
+      "serviceId": "ID de servicio",
+      "upstreamId": "ID de upstream"
+    },
+    "server": "Servidor"
+  },
   "mark": {
     "question": "¿?"
   },
@@ -348,10 +533,12 @@
   },
   "pluginMetadata": {
     "search": "Buscar Metadatos de Plugin",
-    "singular": "Metadatos de Plugin"
+    "singular": "Metadatos de Plugin",
+    "add": "Añadir metadatos de plugin",
+    "loadFailed": "No se pudieron cargar los metadatos de: {{names}}"
   },
   "protos": {
-    "singular": "Proto"
+    "singular": "Definición Protobuf"
   },
   "routes": {
     "singular": "Ruta"
@@ -377,7 +564,7 @@
     "globalRules": "Reglas Globales",
     "pluginConfigs": "Configuraciones de Plugins",
     "pluginMetadata": "Metadatos de Plugins",
-    "protos": "Protos",
+    "protos": "Definiciones Protobuf",
     "routes": "Rutas",
     "secrets": "Secretos",
     "services": "Servicios",
@@ -430,7 +617,6 @@
     }
   },
   "a11y": {
-    "clearSearch": "Borrar búsqueda",
     "close": "Cerrar",
     "openSettings": "Open settings",
     "selectLanguage": "Select language",
@@ -443,5 +629,25 @@
     "created": "Creado",
     "updated": "Actualizado",
     "viewId": "Ver ID"
+  },
+  "pluginCards": {
+    "search": "Buscar por nombre de plugin",
+    "enable": "Activar {{name}}",
+    "noDescription": "Sin descripción"
+  },
+  "sourceDescriptions": {
+    "routes": "Reglas que identifican solicitudes de clientes y las envían a un upstream con los plugins que se aplican.",
+    "services": "Ajustes de upstream y plugins que comparten varias rutas.",
+    "upstreams": "Grupos de nodos backend con su balanceo de carga y comprobaciones de estado.",
+    "streamRoutes": "Reglas que identifican conexiones TCP y UDP y las envían a un upstream.",
+    "ssls": "Certificados y claves que APISIX usa en las conexiones TLS.",
+    "consumers": "Clientes de sus API, con sus credenciales y plugins.",
+    "credentials": "Claves y secretos de autenticación que identifican a un consumidor.",
+    "consumerGroups": "Conjuntos de plugins que se aplican a varios consumidores.",
+    "pluginConfigs": "Conjuntos reutilizables de plugins a los que remiten las rutas.",
+    "globalRules": "Plugins que se ejecutan en cada solicitud que recibe APISIX.",
+    "pluginMetadata": "Ajustes de un plugin que se aplican dondequiera que se use.",
+    "secrets": "Conexiones con gestores de secretos, de los que las configuraciones leen valores sensibles.",
+    "protos": "Archivos Protocol Buffers (.proto) que describen servicios y mensajes gRPC, usados por el plugin grpc-transcode para exponerlos por HTTP."
   }
 }

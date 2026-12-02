@@ -105,7 +105,6 @@ export const TextareaUploadField = ({
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload aria-hidden="true" />

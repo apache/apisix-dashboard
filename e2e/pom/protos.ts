@@ -20,9 +20,9 @@ import { expect, type Page } from '@playwright/test';
 
 const locator = {
   getProtoNavBtn: (page: Page) =>
-    page.getByRole('link', { name: 'Protos', exact: true }),
+    page.getByRole('link', { name: 'Protobuf Definitions', exact: true }),
   getAddProtoBtn: (page: Page) =>
-    page.getByRole('link', { name: 'Add Proto' }),
+    page.getByRole('link', { name: 'Add Protobuf Definition' }),
   getAddBtn: (page: Page) =>
     page.getByRole('button', { name: 'Add', exact: true }),
 };
@@ -30,14 +30,14 @@ const locator = {
 const assert = {
   isIndexPage: async (page: Page) => {
     await expect(page).toHaveURL((url) => url.pathname.endsWith('/protos'));
-    const title = page.getByRole('heading', { name: 'Protos' });
+    const title = page.getByRole('heading', { name: 'Protobuf Definitions' });
     await expect(title).toBeVisible();
   },
   isAddPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith('/protos/add')
-    );
-    const title = page.getByRole('heading', { name: 'Add Proto' });
+    await expect(page).toHaveURL((url) => url.pathname.endsWith('/protos/add'));
+    const title = page.getByRole('heading', {
+      name: 'Add Protobuf Definition',
+    });
     await expect(title).toBeVisible();
   },
   isDetailPage: async (page: Page) => {

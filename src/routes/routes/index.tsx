@@ -14,29 +14,30 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  createDataTableColumnHelper,
-  DataTable,
-} from '@api7/ui-components/data-table';
+import { Badge } from '@api7/ui-components';
+import { createDataTableColumnHelper } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { getRouteListQueryOptions, useRouteList } from '@/apis/hooks';
-import type { WithServiceIdFilter } from '@/apis/routes';
+import { getRouteListQueryOptions } from '@/apis/hooks';
 import { ContentCard } from '@/components/page/ContentCard';
-import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
-import { ListEmptyState } from '@/components/page/ListEmptyState';
+import {
+  ChipList,
+  IdentityCell,
+  LabelsCell,
+  StatusCell,
+} from '@/components/page/ListCells';
+import { ResourceList } from '@/components/page/ResourceList';
 import { actionsColumn, RowActions } from '@/components/page/RowActions';
-import { TableText } from '@/components/page/TableCells';
+import { TableTime } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
-import { API_ROUTES, LIST_PAGE_SIZES } from '@/config/constant';
-import { queryClient } from '@/config/global';
+import { useResourceList } from '@/components/page/useResourceList';
+import { API_ROUTES } from '@/config/constant';
 import { useStableColumns } from '@/hooks/useStableColumns';
-import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
-import { pageSearchSchema } from '@/types/schema/pageSearch';
+import type { SearchField } from '@/utils/list-search';
 import type { ListPageKeys } from '@/utils/listPageKeys';
 
 type Row = APISIXType['RespRouteItem'];
@@ -44,62 +45,92 @@ const helper = createDataTableColumnHelper<Row>();
 
 export type RouteListProps = {
   routeKey: Extract<ListPageKeys, '/routes/' | '/services/detail/$id/routes/'>;
-  defaultParams?: Partial<WithServiceIdFilter>;
-  /** Wraps the identifier in a link to the detail page of the route. */
-  DetailLink: (props: {
-    record: APISIXType['RespRouteItem'];
-    children: React.ReactNode;
-  }) => React.ReactNode;
+  /** The service of the tab that shows the list. */
+  serviceId?: string;
+  /** The link to the detail page of a row, around the given text. */
+  DetailLink: (props: { record: Row; text: string }) => React.ReactNode;
 };
 
 export const RouteList = (props: RouteListProps) => {
-  const { routeKey, DetailLink, defaultParams } = props;
+  const { routeKey, serviceId, DetailLink } = props;
   const { t } = useTranslation();
-  const { data, isLoading, refetch } = useRouteList(routeKey, defaultParams);
-  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
-  const rows = data?.list ?? [];
-
-  // The last row of a page that is not the first is gone: show the page before
-  // it, which loads by itself. Otherwise read the list again.
-  const afterDelete = () => {
-    if (rows.length === 1 && page.pageIndex > 0) {
-      setPage({ ...page, pageIndex: page.pageIndex - 1 });
-      return;
-    }
-    return refetch();
-  };
+  const fields: SearchField[] = [
+    'name',
+    'uri',
+    'label',
+    'service_id',
+    'upstream_id',
+  ];
+  const list = useResourceList({
+    // a tab of a service sets the service itself
+    fields: serviceId ? fields.filter((f) => f !== 'service_id') : fields,
+    fixed: serviceId ? { service_id: serviceId } : undefined,
+    queryOptions: getRouteListQueryOptions,
+  });
 
   const columns = useStableColumns([
-    helper.accessor((row) => row.value.id, {
-      id: 'id',
-      header: 'ID',
-      enableSorting: false,
+    helper.display({
+      id: 'identity',
+      header: t('form.basic.name'),
       cell: ({ row }) => (
-        <CopyableId value={row.original.value.id}>
-          <DetailLink record={row.original}>{row.original.value.id}</DetailLink>
-        </CopyableId>
+        <IdentityCell
+          id={row.original.value.id}
+          name={row.original.value.name}
+          link={(text) => <DetailLink record={row.original} text={text} />}
+        />
       ),
     }),
-    helper.accessor((row) => row.value.name, {
-      id: 'name',
-      header: t('form.basic.name'),
-      enableSorting: false,
-      meta: { className: 'w-48' },
-      cell: ({ getValue }) => <TableText value={getValue()} />,
-    }),
-    helper.accessor((row) => row.value.desc, {
-      id: 'desc',
-      header: t('form.basic.desc'),
-      enableSorting: false,
-      meta: { className: 'w-56' },
-      cell: ({ getValue }) => <TableText value={getValue()} />,
-    }),
-    helper.accessor((row) => row.value.uri, {
+    helper.display({
       id: 'uri',
       header: 'URI',
+      meta: { className: 'w-52' },
+      cell: ({ row }) => {
+        const { uri, uris } = row.original.value;
+        return <ChipList values={uri ? [uri] : (uris ?? [])} />;
+      },
+    }),
+    helper.display({
+      id: 'methods',
+      header: t('list.methods'),
+      meta: { className: 'w-36' },
+      cell: ({ row }) => {
+        const methods = row.original.value.methods ?? [];
+        if (methods.length === 0) {
+          return (
+            <span className="text-muted-foreground">
+              {t('list.allMethods')}
+            </span>
+          );
+        }
+        return (
+          <div className="flex flex-wrap gap-1">
+            {methods.map((method) => (
+              <Badge key={method} color="blue">
+                {method}
+              </Badge>
+            ))}
+          </div>
+        );
+      },
+    }),
+    helper.display({
+      id: 'status',
+      header: t('form.basic.status'),
+      meta: { className: 'w-24' },
+      cell: ({ row }) => <StatusCell status={row.original.value.status} />,
+    }),
+    helper.display({
+      id: 'labels',
+      header: t('form.basic.labels.title'),
+      meta: { className: 'w-40' },
+      cell: ({ row }) => <LabelsCell labels={row.original.value.labels} />,
+    }),
+    helper.accessor((row) => row.value.update_time, {
+      id: 'update_time',
+      header: t('form.info.update_time'),
       enableSorting: false,
-      meta: { className: 'w-64' },
-      cell: ({ getValue }) => <TableText value={getValue()} />,
+      meta: { className: 'w-28' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
     }),
     helper.display({
       id: 'actions',
@@ -110,7 +141,7 @@ export const RouteList = (props: RouteListProps) => {
             name={t('routes.singular')}
             target={row.original.value.id}
             api={`${API_ROUTES}/${row.original.value.id}`}
-            onSuccess={afterDelete}
+            onSuccess={list.afterDelete}
           />
         </RowActions>
       ),
@@ -118,44 +149,38 @@ export const RouteList = (props: RouteListProps) => {
   ]);
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+    <ResourceList
+      className="[&_table]:min-w-[920px]"
+      list={list}
+      columns={columns}
+      getRowId={(row) => row.value.id}
+      resource="routes"
+      add={
         <ToAddPageBtn
           to={`${routeKey}add`}
           label={t('info.add.title', { name: t('routes.singular') })}
         />
-      </div>
-      <DataTable
-        className="[&_table]:min-w-[900px] [&_table]:table-fixed"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => row.value.id}
-        loading={isLoading}
-        manualPagination
-        rowCount={data?.total ?? 0}
-        pageSizeOptions={LIST_PAGE_SIZES}
-        pagination={page}
-        onPaginationChange={setPage}
-        paginationLabel={t('sources.routes')}
-        empty={<ListEmptyState resource="routes" />}
-      />
-    </>
+      }
+    />
   );
 };
 
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard title={t('sources.routes')}>
+    <ContentCard
+      title={t('sources.routes')}
+      description={t('sourceDescriptions.routes')}
+    >
       <RouteList
         routeKey="/routes/"
-        DetailLink={({ record, children }) => (
+        DetailLink={({ record, text }) => (
           <TableLink
             to="/routes/detail/$id"
             params={{ id: record.value.id }}
-            title={record.value.id}
+            title={text}
           >
-            {children}
+            {text}
           </TableLink>
         )}
       />
@@ -165,8 +190,4 @@ function RouteComponent() {
 
 export const Route = createFileRoute('/routes/')({
   component: RouteComponent,
-  validateSearch: pageSearchSchema,
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    queryClient.ensureQueryData(getRouteListQueryOptions(deps)),
 });

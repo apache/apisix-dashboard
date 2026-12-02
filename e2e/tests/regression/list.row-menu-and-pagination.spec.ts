@@ -80,11 +80,9 @@ test('a page size that the table has no option for is the default', async ({
       .getByRole('combobox', { name: 'Rows per page' })
       .filter({ hasText: '10 / page' })
   ).toBeVisible();
-  await expect(page).toHaveURL(
-    (u) =>
-      u.searchParams.get('page_size') === '10' &&
-      u.searchParams.get('page') === '1'
-  );
+  await expect(
+    page.getByRole('button', { name: 'Page 1', exact: true })
+  ).toHaveAttribute('aria-current', 'page');
 });
 
 test('deleting the last row of the last page shows the page before it', async ({
@@ -116,6 +114,6 @@ test('deleting the last row of the last page shows the page before it', async ({
     .getByRole('button', { name: 'Delete' })
     .click();
 
-  await expect(page).toHaveURL((u) => u.searchParams.get('page') === '1');
+  await expect(page).toHaveURL((u) => !u.searchParams.has('page'));
   await expect(rows).toHaveCount(10);
 });

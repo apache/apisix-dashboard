@@ -35,7 +35,6 @@ import {
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { ContentCard } from '@/components/page/ContentCard';
 import { StepHeader } from '@/components/page/ResourcePage';
-import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { pipeProduce } from '@/utils/producer';
@@ -48,8 +47,6 @@ const SSLAddForm = () => {
     mutationFn: (d: SSLPostType) => postSSLReq(req, pipeProduce()(d)),
     async onSuccess() {
       toast.success(t('info.add.success', { name: t('ssls.singular') }));
-      // Invalidate SSLs list query to refetch fresh data
-      await queryClient.invalidateQueries({ queryKey: ['ssls'] });
       bypass();
       await router.navigate({
         to: '/ssls',

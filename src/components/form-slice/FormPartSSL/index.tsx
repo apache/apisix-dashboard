@@ -133,7 +133,6 @@ export const FormPartSSL = withFieldGroup({
                   legend={
                     !readOnly && (
                       <Button
-                        size="sm"
                         variant="destructive"
                         onClick={() => {
                           void group.removeFieldValue('certs', idx);
@@ -168,7 +167,6 @@ export const FormPartSSL = withFieldGroup({
           {!readOnly && (
             <Button
               className="mt-4 w-full"
-              size="sm"
               variant="outline"
               onClick={() => {
                 group.pushFieldValue('certs', '');

@@ -20,8 +20,8 @@ import { expect, type Page } from '@playwright/test';
 const locator = {
   getPluginMetadataNavBtn: (page: Page) =>
     page.getByRole('link', { name: 'Plugin Metadata', exact: true }),
-  getSelectPluginsBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Select Plugins' }),
+  getAddBtn: (page: Page) =>
+    page.getByRole('button', { name: 'Add Plugin Metadata', exact: true }),
 };
 
 const assert = {

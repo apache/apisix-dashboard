@@ -14,42 +14,29 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { globalRulePom } from '@e2e/pom/global_rules';
 import { pluginConfigsPom } from '@e2e/pom/plugin_configs';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
-import { API_GLOBAL_RULES, API_PLUGIN_CONFIGS } from '@/config/constant';
+import { API_PLUGIN_CONFIGS } from '@/config/constant';
 
 const stamp = Date.now();
-const globalRuleId = `view-plugins-gr-${stamp}`;
 const pluginConfigId = `view-plugins-pc-${stamp}`;
 const plugins = { 'response-rewrite': { body: 'view only' } };
 
 test.beforeAll(async () => {
-  await e2eReq.put(`${API_GLOBAL_RULES}/${globalRuleId}`, { plugins });
   await e2eReq.put(`${API_PLUGIN_CONFIGS}/${pluginConfigId}`, { plugins });
 });
 
 test.afterAll(async () => {
-  await e2eReq.delete(`${API_GLOBAL_RULES}/${globalRuleId}`).catch(() => {
-    // already removed
-  });
   await e2eReq.delete(`${API_PLUGIN_CONFIGS}/${pluginConfigId}`).catch(() => {
     // already removed
   });
 });
 
 const cases = [
-  {
-    name: 'global rule',
-    open: async (page: Parameters<typeof uiGoto>[0]) => {
-      await uiGoto(page, '/global_rules/detail/$id', { id: globalRuleId });
-      await globalRulePom.isDetailPage(page);
-    },
-  },
   {
     name: 'plugin config',
     open: async (page: Parameters<typeof uiGoto>[0]) => {

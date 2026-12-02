@@ -77,7 +77,7 @@ test.describe('CRUD proto with all fields', () => {
       );
       expect(createdProto).toBeDefined();
       expect(createdProto?.value.id).toBeDefined();
-       
+
       createdProtoId = createdProto!.value.id;
 
       // Verify content matches
@@ -107,7 +107,7 @@ test.describe('CRUD proto with all fields', () => {
       // Find and click the View button for the created proto
       const row = page.locator('tr').filter({ hasText: createdProtoId });
       await row.getByRole('link').click();
-      
+
       // Verify we're on the detail page
       await protosPom.isDetailPage(page);
 
@@ -190,7 +190,9 @@ message UpdatedTestMessage {
       await uiDetailDelete(page);
 
       // Confirm deletion in the dialog
-      const deleteDialog = page.getByRole('dialog', { name: 'Delete Proto' });
+      const deleteDialog = page.getByRole('dialog', {
+        name: 'Delete Protobuf Definition',
+      });
       await expect(deleteDialog).toBeVisible();
       await deleteDialog.getByRole('button', { name: 'Delete' }).click();
     });
@@ -200,7 +202,9 @@ message UpdatedTestMessage {
       await protosPom.isIndexPage(page);
 
       // Verify proto is not in the list (check in table cells specifically)
-      await expect(page.getByRole('link', { name: createdProtoId, exact: true })).toBeHidden();
+      await expect(
+        page.getByRole('link', { name: createdProtoId, exact: true })
+      ).toBeHidden();
     });
 
     await test.step('verify proto was deleted via API', async () => {

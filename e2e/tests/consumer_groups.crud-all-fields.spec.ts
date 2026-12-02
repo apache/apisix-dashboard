@@ -103,7 +103,7 @@ test('should CRUD Consumer Group with all fields', async ({ page }) => {
     await expect(descField).toBeDisabled();
 
     // Verify plugin is added
-    await expect(page.getByText('basic-auth')).toBeVisible();
+    await expect(page.getByTestId('plugin-basic-auth')).toBeVisible();
   });
 
   await test.step('edit and update consumer group', async () => {

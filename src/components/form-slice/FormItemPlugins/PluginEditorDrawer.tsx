@@ -40,6 +40,7 @@ export type { PluginConfig };
 export type PluginEditorDrawerProps = Pick<PluginCardListProps, 'mode'> & {
   opened: boolean;
   onClose: () => void;
+  /** Resolves `false` to keep the drawer open with the edits. */
   onSave: (props: PluginConfig) => void | Promise<unknown>;
   plugin: PluginConfig;
   schema?: object;
@@ -140,7 +141,7 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
       return;
     }
     try {
-      await onSave({ name, config: parsed });
+      if ((await onSave({ name, config: parsed })) === false) return;
     } catch (e) {
       // The axios interceptor owns the error toast. Keep the drawer open with
       // the edits intact so the save can be retried, and rethrow other errors
@@ -177,15 +178,14 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
-        <DrawerBody>
+        <DrawerBody className="flex flex-col">
           <div className="mb-2.5 flex items-center gap-2">
             <h3 className="m-0 text-lg font-bold">{name}</h3>
             <PluginDocsLink name={name} withLabel />
           </div>
           {isView && hasSecrets && (
             <Button
-              className="mb-2"
-              size="sm"
+              className="mb-2 self-start"
               variant="secondary"
               aria-pressed={revealed}
               onClick={() => setRevealed((v) => !v)}
@@ -205,7 +205,7 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
             readOnly={isView}
             schema={schema}
             loading={!schema}
-            height={500}
+            fill
           />
           {shownError && (
             <p
@@ -219,7 +219,7 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
         </DrawerBody>
         {!isView && (
           <DrawerFooter>
-            <Button size="sm" variant="secondary" onClick={handleSave}>
+            <Button variant="secondary" onClick={handleSave}>
               {mode === 'add' && t('form.btn.add')}
               {mode === 'edit' && t('form.btn.save')}
             </Button>

@@ -139,7 +139,7 @@ test('should navigate to consumer credentials page', async ({ page }) => {
     // list table exists
     const table = page.getByRole('table');
     await expect(table).toBeVisible();
-    await expect(table.getByText('ID', { exact: true })).toBeVisible();
+    await expect(table.getByText('Name', { exact: true })).toBeVisible();
     await expect(table.getByText('Actions', { exact: true })).toBeVisible();
   });
 });
@@ -201,7 +201,9 @@ test('should display credentials list under consumer', async ({ page }) => {
   });
 
   await test.step('should have correct table headers', async () => {
-    await expect(page.getByRole('columnheader', { name: 'ID' })).toBeVisible();
+    await expect(
+      page.getByRole('columnheader', { name: 'Name' })
+    ).toBeVisible();
     await expect(
       page.getByRole('columnheader', { name: 'Description' })
     ).toBeVisible();

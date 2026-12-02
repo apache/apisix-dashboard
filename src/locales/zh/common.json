@@ -62,7 +62,8 @@
       "update_time": "更新时间"
     },
     "json": {
-      "parseError": "JSON格式无效"
+      "parseError": "JSON格式无效",
+      "format": "格式化"
     },
     "password": {
       "hide": "隐藏内容",
@@ -310,7 +311,173 @@
     }
   },
   "globalRules": {
-    "singular": "全局规则"
+    "singular": "全局规则",
+    "card": {
+      "rule": "规则 {{id}}",
+      "empty": "空规则",
+      "noPlugins": "该规则不含插件"
+    },
+    "issue": {
+      "duplicate": "存在于多条规则",
+      "unavailable": "不可用",
+      "shared": "多插件规则",
+      "renamed": "ID 不规范",
+      "empty": "空"
+    },
+    "note": {
+      "unavailable": "网关没有这个插件。在 APISIX 配置中启用后才能编辑。",
+      "drops": "保存时会从该规则中移除 {{names}}，因为网关无法写入它。",
+      "blocked": "需要先处理 {{names}}，这条规则才能保存。"
+    },
+    "effect": {
+      "notRun": "网关不会执行同时存在于多条规则中的插件。",
+      "runTwice": "网关会执行每一份配置，而新版本不允许这种用法。",
+      "unknown": "APISIX 3.15.0 起这样的插件不会执行，更早版本会执行每一份。"
+    },
+    "alert": {
+      "duplicate": "以下插件同时存在于多条规则中：{{names}}。",
+      "nonStandard": "部分全局规则不是“一条规则一个插件、规则 ID 即插件名”的形式。强烈推荐迁移到该形式。",
+      "unfinished": "有一次全局规则迁移尚未完成。"
+    },
+    "duplicate": {
+      "title": "{{name}} 存在于多条规则中",
+      "description": "选择要保留的一份，保存时移除其余副本。",
+      "keep": "保留这一份",
+      "remove": "将移除这些规则中的副本：{{ids}}。"
+    },
+    "deleteShared": {
+      "description": "规则 {{id}} 包含这些插件：{{names}}。",
+      "plugin": "只移除这个插件",
+      "rule": "删除整条规则"
+    },
+    "toggle": {
+      "enable": "启用",
+      "disable": "停用",
+      "enableTitle": "启用 {{name}}",
+      "disableTitle": "停用 {{name}}"
+    },
+    "deleteRule": "将删除规则 {{id}}。",
+    "confirmSave": "保存 {{name}}",
+    "dropped": "同时会移除这些未知插件：{{names}}。",
+    "clash": "这些插件仍会存在于多条规则中，网关会拒绝写入：{{names}}。请先删除其中一条规则。",
+    "gone": "该规则中已经没有 {{name}}。",
+    "exists": "{{name}} 已经是一条全局规则。",
+    "idTaken": "ID 为 {{id}} 的全局规则里是其他插件。请先修改那条规则。",
+    "migrate": {
+      "title": "迁移全局规则",
+      "open": "迁移",
+      "next": "下一步",
+      "previous": "上一步",
+      "steps": {
+        "check": "检查",
+        "decide": "决定",
+        "preview": "预览",
+        "backup": "备份",
+        "run": "执行",
+        "result": "结果"
+      },
+      "intro": "在标准形式下，每条全局规则只包含一个插件，并以该插件命名。下列规则不符合该形式。在“备份”步骤启动迁移之前，不会写入任何数据。",
+      "clean": "所有全局规则均符合标准形式，无需迁移。",
+      "count": {
+        "rules": "待迁移规则",
+        "duplicates": "重复插件",
+        "unknown": "含未知插件的规则",
+        "empty": "空规则"
+      },
+      "columns": {
+        "rule": "规则 ID",
+        "plugins": "插件",
+        "problems": "问题",
+        "change": "变更",
+        "decision": "待决定事项"
+      },
+      "change": {
+        "none": "无",
+        "delete": "删除",
+        "rename": "重命名为 {{names}}",
+        "split": "拆分为 {{names}}",
+        "or": "{{first}}，或{{second}}",
+        "partial": "{{change}}（取决于保留的副本）"
+      },
+      "decision": {
+        "none": "无",
+        "copy": "{{names}} 的保留副本",
+        "unknown": "未知插件 {{names}}",
+        "empty": "保留或删除（默认删除）"
+      },
+      "unknown": "规则 {{id}} 中的未知插件：{{names}}",
+      "leaveRule": "保持该规则不变",
+      "dropUnknown": "移除未知插件并迁移其余插件",
+      "duplicateTitle": "重复插件：{{name}}",
+      "duplicateHint": "存在于多条规则中的插件不会执行。保留的副本将重新生效。",
+      "keepCopy": "保留规则 {{id}} 中的副本",
+      "removeAll": "移除所有副本",
+      "deleteEmpty": "删除空规则 {{id}}",
+      "nothingToDecide": "没有待决定事项。",
+      "before": "当前规则",
+      "after": "迁移后的规则",
+      "step": {
+        "delete": "删除规则 {{id}}（插件：{{names}}）",
+        "create": "创建规则 {{id}}（插件：{{names}}）",
+        "change": "更新规则 {{id}}（保留插件：{{names}}）"
+      },
+      "impact": {
+        "protective": "下列插件在搬移期间会短暂停止检查请求：{{names}}。请在低流量时段执行迁移。",
+        "same": "除已做出的决定外，插件配置原样搬移，执行顺序保持不变。",
+        "window": "下列插件在移除与重新创建之间处于未生效状态：{{names}}。",
+        "counters": "被搬移的限流插件计数将重置。",
+        "ids": "规则 ID 将发生变化。引用这些 ID 的脚本和声明式配置需同步更新。",
+        "remaining": "下列规则仍保持非标准形式：{{names}}。"
+      },
+      "backup": {
+        "title": "备份全局规则",
+        "file": "global-rules-backup.json（规则数：{{count}}）",
+        "secrets": "备份文件包含插件密钥明文，请妥善保管。迁移完成之前，本浏览器会保存同样的数据。",
+        "writes": "待执行的写入操作：{{count}}",
+        "inactive": "迁移期间短暂未生效的插件：{{names}}",
+        "required": "请先下载备份文件。",
+        "requiredConfirm": "请先下载备份文件，并确认将被永久删除的内容。",
+        "confirmOnly": "请先确认将被永久删除的内容。"
+      },
+      "download": "下载备份",
+      "start": "开始迁移",
+      "runningTitle": "迁移进行中",
+      "running": "已完成写入操作：{{done}} / {{total}}。请保持本页面打开。",
+      "done": "已完成",
+      "leave": "迁移仍在进行中。只要本标签页保持打开，迁移就会继续，但不再显示进度。",
+      "resultTitle": "迁移结果",
+      "success": "迁移已成功完成。",
+      "changed": "规则 {{id}} 在迁移期间发生了变化，迁移已停止。",
+      "failed": "迁移因错误而停止：{{message}}。",
+      "restored": "所有已移除的插件均已恢复至原规则。",
+      "notRestored": "部分插件未能恢复。请在本页面继续迁移或恢复插件。",
+      "again": "重新检查",
+      "unfinishedTitle": "未完成的迁移",
+      "unfinished": "迁移在完成 {{done}} / {{total}} 个写入操作后停止。当前已从规则中移除的插件：{{names}}。",
+      "resume": "继续迁移",
+      "putBack": "恢复插件",
+      "forget": "丢弃记录",
+      "forgetHint": "将删除保存在本浏览器中的记录，已移除的插件不会恢复。",
+      "upgrade": "迁移要求 APISIX 3.15.0 或更高版本。更早版本按规则逐条执行插件，拆分规则会改变执行顺序。请先升级 APISIX。",
+      "deletes": {
+        "copies": "将永久删除以下规则中的副本：{{ids}}",
+        "plugins": "将永久删除：{{names}}"
+      },
+      "deleted": {
+        "title": "将被永久删除的内容",
+        "plugin": "规则 {{id}} 中的 {{plugin}}",
+        "emptyRule": "空规则 {{id}}",
+        "confirm": "我了解上述内容将被永久删除。"
+      },
+      "rejected": "规则 {{id}} 无法按当前内容写入：{{message}}。迁移未启动，未移除任何内容。",
+      "lost": "未能恢复：{{names}}。原配置可在备份文件中找到。",
+      "resumeBlocked": "当前规则与该记录不再一致，无法继续迁移。请恢复插件或丢弃记录。",
+      "confirmRecord": "该记录保存于 {{time}}。记录中的插件配置（含密钥）将写入当前连接的网关。请仅在迁移确系在此网关上启动时继续。",
+      "leaveTitle": "在迁移期间离开",
+      "leaveConfirm": "离开",
+      "stillRunning": "本标签页中的迁移仍在进行，完成后本页面将自动更新。",
+      "rulesChanged": "规则已发生变化，请重新确认各项决定。"
+    }
   },
   "help-us-translate": "帮助我们进行翻译!",
   "info": {
@@ -338,6 +505,24 @@
       "title": "未保存的更改"
     }
   },
+  "list": {
+    "addHint": "点击上方按钮添加。",
+    "allMethods": "全部",
+    "clearFilters": "清除筛选",
+    "filters": "筛选",
+    "methods": "请求方法",
+    "noMatch": "没有匹配的结果",
+    "noMatchHint": "修改搜索条件后再试。",
+    "plugins": "插件",
+    "search": {
+      "name": "按名称搜索",
+      "uri": "URI",
+      "label": "标签键",
+      "serviceId": "服务 ID",
+      "upstreamId": "上游 ID"
+    },
+    "server": "服务地址"
+  },
   "mark": {
     "question": "?"
   },
@@ -348,17 +533,19 @@
   },
   "pluginMetadata": {
     "search": "搜索插件元数据",
-    "singular": "插件元数据"
+    "singular": "插件元数据",
+    "add": "添加插件元数据",
+    "loadFailed": "以下插件的元数据加载失败：{{names}}"
   },
   "protos": {
-    "singular": "Proto"
+    "singular": "Protobuf 定义"
   },
   "routes": {
     "singular": "路由"
   },
   "seconds": "秒",
   "secrets": {
-    "singular": "Secret"
+    "singular": "密钥提供方"
   },
   "services": {
     "singular": "服务"
@@ -377,9 +564,9 @@
     "globalRules": "全局规则",
     "pluginConfigs": "插件配置",
     "pluginMetadata": "插件元数据",
-    "protos": "Proto",
+    "protos": "Protobuf 定义",
     "routes": "路由",
-    "secrets": "Secrets",
+    "secrets": "密钥提供方",
     "services": "服务",
     "ssls": "SSLs",
     "streamRoutes": "流路由",
@@ -430,7 +617,6 @@
     }
   },
   "a11y": {
-    "clearSearch": "清除搜索",
     "close": "关闭",
     "openSettings": "打开设置",
     "selectLanguage": "选择语言",
@@ -443,5 +629,25 @@
     "created": "创建于",
     "updated": "更新于",
     "viewId": "查看 ID"
+  },
+  "pluginCards": {
+    "search": "按插件名称搜索",
+    "enable": "启用 {{name}}",
+    "noDescription": "暂无简介"
+  },
+  "sourceDescriptions": {
+    "routes": "匹配客户端请求、应用插件并转发到上游的规则。",
+    "services": "多条路由共用的上游和插件配置。",
+    "upstreams": "后端节点组及其负载均衡和健康检查设置。",
+    "streamRoutes": "匹配 TCP 和 UDP 连接并转发到上游的规则。",
+    "ssls": "APISIX 建立 TLS 连接所用的证书和私钥。",
+    "consumers": "API 的调用方及其认证凭据和插件。",
+    "credentials": "用于识别消费者身份的认证密钥和凭据。",
+    "consumerGroups": "应用于多个消费者的插件组合。",
+    "pluginConfigs": "可被路由引用的可复用插件组合。",
+    "globalRules": "对 APISIX 收到的每个请求生效的插件。",
+    "pluginMetadata": "在所有使用位置生效的插件全局设置。",
+    "secrets": "外部密钥源的连接配置，其他配置中的敏感值可从中读取。",
+    "protos": "描述 gRPC 服务与消息的 Protocol Buffers（.proto）文件，供 grpc-transcode 插件将 gRPC 服务以 HTTP 方式开放。"
   }
 }

@@ -14,53 +14,83 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  createDataTableColumnHelper,
-  DataTable,
-} from '@api7/ui-components/data-table';
+import { createDataTableColumnHelper } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { getProtoListQueryOptions, useProtoList } from '@/apis/hooks';
+import { getProtoListQueryOptions } from '@/apis/hooks';
 import { ContentCard } from '@/components/page/ContentCard';
-import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
-import { ListEmptyState } from '@/components/page/ListEmptyState';
+import { IdentityCell, LabelsCell } from '@/components/page/ListCells';
+import { ResourceList } from '@/components/page/ResourceList';
 import { actionsColumn, RowActions } from '@/components/page/RowActions';
+import { TableText, TableTime } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
-import { API_PROTOS, LIST_PAGE_SIZES } from '@/config/constant';
-import { queryClient } from '@/config/global';
+import { useResourceList } from '@/components/page/useResourceList';
+import { API_PROTOS } from '@/config/constant';
 import { useStableColumns } from '@/hooks/useStableColumns';
-import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
-import { pageSearchSchema } from '@/types/schema/pageSearch';
 
-type ProtoRow = APISIXType['RespProtoList']['data']['list'][number];
-const helper = createDataTableColumnHelper<ProtoRow>();
+type Row = APISIXType['RespProtoItem'];
+const helper = createDataTableColumnHelper<Row>();
+// what the Admin API keeps of a proto besides what the form of the page edits
+const meta = (row: Row) =>
+  row.value as {
+    name?: string;
+    desc?: string;
+    labels?: Record<string, string>;
+  };
+const FIELDS = ['name', 'label'] as const;
+const UPDATED = (row: Row) =>
+  (row.value as { update_time?: number }).update_time;
 
-function RouteComponent() {
+const ProtoList = () => {
   const { t } = useTranslation();
-  const { data, isLoading, refetch } = useProtoList();
-  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
-  const rows = data?.list ?? [];
+  const list = useResourceList({
+    fields: FIELDS,
+    queryOptions: getProtoListQueryOptions,
+  });
 
   const columns = useStableColumns([
-    helper.accessor((row) => row.value.id, {
-      id: 'id',
-      header: 'ID',
-      enableSorting: false,
+    helper.display({
+      id: 'identity',
+      header: t('form.basic.name'),
       cell: ({ row }) => (
-        <CopyableId value={row.original.value.id}>
-          <TableLink
-            to="/protos/detail/$id"
-            params={{ id: row.original.value.id }}
-            title={row.original.value.id}
-          >
-            {row.original.value.id}
-          </TableLink>
-        </CopyableId>
+        <IdentityCell
+          id={row.original.value.id}
+          name={meta(row.original).name}
+          link={(text) => (
+            <TableLink
+              to="/protos/detail/$id"
+              params={{ id: row.original.value.id }}
+              title={text}
+            >
+              {text}
+            </TableLink>
+          )}
+        />
       ),
+    }),
+    helper.accessor((row) => meta(row).desc, {
+      id: 'desc',
+      header: t('form.basic.desc'),
+      enableSorting: false,
+      meta: { className: 'w-64' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.display({
+      id: 'labels',
+      header: t('form.basic.labels.title'),
+      meta: { className: 'w-56' },
+      cell: ({ row }) => <LabelsCell labels={meta(row.original).labels} />,
+    }),
+    helper.accessor(UPDATED, {
+      id: 'update_time',
+      header: t('form.info.update_time'),
+      enableSorting: false,
+      meta: { className: 'w-36' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
     }),
     helper.display({
       id: 'actions',
@@ -71,12 +101,7 @@ function RouteComponent() {
             name={t('protos.singular')}
             target={row.original.value.id}
             api={`${API_PROTOS}/${row.original.value.id}`}
-            onSuccess={() => {
-              if (rows.length === 1 && page.pageIndex > 0) {
-                setPage({ ...page, pageIndex: page.pageIndex - 1 });
-              }
-              return refetch();
-            }}
+            onSuccess={list.afterDelete}
           />
         </RowActions>
       ),
@@ -84,35 +109,34 @@ function RouteComponent() {
   ]);
 
   return (
-    <ContentCard title={t('sources.protos')}>
-      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+    <ResourceList
+      className="[&_table]:min-w-[900px]"
+      list={list}
+      columns={columns}
+      getRowId={(row) => row.value.id}
+      resource="protos"
+      add={
         <ToAddPageBtn
           to="/protos/add"
           label={t('info.add.title', { name: t('protos.singular') })}
         />
-      </div>
-      <DataTable
-        className="[&_table]:min-w-[360px] [&_table]:table-fixed"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => row.value.id}
-        loading={isLoading}
-        manualPagination
-        rowCount={data?.total ?? 0}
-        pageSizeOptions={LIST_PAGE_SIZES}
-        pagination={page}
-        onPaginationChange={setPage}
-        paginationLabel={t('sources.protos')}
-        empty={<ListEmptyState resource="protos" />}
-      />
+      }
+    />
+  );
+};
+
+function RouteComponent() {
+  const { t } = useTranslation();
+  return (
+    <ContentCard
+      title={t('sources.protos')}
+      description={t('sourceDescriptions.protos')}
+    >
+      <ProtoList />
     </ContentCard>
   );
 }
 
 export const Route = createFileRoute('/protos/')({
   component: RouteComponent,
-  validateSearch: pageSearchSchema,
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    queryClient.ensureQueryData(getProtoListQueryOptions(deps)),
 });

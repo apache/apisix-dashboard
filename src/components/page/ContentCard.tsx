@@ -41,7 +41,7 @@ export const ContentCard = (props: ContentCardProps) => {
               </h1>
             )}
             {description && (
-              <div className="text-xs text-muted-foreground">{description}</div>
+              <div className="text-sm text-muted-foreground">{description}</div>
             )}
           </div>
           {action}

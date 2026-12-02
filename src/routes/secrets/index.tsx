@@ -14,53 +14,41 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  createDataTableColumnHelper,
-  DataTable,
-} from '@api7/ui-components/data-table';
+import { createDataTableColumnHelper } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { getSecretListQueryOptions, useSecretList } from '@/apis/hooks';
+import { getSecretListQueryOptions } from '@/apis/hooks';
 import { ContentCard } from '@/components/page/ContentCard';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
-import { ListEmptyState } from '@/components/page/ListEmptyState';
+import { ResourceList } from '@/components/page/ResourceList';
 import { actionsColumn, RowActions } from '@/components/page/RowActions';
-import { TableText } from '@/components/page/TableCells';
+import { TableText, TableTime } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
-import { API_SECRETS, LIST_PAGE_SIZES } from '@/config/constant';
-import { queryClient } from '@/config/global';
+import { useResourceList } from '@/components/page/useResourceList';
+import { API_SECRETS } from '@/config/constant';
 import { useStableColumns } from '@/hooks/useStableColumns';
-import { useTableSearch } from '@/hooks/useTableSearch';
 import type { APISIXType } from '@/types/schema/apisix';
-import { pageSearchSchema } from '@/types/schema/pageSearch';
 
-type Row = APISIXType['RespSecretList']['data']['list'][number];
+type Row = APISIXType['RespSecretItem'];
 const helper = createDataTableColumnHelper<Row>();
+const FIELDS = [] as const;
+const UPDATED = (row: Row) =>
+  (row.value as { update_time?: number }).update_time;
 
 const SecretList = () => {
   const { t } = useTranslation();
-  const { data, isLoading, refetch } = useSecretList();
-  const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
-  const rows = data?.list ?? [];
-
-  // The last row of a page that is not the first is gone: show the page before
-  // it, which loads by itself. Otherwise read the list again.
-  const afterDelete = () => {
-    if (rows.length === 1 && page.pageIndex > 0) {
-      setPage({ ...page, pageIndex: page.pageIndex - 1 });
-      return;
-    }
-    return refetch();
-  };
+  const list = useResourceList({
+    fields: FIELDS,
+    queryOptions: getSecretListQueryOptions,
+  });
 
   const columns = useStableColumns([
-    helper.accessor((row) => row.value.id, {
+    helper.display({
       id: 'id',
       header: 'ID',
-      enableSorting: false,
       cell: ({ row }) => (
         <CopyableId value={row.original.value.id}>
           <TableLink
@@ -83,6 +71,13 @@ const SecretList = () => {
       meta: { className: 'w-40' },
       cell: ({ getValue }) => <TableText value={getValue()} />,
     }),
+    helper.accessor(UPDATED, {
+      id: 'update_time',
+      header: t('form.info.update_time'),
+      enableSorting: false,
+      meta: { className: 'w-36' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
+    }),
     helper.display({
       id: 'actions',
       ...actionsColumn(t),
@@ -92,7 +87,7 @@ const SecretList = () => {
             name={t('secrets.singular')}
             target={row.original.value.id}
             api={`${API_SECRETS}/${row.original.value.manager}/${row.original.value.id}`}
-            onSuccess={afterDelete}
+            onSuccess={list.afterDelete}
           />
         </RowActions>
       ),
@@ -100,36 +95,29 @@ const SecretList = () => {
   ]);
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+    <ResourceList
+      className="[&_table]:min-w-[640px]"
+      list={list}
+      columns={columns}
+      getRowId={(row) => row.value.id}
+      resource="secrets"
+      add={
         <ToAddPageBtn
           to="/secrets/add"
           label={t('info.add.title', { name: t('secrets.singular') })}
         />
-      </div>
-      <DataTable
-        className="[&_table]:min-w-[520px] [&_table]:table-fixed"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => row.value.id}
-        loading={isLoading}
-        manualPagination
-        rowCount={data?.total ?? 0}
-        pageSizeOptions={LIST_PAGE_SIZES}
-        pagination={page}
-        onPaginationChange={setPage}
-        paginationLabel={t('sources.secrets')}
-        empty={<ListEmptyState resource="secrets" />}
-      />
-    </>
+      }
+    />
   );
 };
 
 function RouteComponent() {
   const { t } = useTranslation();
-
   return (
-    <ContentCard title={t('sources.secrets')}>
+    <ContentCard
+      title={t('sources.secrets')}
+      description={t('sourceDescriptions.secrets')}
+    >
       <SecretList />
     </ContentCard>
   );
@@ -137,8 +125,4 @@ function RouteComponent() {
 
 export const Route = createFileRoute('/secrets/')({
   component: RouteComponent,
-  validateSearch: pageSearchSchema,
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    queryClient.ensureQueryData(getSecretListQueryOptions(deps)),
 });

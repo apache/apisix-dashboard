@@ -62,7 +62,8 @@
       "update_time": "Updated At"
     },
     "json": {
-      "parseError": "JSON format is not valid"
+      "parseError": "JSON format is not valid",
+      "format": "Format"
     },
     "password": {
       "hide": "Hide value",
@@ -310,7 +311,173 @@
     }
   },
   "globalRules": {
-    "singular": "Global Rule"
+    "singular": "Global Rule",
+    "card": {
+      "rule": "Rule {{id}}",
+      "empty": "Empty rule",
+      "noPlugins": "No plugins in this rule"
+    },
+    "issue": {
+      "duplicate": "In several rules",
+      "unavailable": "Unavailable",
+      "shared": "Multiple plugins",
+      "renamed": "Non-standard ID",
+      "empty": "Empty"
+    },
+    "note": {
+      "unavailable": "The gateway has no such plugin. Enable it in the APISIX configuration to edit it.",
+      "drops": "Saving removes {{names}} from this rule, because the gateway cannot write it.",
+      "blocked": "This rule cannot be saved before {{names}} is resolved."
+    },
+    "effect": {
+      "notRun": "The gateway does not run a plugin that several rules have.",
+      "runTwice": "The gateway runs each copy, and newer versions do not allow this.",
+      "unknown": "From APISIX 3.15.0 on such a plugin is not run, and older versions run each copy."
+    },
+    "alert": {
+      "duplicate": "These plugins are in several rules: {{names}}.",
+      "nonStandard": "Some global rules are not one plugin per rule named after the plugin. Moving to this form is highly recommended.",
+      "unfinished": "A migration of global rules is unfinished."
+    },
+    "duplicate": {
+      "title": "{{name}} is in several rules",
+      "description": "Choose the copy to keep. The others are removed when it is saved.",
+      "keep": "Keep this copy",
+      "remove": "The copies in these rules are removed: {{ids}}."
+    },
+    "deleteShared": {
+      "description": "Rule {{id}} has these plugins: {{names}}.",
+      "plugin": "Remove this plugin only",
+      "rule": "Delete the whole rule"
+    },
+    "toggle": {
+      "enable": "Enable",
+      "disable": "Disable",
+      "enableTitle": "Enable {{name}}",
+      "disableTitle": "Disable {{name}}"
+    },
+    "deleteRule": "Rule {{id}} is deleted.",
+    "confirmSave": "Save {{name}}",
+    "dropped": "These unknown plugins are removed as well: {{names}}.",
+    "clash": "These plugins would still be in several rules, so the gateway would refuse the write: {{names}}. Delete one of those rules first.",
+    "gone": "{{name}} is no longer in this rule.",
+    "exists": "{{name}} is already a global rule.",
+    "idTaken": "A global rule with the ID {{id}} already holds other plugins. Change that rule first.",
+    "migrate": {
+      "title": "Migrate Global Rules",
+      "open": "Migrate",
+      "next": "Next",
+      "previous": "Previous",
+      "steps": {
+        "check": "Check",
+        "decide": "Decide",
+        "preview": "Preview",
+        "backup": "Back up",
+        "run": "Migrate",
+        "result": "Result"
+      },
+      "intro": "In the standard form, each global rule contains one plugin and is named after it. The rules listed below do not follow this form. No data is written until you start the migration in the Back up step.",
+      "clean": "All global rules follow the standard form. No migration is required.",
+      "count": {
+        "rules": "Rules to migrate",
+        "duplicates": "Duplicated plugins",
+        "unknown": "Rules with unknown plugins",
+        "empty": "Empty rules"
+      },
+      "columns": {
+        "rule": "Rule ID",
+        "plugins": "Plugins",
+        "problems": "Issues",
+        "change": "Change",
+        "decision": "Decision required"
+      },
+      "change": {
+        "none": "None",
+        "delete": "Delete",
+        "rename": "Rename to {{names}}",
+        "split": "Split into {{names}}",
+        "or": "{{first}}, or {{second}}",
+        "partial": "{{change}}, depending on the copies kept"
+      },
+      "decision": {
+        "none": "None",
+        "copy": "Copy of {{names}}",
+        "unknown": "Unknown plugin {{names}}",
+        "empty": "Keep or delete (default: delete)"
+      },
+      "unknown": "Unknown plugins in rule {{id}}: {{names}}",
+      "leaveRule": "Keep the rule unchanged",
+      "dropUnknown": "Remove the unknown plugins and migrate the rest",
+      "duplicateTitle": "Duplicated plugin: {{name}}",
+      "duplicateHint": "A plugin that is present in multiple rules is not executed. The retained copy takes effect again.",
+      "keepCopy": "Keep the copy of rule {{id}}",
+      "removeAll": "Remove all copies",
+      "deleteEmpty": "Delete empty rule {{id}}",
+      "nothingToDecide": "No decisions are required.",
+      "before": "Current rules",
+      "after": "Rules after migration",
+      "step": {
+        "delete": "Delete rule {{id}} (plugins: {{names}})",
+        "create": "Create rule {{id}} (plugins: {{names}})",
+        "change": "Update rule {{id}} (remaining plugins: {{names}})"
+      },
+      "impact": {
+        "protective": "Requests are briefly not checked by the following plugins while they are moved: {{names}}. Run the migration during a period of low traffic.",
+        "same": "Apart from the decisions made, plugin configurations are moved unchanged and keep their execution order.",
+        "window": "Each of the following plugins is inactive between its removal and its re-creation: {{names}}.",
+        "counters": "Counters of moved rate limiting plugins are reset.",
+        "ids": "Rule IDs change. Scripts and declarative configurations that refer to them must be updated.",
+        "remaining": "The following rules remain in a non-standard form: {{names}}."
+      },
+      "backup": {
+        "title": "Back up global rules",
+        "file": "global-rules-backup.json (rules: {{count}})",
+        "secrets": "The backup file contains plugin secrets in plain text. Store it securely. This browser retains the same data until the migration is finished.",
+        "writes": "Write operations to be performed: {{count}}",
+        "inactive": "Plugins that are briefly inactive during the migration: {{names}}",
+        "required": "Download the backup to enable the migration.",
+        "requiredConfirm": "Download the backup and confirm the deletions to enable the migration.",
+        "confirmOnly": "Confirm the deletions to enable the migration."
+      },
+      "download": "Download backup",
+      "start": "Start migration",
+      "runningTitle": "Migration in progress",
+      "running": "Completed write operations: {{done}} of {{total}}. Keep this page open.",
+      "done": "Done",
+      "leave": "The migration is still in progress. It continues while this tab stays open, but its progress is no longer shown.",
+      "resultTitle": "Migration result",
+      "success": "The migration completed successfully.",
+      "changed": "Rule {{id}} was changed during the migration. The migration has stopped.",
+      "failed": "The migration has stopped due to an error: {{message}}.",
+      "restored": "All removed plugins have been restored to their original rules.",
+      "notRestored": "Some plugins could not be restored. Resume the migration or restore them from this page.",
+      "again": "Check again",
+      "unfinishedTitle": "Unfinished migration",
+      "unfinished": "The migration stopped after {{done}} of {{total}} write operations. Plugins currently removed from their rules: {{names}}.",
+      "resume": "Resume migration",
+      "putBack": "Restore plugins",
+      "forget": "Discard record",
+      "forgetHint": "The record stored in this browser is deleted. Removed plugins are not restored.",
+      "upgrade": "Migration requires APISIX 3.15.0 or later. Earlier versions execute plugins rule by rule, so splitting rules would change the execution order. Upgrade APISIX first.",
+      "deletes": {
+        "copies": "Permanently deletes the copy in: {{ids}}",
+        "plugins": "Permanently deletes: {{names}}"
+      },
+      "deleted": {
+        "title": "Content that will be permanently deleted",
+        "plugin": "{{plugin}} in rule {{id}}",
+        "emptyRule": "Empty rule {{id}}",
+        "confirm": "I understand that this content is permanently deleted."
+      },
+      "rejected": "Rule {{id}} cannot be written as it is: {{message}}. The migration was not started and nothing was removed.",
+      "lost": "Not restored: {{names}}. The original configurations are available in the backup.",
+      "resumeBlocked": "The rules no longer match this record, so the migration cannot be resumed. Restore the plugins or discard the record.",
+      "confirmRecord": "This record was saved on {{time}}. The recorded plugin configurations, secrets included, are written to the gateway that is currently connected. Continue only if the migration was started on this gateway.",
+      "leaveTitle": "Leave during the migration",
+      "leaveConfirm": "Leave",
+      "stillRunning": "A migration is still in progress in this tab. This page is updated when it has finished.",
+      "rulesChanged": "The rules have changed. Review the decisions."
+    }
   },
   "help-us-translate": "Help Us Translate!",
   "info": {
@@ -338,6 +505,24 @@
       "title": "Unsaved Changes"
     }
   },
+  "list": {
+    "addHint": "Use the button above to add one.",
+    "allMethods": "ALL",
+    "clearFilters": "Clear filters",
+    "filters": "Filters",
+    "methods": "Methods",
+    "noMatch": "No matching results",
+    "noMatchHint": "Change the search to see more.",
+    "plugins": "Plugins",
+    "search": {
+      "name": "Search by name",
+      "uri": "URI",
+      "label": "Label key",
+      "serviceId": "Service ID",
+      "upstreamId": "Upstream ID"
+    },
+    "server": "Server"
+  },
   "mark": {
     "question": "?"
   },
@@ -348,10 +533,12 @@
   },
   "pluginMetadata": {
     "search": "Search Plugin Metadata",
-    "singular": "Plugin Metadata"
+    "singular": "Plugin Metadata",
+    "add": "Add Plugin Metadata",
+    "loadFailed": "Could not load the metadata of: {{names}}"
   },
   "protos": {
-    "singular": "Proto"
+    "singular": "Protobuf Definition"
   },
   "routes": {
     "singular": "Route"
@@ -377,7 +564,7 @@
     "globalRules": "Global Rules",
     "pluginConfigs": "Plugin Configs",
     "pluginMetadata": "Plugin Metadata",
-    "protos": "Protos",
+    "protos": "Protobuf Definitions",
     "routes": "Routes",
     "secrets": "Secrets",
     "services": "Services",
@@ -430,7 +617,6 @@
     }
   },
   "a11y": {
-    "clearSearch": "Clear search",
     "close": "Close",
     "openSettings": "Open settings",
     "selectLanguage": "Select language",
@@ -443,5 +629,25 @@
     "created": "Created",
     "updated": "Updated",
     "viewId": "View ID"
+  },
+  "pluginCards": {
+    "search": "Search by plugin name",
+    "enable": "Enable {{name}}",
+    "noDescription": "No description"
+  },
+  "sourceDescriptions": {
+    "routes": "Rules that match client requests and forward them to an upstream with the plugins to apply.",
+    "services": "Upstream and plugin settings that several routes share.",
+    "upstreams": "Groups of backend nodes, with their load balancing and health checks.",
+    "streamRoutes": "Rules that match TCP and UDP connections and forward them to an upstream.",
+    "ssls": "Certificates and keys that APISIX uses for TLS connections.",
+    "consumers": "Clients of your APIs, with their credentials and plugins.",
+    "credentials": "Authentication keys and secrets that identify a consumer.",
+    "consumerGroups": "Sets of plugins that apply to several consumers.",
+    "pluginConfigs": "Reusable sets of plugins that routes refer to.",
+    "globalRules": "Plugins that run on every request that APISIX receives.",
+    "pluginMetadata": "Settings of a plugin that apply wherever the plugin is used.",
+    "secrets": "Connections to secret managers, from which configurations read sensitive values.",
+    "protos": "Protocol Buffers (.proto) files that describe gRPC services and messages, used by the grpc-transcode plugin to expose them over HTTP."
   }
 }

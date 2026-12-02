@@ -15,13 +15,9 @@
  * limitations under the License.
  */
 
-// Regression: pageSearchSchema accepted any string for page/page_size and
-// transformed it with Number(), so `?page=abc` sent page=NaN to the Admin
-// API, and malformed inputs that failed the union (e.g. duplicated params
-// parsed as arrays) threw a ZodError out of validateSearch. The schema now
-// coerces and falls back to the defaults (page=1, page_size=10) for any
-// invalid input, so hand-edited URLs and stale bookmarks degrade
-// gracefully instead of failing.
+// The address of a list can be anything: edited by hand or an old bookmark. A
+// page or a page size that is not valid is the default, and the Admin API is
+// never asked for something else.
 //
 // Part of apache/apisix-dashboard#3417 (error handling item 8).
 
