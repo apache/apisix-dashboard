@@ -17,7 +17,10 @@
 import { current, isDraft, produce } from 'immer';
 import { equals, isNotEmpty } from 'rambdax';
 
-import type { FormPartUpstreamType } from '@/components/form-slice/FormPartUpstream/schema';
+import type {
+  FormPartUpstreamType,
+  UpstreamFormValues,
+} from '@/components/form-slice/FormPartUpstream/schema';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { deepCleanEmptyKeys, rmDoubleUnderscoreKeys } from '@/utils/producer';
 
@@ -34,7 +37,7 @@ export const produceToUpstreamForm = (
 export const produceToNestedUpstreamForm = produce((draft: Record<string, unknown>) => {
   const d = draft as Record<string, unknown> & { 
     upstream?: Record<string, unknown>;
-    checks?: { passive?: unknown };
+    checks?: { passive?: unknown } & Record<string, unknown>;
     __checksEnabled?: boolean;
     __checksPassiveEnabled?: boolean;
   };
@@ -205,7 +208,7 @@ export const withUpstreamDefaults = <
  */
 export const produceRmDisabledChecks = <
   T extends {
-    checks?: { passive?: unknown };
+    checks?: { passive?: unknown } & Record<string, unknown>;
     __checksEnabled?: boolean;
     __checksPassiveEnabled?: boolean;
   },
@@ -218,3 +221,38 @@ export const produceRmDisabledChecks = <
       delete draft.checks.passive;
     }
   });
+
+type WithInlineUpstream = {
+  upstream?: Parameters<typeof withUpstreamDefaults>[0];
+};
+
+/**
+ * Loads a resource that has an inline `upstream` into the form: the upstream
+ * gets the health check switches, also when the resource has no upstream,
+ * because the form always shows the section. It gets no defaults, so that
+ * saving a stored resource without a change sends back what was stored.
+ */
+export const toNestedUpstreamForm = <
+  T extends WithInlineUpstream & Record<string, unknown>,
+>(
+  data: T
+): Omit<T, 'upstream'> & { upstream: UpstreamFormValues } => ({
+  ...data,
+  upstream: produceToUpstreamForm(data.upstream ?? {}) as UpstreamFormValues,
+});
+
+/**
+ * Applies `produceRmDisabledChecks` to the inline `upstream` of the values.
+ * Run it on the raw values, before the schema parses them, because the schema
+ * drops the switches.
+ */
+export const produceRmDisabledChecksOfNested = <
+  T extends Record<string, unknown> & {
+    upstream?: Parameters<typeof produceRmDisabledChecks>[0];
+  },
+>(
+  value: T
+): T =>
+  value.upstream
+    ? { ...value, upstream: produceRmDisabledChecks(value.upstream) }
+    : value;

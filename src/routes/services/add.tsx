@@ -15,42 +15,45 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import type { z } from 'zod';
 
 import { postServiceReq, type ServicePostType } from '@/apis/services';
+import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { FormPartService } from '@/components/form-slice/FormPartService';
 import { ServicePostSchema } from '@/components/form-slice/FormPartService/schema';
-import { produceRmEmptyUpstreamFields } from '@/components/form-slice/FormPartUpstream/util';
+import type { UpstreamFormValues } from '@/components/form-slice/FormPartUpstream/schema';
+import {
+  produceRmDisabledChecksOfNested,
+  produceRmEmptyUpstreamFields,
+  withUpstreamDefaults,
+} from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartService } from '@/components/legacy/form-slice/FormPartService';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { produceRmUpstreamWhenHas } from '@/utils/form-producer';
 import { pipeProduce } from '@/utils/producer';
+
+type ServiceFormValues = Omit<z.input<typeof ServicePostSchema>, 'upstream'> & {
+  upstream?: UpstreamFormValues;
+};
 
 const ServiceAddForm = () => {
   const { t } = useTranslation();
   const router = useRouter();
 
-  const form = useForm({
-    resolver: zodResolver(ServicePostSchema),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-  });
-  const { bypass } = useUnsavedChangesGuard(form);
-
   const postService = useMutation({
     mutationFn: (d: ServicePostType) =>
       postServiceReq(
         req,
-        pipeProduce(produceRmUpstreamWhenHas('upstream_id'), produceRmEmptyUpstreamFields)(d) as ServicePostType
+        pipeProduce(
+          produceRmUpstreamWhenHas('upstream_id'),
+          produceRmEmptyUpstreamFields
+        )(d) as ServicePostType
       ),
     async onSuccess(res) {
       toast.success(t('info.add.success', { name: t('services.singular') }));
@@ -62,16 +65,51 @@ const ServiceAddForm = () => {
     },
   });
 
+  const form = useAppForm({
+    defaultValues: {
+      upstream: withUpstreamDefaults({
+        __checksEnabled: false,
+        __checksPassiveEnabled: false,
+      }),
+    } as ServiceFormValues,
+    validators: { onChange: ServicePostSchema },
+    onSubmit: async ({ value }) => {
+      await postService.mutateAsync(
+        ServicePostSchema.parse(produceRmDisabledChecksOfNested(value))
+      );
+    },
+  });
+  const { bypass } = useUnsavedChangesGuard(form);
+
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => postService.mutateAsync(d as ServicePostType))}>
-        <FormPartService />
-        <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <FormPartService
+          form={form}
+          fields={{
+            name: 'name',
+            desc: 'desc',
+            labels: 'labels',
+            enable_websocket: 'enable_websocket',
+            script: 'script',
+            hosts: 'hosts',
+            upstream_id: 'upstream_id',
+            upstream: 'upstream',
+            plugins: 'plugins',
+          }}
+        />
+        <FormActions>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/services" />
-        </Group>
+        </FormActions>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 

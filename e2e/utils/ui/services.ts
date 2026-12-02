@@ -20,6 +20,7 @@ import { expect } from '@playwright/test';
 import type { APISIXType } from '@/types/schema/apisix';
 
 import type { Test } from '../test';
+import { uiAddNode } from './upstreams-form';
 
 /**
  * Fill the service form with required fields
@@ -69,67 +70,25 @@ export async function uiFillServiceAllFields(
   });
 
   await test.step('fill in upstream configuration', async () => {
-    // Configure upstream
-    const upstreamSection = ctx
-      .getByRole('group', { name: 'Upstream' })
-      .first();
-    
-    // Add nodes
-    const addNodeBtn = ctx.getByRole('button', { name: 'Add a Node' });
-    const noData = upstreamSection.getByText('No Data');
-    await expect(noData).toBeVisible();
-
-    // Add first node
-    await addNodeBtn.click();
-    await expect(noData).toBeHidden();
-    const rows = upstreamSection.locator('tr.ant-table-row');
-    await expect(rows.first()).toBeVisible();
-
-    const hostInput = rows.first().locator('input').first();
-    await hostInput.click();
-    await hostInput.fill('service-node1.example.com');
-    await expect(hostInput).toHaveValue('service-node1.example.com');
-
-    const portInput = rows.first().locator('input').nth(1);
-    await portInput.click();
-    await portInput.fill('8080');
-    await expect(portInput).toHaveValue('8080');
-
-    const weightInput = rows.first().locator('input').nth(2);
-    await weightInput.click();
-    await weightInput.fill('100');
-    await expect(weightInput).toHaveValue('100');
-
-    // Add second node
-    await upstreamSection.click();
-    await addNodeBtn.click();
-    await expect(rows.nth(1)).toBeVisible();
-
-    const hostInput2 = rows.nth(1).locator('input').first();
-    await hostInput2.click();
-    await hostInput2.fill('service-node2.example.com');
-    await expect(hostInput2).toHaveValue('service-node2.example.com');
-
-    const portInput2 = rows.nth(1).locator('input').nth(1);
-    await portInput2.click();
-    await portInput2.fill('8081');
-    await expect(portInput2).toHaveValue('8081');
-
-    const weightInput2 = rows.nth(1).locator('input').nth(2);
-    await weightInput2.click();
-    await weightInput2.fill('50');
-    await expect(weightInput2).toHaveValue('50');
+    await uiAddNode(ctx, {
+      host: 'service-node1.example.com',
+      port: 8080,
+      weight: 100,
+    });
+    await uiAddNode(ctx, {
+      host: 'service-node2.example.com',
+      port: 8081,
+      weight: 50,
+    });
   });
 
   await test.step('fill in additional fields', async () => {
     // 5. Enable WebSocket
-    const websocketSwitchInput = ctx
-      .locator('input[name="enable_websocket"]')
-      .first();
-    await websocketSwitchInput.evaluate((el) => {
-      (el as HTMLElement).click();
+    const websocketSwitch = ctx.getByRole('switch', {
+      name: 'Enable WebSocket',
     });
-    await expect(websocketSwitchInput).toBeChecked();
+    await websocketSwitch.click();
+    await expect(websocketSwitch).toBeChecked();
 
     // 6. Hosts
     const hostsField = ctx.getByRole('textbox', { name: 'Hosts' });
@@ -185,9 +144,11 @@ export async function uiCheckServiceAllFields(
   ).toBeVisible();
 
   // Verify WebSocket is enabled
-  const websocketSwitch = ctx
-    .locator('input[name="enable_websocket"]').first();
+  const websocketSwitch = ctx.getByRole('switch', {
+    name: 'Enable WebSocket',
+  });
   await expect(websocketSwitch).toBeChecked();
+  await expect(websocketSwitch).toBeDisabled();
 
   // Verify hosts
   await expect(ctx.getByText('api.example.com')).toBeVisible();
