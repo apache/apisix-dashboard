@@ -21,7 +21,7 @@ import { isNotFoundError, isUnauthorizedError } from '@/utils/error';
 /**
  * Forgets the cached data that nothing on screen reads. A route loader takes
  * what is cached, however old, and `useSuspenseQuery` does not fetch again for
- * a second, so after a write a cached list would still show the old state.
+ * a second, so after a write a cached page would still show the old state.
  * A query that is being fetched is left alone: removing it cancels the fetch,
  * and the one who waits for it gets the cancellation as an error.
  */
