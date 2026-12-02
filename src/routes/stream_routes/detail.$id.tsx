@@ -14,8 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Skeleton, toast } from '@api7/ui-components';
-import { Button, Group } from '@mantine/core';
+import { Button, Skeleton, toast } from '@api7/ui-components';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -158,11 +157,11 @@ export const StreamRouteDetail = (props: StreamRouteDetailProps) => {
             id,
           }),
           extra: (
-            <Group>
+            <div className="flex items-center gap-2">
               <Button
                 onClick={() => setReadOnly(false)}
-                size="compact-sm"
-                variant="gradient"
+                size="sm"
+                variant="primary"
               >
                 {t('form.btn.edit')}
               </Button>
@@ -173,7 +172,7 @@ export const StreamRouteDetail = (props: StreamRouteDetailProps) => {
                 api={`${API_STREAM_ROUTES}/${id}`}
                 onSuccess={onDeleteSuccess}
               />
-            </Group>
+            </div>
           ),
         })}
       />

@@ -14,8 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Skeleton, toast } from '@api7/ui-components';
-import { Button, Group } from '@mantine/core';
+import { Button, Skeleton, toast } from '@api7/ui-components';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -171,11 +170,11 @@ export const RouteDetail = (props: RouteDetailProps) => {
       <PageHeader
         title={t('info.edit.title', { name: t('routes.singular') })}
         extra={
-          <Group>
+          <div className="flex items-center gap-2">
             <Button
               onClick={() => setTestOpened(true)}
-              size="compact-sm"
-              variant="light"
+              size="sm"
+              variant="secondary"
             >
               {t('test.entry')}
             </Button>
@@ -183,8 +182,8 @@ export const RouteDetail = (props: RouteDetailProps) => {
               <>
                 <Button
                   onClick={() => setReadOnly(false)}
-                  size="compact-sm"
-                  variant="gradient"
+                  size="sm"
+                  variant="primary"
                 >
                   {t('form.btn.edit')}
                 </Button>
@@ -197,7 +196,7 @@ export const RouteDetail = (props: RouteDetailProps) => {
                 />
               </>
             )}
-          </Group>
+          </div>
         }
         {...(readOnly && {
           title: t('info.detail.titleWithId', {

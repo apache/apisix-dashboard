@@ -66,7 +66,7 @@ test('should preserve empty discovery_args after editing upstream', async ({
     // Click on the upstream to view details
     const row = page.locator('tr').filter({ hasText: upstream.name });
     await expect(row).toBeVisible();
-    await row.getByRole('button', { name: 'View' }).click();
+    await row.getByRole('link', { name: 'View' }).click();
     await upstreamsPom.isDetailPage(page);
   });
 
@@ -120,7 +120,7 @@ test('should refuse to save invalid discovery_args', async ({ page }) => {
   await upstreamsPom.toIndex(page);
   await upstreamsPom.isIndexPage(page);
   const row = page.locator('tr').filter({ hasText: upstream.name });
-  await row.getByRole('button', { name: 'View' }).click();
+  await row.getByRole('link', { name: 'View' }).click();
   await upstreamsPom.isDetailPage(page);
   await page.getByRole('button', { name: 'Edit' }).click();
 

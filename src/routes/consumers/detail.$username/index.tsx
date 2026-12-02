@@ -14,8 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { toast } from '@api7/ui-components';
-import { Button, Group } from '@mantine/core';
+import { Button, toast } from '@api7/ui-components';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -143,11 +142,11 @@ const ConsumerDetailTab = () => {
             id: username,
           }),
           extra: (
-            <Group>
+            <div className="flex items-center gap-2">
               <Button
                 onClick={() => setReadOnly(false)}
-                size="compact-sm"
-                variant="gradient"
+                size="sm"
+                variant="primary"
               >
                 {t('form.btn.edit')}
               </Button>
@@ -158,7 +157,7 @@ const ConsumerDetailTab = () => {
                 api={`${API_CONSUMERS}/${username}`}
                 onSuccess={() => navigate({ to: '/consumers' })}
               />
-            </Group>
+            </div>
           ),
         })}
       />

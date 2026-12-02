@@ -27,10 +27,9 @@ export type PluginDocsLinkProps = {
 };
 
 /**
- * A real `<a>`, not the repo's `RouteLinkBtn`, which is a Mantine `Button`
- * carrying `href`: middle-click, cmd-click and "copy link address" are
- * exactly what someone reaching for documentation does, and none of them
- * work on a `<button>`.
+ * A plain `<a>` to an external page, not the router link `RouteLinkBtn`:
+ * middle-click, cmd-click and "copy link address" are exactly what someone
+ * reaching for documentation does, and the docs are outside the app.
  *
  * Renders nothing when the plugin has no page on the released docs —
  * a missing affordance beats a broken link.

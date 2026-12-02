@@ -154,7 +154,7 @@ test('should CRUD Consumer Group with all fields', async ({ page }) => {
     // Click View to go to detail page
     await page
       .getByRole('row', { name: new RegExp(testId) })
-      .getByRole('button', { name: 'View' })
+      .getByRole('link', { name: 'View' })
       .click();
     await consumerGroupsPom.isDetailPage(page);
 
