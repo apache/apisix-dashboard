@@ -341,18 +341,20 @@
   "list": {
     "addHint": "点击上方按钮添加。",
     "allMethods": "全部",
+    "clearFilters": "清除筛选",
+    "filters": "筛选",
     "methods": "请求方法",
     "noMatch": "没有匹配的结果",
     "noMatchHint": "修改搜索条件后再试。",
     "plugins": "插件",
-    "server": "服务地址",
     "search": {
       "name": "按名称搜索",
-      "uri": "按 URI 搜索",
+      "uri": "URI",
       "label": "标签键",
       "serviceId": "服务 ID",
       "upstreamId": "上游 ID"
-    }
+    },
+    "server": "服务地址"
   },
   "mark": {
     "question": "?"
@@ -446,7 +448,6 @@
     }
   },
   "a11y": {
-    "clearSearch": "清除搜索",
     "close": "关闭",
     "openSettings": "打开设置",
     "selectLanguage": "选择语言",

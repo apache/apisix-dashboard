@@ -14,8 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Input, InputGroup } from '@api7/ui-components';
-import { X } from 'lucide-react';
+import { Input } from '@api7/ui-components';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -25,28 +24,20 @@ type PluginCardListSearchProps = {
   placeholder?: string;
   search: string;
   setSearch: (search: string) => void;
+  className?: string;
 };
 export const PluginCardListSearch = (props: PluginCardListSearchProps) => {
-  const { placeholder, search, setSearch } = props;
+  const { placeholder, search, setSearch, className = 'grow' } = props;
   const { t } = useTranslation();
   return (
-    <InputGroup className="grow">
-      <Input
-        placeholder={placeholder || t('form.search')}
-        aria-label={placeholder || t('form.search')}
-        value={search}
-        onValueChange={(value) => setSearch(value)}
-      />
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        aria-label={t('a11y.clearSearch')}
-        onClick={() => setSearch('')}
-      >
-        <X aria-hidden="true" />
-      </Button>
-    </InputGroup>
+    <Input
+      type="search"
+      placeholder={placeholder || t('form.search')}
+      aria-label={placeholder || t('form.search')}
+      value={search}
+      onValueChange={(value) => setSearch(value)}
+      className={className}
+    />
   );
 };
 

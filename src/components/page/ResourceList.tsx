@@ -14,9 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Alert, AlertDescription, Button, Input } from '@api7/ui-components';
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Input,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@api7/ui-components';
 import { DataTable } from '@api7/ui-components/data-table';
-import { type ComponentProps, type ReactNode } from 'react';
+import { type ChangeEvent, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ListEmptyState } from '@/components/page/ListEmptyState';
@@ -52,7 +61,58 @@ export type ResourceListProps<T extends object> = {
   paginated?: boolean;
 };
 
-/** A list page: the conditions, the Add control and the table. */
+/**
+ * The search of a list: one box for the first condition, and the others behind
+ * a button that counts those that are on.
+ */
+function SearchToolbar({ fields, search }: Pick<List, 'fields' | 'search'>) {
+  const { t } = useTranslation();
+  const [main, ...others] = fields;
+  if (!main) return null;
+  const active = others.filter((field) => search.values[field]).length;
+  const box = (field: SearchField) => ({
+    type: 'search',
+    value: search.texts[field] ?? '',
+    onChange: (event: ChangeEvent<HTMLInputElement>) =>
+      search.setText(field, event.target.value),
+  });
+
+  return (
+    <>
+      <Input
+        {...box(main)}
+        aria-label={t(PLACEHOLDERS[main])}
+        placeholder={t(PLACEHOLDERS[main])}
+        className="w-80 max-w-full"
+      />
+      {others.length > 0 && (
+        <Popover>
+          <PopoverTrigger render={<Button variant="outline" />}>
+            {t('list.filters')} {active > 0 && <Badge>{active}</Badge>}
+          </PopoverTrigger>
+          <PopoverContent align="start" className="flex w-72 flex-col gap-3 p-3">
+            {others.map((field) => (
+              <label key={field} className="flex flex-col gap-1 text-xs">
+                {t(PLACEHOLDERS[field])}
+                <Input {...box(field)} />
+              </label>
+            ))}
+            <Button
+              variant="link"
+              size="sm"
+              className="self-end"
+              onClick={() => others.forEach((f) => search.setText(f, ''))}
+            >
+              {t('list.clearFilters')}
+            </Button>
+          </PopoverContent>
+        </Popover>
+      )}
+    </>
+  );
+}
+
+/** A list page: the search, the Add control and the table. */
 export function ResourceList<T extends object>(props: ResourceListProps<T>) {
   const { list, columns, getRowId, resource, add, className } = props;
   const { paginated = true } = props;
@@ -71,26 +131,9 @@ export function ResourceList<T extends object>(props: ResourceListProps<T>) {
           </AlertDescription>
         </Alert>
       )}
-      <div className="flex items-start gap-3 pb-3">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-          {fields.map((field, index) => (
-            <Input
-            key={field}
-            type="search"
-            aria-label={t(PLACEHOLDERS[field])}
-            placeholder={t(PLACEHOLDERS[field])}
-            value={search.texts[field] ?? ''}
-            onChange={(event) => search.setText(field, event.target.value)}
-            className={
-                index === 0
-                  ? 'min-w-48 max-w-xs flex-[2]'
-                  : 'min-w-28 max-w-40 flex-1'
-              }
-          />
-          ))}
-        </div>
-        {/* in line with the first row of boxes, however many rows there are */}
-        <div className="flex h-8 items-center">{add}</div>
+      <div className="flex flex-wrap items-center gap-3 pb-3">
+        <SearchToolbar fields={fields} search={search} />
+        <div className="ml-auto">{add}</div>
       </div>
       <DataTable
         className={`[&_table]:table-fixed ${className ?? ''}`}

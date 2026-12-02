@@ -90,6 +90,9 @@ const box = (page: Page, name: string) =>
 const link = (page: Page, name: string) =>
   page.getByRole('link', { name, exact: true });
 const [dot, plain] = ROUTES;
+// every condition but the first of a list is behind this button
+const filters = (page: Page) =>
+  page.getByRole('button', { name: /^Filters/ });
 
 const expectOnly = async (page: Page, shown: string, hidden: string) => {
   await expect(link(page, shown)).toBeVisible();
@@ -115,12 +118,13 @@ test('a name matches what is typed as it is, in any case', async ({ page }) => {
 });
 
 for (const [label, typed, key] of [
-  ['Search by URI', `${PREFIX}/ORDERS`, 'uri'],
+  ['URI', `${PREFIX}/ORDERS`, 'uri'],
   ['Label key', 'regsearchteam', 'label'],
   ['Service ID', SERVICE, 'service_id'],
 ] as const) {
   test(`routes are searched by ${key}`, async ({ page }) => {
     await routesPom.toIndex(page);
+    await filters(page).click();
     await box(page, label).fill(typed);
 
     await expectOnly(page, dot.name, plain.name);
@@ -134,11 +138,25 @@ test('conditions narrow one another and an address restores them', async ({
   await uiGoto(page, `/routes?name=${PREFIX}&upstream_id=${UPSTREAM}`);
 
   await expect(box(page, 'Search by name')).toHaveValue(PREFIX);
-  await expect(box(page, 'Upstream ID')).toHaveValue(UPSTREAM);
+  await expect(filters(page)).toHaveAccessibleName('Filters 1');
   await expectOnly(page, plain.name, dot.name);
 
+  await filters(page).click();
+  await expect(box(page, 'Upstream ID')).toHaveValue(UPSTREAM);
   await box(page, 'Label key').fill('regsearchteam');
   await expect(page.getByText('No matching results')).toBeVisible();
+  await expect(filters(page)).toHaveAccessibleName('Filters 2');
+
+  // clearing the filters leaves the search by name
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(filters(page)).toHaveAccessibleName('Filters');
+  await expect(page).toHaveURL(
+    (url) =>
+      url.searchParams.get('name') === PREFIX &&
+      !url.searchParams.has('label') &&
+      !url.searchParams.has('upstream_id')
+  );
+  await expect(link(page, dot.name)).toBeVisible();
 });
 
 test('the boxes follow the address when it changes', async ({ page }) => {
@@ -219,21 +237,28 @@ test('a row shows three labels and counts the others', async ({ page }) => {
   await expect(row.getByText('+1', { exact: true })).toBeVisible();
 });
 
-for (const list of ['routes', 'stream_routes']) {
-  test(`the ${list} list fits a laptop screen`, async ({ page }) => {
+for (const list of ['routes', 'stream_routes', 'services', 'consumers']) {
+  test(`the toolbar of ${list} is one box, the filters and Add`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await uiGoto(page, `/${list}`);
     const table = page.getByRole('table');
     await expect(table).toBeVisible();
 
-    // nothing scrolls sideways, and Add stays beside the first search box
+    // nothing scrolls sideways
     const overflow = await table.evaluate((node) => {
       const frame = node.parentElement!;
       return frame.scrollWidth - frame.clientWidth;
     });
     expect(overflow).toBe(0);
-    const search = await box(page, 'Search by name').boundingBox();
-    const add = await page.getByRole('link', { name: /^Add / }).boundingBox();
-    expect(add!.y).toBeLessThan(search!.y + search!.height);
+    await expect(page.getByRole('searchbox')).toHaveCount(1);
+    const search = (await page.getByRole('searchbox').boundingBox())!;
+    const add = (await page
+      .getByRole('link', { name: /^Add / })
+      .boundingBox())!;
+    expect(search.width).toBe(320);
+    expect(add.height).toBe(search.height);
+    expect(add.y).toBe(search.y);
   });
 }

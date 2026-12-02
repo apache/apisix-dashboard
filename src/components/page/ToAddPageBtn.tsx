@@ -28,7 +28,6 @@ export type ToAddPageBtnProps = {
 export const ToAddPageBtn = ({ to, params, label }: ToAddPageBtnProps) => {
   return (
     <RouteLinkBtn
-      size="sm"
       variant="primary"
       to={to}
       params={params}

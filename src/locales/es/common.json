@@ -341,18 +341,20 @@
   "list": {
     "addHint": "Use el botón de arriba para añadir uno.",
     "allMethods": "TODOS",
+    "clearFilters": "Borrar filtros",
+    "filters": "Filtros",
     "methods": "Métodos",
     "noMatch": "No hay resultados coincidentes",
     "noMatchHint": "Cambie la búsqueda para ver más.",
     "plugins": "Plugins",
-    "server": "Servidor",
     "search": {
       "name": "Buscar por nombre",
-      "uri": "Buscar por URI",
+      "uri": "URI",
       "label": "Clave de etiqueta",
       "serviceId": "ID de servicio",
       "upstreamId": "ID de upstream"
-    }
+    },
+    "server": "Servidor"
   },
   "mark": {
     "question": "¿?"
@@ -446,7 +448,6 @@
     }
   },
   "a11y": {
-    "clearSearch": "Borrar búsqueda",
     "close": "Cerrar",
     "openSettings": "Open settings",
     "selectLanguage": "Select language",

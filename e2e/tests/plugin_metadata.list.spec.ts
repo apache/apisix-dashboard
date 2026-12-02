@@ -76,6 +76,9 @@ test('should search for plugin metadata', async ({ page }) => {
     // For now just verify search box works
     await expect(searchBox).toHaveValue('http-logger');
 
+    // the box is as wide as that of a list
+    expect((await searchBox.boundingBox())!.width).toBe(320);
+
     // Clear search
     await searchBox.clear();
     await expect(searchBox).toHaveValue('');

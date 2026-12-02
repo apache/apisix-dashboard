@@ -135,8 +135,12 @@ export const PluginMetadata = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <PluginCardListSearch search={search} setSearch={setSearch} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PluginCardListSearch
+          search={search}
+          setSearch={setSearch}
+          className="w-80 max-w-full"
+        />
         <SelectPluginsDrawer
           plugins={unSelected}
           onAdd={(name) => handleOpen('add', name)}

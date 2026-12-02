@@ -341,18 +341,20 @@
   "list": {
     "addHint": "Eklemek için yukarıdaki düğmeyi kullanın.",
     "allMethods": "TÜMÜ",
+    "clearFilters": "Filtreleri temizle",
+    "filters": "Filtreler",
     "methods": "Yöntemler",
     "noMatch": "Eşleşen sonuç yok",
     "noMatchHint": "Daha fazlasını görmek için aramayı değiştirin.",
     "plugins": "Eklentiler",
-    "server": "Sunucu",
     "search": {
       "name": "Ada göre ara",
-      "uri": "URI'ye göre ara",
+      "uri": "URI",
       "label": "Etiket anahtarı",
       "serviceId": "Servis ID",
       "upstreamId": "Upstream ID"
-    }
+    },
+    "server": "Sunucu"
   },
   "mark": {
     "question": "?"
@@ -446,7 +448,6 @@
     }
   },
   "a11y": {
-    "clearSearch": "Aramayı temizle",
     "close": "Kapat",
     "openSettings": "Open settings",
     "selectLanguage": "Select language",
