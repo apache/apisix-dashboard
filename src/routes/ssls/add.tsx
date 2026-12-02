@@ -15,13 +15,14 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { postSSLReq } from '@/apis/ssls';
 import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
 import { FormPartSSL } from '@/components/form-slice/FormPartSSL';
 import { sslFields } from '@/components/form-slice/FormPartSSL/fields';
 import {
@@ -32,25 +33,23 @@ import {
   produceRmDisabledClient,
   type SSLFormValues,
 } from '@/components/form-slice/FormPartSSL/util';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { ContentCard } from '@/components/page/ContentCard';
-import { StepHeader } from '@/components/page/ResourcePage';
+import { FormPage } from '@/components/page/FormPage';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { pipeProduce } from '@/utils/producer';
 
 const SSLAddForm = () => {
   const { t } = useTranslation();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const postSSL = useMutation({
     mutationFn: (d: SSLPostType) => postSSLReq(req, pipeProduce()(d)),
     async onSuccess() {
       toast.success(t('info.add.success', { name: t('ssls.singular') }));
       bypass();
-      await router.navigate({
-        to: '/ssls',
-      });
+      await queryClient.invalidateQueries({ queryKey: ['ssls'] });
+      await navigate({ to: '/ssls', search: true });
     },
   });
 
@@ -81,6 +80,7 @@ const SSLAddForm = () => {
           void form.handleSubmit();
         }}
       >
+        <SaveError error={postSSL.error} />
         <FormPartSSL form={form} fields={sslFields} />
         <FormActions>
           <FormCancelBtn to="/ssls" />
@@ -94,16 +94,13 @@ const SSLAddForm = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard>
-      <StepHeader
-        resource="ssls"
-        back={{ to: '/ssls' }}
-        title={t('info.add.title', { name: t('ssls.singular') })}
-      />
-      <FormTOCBox>
-        <SSLAddForm />
-      </FormTOCBox>
-    </ContentCard>
+    <FormPage
+      resource="ssls"
+      title={t('info.add.title', { name: t('ssls.singular') })}
+      back={{ to: '/ssls' }}
+    >
+      <SSLAddForm />
+    </FormPage>
   );
 }
 

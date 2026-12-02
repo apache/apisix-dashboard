@@ -15,22 +15,19 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { useMutation } from '@tanstack/react-query';
-import {
-  createFileRoute,
-  useRouter as useReactRouter,
-} from '@tanstack/react-router';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { postProtoReq } from '@/apis/protos';
 import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
 import { FormPartProto } from '@/components/form-slice/FormPartProto';
-import { ContentCard } from '@/components/page/ContentCard';
-import { StepHeader } from '@/components/page/ResourcePage';
+import { AddDrawer } from '@/components/page/ResourceDrawer';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
-import type { APISIXType } from '@/types/schema/apisix';
+import { type APISIXType } from '@/types/schema/apisix';
 import { APISIXProtos } from '@/types/schema/apisix/protos';
 
 const defaultValues: APISIXType['ProtoPost'] = {
@@ -39,7 +36,8 @@ const defaultValues: APISIXType['ProtoPost'] = {
 
 const ProtoAddForm = () => {
   const { t } = useTranslation();
-  const router = useReactRouter();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const form = useAppForm({
     defaultValues,
@@ -55,7 +53,8 @@ const ProtoAddForm = () => {
     async onSuccess() {
       toast.success(t('info.add.success', { name: t('protos.singular') }));
       bypass();
-      await router.navigate({ to: '/protos' });
+      await queryClient.invalidateQueries({ queryKey: ['protos'] });
+      await navigate({ to: '/protos', search: true });
     },
   });
 
@@ -68,6 +67,7 @@ const ProtoAddForm = () => {
           void form.handleSubmit();
         }}
       >
+        <SaveError error={postProto.error} />
         <FormPartProto form={form} fields={{ content: 'content' }} />
         <FormActions>
           <FormCancelBtn to="/protos" />
@@ -79,16 +79,10 @@ const ProtoAddForm = () => {
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   return (
-    <ContentCard>
-      <StepHeader
-        resource="protos"
-        back={{ to: '/protos' }}
-        title={t('info.add.title', { name: t('protos.singular') })}
-      />
+    <AddDrawer resource="protos" list={{ to: '/protos' }}>
       <ProtoAddForm />
-    </ContentCard>
+    </AddDrawer>
   );
 }
 

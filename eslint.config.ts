@@ -94,6 +94,22 @@ const e2eRules = tseslint.config(
   {
     files: ['e2e/**/*.spec.ts'],
     ...playwright.configs['flat/recommended'],
+  },
+  {
+    // These resources have page objects that hold their addresses and steps,
+    // see e2e/README.md.
+    files: ['e2e/tests/**/*.ts', 'e2e/utils/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'Literal[value=/\\/(routes|upstreams|services)\\/detail/], TemplateElement[value.raw=/\\/(routes|upstreams|services)\\/detail/]',
+          message:
+            'Reach routes, upstreams and services through their page objects in e2e/pom.',
+        },
+      ],
+    },
   }
 );
 

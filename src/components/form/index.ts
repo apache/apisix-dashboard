@@ -31,6 +31,7 @@ import { NodesField } from './fields/NodesField';
 import { OptionalNumberField } from './fields/NumberField';
 import { PasswordField } from './fields/PasswordField';
 import { ResourceRefField } from './fields/ResourceRefField';
+import { StatusField } from './fields/StatusField';
 import { TagsField } from './fields/TagsField';
 import { TextareaUploadField } from './fields/TextareaUploadField';
 
@@ -51,6 +52,7 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
     PasswordField,
     PluginsField,
     ResourceRefField,
+    StatusField,
     TagsField,
     TextareaUploadField,
   },

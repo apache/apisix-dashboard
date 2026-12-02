@@ -15,8 +15,8 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,15 +24,14 @@ import { useTranslation } from 'react-i18next';
 import { putSecretReq } from '@/apis/secrets';
 import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
 import { FormPartSecret } from '@/components/form-slice/FormPartSecret';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import {
   defaultManager,
   type SecretFormValues,
 } from '@/components/form-slice/secret-form';
-import { ContentCard } from '@/components/page/ContentCard';
-import { StepHeader } from '@/components/page/ResourcePage';
+import { AddDrawer } from '@/components/page/ResourceDrawer';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
@@ -40,7 +39,8 @@ import { pipeProduce } from '@/utils/producer';
 
 const SecretAddForm = () => {
   const { t } = useTranslation();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [id] = useState(() => nanoid());
 
   const form = useAppForm({
@@ -58,9 +58,8 @@ const SecretAddForm = () => {
     async onSuccess() {
       toast.success(t('info.add.success', { name: t('secrets.singular') }));
       bypass();
-      await router.navigate({
-        to: '/secrets',
-      });
+      await queryClient.invalidateQueries({ queryKey: ['secrets'] });
+      await navigate({ to: '/secrets', search: true });
     },
   });
 
@@ -73,6 +72,7 @@ const SecretAddForm = () => {
           void form.handleSubmit();
         }}
       >
+        <SaveError error={putSecret.error} />
         <FormSectionGeneral form={form} fields={{ id: 'id' }} />
         <FormPartSecret form={form} />
         <FormActions>
@@ -85,18 +85,10 @@ const SecretAddForm = () => {
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   return (
-    <ContentCard>
-      <StepHeader
-        resource="secrets"
-        back={{ to: '/secrets' }}
-        title={t('info.add.title', { name: t('secrets.singular') })}
-      />
-      <FormTOCBox>
-        <SecretAddForm />
-      </FormTOCBox>
-    </ContentCard>
+    <AddDrawer resource="secrets" list={{ to: '/secrets' }}>
+      <SecretAddForm />
+    </AddDrawer>
   );
 }
 

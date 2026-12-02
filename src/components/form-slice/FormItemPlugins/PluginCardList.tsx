@@ -47,19 +47,22 @@ export const PluginCardListSearch = (props: PluginCardListSearchProps) => {
 };
 
 /** What can be done with the plugins of a list. */
-export type PluginMode = 'add' | 'edit' | 'view';
+export type PluginMode = 'add' | 'edit';
 
 type Handlers = {
   mode: PluginMode;
   onAdd?: (name: string) => void;
   onEdit?: (name: string) => void;
   onDelete?: (name: string) => void;
-  onView?: (name: string) => void;
+  /** The cards say which plugins there are, and offer nothing. */
+  readOnly?: boolean;
+  /** With these, a card has a switch for its plugin. */
+  isOn?: (name: string) => boolean;
+  onToggle?: (name: string) => void;
 };
 
 export type PluginCardListProps = Handlers & {
   placeholder?: string;
-  cols?: number;
   h?: number | string;
   mah?: number | string;
   search: string;
@@ -67,8 +70,8 @@ export type PluginCardListProps = Handlers & {
 };
 
 export const PluginCardList = (props: PluginCardListProps) => {
-  const { search = '', cols = 3, h, mah, plugins } = props;
-  const { mode, onAdd, onEdit, onDelete, onView } = props;
+  const { search = '', h, mah, plugins } = props;
+  const { mode, onAdd, onEdit, onDelete, readOnly, isOn, onToggle } = props;
   const { t } = useTranslation();
 
   const list = useMemo(
@@ -91,9 +94,7 @@ export const PluginCardList = (props: PluginCardListProps) => {
     if (mode === 'add') {
       return [{ label: t('form.btn.add'), onClick: () => onAdd?.(name) }];
     }
-    if (mode === 'view') {
-      return [{ label: t('form.btn.view'), onClick: () => onView?.(name) }];
-    }
+    if (readOnly) return [];
     return [
       { label: t('form.btn.edit'), onClick: () => onEdit?.(name) },
       {
@@ -111,12 +112,21 @@ export const PluginCardList = (props: PluginCardListProps) => {
           {t('noData')}
         </p>
       ) : (
-        <ul
-          className="m-0 grid list-none gap-4 p-0"
-          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-        >
+        <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0">
           {list.map((name) => (
-            <PluginTile key={name} plugin={name} actions={actions(name)} />
+            <PluginTile
+              key={name}
+              plugin={name}
+              toggle={
+                onToggle && !readOnly
+                  ? {
+                      checked: isOn?.(name) ?? true,
+                      onToggle: () => onToggle(name),
+                    }
+                  : undefined
+              }
+              actions={actions(name)}
+            />
           ))}
         </ul>
       )}

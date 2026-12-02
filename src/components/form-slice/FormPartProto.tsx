@@ -18,6 +18,8 @@ import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
 
+import { FormSection } from './FormSection';
+
 const fileTypes = '.proto,.pb';
 
 /** Bind it to a form with `fields={{ content: 'content' }}`. */
@@ -27,17 +29,19 @@ export const FormPartProto = withFieldGroup({
   render: function FormPartProtoRender({ group, allowUpload = true }) {
     const { t } = useTranslation();
     return (
-      <group.AppField name="content">
-        {(field) => (
-          <field.TextareaUploadField
-            label={t('form.protos.content')}
-            placeholder={t('form.protos.contentPlaceholder', { fileTypes })}
-            rows={10}
-            acceptFileTypes={fileTypes}
-            allowUpload={allowUpload}
-          />
-        )}
-      </group.AppField>
+      <FormSection legend={t('form.basic.title')}>
+        <group.AppField name="content">
+          {(field) => (
+            <field.TextareaUploadField
+              label={t('form.protos.content')}
+              placeholder={t('form.protos.contentPlaceholder', { fileTypes })}
+              rows={10}
+              acceptFileTypes={fileTypes}
+              allowUpload={allowUpload}
+            />
+          )}
+        </group.AppField>
+      </FormSection>
     );
   },
 });

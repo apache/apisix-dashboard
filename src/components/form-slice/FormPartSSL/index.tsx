@@ -33,7 +33,6 @@ type SSLValues = {
   status?: 0 | 1;
   type?: 'server' | 'client';
   ssl_protocols?: ('TLSv1.1' | 'TLSv1.2' | 'TLSv1.3')[];
-  sni?: string;
   snis?: string[];
   cert?: string;
   key?: string;
@@ -73,44 +72,41 @@ export const FormPartSSL = withFieldGroup({
           showDesc={false}
           showStatus
         />
-        <group.AppField name="type">
-          {(f) => (
-            <f.SelectField
-              label={t(`${pre}.type`)}
-              placeholder={sslTypes[0]}
-              items={sslTypes.map((v) => ({ value: v, label: v }))}
-            >
-              {sslTypes.map((v) => (
-                <SelectItem key={v} value={v}>
-                  {v}
-                </SelectItem>
-              ))}
-            </f.SelectField>
-          )}
-        </group.AppField>
-        <group.AppField name="ssl_protocols">
-          {(f) => (
-            <f.ComboboxField
-              label={t(`${pre}.ssl_protocols`)}
-              items={protocols}
-              multiple
-              disabled={readOnly}
-            />
-          )}
-        </group.AppField>
-        <group.AppField name="sni">
-          {(f) => (
-            <f.TextField label={t(`${pre}.sni`)} placeholder="domain1.com" />
-          )}
-        </group.AppField>
-        <group.AppField name="snis">
-          {(f) => (
-            <f.TagsField
-              label={t(`${pre}.snis`)}
-              placeholder="domain1.com, domain2.com"
-            />
-          )}
-        </group.AppField>
+        <FormSection legend={t(`${pre}.tls`)}>
+          <group.AppField name="type">
+            {(f) => (
+              <f.SelectField
+                label={t(`${pre}.type`)}
+                placeholder={sslTypes[0]}
+                items={sslTypes.map((v) => ({ value: v, label: v }))}
+              >
+                {sslTypes.map((v) => (
+                  <SelectItem key={v} value={v}>
+                    {v}
+                  </SelectItem>
+                ))}
+              </f.SelectField>
+            )}
+          </group.AppField>
+          <group.AppField name="ssl_protocols">
+            {(f) => (
+              <f.ComboboxField
+                label={t(`${pre}.ssl_protocols`)}
+                items={protocols}
+                multiple
+                disabled={readOnly}
+              />
+            )}
+          </group.AppField>
+          <group.AppField name="snis">
+            {(f) => (
+              <f.TagsField
+                label={t(`${pre}.snis`)}
+                placeholder="domain1.com, domain2.com"
+              />
+            )}
+          </group.AppField>
+        </FormSection>
         <FormSection legend={t(`${pre}.cert_key_list.title`)}>
           <FormSection>
             <group.AppField name="cert">

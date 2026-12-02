@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { getServiceListQueryOptions } from '@/apis/hooks';
 import { ContentCard } from '@/components/page/ContentCard';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
+import { EditRowAction } from '@/components/page/EditRowAction';
 import { IdentityCell, LabelsCell } from '@/components/page/ListCells';
 import { ResourceList } from '@/components/page/ResourceList';
 import { actionsColumn, RowActions } from '@/components/page/RowActions';
@@ -55,7 +56,7 @@ const ServiceList = () => {
           name={row.original.value.name}
           link={(text) => (
             <TableLink
-              to="/services/detail/$id"
+              to="/services/$id"
               params={{ id: row.original.value.id }}
               title={text}
             >
@@ -90,6 +91,10 @@ const ServiceList = () => {
       ...actionsColumn(t),
       cell: ({ row }) => (
         <RowActions label={row.original.value.id}>
+          <EditRowAction
+            to="/services/$id/edit"
+            params={{ id: row.original.value.id }}
+          />
           <DeleteResourceMenuItem
             name={t('services.singular')}
             target={row.original.value.id}

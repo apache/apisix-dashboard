@@ -47,7 +47,7 @@ export const FormPartCredential = withFieldGroup({
           />
         </FormDisabledScope>
         {/* Not inside the disabled scope: a disabled fieldset would also
-            disable the buttons that open a plugin for viewing. */}
+            disable the search of the plugins. */}
         <FormSectionPlugins
           form={group}
           fields={{ plugins: 'plugins' }}

@@ -15,18 +15,17 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import type { z } from 'zod';
+import { type z } from 'zod';
 
 import { putConsumerReq } from '@/apis/consumers';
 import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
 import { FormPartConsumer } from '@/components/form-slice/FormPartConsumer';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { ContentCard } from '@/components/page/ContentCard';
-import { StepHeader } from '@/components/page/ResourcePage';
+import { AddDrawer } from '@/components/page/ResourceDrawer';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
@@ -44,7 +43,8 @@ const consumerFields = {
 
 const ConsumerAddForm = () => {
   const { t } = useTranslation();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const form = useAppForm({
     defaultValues: {} as ConsumerFormValues,
@@ -59,13 +59,11 @@ const ConsumerAddForm = () => {
 
   const putConsumer = useMutation({
     mutationFn: (d: APISIXType['ConsumerPut']) => putConsumerReq(req, d),
-    async onSuccess(_, res) {
+    async onSuccess() {
       toast.success(t('info.add.success', { name: t('consumers.singular') }));
       bypass();
-      await router.navigate({
-        to: '/consumers/detail/$username',
-        params: { username: res.username },
-      });
+      await queryClient.invalidateQueries({ queryKey: ['consumers'] });
+      await navigate({ to: '/consumers', search: true });
     },
   });
 
@@ -78,6 +76,7 @@ const ConsumerAddForm = () => {
           void form.handleSubmit();
         }}
       >
+        <SaveError error={putConsumer.error} />
         <FormPartConsumer form={form} fields={consumerFields} />
         <FormActions>
           <FormCancelBtn to="/consumers" />
@@ -89,18 +88,10 @@ const ConsumerAddForm = () => {
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   return (
-    <ContentCard>
-      <StepHeader
-        resource="consumers"
-        back={{ to: '/consumers' }}
-        title={t('info.add.title', { name: t('consumers.singular') })}
-      />
-      <FormTOCBox>
-        <ConsumerAddForm />
-      </FormTOCBox>
-    </ContentCard>
+    <AddDrawer resource="consumers" list={{ to: '/consumers' }}>
+      <ConsumerAddForm />
+    </AddDrawer>
   );
 }
 

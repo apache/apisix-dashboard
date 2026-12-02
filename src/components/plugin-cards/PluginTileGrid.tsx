@@ -22,7 +22,9 @@ import { PluginCardListSearch } from '@/components/form-slice/FormItemPlugins/Pl
 import { ListEmptyState } from '@/components/page/ListEmptyState';
 
 type PluginTileGridProps = {
-  resource: 'globalRules' | 'pluginMetadata';
+  resource: 'globalRules' | 'pluginMetadata' | 'services';
+  /** Replaces the empty state of the resource. */
+  empty?: ReactNode;
   search: string;
   setSearch: (search: string) => void;
   add: ReactNode;
@@ -83,7 +85,9 @@ export const PluginTileGrid = (props: PluginTileGridProps) => {
       ) : children.length > 0 ? (
         <ul className={GRID}>{children}</ul>
       ) : (
-        <ListEmptyState resource={resource} filtered={total > 0} />
+        (props.empty ?? (
+          <ListEmptyState resource={resource} filtered={total > 0} />
+        ))
       )}
     </div>
   );

@@ -31,6 +31,8 @@ export const ToAddPageBtn = ({ to, params, label }: ToAddPageBtnProps) => {
       variant="primary"
       to={to}
       params={params}
+      // The list stays as it is under the drawer that adds.
+      search={true}
     >
       <IconPlus aria-hidden focusable="false" />
       {label}

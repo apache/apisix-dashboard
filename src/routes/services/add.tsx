@@ -14,15 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { toast } from '@api7/ui-components';
+import { Switch, toast } from '@api7/ui-components';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 
+import { postRouteReq } from '@/apis/routes';
 import { postServiceReq, type ServicePostType } from '@/apis/services';
 import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
 import { FormPartService } from '@/components/form-slice/FormPartService';
 import { ServicePostSchema } from '@/components/form-slice/FormPartService/schema';
 import type { UpstreamFormValues } from '@/components/form-slice/FormPartUpstream/schema';
@@ -31,11 +34,17 @@ import {
   produceRmEmptyUpstreamFields,
   withUpstreamDefaults,
 } from '@/components/form-slice/FormPartUpstream/util';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { ContentCard } from '@/components/page/ContentCard';
-import { StepHeader } from '@/components/page/ResourcePage';
+import { FormSection } from '@/components/form-slice/FormSection';
+import { FormPage } from '@/components/page/FormPage';
+import {
+  type FirstRoute,
+  FirstRouteSchema,
+  toRouteOfService,
+} from '@/components/page-slice/services/first-route';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
+import type { APISIXType } from '@/types/schema/apisix';
+import { APISIX } from '@/types/schema/apisix';
 import { produceRmUpstreamWhenHas } from '@/utils/form-producer';
 import { pipeProduce } from '@/utils/producer';
 
@@ -46,6 +55,11 @@ type ServiceFormValues = Omit<z.input<typeof ServicePostSchema>, 'upstream'> & {
 const ServiceAddForm = () => {
   const { t } = useTranslation();
   const router = useRouter();
+  const [withRoute, setWithRoute] = useState(false);
+  const routeForm = useAppForm({
+    defaultValues: { name: '', uri: '', methods: [] } as FirstRoute,
+    validators: { onChange: FirstRouteSchema },
+  });
 
   const postService = useMutation({
     mutationFn: (d: ServicePostType) =>
@@ -57,12 +71,21 @@ const ServiceAddForm = () => {
         )(d) as ServicePostType
       ),
     async onSuccess(res) {
+      const { id } = res.data.value;
       toast.success(t('info.add.success', { name: t('services.singular') }));
       bypass();
-      await router.navigate({
-        to: '/services/detail/$id',
-        params: { id: res.data.value.id },
-      });
+      if (withRoute) {
+        try {
+          await postRouteReq(
+            req,
+            toRouteOfService(routeForm.state.values, id) as APISIXType['Route']
+          );
+        } catch {
+          // The service stays. The interceptor says why the route was refused.
+          toast.error(t('form.services.firstRouteFailed'));
+        }
+      }
+      await router.navigate({ to: '/services/$id', params: { id } });
     },
   });
 
@@ -75,6 +98,10 @@ const ServiceAddForm = () => {
     } as ServiceFormValues,
     validators: { onChange: ServicePostSchema },
     onSubmit: async ({ value }) => {
+      if (withRoute) {
+        await routeForm.handleSubmit();
+        if (!routeForm.state.isValid) return;
+      }
       await postService.mutateAsync(
         ServicePostSchema.parse(produceRmDisabledChecksOfNested(value))
       );
@@ -91,6 +118,7 @@ const ServiceAddForm = () => {
           void form.handleSubmit();
         }}
       >
+        <SaveError error={postService.error} />
         <FormPartService
           form={form}
           fields={{
@@ -105,6 +133,37 @@ const ServiceAddForm = () => {
             plugins: 'plugins',
           }}
         />
+        <FormSection
+          legend={t('form.services.firstRoute')}
+          description={t('form.services.firstRouteDesc')}
+          extra={
+            <Switch
+              aria-label={t('form.services.firstRoute')}
+              checked={withRoute}
+              onCheckedChange={setWithRoute}
+            />
+          }
+        >
+          {withRoute && (
+            <>
+              <routeForm.AppField name="name">
+                {(f) => <f.TextField label={t('form.basic.name')} />}
+              </routeForm.AppField>
+              <routeForm.AppField name="uri">
+                {(f) => <f.TextField label={t('form.routes.uri')} />}
+              </routeForm.AppField>
+              <routeForm.AppField name="methods">
+                {(f) => (
+                  <f.ComboboxField
+                    label={t('form.routes.methods')}
+                    items={APISIX.HttpMethod.options.map((o) => o.value)}
+                    multiple
+                  />
+                )}
+              </routeForm.AppField>
+            </>
+          )}
+        </FormSection>
         <FormActions>
           <FormCancelBtn to="/services" />
           <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
@@ -117,16 +176,13 @@ const ServiceAddForm = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <ContentCard>
-      <StepHeader
-        resource="services"
-        back={{ to: '/services' }}
-        title={t('info.add.title', { name: t('services.singular') })}
-      />
-      <FormTOCBox>
-        <ServiceAddForm />
-      </FormTOCBox>
-    </ContentCard>
+    <FormPage
+      resource="services"
+      title={t('info.add.title', { name: t('services.singular') })}
+      back={{ to: '/services' }}
+    >
+      <ServiceAddForm />
+    </FormPage>
   );
 }
 

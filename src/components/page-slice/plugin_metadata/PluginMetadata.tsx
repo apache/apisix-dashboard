@@ -176,10 +176,6 @@ export const PluginMetadata = () => {
               plugin={name}
               actions={[
                 {
-                  label: t('form.btn.view'),
-                  onClick: () => handleOpen('view', name),
-                },
-                {
                   label: t('form.btn.edit'),
                   onClick: () => handleOpen('edit', name),
                 },

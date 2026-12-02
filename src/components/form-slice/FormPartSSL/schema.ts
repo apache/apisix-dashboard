@@ -38,5 +38,11 @@ export type SSLPutType = z.infer<typeof SSLPutSchema>;
 
 export const produceToSSLForm = (data: APISIXType['SSL']) =>
   produce(data as SSLPutType, (draft) => {
+    // The form only has the list. The gateway allows one name or a list, never
+    // both, so a stored single name is shown in the list and saved as one.
+    if (draft.sni) {
+      draft.snis = [...new Set([draft.sni, ...(draft.snis ?? [])])];
+    }
+    delete draft.sni;
     draft.__clientEnabled = isNotEmpty(draft.client);
   });

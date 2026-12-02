@@ -15,13 +15,12 @@
  * limitations under the License.
  */
 import { Avatar } from '@api7/ui-components';
-import { Link, useChildMatches, useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useState } from 'react';
+import { Link, useChildMatches } from '@tanstack/react-router';
+import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type BackTarget, BackTextLink } from '@/components/page/BackLink';
 import { ContentCard } from '@/components/page/ContentCard';
-import { DetailEditContext } from '@/components/page/detail-edit';
 import { DetailHeader, LabelBadges } from '@/components/page/DetailHeader';
 import type { DetailResource } from '@/components/page/DetailNotFound';
 import {
@@ -39,11 +38,13 @@ type ParentResourceFrameProps = {
   name?: string;
   /** The list that the resource is part of. */
   back: BackTarget;
-  /** The first tab of the resource, which shows and edits it. */
+  /** The first tab of the resource. */
   home: BackTarget;
   /** The id of the route of every tab, the first one first. */
   tabRouteIds: string[];
   tabs: ReactNode;
+  /** Opens the resource for editing. */
+  onEdit: () => void;
   deleteApi: string;
   onDeleted: () => void | Promise<void>;
   children: ReactNode;
@@ -58,80 +59,60 @@ type ParentResourceFrameProps = {
 export const ParentResourceFrame = (props: ParentResourceFrameProps) => {
   const { resource, id, record, back, home, tabRouteIds, children } = props;
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const routeId = useChildMatches({
     select: (matches) => matches[0]?.routeId as string | undefined,
   });
   const onTab = !routeId || tabRouteIds.includes(routeId);
-  const onHome = routeId === tabRouteIds[0];
-
-  // leaving the first tab ends the editing
-  const [edit, setEdit] = useState({ editing: false, onHome });
-  if (edit.onHome !== onHome) {
-    setEdit({ editing: edit.onHome ? false : edit.editing, onHome });
-  }
-  const setReadOnly = (readOnly: boolean) =>
-    setEdit((v) => ({ ...v, editing: !readOnly }));
-  const startEditing = () => {
-    setReadOnly(false);
-    if (!onHome) void navigate(home);
-  };
 
   const name = props.name ?? (record?.name || id);
   if (props.missing) {
-    // the first tab still renders, up to where its load fails
-    return (
-      <DetailEditContext.Provider value={[true, setReadOnly]}>
-        <ContentCard>{children}</ContentCard>
-      </DetailEditContext.Provider>
-    );
+    // the tab still renders, up to where its load fails
+    return <ContentCard>{children}</ContentCard>;
   }
   return (
-    <DetailEditContext.Provider value={[!edit.editing, setReadOnly]}>
-      <div className="flex flex-col gap-workspace">
-        {onTab && (
-          <BackTextLink
-            {...back}
-            label={t('header.backTo', { name: t(`sources.${resource}`) })}
-          />
-        )}
-        {onTab ? (
-          <DetailHeader
-            leading={<Avatar name={name} size="lg" />}
-            title={name}
-            description={record?.desc}
-            labels={record?.labels && <LabelBadges labels={record.labels} />}
-            meta={<ResourceMeta id={id} record={record} />}
-            actions={
-              record && (
-                <ResourceActions
-                  resource={resource}
-                  id={id}
-                  onEdit={edit.editing ? undefined : startEditing}
-                  deleteApi={props.deleteApi}
-                  onDeleted={props.onDeleted}
-                />
-              )
-            }
-          />
-        ) : (
-          <div
-            data-slot="detail-header"
-            className="flex items-center gap-2 rounded-container bg-card px-4 py-2 shadow-card"
-          >
-            <Avatar name={name} size="sm" />
-            <h1 className="m-0 min-w-0 truncate text-sm font-medium">
-              <Link {...home} title={name} className="hover:underline">
-                {name}
-              </Link>
-            </h1>
-          </div>
-        )}
-        <ContentCard>
-          {onTab && <div className="-mt-2 mb-4">{props.tabs}</div>}
-          {children}
-        </ContentCard>
-      </div>
-    </DetailEditContext.Provider>
+    <div className="flex flex-col gap-workspace">
+      {onTab && (
+        <BackTextLink
+          {...back}
+          label={t('header.backTo', { name: t(`sources.${resource}`) })}
+        />
+      )}
+      {onTab ? (
+        <DetailHeader
+          leading={<Avatar name={name} size="lg" />}
+          title={name}
+          description={record?.desc}
+          labels={record?.labels && <LabelBadges labels={record.labels} />}
+          meta={<ResourceMeta id={id} record={record} />}
+          actions={
+            record && (
+              <ResourceActions
+                resource={resource}
+                id={id}
+                onEdit={props.onEdit}
+                deleteApi={props.deleteApi}
+                onDeleted={props.onDeleted}
+              />
+            )
+          }
+        />
+      ) : (
+        <div
+          data-slot="detail-header"
+          className="flex items-center gap-2 rounded-container bg-card px-4 py-2 shadow-card"
+        >
+          <Avatar name={name} size="sm" />
+          <h1 className="m-0 min-w-0 truncate text-sm font-medium">
+            <Link {...home} title={name} className="hover:underline">
+              {name}
+            </Link>
+          </h1>
+        </div>
+      )}
+      <ContentCard>
+        {onTab && <div className="-mt-2 mb-4">{props.tabs}</div>}
+        {children}
+      </ContentCard>
+    </div>
   );
 };

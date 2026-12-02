@@ -20,7 +20,6 @@ import type { NeedPluginSchema } from '@/apis/plugins';
 import { withFieldGroup } from '@/components/form';
 import { FormDisabledScope } from '@/components/form/FormDisabledScope';
 
-import { FormOrDivider } from './FormOrDivider';
 import { FormSection } from './FormSection';
 
 type PluginsValues = {
@@ -37,7 +36,7 @@ export const FormSectionPlugins = withFieldGroup({
   defaultValues: {} as PluginsValues,
   props: {} as {
     readOnly?: boolean;
-    /** Shows the id of a plugin config above the plugins. */
+    /** Shows the plugin config, whose plugins are merged with the others. */
     configId?: boolean;
     /** The plugin schema to edit against, `schema` unless told otherwise. */
     schema?: NeedPluginSchema['schema'];
@@ -63,7 +62,14 @@ export const FormSectionPlugins = withFieldGroup({
                 )}
               </group.AppField>
             </FormDisabledScope>
-            <FormOrDivider />
+            <div className="flex flex-col gap-1">
+              <h4 className="m-0 text-sm font-medium">
+                {t('form.plugins.label')}
+              </h4>
+              <p className="m-0 text-sm text-muted-foreground">
+                {t('form.plugins.mergeHint')}
+              </p>
+            </div>
           </>
         )}
         <group.AppField name="plugins">

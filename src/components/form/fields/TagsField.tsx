@@ -14,13 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Badge, Input } from '@api7/ui-components';
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxValue,
+} from '@api7/ui-components';
 import {
   FormItem,
   type FormItemProps,
   useFieldContext,
 } from '@api7/ui-components/form';
-import { X } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -34,8 +39,8 @@ export type TagsFieldProps = Omit<FormItemProps, 'layout'> & {
 };
 
 /**
- * A free text multi value field. Text typed into the input becomes a tag on
- * Enter or blur. Backspace on an empty input removes the last tag. The value
+ * A free text multi value field: a combobox without a list to pick from. Text
+ * typed into it becomes a chip on Enter or blur. The value
  * is a list of unique, trimmed strings, or of whole numbers with
  * `valueType="number"`. A comma is part of the text, it does not split a tag,
  * because values such as HTTP header lines contain commas.
@@ -80,56 +85,63 @@ export const TagsField = ({
     setInvalid(false);
     if (!tags.includes(next)) field.handleChange([...tags, next]);
   };
-  const remove = (tag: string | number) =>
-    field.handleChange(tags.filter((v) => v !== tag));
 
   return (
     <FormItem {...itemProps}>
       <div className="flex flex-col gap-2">
-        <Input
-          name={field.name}
-          value={draft}
-          placeholder={placeholder ?? t('form.tagsInput.placeholder')}
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? errorId : undefined}
-          onValueChange={(v) => {
-            setDraft(v);
+        <Combobox
+          multiple
+          items={[]}
+          value={tags}
+          onValueChange={(next) =>
+            field.handleChange(next as (string | number)[])
+          }
+          inputValue={draft}
+          onInputValueChange={(typed, details) => {
+            // The combobox empties its input when it loses the focus. The
+            // text must stay until the blur has taken it.
+            if (details.reason === 'input-clear') return;
+            setDraft(typed);
             setInvalid(false);
           }}
-          onBlur={() => {
-            commit();
-            field.handleBlur();
-          }}
-          onKeyDown={(e) => {
-            // Enter that confirms an IME composition must not add a tag.
-            if (e.nativeEvent.isComposing) return;
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              commit();
-            } else if (e.key === 'Backspace' && !draft && tags.length > 0) {
-              remove(tags[tags.length - 1]);
-            }
-          }}
-        />
-        {tags.length > 0 && (
-          <ul className="flex flex-wrap gap-1">
-            {tags.map((tag) => (
-              <li key={tag}>
-                <Badge className="gap-1">
-                  {tag}
-                  <button
-                    type="button"
-                    aria-label={t('form.tagsInput.remove', { tag: String(tag) })}
-                    className="inline-flex cursor-pointer"
-                    onClick={() => remove(tag)}
+        >
+          <ComboboxValue>
+            {(chips: (string | number)[]) => (
+              <ComboboxChips>
+                {chips.map((tag) => (
+                  <ComboboxChip
+                    key={tag}
+                    aria-label={String(tag)}
+                    removeLabel={t('form.tagsInput.remove', {
+                      tag: String(tag),
+                    })}
                   >
-                    <X className="size-3" aria-hidden="true" />
-                  </button>
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        )}
+                    {tag}
+                  </ComboboxChip>
+                ))}
+                <ComboboxChipsInput
+                  placeholder={
+                    chips.length
+                      ? undefined
+                      : (placeholder ?? t('form.tagsInput.placeholder'))
+                  }
+                  aria-invalid={invalid || undefined}
+                  aria-describedby={invalid ? errorId : undefined}
+                  onBlur={() => {
+                    commit();
+                    field.handleBlur();
+                  }}
+                  onKeyDown={(e) => {
+                    // Enter that confirms an IME composition must not add one.
+                    if (e.nativeEvent.isComposing || e.key !== 'Enter') return;
+                    e.preventDefault();
+                    commit();
+                  }}
+                />
+              </ComboboxChips>
+            )}
+          </ComboboxValue>
+        </Combobox>
         {invalid && (
           <p
             id={errorId}

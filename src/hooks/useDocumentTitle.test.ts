@@ -30,11 +30,11 @@ describe('classifyRouteId', () => {
       label: 'routes',
       action: 'add',
     });
-    expect(classifyRouteId('/routes/detail/$id')).toEqual({
+    expect(classifyRouteId('/routes/$id')).toEqual({
       label: 'routes',
       action: 'detail',
     });
-    expect(classifyRouteId('/consumer_groups/detail/$id')).toEqual({
+    expect(classifyRouteId('/consumer_groups/$id')).toEqual({
       label: 'consumerGroups',
       action: 'detail',
     });
@@ -44,46 +44,64 @@ describe('classifyRouteId', () => {
     });
   });
 
-  // #3441 review: /secrets/detail/$manager/$id ends with TWO params, so a
+  // #3441 review: /secrets/$manager/$id ends with TWO params, so a
   // check that only looked at the second-to-last segment fell through to
   // the list branch, picked $manager as the resource and returned null —
   // the page got the generic application title.
+  it('classifies the tabs of a service that are sections of it', () => {
+    for (const tab of ['upstream', 'plugins']) {
+      expect(classifyRouteId(`/services/$id/${tab}`)).toEqual({
+        label: 'services',
+        action: 'detail',
+      });
+    }
+  });
+
+  it('classifies the edit page of a service', () => {
+    expect(classifyRouteId('/services/$id_/edit')).toEqual({
+      label: 'services',
+      action: 'detail',
+    });
+  });
+
   it('classifies a detail route with multiple trailing params', () => {
-    expect(classifyRouteId('/secrets/detail/$manager/$id')).toEqual({
+    expect(classifyRouteId('/secrets/$manager/$id')).toEqual({
       label: 'secrets',
       action: 'detail',
     });
   });
 
   it('classifies nested resources by their own leaf, not the parent', () => {
-    expect(classifyRouteId('/services/detail/$id/routes/')).toEqual({
+    expect(classifyRouteId('/services/$id/routes/')).toEqual({
       label: 'routes',
       action: 'list',
     });
-    expect(classifyRouteId('/services/detail/$id/routes/add')).toEqual({
+    expect(classifyRouteId('/services/$id/routes/add')).toEqual({
       label: 'routes',
       action: 'add',
     });
+    expect(classifyRouteId('/services/$id/routes/$routeId')).toEqual({
+      label: 'routes',
+      action: 'detail',
+    });
+    expect(classifyRouteId('/services/$id/stream_routes/$routeId')).toEqual({
+      label: 'streamRoutes',
+      action: 'detail',
+    });
     expect(
-      classifyRouteId('/services/detail/$id/routes/detail/$routeId')
-    ).toEqual({ label: 'routes', action: 'detail' });
+      classifyRouteId('/consumers/$username/credentials/add')
+    ).toEqual({ label: 'credentials', action: 'add' });
     expect(
-      classifyRouteId('/services/detail/$id/stream_routes/detail/$routeId')
-    ).toEqual({ label: 'streamRoutes', action: 'detail' });
-    expect(classifyRouteId('/consumers/detail/$username/credentials/add')).toEqual(
-      { label: 'credentials', action: 'add' }
-    );
-    expect(
-      classifyRouteId('/consumers/detail/$username/credentials/detail/$id')
+      classifyRouteId('/consumers/$username/credentials/$id')
     ).toEqual({ label: 'credentials', action: 'detail' });
   });
 
   it('still classifies the parent detail page itself', () => {
-    expect(classifyRouteId('/services/detail/$id/')).toEqual({
+    expect(classifyRouteId('/services/$id/')).toEqual({
       label: 'services',
       action: 'detail',
     });
-    expect(classifyRouteId('/consumers/detail/$username/')).toEqual({
+    expect(classifyRouteId('/consumers/$username/')).toEqual({
       label: 'consumers',
       action: 'detail',
     });

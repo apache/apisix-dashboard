@@ -48,8 +48,8 @@ type StreamRouteValues = {
 
 type StreamRoutePartProps = {
   readOnly?: boolean;
-  /** Keeps the service id read only while the rest can be edited. */
-  serviceIdReadOnly?: boolean;
+  /** Leaves the service of a stream route out, which keeps it as it is. */
+  hideService?: boolean;
 };
 
 /** The fields of a stream route. */
@@ -59,9 +59,10 @@ export const FormPartStreamRoute = withFieldGroup({
   render: function FormPartStreamRouteRender({
     group,
     readOnly = false,
-    serviceIdReadOnly = false,
+    hideService = false,
   }) {
     const { t } = useTranslation();
+    const serviceId = group.state.values.service_id;
     const pre = 'form.streamRoutes';
     return (
       <>
@@ -84,19 +85,21 @@ export const FormPartStreamRoute = withFieldGroup({
               {(f) => <f.TextField label={t(`${pre}.sni`)} />}
             </group.AppField>
           </FormSection>
-          <FormSectionService
-            form={group}
-            fields={{ service_id: 'service_id' }}
-            readOnly={serviceIdReadOnly}
-          />
+          {!hideService && (
+            <FormSectionService
+              form={group}
+              fields={{ service_id: 'service_id' }}
+            />
+          )}
           <FormSectionUpstream
             form={group}
             fields={{ upstream_id: 'upstream_id', upstream: 'upstream' }}
+            defaultOn={!serviceId}
             readOnly={readOnly}
           />
         </FormDisabledScope>
         {/* Not inside the disabled scope: a disabled fieldset would also
-            disable the buttons that open a plugin for viewing. */}
+            disable the search of the plugins. */}
         <FormSectionPlugins
           form={group}
           fields={{ plugins: 'plugins' }}
@@ -108,7 +111,12 @@ export const FormPartStreamRoute = withFieldGroup({
               {(f) => <f.TextField label={t(`${pre}.protocol.name`)} />}
             </group.AppField>
             <group.AppField name="protocol.superior_id">
-              {(f) => <f.TextField label={t(`${pre}.protocol.superiorId`)} />}
+              {(f) => (
+                <f.ResourceRefField
+                  resource="streamRoutes"
+                  label={t(`${pre}.protocol.superiorId`)}
+                />
+              )}
             </group.AppField>
             <group.AppField name="protocol.conf">
               {(f) => <f.JsonObjectField label={t(`${pre}.protocol.conf`)} />}

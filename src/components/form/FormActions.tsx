@@ -16,13 +16,26 @@
  */
 import { Button } from '@api7/ui-components';
 import { type LinkProps, useNavigate } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { type ReactNode, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { FormDrawerContext } from './form-cards';
+
 /** The buttons at the end of a form, the one that submits last. */
-export const FormActions = ({ children }: { children: ReactNode }) => (
-  <div className="mt-4 flex justify-end gap-2">{children}</div>
-);
+export const FormActions = ({ children }: { children: ReactNode }) => {
+  const inDrawer = useContext(FormDrawerContext);
+  if (!inDrawer) {
+    return <div className="mt-4 flex justify-end gap-2">{children}</div>;
+  }
+  return (
+    <>
+      <div className="h-4 shrink-0" />
+      <div className="sticky bottom-0 z-10 -mx-6 mt-auto flex justify-end gap-2 border-t border-border bg-background px-6 py-3">
+        {children}
+      </div>
+    </>
+  );
+};
 
 export type FormCancelBtnProps = Pick<LinkProps, 'to' | 'params'>;
 
@@ -39,14 +52,14 @@ export const FormCancelBtn = ({ to, params }: FormCancelBtnProps) => {
     <Button
       type="button"
       variant="outline"
-      onClick={() => void navigate({ to, params })}
+      onClick={() => void navigate({ to, params, search: true })}
     >
       {t('form.btn.cancel')}
     </Button>
   );
 };
 
-/** Leave the edit mode of a detail page, see `useEditCancelGuard`. */
+/** Discards what was changed on a tab, see `useEditCancelGuard`. */
 export const FormCancelButton = ({ onClick }: { onClick: () => void }) => {
   const { t } = useTranslation();
   return (

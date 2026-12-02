@@ -62,7 +62,6 @@ export const SelectPluginsDrawer = (props: SelectPluginsDrawerProps) => {
           <DrawerBody>
             <PluginCardList
               mode="add"
-              cols={2}
               search={search}
               onAdd={onAdd}
               plugins={plugins}

@@ -15,14 +15,15 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { postUpstreamReq } from '@/apis/upstreams';
 import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
 import { FormPartUpstream } from '@/components/form-slice/FormPartUpstream';
 import {
   FormPartUpstreamSchema,
@@ -33,9 +34,7 @@ import {
   produceRmEmptyUpstreamFields,
   withUpstreamDefaults,
 } from '@/components/form-slice/FormPartUpstream/util';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { ContentCard } from '@/components/page/ContentCard';
-import { StepHeader } from '@/components/page/ResourcePage';
+import { FormDrawer } from '@/components/page/FormDrawer';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { pipeProduce } from '@/utils/producer';
@@ -52,17 +51,16 @@ const FormSchema = z.object({ upstream: PostUpstreamSchema });
 
 const UpstreamAddForm = () => {
   const { t } = useTranslation();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const postUpstream = useMutation({
     mutationFn: (d: PostUpstreamType) => postUpstreamReq(req, d),
-    async onSuccess(data) {
+    async onSuccess() {
       toast.success(t('info.add.success', { name: t('upstreams.singular') }));
       bypass();
-      await router.navigate({
-        to: '/upstreams/detail/$id',
-        params: { id: data.data.value.id },
-      });
+      await queryClient.invalidateQueries({ queryKey: ['upstreams'] });
+      await navigate({ to: '/upstreams', search: true });
     },
   });
 
@@ -94,6 +92,7 @@ const UpstreamAddForm = () => {
           void form.handleSubmit();
         }}
       >
+        <SaveError error={postUpstream.error} />
         <FormPartUpstream form={form} fields="upstream" />
         <FormActions>
           <FormCancelBtn to="/upstreams" />
@@ -106,17 +105,15 @@ const UpstreamAddForm = () => {
 
 function RouteComponent() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   return (
-    <ContentCard>
-      <StepHeader
-        resource="upstreams"
-        back={{ to: '/upstreams' }}
-        title={t('info.add.title', { name: t('upstreams.singular') })}
-      />
-      <FormTOCBox>
-        <UpstreamAddForm />
-      </FormTOCBox>
-    </ContentCard>
+    <FormDrawer
+      title={t('info.add.title', { name: t('upstreams.singular') })}
+      description={t('sourceDescriptions.upstreams')}
+      onClose={() => void navigate({ to: '/upstreams', search: true })}
+    >
+      <UpstreamAddForm />
+    </FormDrawer>
   );
 }
 

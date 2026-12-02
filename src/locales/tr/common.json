@@ -20,18 +20,18 @@
     "basic": {
       "desc": "Açıklama",
       "labels": {
-        "errorFormat": "Label formatı hatalı, `key:value` şeklinde olmalıdır",
-        "key": "Key",
-        "placeholder": "`key:value` formatında girin ve enter'a basın",
+        "key": "Anahtar",
         "title": "Label'lar",
-        "value": "Value"
+        "value": "Değer",
+        "add": "Etiket ekle",
+        "keyOf": "Etiket anahtarı {{n}}",
+        "valueOf": "Etiket değeri {{n}}",
+        "removeRow": "{{n}} numaralı etiketi kaldır",
+        "errorRequired": "Anahtar ve değer zorunludur",
+        "errorDuplicate": "Bu anahtar iki kez kullanılmış"
       },
       "name": "İsim",
       "status": "Durum",
-      "statusOption": {
-        "0": "Pasif",
-        "1": "Aktif"
-      },
       "title": "Temel Bilgiler"
     },
     "btn": {
@@ -45,8 +45,7 @@
       "edit": "Düzenle",
       "save": "Kaydet",
       "skip": "Atla",
-      "upload": "Yükle",
-      "view": "Görüntüle"
+      "upload": "Yükle"
     },
     "consumers": {
       "groupId": "Grup ID",
@@ -76,23 +75,23 @@
       "configId": "Plugin Config ID",
       "docsFor": "{{name}} dokümantasyonu",
       "editPlugin": "Plugin Düzenle",
-      "hideSecrets": "Gizli değerleri gizle",
       "label": "Plugin'ler",
       "searchForSelectedPlugins": "Seçili Plugin'lerde Ara",
       "selectPlugins": {
         "title": "Plugin Seç"
       },
-      "showSecrets": "Gizli değerleri göster",
-      "viewPlugin": "Plugin'i Görüntüle"
+      "mergeHint": "Eklenti yapılandırmasındaki eklentilerle birleştirilir. Burada tanımlanan eklenti aynı adlı olanın yerine geçer."
     },
     "protos": {
       "content": "İçerik",
       "contentPlaceholder": "{{fileTypes}} dosyasını yapıştırın veya yükleyin"
     },
     "ref": {
-      "view": "{{name}} görüntüle",
-      "viewNamed": "{{resource}} görüntüle: {{name}}",
-      "missing": "Bu ID'ye sahip {{name}} yok"
+      "create": "{{name}} ekle",
+      "missing": "Bu ID'ye sahip {{name}} yok",
+      "refresh": "Yenile",
+      "refreshNamed": "{{name}} yenile",
+      "select": "Seçin"
     },
     "routes": {
       "enableWebsocket": "WebSocket Aktif",
@@ -144,7 +143,14 @@
       "enableWebsocket": "WebSocket Aktif",
       "hosts": "Host'lar",
       "script": "Script",
-      "settings": "Service Ayarları"
+      "settings": "Service Ayarları",
+      "firstRoute": "İlk rotayı ekle",
+      "firstRouteDesc": "Servisle birlikte bir rota oluştur",
+      "firstRouteFailed": "Servis eklendi ancak ilk rotası eklenemedi",
+      "pluginToggle": {
+        "enableText": "Bu servisin {{name}} eklentisi etkinleştirilsin mi?",
+        "disableText": "Bu servisin {{name}} eklentisi devre dışı bırakılsın mı? Yapılandırması korunur."
+      }
     },
     "ssls": {
       "cert": "Certificate",
@@ -165,7 +171,8 @@
       "sni": "SNI",
       "snis": "SNI'ler",
       "ssl_protocols": "SSL Protocol'leri",
-      "type": "Certificate Tipi"
+      "type": "Certificate Tipi",
+      "tls": "TLS"
     },
     "streamRoutes": {
       "protocol": {
@@ -273,7 +280,12 @@
         "title": "Node'lar",
         "weight": {
           "title": "Weight"
-        }
+        },
+        "edit": "Düğümü düzenle",
+        "search": "Ana makineye göre ara",
+        "priorities": "Öncelikler",
+        "priorityTab": "Öncelik {{priority}}",
+        "repeated": "{{node}} düğümü zaten listede."
       },
       "passHost": "Pass Host",
       "retries": "Retry Sayısı",
@@ -307,8 +319,18 @@
       "updateTime": "Güncelleme Zamanı",
       "upstreamHost": "Upstream Host",
       "upstreamHostDesc": "`pass_host` değeri `rewrite` olduğunda ayarlayın",
-      "upstreamId": "Upstream ID"
-    }
+      "upstreamId": "Upstream ID",
+      "source": {
+        "title": "Upstream kaynağı",
+        "reference": "Mevcut upstream",
+        "nodes": "Düğümler",
+        "discovery": "Servis keşfi"
+      }
+    },
+    "optional": "(İsteğe bağlı)",
+    "advanced": "Gelişmiş ayarlar",
+    "configure": "Yapılandır",
+    "configureNamed": "{{name}} yapılandır"
   },
   "globalRules": {
     "singular": "Global Rule",
@@ -534,6 +556,14 @@
       "done": "Silinen öğeler: {{total}}",
       "failed": "Silinemeyen öğeler: {{total}}. Silinen öğeler: {{done}}.",
       "dismiss": "Kapat"
+    },
+    "status": {
+      "enable": "Etkinleştir",
+      "disable": "Devre dışı bırak",
+      "enableTitle": "{{name}} etkinleştir",
+      "disableTitle": "{{name}} devre dışı bırak",
+      "enableText": "{{target}} yeniden geçerli olur.",
+      "disableText": "{{target}} yeniden etkinleştirilene kadar geçerli olmaz."
     }
   },
   "mark": {

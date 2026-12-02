@@ -17,9 +17,11 @@
 import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
+import { useOptional } from '@/components/form/form-cards';
 import { FormDisabledScope } from '@/components/form/FormDisabledScope';
 import { APISIX } from '@/types/schema/apisix';
 
+import { AdvancedSection } from '../AdvancedSection';
 import { FormPartBasic } from '../FormPartBasic';
 import { FormSectionTimeout } from '../FormPartUpstream/FormSectionTimeout';
 import type { UpstreamFormValues } from '../FormPartUpstream/schema';
@@ -27,6 +29,7 @@ import { FormSection } from '../FormSection';
 import { FormSectionPlugins } from '../FormSectionPlugins';
 import { FormSectionService } from '../FormSectionService';
 import { FormSectionUpstream } from '../FormSectionUpstream';
+import { OnDemandField } from '../OnDemandField';
 
 type RouteValues = {
   name?: string;
@@ -36,11 +39,8 @@ type RouteValues = {
   priority?: number;
   methods?: string[];
   enable_websocket?: boolean;
-  uri?: string;
   uris?: string[];
-  host?: string;
   hosts?: string[];
-  remote_addr?: string;
   remote_addrs?: string[];
   /** The expressions as JSON text. */
   vars?: string;
@@ -55,8 +55,8 @@ type RouteValues = {
 
 type RoutePartProps = {
   readOnly?: boolean;
-  /** Keeps the service id read only while the rest can be edited. */
-  serviceIdReadOnly?: boolean;
+  /** Leaves the service of a route out, which keeps it as it is. */
+  hideService?: boolean;
 };
 
 const methods = APISIX.HttpMethod.options.map((o) => o.value);
@@ -68,9 +68,11 @@ export const FormPartRoute = withFieldGroup({
   render: function FormPartRouteRender({
     group,
     readOnly = false,
-    serviceIdReadOnly = false,
+    hideService = false,
   }) {
     const { t } = useTranslation();
+    const optional = useOptional();
+    const v = group.state.values;
     return (
       <>
         <FormDisabledScope disabled={readOnly}>
@@ -86,7 +88,11 @@ export const FormPartRoute = withFieldGroup({
             after={
               <group.AppField name="priority">
                 {(f) => (
-                  <f.NumberField label={t('form.routes.priority')} integer />
+                  <f.NumberField
+                    {...optional}
+                    label={t('form.routes.priority')}
+                    integer
+                  />
                 )}
               </group.AppField>
             }
@@ -95,6 +101,7 @@ export const FormPartRoute = withFieldGroup({
             <group.AppField name="methods">
               {(f) => (
                 <f.ComboboxField
+                  {...optional}
                   label={t('form.routes.methods')}
                   items={methods}
                   multiple
@@ -110,50 +117,71 @@ export const FormPartRoute = withFieldGroup({
                 />
               )}
             </group.AppField>
-            <group.AppField name="uri">
-              {(f) => <f.TextField label={t('form.routes.uri')} />}
-            </group.AppField>
             <group.AppField name="uris">
               {(f) => <f.TagsField label={t('form.routes.uris')} />}
             </group.AppField>
-            <group.AppField name="host">
-              {(f) => <f.TextField label={t('form.routes.host')} />}
-            </group.AppField>
             <group.AppField name="hosts">
-              {(f) => <f.TagsField label={t('form.routes.hosts')} />}
-            </group.AppField>
-            <group.AppField name="remote_addr">
-              {(f) => <f.TextField label={t('form.routes.remoteAddr')} />}
-            </group.AppField>
-            <group.AppField name="remote_addrs">
-              {(f) => <f.TagsField label={t('form.routes.remoteAddrs')} />}
-            </group.AppField>
-            <group.AppField name="vars">
               {(f) => (
-                <f.JsonEditorField
-                  label={t('form.routes.vars')}
-                  readOnly={readOnly}
-                />
+                <f.TagsField {...optional} label={t('form.routes.hosts')} />
               )}
             </group.AppField>
-            <group.AppField name="filter_func">
-              {(f) => <f.TextareaField label={t('form.routes.filterFunc')} />}
-            </group.AppField>
+            <AdvancedSection
+              filled={!!(v.remote_addrs?.length || v.vars || v.filter_func)}
+            >
+              <group.AppField name="remote_addrs">
+                {(f) => (
+                  <f.TagsField
+                    {...optional}
+                    label={t('form.routes.remoteAddrs')}
+                  />
+                )}
+              </group.AppField>
+              <group.AppField name="vars">
+                {(f) => (
+                  <OnDemandField
+                    label={t('form.routes.vars')}
+                    filled={!!f.state.value}
+                    disabled={readOnly}
+                  >
+                    <f.JsonEditorField
+                      label={t('form.routes.vars')}
+                      readOnly={readOnly}
+                    />
+                  </OnDemandField>
+                )}
+              </group.AppField>
+              <group.AppField name="filter_func">
+                {(f) => (
+                  <OnDemandField
+                    label={t('form.routes.filterFunc')}
+                    filled={!!f.state.value}
+                    disabled={readOnly}
+                  >
+                    <f.TextareaField
+                      {...optional}
+                      label={t('form.routes.filterFunc')}
+                    />
+                  </OnDemandField>
+                )}
+              </group.AppField>
+            </AdvancedSection>
           </FormSection>
-          <FormSectionService
-            form={group}
-            fields={{ service_id: 'service_id' }}
-            readOnly={serviceIdReadOnly}
-          />
+          {!hideService && (
+            <FormSectionService
+              form={group}
+              fields={{ service_id: 'service_id' }}
+            />
+          )}
           <FormSectionTimeout form={group} fields={{ timeout: 'timeout' }} />
           <FormSectionUpstream
             form={group}
             fields={{ upstream_id: 'upstream_id', upstream: 'upstream' }}
             readOnly={readOnly}
+            defaultOn={!v.service_id}
           />
         </FormDisabledScope>
         {/* Not inside the disabled scope: a disabled fieldset would also
-            disable the buttons that open a plugin for viewing. */}
+            disable the search of the plugins. */}
         <FormSectionPlugins
           form={group}
           fields={{

@@ -120,7 +120,7 @@ export const genDetailErrorComponent = ({
   // component and accepts the hook call below.
   const DetailErrorComponent = (props: ErrorComponentProps) => {
     // `strict: false` avoids threading a per-route `from` literal through
-    // the factory; the same escape hatch `services/detail.$id.tsx` uses.
+    // the factory; the same escape hatch `services/$id.tsx` uses.
     const urlParams = useParams({ strict: false }) as Record<string, string>;
     if (!isNotFoundError(props.error)) {
       return <Fallback {...props} />;

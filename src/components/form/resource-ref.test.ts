@@ -16,49 +16,78 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { REFS, type ResourceRefTarget } from './resource-ref';
+import { describeRef, REFS, type ResourceRefTarget } from './resource-ref';
 
 // The `satisfies` on REFS checks the route strings against the generated
 // route tree and nothing else: the factory slot is erased to
-// `(id: string) => unknown`, which every one of the four factories
-// satisfies for every key, so pairing `upstreams` with the *service*
-// query compiles clean and ships a link that resolves the wrong resource.
-// This is the check the type system cannot make.
+// `(id: string) => unknown`, which every factory satisfies for every key,
+// so pairing `upstreams` with the *service* query compiles clean and lists
+// the wrong resource. This is the check the type system cannot make.
 //
-// The discriminator is the query key: `genDetailQueryOptions(key, ...)`
-// (src/apis/hooks.ts) puts its `key` at position 0 of every queryKey it
-// builds, so the factory identifies itself without being compared by
-// reference.
+// The discriminator is the query key: the factories (src/apis/hooks.ts)
+// put their `key` at position 0 of every queryKey they build, so each one
+// identifies itself without being compared by reference.
 const EXPECTED: Record<
   ResourceRefTarget,
-  { detailQueryKey: string; to: string }
+  { detail: string; list: string; add: string }
 > = {
-  upstreams: { detailQueryKey: 'upstream', to: '/upstreams/detail/$id' },
-  services: { detailQueryKey: 'service', to: '/services/detail/$id' },
+  upstreams: { detail: 'upstream', list: 'upstreams', add: '/upstreams/add' },
+  services: { detail: 'service', list: 'services', add: '/services/add' },
   pluginConfigs: {
-    detailQueryKey: 'plugin_config',
-    to: '/plugin_configs/detail/$id',
+    detail: 'plugin_config',
+    list: 'plugin_configs',
+    add: '/plugin_configs/add',
   },
   consumerGroups: {
-    detailQueryKey: 'consumer_group',
-    to: '/consumer_groups/detail/$id',
+    detail: 'consumer_group',
+    list: 'consumer_groups',
+    add: '/consumer_groups/add',
+  },
+  ssls: { detail: 'ssl', list: 'ssls', add: '/ssls/add' },
+  streamRoutes: {
+    detail: 'stream_route',
+    list: 'stream_routes',
+    add: '/stream_routes/add',
   },
 };
 
 describe('REFS', () => {
-  it('covers exactly the four referenceable resources', () => {
+  it('covers exactly the referenceable resources', () => {
     expect(Object.keys(REFS).sort()).toEqual(Object.keys(EXPECTED).sort());
   });
 
   it.each(Object.keys(EXPECTED) as ResourceRefTarget[])(
-    '%s pairs its own detail query with its own detail route',
+    '%s pairs its own queries with its own add page',
     (resource) => {
-      const { detailQueryKey, to } = EXPECTED[resource];
+      const { detail, list, add } = EXPECTED[resource];
       expect(REFS[resource].getQueryOptions('an-id').queryKey).toEqual([
-        detailQueryKey,
+        detail,
         'an-id',
       ]);
-      expect(REFS[resource].to).toBe(to);
+      expect(
+        REFS[resource].getListQueryOptions({ page: 1, page_size: 10 })
+          .queryKey[0]
+      ).toBe(list);
+      expect(REFS[resource].add).toBe(add);
     }
   );
+});
+
+describe('describeRef', () => {
+  it('names a resource and keeps its id below', () => {
+    expect(describeRef({ id: '1', name: 'api' })).toEqual({
+      title: 'api',
+      detail: '1',
+    });
+  });
+
+  it('tells certificates apart by SNI and type', () => {
+    expect(
+      describeRef({ id: '1', snis: ['a.test', 'b.test'], type: 'client' })
+    ).toEqual({ title: 'a.test, b.test', detail: 'client · 1' });
+  });
+
+  it('shows the id once when there is nothing else', () => {
+    expect(describeRef({ id: '1' })).toEqual({ title: '1', detail: '' });
+  });
 });
