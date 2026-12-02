@@ -15,16 +15,19 @@
  * limitations under the License.
  */
 import { Badge } from '@api7/ui-components';
-import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
+import {
+  createDataTableColumnHelper,
+  DataTable,
+} from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { getSSLListQueryOptions, useSSLList } from '@/apis/hooks';
+import { ContentCard } from '@/components/page/ContentCard';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
-import PageHeader from '@/components/page/PageHeader';
-import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { actionsColumn, RowActions } from '@/components/page/RowActions';
 import { TableText } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
@@ -37,7 +40,6 @@ import { pageSearchSchema } from '@/types/schema/pageSearch';
 
 type Row = APISIXType['RespSSLItem'];
 const helper = createDataTableColumnHelper<Row>();
-
 
 const SSLList = () => {
   const { t } = useTranslation();
@@ -137,10 +139,9 @@ const SSLList = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader title={t('sources.ssls')} />
+    <ContentCard title={t('sources.ssls')}>
       <SSLList />
-    </>
+    </ContentCard>
   );
 }
 

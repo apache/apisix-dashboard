@@ -57,7 +57,6 @@
       "title": "Genel"
     },
     "info": {
-      "create_time": "Oluşturulma",
       "id": "ID",
       "title": "Bilgi",
       "update_time": "Güncellenme"
@@ -437,5 +436,12 @@
     "selectLanguage": "Select language",
     "tableOfContents": "İçindekiler",
     "toggleNavigation": "Toggle navigation"
+  },
+  "header": {
+    "back": "Geri",
+    "backTo": "{{name}} listesine dön",
+    "created": "Oluşturulma",
+    "updated": "Güncellenme",
+    "viewId": "ID değerini göster"
   }
 }

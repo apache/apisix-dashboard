@@ -14,7 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
+import {
+  createDataTableColumnHelper,
+  DataTable,
+} from '@api7/ui-components/data-table';
 import { createFileRoute, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
@@ -25,8 +28,7 @@ import {
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
-import PageHeader from '@/components/page/PageHeader';
-import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { actionsColumn, RowActions } from '@/components/page/RowActions';
 import { TableText, TableTime } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
@@ -119,16 +121,16 @@ function CredentialsList() {
 }
 
 function RouteComponent() {
-  const { t } = useTranslation();
   return (
     <>
-      <PageHeader title={t('sources.credentials')} />
       <CredentialsList />
     </>
   );
 }
 
-export const Route = createFileRoute('/consumers/detail/$username/credentials/')({
+export const Route = createFileRoute(
+  '/consumers/detail/$username/credentials/'
+)({
   component: RouteComponent,
   loader: ({ params }) =>
     queryClient.ensureQueryData(getCredentialListQueryOptions(params.username)),

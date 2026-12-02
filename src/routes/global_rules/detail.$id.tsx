@@ -14,8 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, toast } from '@api7/ui-components';
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import { toast } from '@api7/ui-components';
+import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   useNavigate,
@@ -31,11 +31,10 @@ import { getGlobalRuleQueryOptions } from '@/apis/hooks';
 import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelButton } from '@/components/form/FormActions';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { ContentCard } from '@/components/page/ContentCard';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
-import PageHeader from '@/components/page/PageHeader';
+import { ResourcePage } from '@/components/page/ResourcePage';
 import { API_GLOBAL_RULES } from '@/config/constant';
 import { req } from '@/config/req';
 import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
@@ -71,7 +70,9 @@ const GlobalRuleDetailForm = (props: Props) => {
   const putGlobalRule = useMutation({
     mutationFn: (d: APISIXType['GlobalRulePut']) => putGlobalRuleReq(req, d),
     async onSuccess() {
-      toast.success(t('info.edit.success', { name: t('globalRules.singular') }));
+      toast.success(
+        t('info.edit.success', { name: t('globalRules.singular') })
+      );
       await detailReq.refetch();
       setReadOnly(true);
     },
@@ -89,15 +90,6 @@ const GlobalRuleDetailForm = (props: Props) => {
           void form.handleSubmit();
         }}
       >
-        <FormSectionGeneral
-          form={form}
-          fields={{
-            id: 'id',
-            create_time: 'create_time',
-            update_time: 'update_time',
-          }}
-          readOnly
-        />
         {/* Not inside the disabled scope: a disabled fieldset would also
             disable the buttons that open a plugin for viewing. */}
         <FormSectionPlugins
@@ -118,43 +110,27 @@ const GlobalRuleDetailForm = (props: Props) => {
 
 function RouteComponent() {
   const { id } = useParams({ from: '/global_rules/detail/$id' });
-  const { t } = useTranslation();
   const [readOnly, setReadOnly] = useBoolean(true);
   const navigate = useNavigate();
 
+  const { data: detail } = useQuery(getGlobalRuleQueryOptions(id));
   return (
-    <>
-      <PageHeader
-        title={t('info.edit.title', { name: t('globalRules.singular') })}
-        {...(readOnly && {
-          title: t('info.detail.titleWithId', {
-            name: t('globalRules.singular'),
-            id,
-          }),
-          extra: (
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => setReadOnly(false)}
-                size="sm"
-                variant="primary"
-              >
-                {t('form.btn.edit')}
-              </Button>
-              <DeleteResourceBtn
-                mode="detail"
-                name={t('globalRules.singular')}
-                target={id}
-                api={`${API_GLOBAL_RULES}/${id}`}
-                onSuccess={() => navigate({ to: '/global_rules' })}
-              />
-            </div>
-          ),
-        })}
-      />
-      <FormTOCBox>
-        <GlobalRuleDetailForm readOnly={readOnly} setReadOnly={setReadOnly} />
-      </FormTOCBox>
-    </>
+    <ContentCard>
+      <ResourcePage
+        resource="globalRules"
+        id={id}
+        back={{ to: '/global_rules' }}
+        record={detail?.value}
+        readOnly={readOnly}
+        onEdit={() => setReadOnly(false)}
+        deleteApi={`${API_GLOBAL_RULES}/${id}`}
+        onDeleted={() => navigate({ to: '/global_rules' })}
+      >
+        <FormTOCBox>
+          <GlobalRuleDetailForm readOnly={readOnly} setReadOnly={setReadOnly} />
+        </FormTOCBox>
+      </ResourcePage>
+    </ContentCard>
   );
 }
 

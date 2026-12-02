@@ -28,6 +28,8 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { FORM_ROWS } from '@/components/form/rows';
+
 const SectionDepthCtx = createContext<number>(0);
 
 const SectionDepthProvider = SectionDepthCtx.Provider;
@@ -87,6 +89,7 @@ export const FormSection = (props: FormSectionProps) => {
       <fieldset
         className={[
           tocSelector,
+          FORM_ROWS,
           'my-4 min-w-0 scroll-mt-[calc(var(--app-header-height,60px)+20px)] rounded-md border border-border p-4',
           className,
         ]

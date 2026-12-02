@@ -57,7 +57,6 @@
       "title": "常规"
     },
     "info": {
-      "create_time": "创建时间",
       "id": "ID",
       "title": "信息",
       "update_time": "更新时间"
@@ -437,5 +436,12 @@
     "selectLanguage": "选择语言",
     "tableOfContents": "目录",
     "toggleNavigation": "切换导航"
+  },
+  "header": {
+    "back": "返回",
+    "backTo": "返回{{name}}",
+    "created": "创建于",
+    "updated": "更新于",
+    "viewId": "查看 ID"
   }
 }

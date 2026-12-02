@@ -29,7 +29,8 @@ import { FormPartBasic } from '@/components/form-slice/FormPartBasic';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
-import PageHeader from '@/components/page/PageHeader';
+import { ContentCard } from '@/components/page/ContentCard';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
@@ -57,7 +58,9 @@ const PluginConfigAddForm = () => {
     mutationFn: (d: APISIXType['PluginConfigPut']) =>
       putPluginConfigReq(req, d),
     async onSuccess(response) {
-      toast.success(t('info.add.success', { name: t('pluginConfigs.singular') }));
+      toast.success(
+        t('info.add.success', { name: t('pluginConfigs.singular') })
+      );
       bypass();
       await router.navigate({
         to: '/plugin_configs/detail/$id',
@@ -93,14 +96,16 @@ const PluginConfigAddForm = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader
+    <ContentCard>
+      <StepHeader
+        resource="pluginConfigs"
+        back={{ to: '/plugin_configs' }}
         title={t('info.add.title', { name: t('pluginConfigs.singular') })}
       />
       <FormTOCBox>
         <PluginConfigAddForm />
       </FormTOCBox>
-    </>
+    </ContentCard>
   );
 }
 

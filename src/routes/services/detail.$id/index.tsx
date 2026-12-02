@@ -14,16 +14,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Skeleton, toast } from '@api7/ui-components';
+import { Skeleton, toast } from '@api7/ui-components';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
-import {
-  createFileRoute,
-  useNavigate,
-  useParams,
-} from '@tanstack/react-router';
+import { createFileRoute, useParams } from '@tanstack/react-router';
 import { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useBoolean } from 'react-use';
 import type { z } from 'zod';
 
 import { getServiceQueryOptions } from '@/apis/hooks';
@@ -38,11 +33,8 @@ import {
   toNestedUpstreamForm,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { useDetailEdit } from '@/components/page/detail-edit';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
-import PageHeader from '@/components/page/PageHeader';
-import { API_SERVICES } from '@/config/constant';
 import { req } from '@/config/req';
 import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -113,15 +105,6 @@ const ServiceDetailForm = (props: Props) => {
           void form.handleSubmit();
         }}
       >
-        <FormSectionGeneral
-          form={form}
-          fields={{
-            id: 'id',
-            create_time: 'create_time',
-            update_time: 'update_time',
-          }}
-          readOnly
-        />
         <FormPartService
           form={form}
           fields={{
@@ -149,40 +132,10 @@ const ServiceDetailForm = (props: Props) => {
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
-  const [readOnly, setReadOnly] = useBoolean(true);
-  const { id } = useParams({ from: '/services/detail/$id' });
-  const navigate = useNavigate();
+  const [readOnly, setReadOnly] = useDetailEdit();
 
   return (
     <>
-      <PageHeader
-        title={t('info.edit.title', { name: t('services.singular') })}
-        {...(readOnly && {
-          title: t('info.detail.titleWithId', {
-            name: t('services.singular'),
-            id,
-          }),
-          extra: (
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => setReadOnly(false)}
-                size="sm"
-                variant="primary"
-              >
-                {t('form.btn.edit')}
-              </Button>
-              <DeleteResourceBtn
-                mode="detail"
-                name={t('services.singular')}
-                target={id}
-                api={`${API_SERVICES}/${id}`}
-                onSuccess={() => navigate({ to: '/services' })}
-              />
-            </div>
-          ),
-        })}
-      />
       <Suspense
         fallback={
           <FormTOCBox>

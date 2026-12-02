@@ -29,7 +29,8 @@ import { FormPartBasic } from '@/components/form-slice/FormPartBasic';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
-import PageHeader from '@/components/page/PageHeader';
+import { ContentCard } from '@/components/page/ContentCard';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
@@ -57,7 +58,9 @@ const ConsumerGroupAddForm = () => {
     mutationFn: (d: APISIXType['ConsumerGroupPut']) =>
       putConsumerGroupReq(req, d),
     async onSuccess(response) {
-      toast.success(t('info.add.success', { name: t('consumerGroups.singular') }));
+      toast.success(
+        t('info.add.success', { name: t('consumerGroups.singular') })
+      );
       bypass();
       await router.navigate({
         to: '/consumer_groups/detail/$id',
@@ -94,14 +97,16 @@ const ConsumerGroupAddForm = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader
+    <ContentCard>
+      <StepHeader
+        resource="consumerGroups"
+        back={{ to: '/consumer_groups' }}
         title={t('info.add.title', { name: t('consumerGroups.singular') })}
       />
       <FormTOCBox>
         <ConsumerGroupAddForm />
       </FormTOCBox>
-    </>
+    </ContentCard>
   );
 }
 

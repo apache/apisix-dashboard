@@ -14,17 +14,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
+import {
+  createDataTableColumnHelper,
+  DataTable,
+} from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { getStreamRouteListQueryOptions, useStreamRouteList } from '@/apis/hooks';
+import {
+  getStreamRouteListQueryOptions,
+  useStreamRouteList,
+} from '@/apis/hooks';
 import type { WithServiceIdFilter } from '@/apis/routes';
+import { ContentCard } from '@/components/page/ContentCard';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
-import PageHeader from '@/components/page/PageHeader';
-import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { actionsColumn, RowActions } from '@/components/page/RowActions';
 import { TableText } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
@@ -38,7 +44,9 @@ import type { APISIXListResponse } from '@/types/schema/apisix/type';
 import { pageSearchSchema } from '@/types/schema/pageSearch';
 import type { ListPageKeys } from '@/utils/listPageKeys';
 
-export type StreamRouteRow = APISIXListResponse<APISIXType['StreamRoute']>['list'][number];
+export type StreamRouteRow = APISIXListResponse<
+  APISIXType['StreamRoute']
+>['list'][number];
 type Row = StreamRouteRow;
 const helper = createDataTableColumnHelper<Row>();
 
@@ -58,7 +66,10 @@ export type StreamRouteListProps = {
 export const StreamRouteList = (props: StreamRouteListProps) => {
   const { routeKey, DetailLink, defaultParams } = props;
   const { t } = useTranslation();
-  const { data, isLoading, refetch } = useStreamRouteList(routeKey, defaultParams);
+  const { data, isLoading, refetch } = useStreamRouteList(
+    routeKey,
+    defaultParams
+  );
   const { page, setPage } = useTableSearch({ pageSizes: LIST_PAGE_SIZES });
   const rows = data?.list ?? [];
 
@@ -150,8 +161,7 @@ function StreamRouteComponent() {
   const { t } = useTranslation();
 
   return (
-    <>
-      <PageHeader title={t('sources.streamRoutes')} />
+    <ContentCard title={t('sources.streamRoutes')}>
       <StreamRouteList
         routeKey="/stream_routes/"
         DetailLink={({ record, children }) => (
@@ -164,7 +174,7 @@ function StreamRouteComponent() {
           </TableLink>
         )}
       />
-    </>
+    </ContentCard>
   );
 }
 

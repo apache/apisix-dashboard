@@ -14,25 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { LabeledField } from '@api7/ui-components';
-import dayjs from 'dayjs';
-import type { ReactNode } from 'react';
+import { createContext, useContext } from 'react';
 
-type FormDisplayDateProps = {
-  label: ReactNode;
-  date: dayjs.ConfigType;
-};
-const format = 'YYYY-MM-DD HH:mm:ss';
+type DetailEdit = [readOnly: boolean, setReadOnly: (v: boolean) => void];
 
-/** A timestamp that is only displayed. The API sends it in seconds. */
-export const FormDisplayDate = (props: FormDisplayDateProps) => {
-  const { date, label } = props;
-  const d = typeof date === 'number' ? date * 1000 : date;
-  return (
-    <LabeledField label={label}>
-      <p className="m-0 text-sm text-muted-foreground">
-        {d ? dayjs(d).format(format) : '-'}
-      </p>
-    </LabeledField>
-  );
+export const DetailEditContext = createContext<DetailEdit | null>(null);
+
+/**
+ * Whether the resource of the frame is read-only. The frame holds it, because
+ * its menu starts the editing from any of the tabs.
+ */
+export const useDetailEdit = () => {
+  const edit = useContext(DetailEditContext);
+  if (!edit) throw new Error('useDetailEdit needs a ParentResourceFrame');
+  return edit;
 };

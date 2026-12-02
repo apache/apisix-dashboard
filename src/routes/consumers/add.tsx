@@ -25,7 +25,8 @@ import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
 import { FormPartConsumer } from '@/components/form-slice/FormPartConsumer';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import PageHeader from '@/components/page/PageHeader';
+import { ContentCard } from '@/components/page/ContentCard';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
@@ -90,14 +91,16 @@ const ConsumerAddForm = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader
+    <ContentCard>
+      <StepHeader
+        resource="consumers"
+        back={{ to: '/consumers' }}
         title={t('info.add.title', { name: t('consumers.singular') })}
       />
       <FormTOCBox>
         <ConsumerAddForm />
       </FormTOCBox>
-    </>
+    </ContentCard>
   );
 }
 

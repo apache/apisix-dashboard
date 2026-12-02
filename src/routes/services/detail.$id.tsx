@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { useQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   Outlet,
@@ -25,7 +26,10 @@ import {
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getServiceQueryOptions } from '@/apis/hooks';
+import { ParentResourceFrame } from '@/components/page/ParentResourceFrame';
 import { Tabs, type TabsItem } from '@/components/page/Tabs';
+import { API_SERVICES } from '@/config/constant';
 
 const defaultTab = 'detail';
 export const DetailTabs = () => {
@@ -76,11 +80,29 @@ export const DetailTabs = () => {
 };
 
 function RouteComponent() {
+  const { id } = useParams({ from: '/services/detail/$id' });
+  const navigate = useNavigate();
+  const { data } = useQuery(getServiceQueryOptions(id));
+
   return (
-    <>
-      <DetailTabs />
+    <ParentResourceFrame
+      key={id}
+      resource="services"
+      id={id}
+      record={data?.value}
+      back={{ to: '/services' }}
+      home={{ to: '/services/detail/$id', params: { id } }}
+      tabRouteIds={[
+        '/services/detail/$id/',
+        '/services/detail/$id/routes/',
+        '/services/detail/$id/stream_routes/',
+      ]}
+      tabs={<DetailTabs />}
+      deleteApi={`${API_SERVICES}/${id}`}
+      onDeleted={() => navigate({ to: '/services' })}
+    >
       <Outlet />
-    </>
+    </ParentResourceFrame>
   );
 }
 

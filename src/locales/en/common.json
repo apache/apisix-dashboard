@@ -57,7 +57,6 @@
       "title": "General"
     },
     "info": {
-      "create_time": "Created At",
       "id": "ID",
       "title": "Information",
       "update_time": "Updated At"
@@ -437,5 +436,12 @@
     "selectLanguage": "Select language",
     "tableOfContents": "Table of contents",
     "toggleNavigation": "Toggle navigation"
+  },
+  "header": {
+    "back": "Back",
+    "backTo": "Back to {{name}}",
+    "created": "Created",
+    "updated": "Updated",
+    "viewId": "View ID"
   }
 }

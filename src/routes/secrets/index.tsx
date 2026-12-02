@@ -14,16 +14,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
+import {
+  createDataTableColumnHelper,
+  DataTable,
+} from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { getSecretListQueryOptions, useSecretList } from '@/apis/hooks';
+import { ContentCard } from '@/components/page/ContentCard';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
-import PageHeader from '@/components/page/PageHeader';
-import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { actionsColumn, RowActions } from '@/components/page/RowActions';
 import { TableText } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
@@ -36,7 +39,6 @@ import { pageSearchSchema } from '@/types/schema/pageSearch';
 
 type Row = APISIXType['RespSecretList']['data']['list'][number];
 const helper = createDataTableColumnHelper<Row>();
-
 
 const SecretList = () => {
   const { t } = useTranslation();
@@ -63,7 +65,10 @@ const SecretList = () => {
         <CopyableId value={row.original.value.id}>
           <TableLink
             to="/secrets/detail/$manager/$id"
-            params={{ manager: row.original.value.manager, id: row.original.value.id }}
+            params={{
+              manager: row.original.value.manager,
+              id: row.original.value.id,
+            }}
             title={row.original.value.id}
           >
             {row.original.value.id}
@@ -124,10 +129,9 @@ function RouteComponent() {
   const { t } = useTranslation();
 
   return (
-    <>
-      <PageHeader title={t('sources.secrets')} />
+    <ContentCard title={t('sources.secrets')}>
       <SecretList />
-    </>
+    </ContentCard>
   );
 }
 

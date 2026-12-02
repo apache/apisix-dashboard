@@ -14,8 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, toast } from '@api7/ui-components';
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import { toast } from '@api7/ui-components';
+import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   useNavigate,
@@ -32,10 +32,8 @@ import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelButton } from '@/components/form/FormActions';
 import { FormPartCredential } from '@/components/form-slice/FormPartCredential';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
-import PageHeader from '@/components/page/PageHeader';
+import { ResourcePage } from '@/components/page/ResourcePage';
 import { API_CREDENTIALS } from '@/config/constant';
 import { req } from '@/config/req';
 import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
@@ -66,7 +64,9 @@ const CredentialDetailForm = (props: CredentialFormProps) => {
     mutationFn: (d: APISIXType['CredentialPut']) =>
       putCredentialReq(req, pipeProduce()({ ...d, username })),
     async onSuccess() {
-      toast.success(t('info.edit.success', { name: t('credentials.singular') }));
+      toast.success(
+        t('info.edit.success', { name: t('credentials.singular') })
+      );
       await refetch();
       setReadOnly(true);
     },
@@ -97,15 +97,6 @@ const CredentialDetailForm = (props: CredentialFormProps) => {
           void form.handleSubmit();
         }}
       >
-        <FormSectionGeneral
-          form={form}
-          fields={{
-            id: 'id',
-            create_time: 'create_time',
-            update_time: 'update_time',
-          }}
-          readOnly
-        />
         <FormPartCredential
           form={form}
           fields={{ desc: 'desc', labels: 'labels', plugins: 'plugins' }}
@@ -123,49 +114,33 @@ const CredentialDetailForm = (props: CredentialFormProps) => {
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   const [readOnly, setReadOnly] = useBoolean(true);
   const { username, id } = useParams({
     from: '/consumers/detail/$username/credentials/detail/$id',
   });
   const navigate = useNavigate();
 
+  const { data: detail } = useQuery(getCredentialQueryOptions(username, id));
   return (
-    <>
-      <PageHeader
-        title={t('info.edit.title', { name: t('credentials.singular') })}
-        {...(readOnly && {
-          title: t('info.detail.titleWithId', {
-            name: t('credentials.singular'),
-            id,
-          }),
-          extra: (
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => setReadOnly(false)}
-                size="sm"
-                variant="primary"
-              >
-                {t('form.btn.edit')}
-              </Button>
-              <DeleteResourceBtn
-                mode="detail"
-                key="delete"
-                name={t('credentials.singular')}
-                target={id}
-                api={`${API_CREDENTIALS(username)}/${id}`}
-                onSuccess={() =>
-                  navigate({ to: `/consumers/detail/${username}/credentials` })
-                }
-              />
-            </div>
-          ),
-        })}
-      />
+    <ResourcePage
+      resource="credentials"
+      id={id}
+      back={{
+        to: '/consumers/detail/$username/credentials',
+        params: { username },
+      }}
+      record={detail?.value}
+      readOnly={readOnly}
+      onEdit={() => setReadOnly(false)}
+      deleteApi={`${API_CREDENTIALS(username)}/${id}`}
+      onDeleted={() =>
+        navigate({ to: `/consumers/detail/${username}/credentials` })
+      }
+    >
       <FormTOCBox>
         <CredentialDetailForm readOnly={readOnly} setReadOnly={setReadOnly} />
       </FormTOCBox>
-    </>
+    </ResourcePage>
   );
 }
 

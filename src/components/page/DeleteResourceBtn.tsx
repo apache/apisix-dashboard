@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, type ButtonProps, toast } from '@api7/ui-components';
+import { toast } from '@api7/ui-components';
 import { type AxiosResponse, isAxiosError } from 'axios';
 import { useCallback } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -34,10 +34,6 @@ type DeleteResourceOptions = {
     | (() => void)
     | (() => Promise<void>);
 };
-type DeleteResourceProps = DeleteResourceOptions & {
-  mode?: 'detail' | 'list';
-} & ButtonProps;
-
 /**
  * Forgets the cached data that nothing on screen reads. A route loader takes
  * what is cached, however old, and `useSuspenseQuery` does not fetch again for
@@ -85,25 +81,7 @@ const useDeleteResource = (options: DeleteResourceOptions) => {
   }, [t, name, target, api, onSuccess]);
 };
 
-export const DeleteResourceBtn = (props: DeleteResourceProps) => {
-  const { name, target, api, onSuccess, mode = 'list', ...btnProps } = props;
-  const { t } = useTranslation();
-  const openModal = useDeleteResource({ name, target, api, onSuccess });
-  return (
-    <Button
-      type="button"
-      onClick={openModal}
-      size="sm"
-      variant={mode === 'detail' ? 'destructive' : 'ghost'}
-      className={mode === 'detail' ? undefined : 'text-destructive'}
-      {...btnProps}
-    >
-      {t('form.btn.delete')}
-    </Button>
-  );
-};
-
-/** The Delete item of the menu of a row. */
+/** The Delete item of a menu of actions. */
 export const DeleteResourceMenuItem = (props: DeleteResourceOptions) => {
   const { t } = useTranslation();
   const openModal = useDeleteResource(props);

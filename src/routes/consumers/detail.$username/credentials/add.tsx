@@ -28,7 +28,7 @@ import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
 import { FormPartCredential } from '@/components/form-slice/FormPartCredential';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
-import PageHeader from '@/components/page/PageHeader';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
@@ -98,9 +98,17 @@ const CredentialAddForm = () => {
 
 function RouteComponent() {
   const { t } = useTranslation();
+  const { username } = useParams({
+    from: '/consumers/detail/$username/credentials/add',
+  });
   return (
     <>
-      <PageHeader
+      <StepHeader
+        resource="credentials"
+        back={{
+          to: '/consumers/detail/$username/credentials',
+          params: { username },
+        }}
         title={t('info.add.title', {
           name: t('credentials.singular'),
         })}

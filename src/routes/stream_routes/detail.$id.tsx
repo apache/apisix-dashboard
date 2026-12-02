@@ -14,8 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Skeleton, toast } from '@api7/ui-components';
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import { Skeleton, toast } from '@api7/ui-components';
+import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   useNavigate,
@@ -39,10 +39,10 @@ import {
   toNestedUpstreamForm,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import type { BackTarget } from '@/components/page/BackLink';
+import { ContentCard } from '@/components/page/ContentCard';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
-import PageHeader from '@/components/page/PageHeader';
+import { ResourcePage } from '@/components/page/ResourcePage';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
 import { API_STREAM_ROUTES } from '@/config/constant';
 import { req } from '@/config/req';
@@ -79,7 +79,9 @@ const StreamRouteDetailForm = (props: Props) => {
     mutationFn: (d: APISIXType['StreamRoute']) =>
       putStreamRouteReq(req, produceStreamRoute(d)),
     async onSuccess() {
-      toast.success(t('info.edit.success', { name: t('streamRoutes.singular') }));
+      toast.success(
+        t('info.edit.success', { name: t('streamRoutes.singular') })
+      );
       await refetch();
       setReadOnly(true);
     },
@@ -112,15 +114,6 @@ const StreamRouteDetailForm = (props: Props) => {
           void form.handleSubmit();
         }}
       >
-        <FormSectionGeneral
-          form={form}
-          fields={{
-            id: 'id',
-            create_time: 'create_time',
-            update_time: 'update_time',
-          }}
-          readOnly
-        />
         <FormPartStreamRoute
           form={form}
           fields={streamRouteFields}
@@ -139,43 +132,26 @@ const StreamRouteDetailForm = (props: Props) => {
 };
 
 type StreamRouteDetailProps = Pick<Props, 'id' | 'serviceIdReadOnly'> & {
+  back: BackTarget;
   onDeleteSuccess: () => void;
 };
 
 export const StreamRouteDetail = (props: StreamRouteDetailProps) => {
-  const { id, onDeleteSuccess, serviceIdReadOnly } = props;
-  const { t } = useTranslation();
+  const { id, back, onDeleteSuccess, serviceIdReadOnly } = props;
   const [readOnly, setReadOnly] = useBoolean(true);
 
+  const { data: detail } = useQuery(getStreamRouteQueryOptions(id));
   return (
-    <>
-      <PageHeader
-        title={t('info.edit.title', { name: t('streamRoutes.singular') })}
-        {...(readOnly && {
-          title: t('info.detail.titleWithId', {
-            name: t('streamRoutes.singular'),
-            id,
-          }),
-          extra: (
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => setReadOnly(false)}
-                size="sm"
-                variant="primary"
-              >
-                {t('form.btn.edit')}
-              </Button>
-              <DeleteResourceBtn
-                mode="detail"
-                name={t('streamRoutes.singular')}
-                target={id}
-                api={`${API_STREAM_ROUTES}/${id}`}
-                onSuccess={onDeleteSuccess}
-              />
-            </div>
-          ),
-        })}
-      />
+    <ResourcePage
+      resource="streamRoutes"
+      id={id}
+      back={back}
+      record={detail?.value}
+      readOnly={readOnly}
+      onEdit={() => setReadOnly(false)}
+      deleteApi={`${API_STREAM_ROUTES}/${id}`}
+      onDeleted={onDeleteSuccess}
+    >
       <Suspense
         fallback={
           <FormTOCBox>
@@ -192,7 +168,7 @@ export const StreamRouteDetail = (props: StreamRouteDetailProps) => {
           />
         </FormTOCBox>
       </Suspense>
-    </>
+    </ResourcePage>
   );
 };
 
@@ -200,10 +176,13 @@ function RouteComponent() {
   const { id } = useParams({ from: '/stream_routes/detail/$id' });
   const navigate = useNavigate();
   return (
-    <StreamRouteDetail
-      id={id}
-      onDeleteSuccess={() => navigate({ to: '/stream_routes' })}
-    />
+    <ContentCard>
+      <StreamRouteDetail
+        back={{ to: '/stream_routes' }}
+        id={id}
+        onDeleteSuccess={() => navigate({ to: '/stream_routes' })}
+      />
+    </ContentCard>
   );
 }
 

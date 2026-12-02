@@ -40,7 +40,8 @@ import {
   withUpstreamDefaults,
 } from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import PageHeader from '@/components/page/PageHeader';
+import { ContentCard } from '@/components/page/ContentCard';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -67,7 +68,9 @@ export const StreamRouteAddForm = (props: Props) => {
     mutationFn: (d: StreamRoutePostType) =>
       postStreamRouteReq(req, produceStreamRoute(d)),
     async onSuccess(res) {
-      toast.success(t('info.add.success', { name: t('streamRoutes.singular') }));
+      toast.success(
+        t('info.add.success', { name: t('streamRoutes.singular') })
+      );
       bypass();
       await navigate(res);
     },
@@ -117,8 +120,10 @@ function RouteComponent() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   return (
-    <>
-      <PageHeader
+    <ContentCard>
+      <StepHeader
+        resource="streamRoutes"
+        back={{ to: '/stream_routes' }}
         title={t('info.add.title', { name: t('streamRoutes.singular') })}
       />
       <FormTOCBox>
@@ -132,7 +137,7 @@ function RouteComponent() {
           cancelLink={{ to: '/stream_routes' }}
         />
       </FormTOCBox>
-    </>
+    </ContentCard>
   );
 }
 

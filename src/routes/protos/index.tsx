@@ -14,16 +14,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { createDataTableColumnHelper,DataTable } from '@api7/ui-components/data-table';
+import {
+  createDataTableColumnHelper,
+  DataTable,
+} from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { getProtoListQueryOptions, useProtoList } from '@/apis/hooks';
+import { ContentCard } from '@/components/page/ContentCard';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import { ListEmptyState } from '@/components/page/ListEmptyState';
-import PageHeader from '@/components/page/PageHeader';
-import { actionsColumn,RowActions } from '@/components/page/RowActions';
+import { actionsColumn, RowActions } from '@/components/page/RowActions';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
 import { API_PROTOS, LIST_PAGE_SIZES } from '@/config/constant';
@@ -81,8 +84,7 @@ function RouteComponent() {
   ]);
 
   return (
-    <>
-      <PageHeader title={t('sources.protos')} />
+    <ContentCard title={t('sources.protos')}>
       <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
         <ToAddPageBtn
           to="/protos/add"
@@ -103,7 +105,7 @@ function RouteComponent() {
         paginationLabel={t('sources.protos')}
         empty={<ListEmptyState resource="protos" />}
       />
-    </>
+    </ContentCard>
   );
 }
 

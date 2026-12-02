@@ -14,8 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Skeleton, toast } from '@api7/ui-components';
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import { Skeleton, toast } from '@api7/ui-components';
+import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   useNavigate,
@@ -41,10 +41,9 @@ import {
   type SSLDetailFormValues,
 } from '@/components/form-slice/FormPartSSL/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { ContentCard } from '@/components/page/ContentCard';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
-import PageHeader from '@/components/page/PageHeader';
+import { ResourcePage } from '@/components/page/ResourcePage';
 import { API_SSLS } from '@/config/constant';
 import { req } from '@/config/req';
 import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
@@ -104,15 +103,6 @@ const SSLDetailForm = (props: Props & { id: string }) => {
           void form.handleSubmit();
         }}
       >
-        <FormSectionGeneral
-          form={form}
-          fields={{
-            id: 'id',
-            create_time: 'create_time',
-            update_time: 'update_time',
-          }}
-          readOnly
-        />
         <FormPartSSL form={form} fields={sslFields} readOnly={readOnly} />
         {!readOnly && (
           <FormActions>
@@ -126,56 +116,40 @@ const SSLDetailForm = (props: Props & { id: string }) => {
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   const { id } = useParams({ from: '/ssls/detail/$id' });
   const [readOnly, setReadOnly] = useBoolean(true);
   const navigate = useNavigate();
 
+  const { data: detail } = useQuery(getSSLQueryOptions(id));
   return (
-    <>
-      <PageHeader
-        title={t('info.edit.title', { name: t('ssls.singular') })}
-        {...(readOnly && {
-          title: t('info.detail.titleWithId', {
-            name: t('ssls.singular'),
-            id,
-          }),
-          extra: (
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => setReadOnly(false)}
-                size="sm"
-                variant="primary"
-              >
-                {t('form.btn.edit')}
-              </Button>
-              <DeleteResourceBtn
-                mode="detail"
-                name={t('ssls.singular')}
-                target={id}
-                api={`${API_SSLS}/${id}`}
-                onSuccess={() => navigate({ to: '/ssls' })}
-              />
-            </div>
-          ),
-        })}
-      />
-      <Suspense
-        fallback={
-          <FormTOCBox>
-            <Skeleton className="h-[400px]" />
-          </FormTOCBox>
-        }
+    <ContentCard>
+      <ResourcePage
+        resource="ssls"
+        id={id}
+        back={{ to: '/ssls' }}
+        record={detail?.value}
+        readOnly={readOnly}
+        onEdit={() => setReadOnly(false)}
+        deleteApi={`${API_SSLS}/${id}`}
+        onDeleted={() => navigate({ to: '/ssls' })}
       >
-        <FormTOCBox>
-          <SSLDetailForm
-            id={id}
-            readOnly={readOnly}
-            setReadOnly={setReadOnly}
-          />
-        </FormTOCBox>
-      </Suspense>
-    </>
+        <Suspense
+          fallback={
+            <FormTOCBox>
+              <Skeleton className="h-[400px]" />
+            </FormTOCBox>
+          }
+        >
+          <FormTOCBox>
+            <SSLDetailForm
+              id={id}
+              readOnly={readOnly}
+              setReadOnly={setReadOnly}
+            />
+          </FormTOCBox>
+        </Suspense>
+      </ResourcePage>
+    </ContentCard>
   );
 }
 

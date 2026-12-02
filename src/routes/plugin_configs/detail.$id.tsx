@@ -14,8 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, toast } from '@api7/ui-components';
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import { toast } from '@api7/ui-components';
+import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
   useNavigate,
@@ -33,11 +33,10 @@ import { FormActions, FormCancelButton } from '@/components/form/FormActions';
 import { FormDisabledScope } from '@/components/form/FormDisabledScope';
 import { FormPartBasic } from '@/components/form-slice/FormPartBasic';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
+import { ContentCard } from '@/components/page/ContentCard';
 import { genDetailErrorComponent } from '@/components/page/DetailNotFound';
-import PageHeader from '@/components/page/PageHeader';
+import { ResourcePage } from '@/components/page/ResourcePage';
 import { API_PLUGIN_CONFIGS } from '@/config/constant';
 import { req } from '@/config/req';
 import { useEditCancelGuard } from '@/hooks/useEditCancelGuard';
@@ -65,7 +64,9 @@ const PluginConfigDetailForm = (props: Props) => {
     mutationFn: (d: APISIXType['PluginConfigPut']) =>
       putPluginConfigReq(req, pipeProduce()({ ...d, id })),
     async onSuccess() {
-      toast.success(t('info.edit.success', { name: t('pluginConfigs.singular') }));
+      toast.success(
+        t('info.edit.success', { name: t('pluginConfigs.singular') })
+      );
       await pluginConfigQuery.refetch();
       setReadOnly(true);
     },
@@ -96,15 +97,6 @@ const PluginConfigDetailForm = (props: Props) => {
           void form.handleSubmit();
         }}
       >
-        <FormSectionGeneral
-          form={form}
-          fields={{
-            id: 'id',
-            create_time: 'create_time',
-            update_time: 'update_time',
-          }}
-          readOnly
-        />
         <FormDisabledScope disabled={readOnly}>
           <FormPartBasic
             form={form}
@@ -131,46 +123,30 @@ const PluginConfigDetailForm = (props: Props) => {
 
 function RouteComponent() {
   const { id } = useParams({ from: '/plugin_configs/detail/$id' });
-  const { t } = useTranslation();
   const [readOnly, setReadOnly] = useBoolean(true);
   const navigate = useNavigate();
 
+  const { data: detail } = useQuery(getPluginConfigQueryOptions(id));
   return (
-    <>
-      <PageHeader
-        title={t('info.edit.title', { name: t('pluginConfigs.singular') })}
-        {...(readOnly && {
-          title: t('info.detail.titleWithId', {
-            name: t('pluginConfigs.singular'),
-            id,
-          }),
-          extra: (
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => setReadOnly(false)}
-                size="sm"
-                variant="primary"
-              >
-                {t('form.btn.edit')}
-              </Button>
-              <DeleteResourceBtn
-                mode="detail"
-                name={t('pluginConfigs.singular')}
-                target={id}
-                api={`${API_PLUGIN_CONFIGS}/${id}`}
-                onSuccess={() => navigate({ to: '/plugin_configs' })}
-              />
-            </div>
-          ),
-        })}
-      />
-      <FormTOCBox>
-        <PluginConfigDetailForm
-          readOnly={readOnly}
-          setReadOnly={setReadOnly}
-        />
-      </FormTOCBox>
-    </>
+    <ContentCard>
+      <ResourcePage
+        resource="pluginConfigs"
+        id={id}
+        back={{ to: '/plugin_configs' }}
+        record={detail?.value}
+        readOnly={readOnly}
+        onEdit={() => setReadOnly(false)}
+        deleteApi={`${API_PLUGIN_CONFIGS}/${id}`}
+        onDeleted={() => navigate({ to: '/plugin_configs' })}
+      >
+        <FormTOCBox>
+          <PluginConfigDetailForm
+            readOnly={readOnly}
+            setReadOnly={setReadOnly}
+          />
+        </FormTOCBox>
+      </ResourcePage>
+    </ContentCard>
   );
 }
 

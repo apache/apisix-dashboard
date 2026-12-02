@@ -22,7 +22,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import PageHeader from '@/components/page/PageHeader';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
 import { StreamRouteAddForm } from '@/routes/stream_routes/add';
 
@@ -32,7 +32,9 @@ function RouteComponent() {
   const { id } = useParams({ from: '/services/detail/$id/stream_routes/add' });
   return (
     <>
-      <PageHeader
+      <StepHeader
+        resource="streamRoutes"
+        back={{ to: '/services/detail/$id/stream_routes', params: { id } }}
         title={t('info.add.title', { name: t('streamRoutes.singular') })}
       />
       <FormTOCBox>

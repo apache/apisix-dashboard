@@ -31,7 +31,8 @@ import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
-import PageHeader from '@/components/page/PageHeader';
+import { ContentCard } from '@/components/page/ContentCard';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
@@ -56,9 +57,12 @@ const GlobalRuleAddForm = () => {
   const putGlobalRule = useMutation({
     mutationFn: (d: APISIXType['GlobalRulePut']) => putGlobalRuleReq(req, d),
     async onSuccess(res) {
-      toast.success(t('info.add.success', { name: t('globalRules.singular') }), {
-        id: 'add-global_rule',
-      });
+      toast.success(
+        t('info.add.success', { name: t('globalRules.singular') }),
+        {
+          id: 'add-global_rule',
+        }
+      );
       bypass();
       await router.navigate({
         to: '/global_rules/detail/$id',
@@ -90,14 +94,16 @@ const GlobalRuleAddForm = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader
+    <ContentCard>
+      <StepHeader
+        resource="globalRules"
+        back={{ to: '/global_rules' }}
         title={t('info.add.title', { name: t('globalRules.singular') })}
       />
       <FormTOCBox>
         <GlobalRuleAddForm />
       </FormTOCBox>
-    </>
+    </ContentCard>
   );
 }
 

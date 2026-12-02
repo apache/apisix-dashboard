@@ -33,7 +33,8 @@ import {
   type SSLFormValues,
 } from '@/components/form-slice/FormPartSSL/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import PageHeader from '@/components/page/PageHeader';
+import { ContentCard } from '@/components/page/ContentCard';
+import { StepHeader } from '@/components/page/ResourcePage';
 import { queryClient } from '@/config/global';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -96,12 +97,16 @@ const SSLAddForm = () => {
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader title={t('info.add.title', { name: t('ssls.singular') })} />
+    <ContentCard>
+      <StepHeader
+        resource="ssls"
+        back={{ to: '/ssls' }}
+        title={t('info.add.title', { name: t('ssls.singular') })}
+      />
       <FormTOCBox>
         <SSLAddForm />
       </FormTOCBox>
-    </>
+    </ContentCard>
   );
 }
 

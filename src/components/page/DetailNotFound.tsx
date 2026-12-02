@@ -25,7 +25,7 @@ import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PageError } from '@/components/page/PageError';
-import PageHeader from '@/components/page/PageHeader';
+import { StepHeader } from '@/components/page/ResourcePage';
 import type { Resources } from '@/config/i18n';
 import { useResetQueryError } from '@/hooks/useResetQueryError';
 import type { FileRoutesByTo } from '@/routeTree.gen';
@@ -63,13 +63,12 @@ export const DetailNotFound = ({
   useResetQueryError(error);
   return (
     <>
-      {/*
-        No `extra`: Edit and Delete are structurally absent rather than
-        conditionally hidden, so nothing can regress them back into a page
-        whose resource does not exist.
-      */}
-      <PageHeader title={t('info.detail.titleWithId', { name: singular, id })} />
-      <div className="flex flex-col items-start gap-4">
+      <StepHeader
+        resource={resource}
+        back={{ to, params }}
+        title={t('info.detail.titleWithId', { name: singular, id })}
+      />
+      <div className="mt-4 flex flex-col items-start gap-4">
         <p className="m-0">
           {t('error.notFound.description', { name: singular })}
         </p>

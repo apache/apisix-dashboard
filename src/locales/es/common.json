@@ -57,7 +57,6 @@
       "title": "General"
     },
     "info": {
-      "create_time": "Creado en",
       "id": "ID",
       "title": "Información",
       "update_time": "Actualizado en"
@@ -437,5 +436,12 @@
     "selectLanguage": "Select language",
     "tableOfContents": "Tabla de contenidos",
     "toggleNavigation": "Toggle navigation"
+  },
+  "header": {
+    "back": "Volver",
+    "backTo": "Volver a {{name}}",
+    "created": "Creado",
+    "updated": "Actualizado",
+    "viewId": "Ver ID"
   }
 }
