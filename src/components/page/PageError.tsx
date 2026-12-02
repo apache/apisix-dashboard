@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Code, Stack, Text } from '@mantine/core';
+import { Button } from '@api7/ui-components';
 import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
@@ -36,12 +36,12 @@ export const PageError = (props: ErrorComponentProps) => {
   // error on remount and the Retry button would loop back here
   useResetQueryError(error);
   return (
-    <Stack align="center" justify="center" mih="60vh" gap="md" p="xl">
-      <Text fw={700} size="lg">
-        {t('error.title')}
-      </Text>
-      <Code block>{error instanceof Error ? error.message : String(error)}</Code>
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-8">
+      <p className="m-0 text-lg font-bold">{t('error.title')}</p>
+      <pre className="m-0 max-w-full overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 text-sm">
+        {error instanceof Error ? error.message : String(error)}
+      </pre>
       <Button onClick={() => router.invalidate()}>{t('error.retry')}</Button>
-    </Stack>
+    </div>
   );
 };

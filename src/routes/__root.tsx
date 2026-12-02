@@ -14,8 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { AppShell } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import {
   createRootRoute,
@@ -24,41 +22,29 @@ import {
   Outlet,
 } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
+import { useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
+import { AppShell } from '@/components/AppShell';
 import { Header } from '@/components/Header';
 import { Navbar } from '@/components/Navbar';
 import { PageError } from '@/components/page/PageError';
 import { SettingsModal } from '@/components/page/SettingsModal';
-import {
-  APPSHELL_HEADER_HEIGHT,
-  APPSHELL_NAVBAR_WIDTH,
-} from '@/config/constant';
 import i18n from '@/config/i18n';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 const RootShell = () => {
-  const [opened, { toggle }] = useDisclosure(false);
+  const [opened, setOpened] = useState(false);
   useDocumentTitle();
   return (
     <>
       <HeadContent />
       <AppShell
-        header={{ height: APPSHELL_HEADER_HEIGHT }}
-        navbar={{
-          width: APPSHELL_NAVBAR_WIDTH,
-          breakpoint: 'sm',
-          collapsed: { mobile: !opened },
-        }}
-        padding="md"
+        header={<Header opened={opened} toggle={() => setOpened((v) => !v)} />}
+        navbar={<Navbar />}
+        navbarOpened={opened}
       >
-        <Header opened={opened} toggle={toggle} />
-
-        <Navbar />
-
-        <AppShell.Main>
-          <Outlet />
-        </AppShell.Main>
+        <Outlet />
       </AppShell>
       {import.meta.env.MODE !== 'test' && (
         <>

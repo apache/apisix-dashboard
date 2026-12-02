@@ -14,16 +14,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Stack, Text } from '@mantine/core';
+import { buttonVariants } from '@api7/ui-components';
 import {
   type ErrorComponentProps,
+  Link,
   type LinkProps,
   useParams,
 } from '@tanstack/react-router';
 import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { RouteLinkBtn } from '@/components/Btn';
 import { PageError } from '@/components/page/PageError';
 import PageHeader from '@/components/page/PageHeader';
 import type { Resources } from '@/config/i18n';
@@ -69,12 +69,18 @@ export const DetailNotFound = ({
         whose resource does not exist.
       */}
       <PageHeader title={t('info.detail.titleWithId', { name: singular, id })} />
-      <Stack align="flex-start" gap="md">
-        <Text>{t('error.notFound.description', { name: singular })}</Text>
-        <RouteLinkBtn to={to} params={params} size="compact-sm" variant="light">
+      <div className="flex flex-col items-start gap-4">
+        <p className="m-0">
+          {t('error.notFound.description', { name: singular })}
+        </p>
+        <Link
+          to={to}
+          params={params}
+          className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+        >
           {t('error.notFound.back', { name: t(`sources.${resource}`) })}
-        </RouteLinkBtn>
-      </Stack>
+        </Link>
+      </div>
     </>
   );
 };
