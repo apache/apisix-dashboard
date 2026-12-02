@@ -354,10 +354,12 @@
       "enable": "Etkinleştir",
       "disable": "Devre dışı bırak",
       "enableTitle": "{{name}} eklentisini etkinleştir",
-      "disableTitle": "{{name}} eklentisini devre dışı bırak"
+      "disableTitle": "{{name}} eklentisini devre dışı bırak",
+      "enableText": "{{id}} global kuralındaki {{name}} eklentisi etkinleştirilecek ve her istekte çalışacak.",
+      "disableText": "{{id}} global kuralındaki {{name}} eklentisi devre dışı bırakılacak. Yapılandırması korunur."
     },
     "deleteRule": "{{id}} kuralı silinir.",
-    "confirmSave": "{{name}} kaydet",
+    "confirmSave": "{{name}} eklentisini kaydet",
     "dropped": "Şu bilinmeyen eklentiler de kaldırılır: {{names}}.",
     "clash": "Bu eklentiler hâlâ birden fazla kuralda olurdu, bu yüzden ağ geçidi yazmayı reddeder: {{names}}. Önce bu kurallardan birini silin.",
     "gone": "{{name}} artık bu kuralda değil.",
@@ -486,7 +488,7 @@
       "title": "{{name}} Ekle"
     },
     "delete": {
-      "content": "{{name}} öğesini silmek istediğinizden emin misiniz?",
+      "content": "{{name}} silinecek. Bu işlem geri alınamaz.",
       "success": "{{name}} başarıyla silindi",
       "title": "{{name}} Sil",
       "confirm": "<0>{{name}}</0> öğesini silmek istediğinizden emin misiniz?"
@@ -521,7 +523,18 @@
       "serviceId": "Servis ID",
       "upstreamId": "Upstream ID"
     },
-    "server": "Sunucu"
+    "server": "Sunucu",
+    "bulk": {
+      "select": "{{name}} öğesini seç",
+      "selectAll": "Bu sayfadaki tüm satırları seç",
+      "selected": "Seçili: {{total}}",
+      "delete": "Seçilenleri sil",
+      "title": "Seçili öğeleri sil",
+      "description": "Aşağıdaki öğeler ({{total}}) silinecek. Bu işlem geri alınamaz.",
+      "done": "Silinen öğeler: {{total}}",
+      "failed": "Silinemeyen öğeler: {{total}}. Silinen öğeler: {{done}}.",
+      "dismiss": "Kapat"
+    }
   },
   "mark": {
     "question": "?"

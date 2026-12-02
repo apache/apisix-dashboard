@@ -109,6 +109,10 @@ function CredentialsList() {
       list={list}
       columns={columns}
       getRowId={(row) => row.value.id}
+      deleteTarget={(row) => ({
+        name: (row.value as { name?: string }).name || row.value.id,
+        api: `${API_CREDENTIALS(username)}/${row.value.id}`,
+      })}
       resource="credentials"
       paginated={false}
       add={

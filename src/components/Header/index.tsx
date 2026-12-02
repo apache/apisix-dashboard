@@ -50,7 +50,7 @@ const DocsBtn = () => {
         className: 'max-md:size-8 max-md:px-0',
       })}
     >
-      <IconDocs aria-hidden focusable="false" />
+      <IconDocs aria-hidden focusable="false" className="size-4.5" />
       <span className="max-md:hidden">{t('docs')}</span>
     </a>
   );
@@ -96,7 +96,9 @@ export const Header: FC<HeaderProps> = (props) => {
             overlapped the page content. The logo still identifies the app, so
             the wordmark goes rather than the control labels: showing the
             active language is the point of the language button. */}
-        <span className="max-md:hidden">{t('apisix.dashboard')}</span>
+        <span className="text-base font-semibold tracking-tight max-md:hidden">
+          {t('apisix.dashboard')}
+        </span>
       </div>
       <div className="flex items-center gap-2">
         <DocsBtn />

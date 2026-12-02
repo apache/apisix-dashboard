@@ -131,6 +131,10 @@ export const StreamRouteList = (props: StreamRouteListProps) => {
       list={list}
       columns={columns}
       getRowId={(row) => row.value.id}
+      deleteTarget={(row) => ({
+        name: (row.value as { name?: string }).name || row.value.id,
+        api: `${API_STREAM_ROUTES}/${row.value.id}`,
+      })}
       resource="streamRoutes"
       add={
         <ToAddPageBtn

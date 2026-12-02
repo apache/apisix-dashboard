@@ -353,11 +353,13 @@
     "toggle": {
       "enable": "Enable",
       "disable": "Disable",
-      "enableTitle": "Enable {{name}}",
-      "disableTitle": "Disable {{name}}"
+      "enableTitle": "Enable plugin {{name}}",
+      "disableTitle": "Disable plugin {{name}}",
+      "enableText": "Plugin {{name}} in global rule {{id}} will be enabled and will run on every request.",
+      "disableText": "Plugin {{name}} in global rule {{id}} will be disabled. Its configuration is kept."
     },
     "deleteRule": "Rule {{id}} is deleted.",
-    "confirmSave": "Save {{name}}",
+    "confirmSave": "Save plugin {{name}}",
     "dropped": "These unknown plugins are removed as well: {{names}}.",
     "clash": "These plugins would still be in several rules, so the gateway would refuse the write: {{names}}. Delete one of those rules first.",
     "gone": "{{name}} is no longer in this rule.",
@@ -486,7 +488,7 @@
       "title": "Add {{name}}"
     },
     "delete": {
-      "content": "Do you want to delete the {{name}}",
+      "content": "{{name}} will be deleted. This action cannot be undone.",
       "success": "Delete {{name}} Successfully",
       "title": "Delete {{name}}",
       "confirm": "Are you sure you want to delete <0>{{name}}</0>?"
@@ -521,7 +523,18 @@
       "serviceId": "Service ID",
       "upstreamId": "Upstream ID"
     },
-    "server": "Server"
+    "server": "Server",
+    "bulk": {
+      "select": "Select {{name}}",
+      "selectAll": "Select all rows on this page",
+      "selected": "Selected: {{total}}",
+      "delete": "Delete selected",
+      "title": "Delete selected items",
+      "description": "The following items ({{total}}) will be deleted. This action cannot be undone.",
+      "done": "Deleted items: {{total}}",
+      "failed": "Items that could not be deleted: {{total}}. Items deleted: {{done}}.",
+      "dismiss": "Dismiss"
+    }
   },
   "mark": {
     "question": "?"

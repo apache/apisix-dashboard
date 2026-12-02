@@ -114,6 +114,10 @@ const ProtoList = () => {
       list={list}
       columns={columns}
       getRowId={(row) => row.value.id}
+      deleteTarget={(row) => ({
+        name: row.value.id,
+        api: `${API_PROTOS}/${row.value.id}`,
+      })}
       resource="protos"
       add={
         <ToAddPageBtn

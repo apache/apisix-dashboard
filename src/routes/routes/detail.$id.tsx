@@ -138,8 +138,8 @@ const RouteDetailForm = (props: Props) => {
         />
         {!readOnly && (
           <FormActions>
-            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
             <FormCancelButton onClick={handleCancel} />
+            <form.SubmitButton>{t('form.btn.save')}</form.SubmitButton>
           </FormActions>
         )}
       </form>

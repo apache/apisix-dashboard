@@ -74,5 +74,5 @@ test('route name with CJK + emoji + RTL persists exactly', async ({ page }) => {
   expect(route.name).toBe(routeName);
 
   await routesPom.toIndex(page);
-  await expect(page.getByRole('cell', { name: routeName })).toBeVisible();
+  await expect(page.getByRole('link', { name: routeName })).toBeVisible();
 });

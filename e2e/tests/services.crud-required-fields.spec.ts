@@ -82,7 +82,7 @@ test('should CRUD service with required fields', async ({ page }) => {
 
   await test.step('can see service in list page', async () => {
     await servicesPom.getServiceNavBtn(page).click();
-    await expect(page.getByRole('cell', { name: serviceName })).toBeVisible();
+    await expect(page.getByRole('link', { name: serviceName })).toBeVisible();
   });
 
   await test.step('navigate to service detail page', async () => {
@@ -171,6 +171,6 @@ test('should CRUD service with required fields', async ({ page }) => {
     await uiHasToastMsg(page, {
       hasText: 'Delete Service Successfully',
     });
-    await expect(page.getByRole('cell', { name: serviceName })).toBeHidden();
+    await expect(page.getByRole('link', { name: serviceName })).toBeHidden();
   });
 });

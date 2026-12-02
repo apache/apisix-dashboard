@@ -88,7 +88,7 @@ test('a plugin of two rules is named, and saving one copy removes the other', as
   const editor = await uiGetMonacoEditor(page, drawer);
   await uiFillMonacoEditor(page, editor, '{"header_name": "X-Kept"}');
   await drawer.getByRole('button', { name: 'Save' }).click();
-  const confirm = page.getByRole('dialog', { name: 'Save request-id' });
+  const confirm = page.getByRole('dialog', { name: 'Save plugin request-id' });
   await expect(confirm).toContainText('removed: request-id.');
   expect(writes).toEqual([]);
   await confirm.getByRole('button', { name: 'Save' }).click();
@@ -118,7 +118,7 @@ test('an unknown plugin can only be viewed and deleted, and saving a neighbour d
     page.getByText('Saving removes gone from this rule')
   ).toBeVisible();
   await card.getByRole('switch').click();
-  const confirm = page.getByRole('dialog', { name: 'Disable request-id' });
+  const confirm = page.getByRole('dialog', { name: 'Disable plugin request-id' });
   await expect(confirm).toContainText('removed as well: gone.');
   await confirm.getByRole('button', { name: 'Disable' }).click();
   await expect(unknown).toBeHidden();

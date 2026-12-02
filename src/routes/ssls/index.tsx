@@ -112,6 +112,10 @@ const SSLList = () => {
       list={list}
       columns={columns}
       getRowId={(row) => row.value.id}
+      deleteTarget={(row) => ({
+        name: row.value.id,
+        api: `${API_SSLS}/${row.value.id}`,
+      })}
       resource="ssls"
       add={
         <ToAddPageBtn

@@ -127,7 +127,7 @@ test('a plugin is added, edited, switched off and deleted on its card', async ({
     await expect(toggle).toBeChecked();
     await toggle.click();
     await page
-      .getByRole('dialog', { name: 'Disable response-rewrite' })
+      .getByRole('dialog', { name: 'Disable plugin response-rewrite' })
       .getByRole('button', { name: 'Disable' })
       .click();
     await expect(toggle).not.toBeChecked();
@@ -136,7 +136,7 @@ test('a plugin is added, edited, switched off and deleted on its card', async ({
     });
     await toggle.click();
     await page
-      .getByRole('dialog', { name: 'Enable response-rewrite' })
+      .getByRole('dialog', { name: 'Enable plugin response-rewrite' })
       .getByRole('button', { name: 'Enable' })
       .click();
     await expect(toggle).toBeChecked();

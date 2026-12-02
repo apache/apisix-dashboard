@@ -353,11 +353,13 @@
     "toggle": {
       "enable": "Aktivieren",
       "disable": "Deaktivieren",
-      "enableTitle": "{{name}} aktivieren",
-      "disableTitle": "{{name}} deaktivieren"
+      "enableTitle": "Plugin {{name}} aktivieren",
+      "disableTitle": "Plugin {{name}} deaktivieren",
+      "enableText": "Das Plugin {{name}} der globalen Regel {{id}} wird aktiviert und bei jeder Anfrage ausgeführt.",
+      "disableText": "Das Plugin {{name}} der globalen Regel {{id}} wird deaktiviert. Seine Konfiguration bleibt erhalten."
     },
     "deleteRule": "Regel {{id}} wird gelöscht.",
-    "confirmSave": "{{name}} speichern",
+    "confirmSave": "Plugin {{name}} speichern",
     "dropped": "Diese unbekannten Plugins werden ebenfalls entfernt: {{names}}.",
     "clash": "Diese Plugins stünden weiterhin in mehreren Regeln, daher würde das Gateway das Schreiben ablehnen: {{names}}. Löschen Sie zuerst eine dieser Regeln.",
     "gone": "{{name}} ist nicht mehr in dieser Regel.",
@@ -486,7 +488,7 @@
       "title": "{{name}} hinzufügen"
     },
     "delete": {
-      "content": "Möchten Sie {{name}} löschen?",
+      "content": "{{name}} wird gelöscht. Dies kann nicht rückgängig gemacht werden.",
       "success": "{{name}} erfolgreich gelöscht",
       "title": "{{name}} löschen",
       "confirm": "Möchten Sie <0>{{name}}</0> wirklich löschen?"
@@ -521,7 +523,18 @@
       "serviceId": "Service-ID",
       "upstreamId": "Upstream-ID"
     },
-    "server": "Server"
+    "server": "Server",
+    "bulk": {
+      "select": "{{name}} auswählen",
+      "selectAll": "Alle Zeilen dieser Seite auswählen",
+      "selected": "Ausgewählt: {{total}}",
+      "delete": "Auswahl löschen",
+      "title": "Ausgewählte Einträge löschen",
+      "description": "Die folgenden Einträge ({{total}}) werden gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "done": "Gelöschte Einträge: {{total}}",
+      "failed": "Nicht gelöschte Einträge: {{total}}. Gelöschte Einträge: {{done}}.",
+      "dismiss": "Schließen"
+    }
   },
   "mark": {
     "question": "?"

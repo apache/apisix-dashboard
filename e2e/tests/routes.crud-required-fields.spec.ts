@@ -161,7 +161,7 @@ test('should CRUD route with required fields', async ({ page }) => {
   await test.step('route should exist in list page', async () => {
     await routesPom.getRouteNavBtn(page).click();
     await routesPom.isIndexPage(page);
-    await expect(page.getByRole('cell', { name: routeName })).toBeVisible();
+    await expect(page.getByRole('link', { name: routeName })).toBeVisible();
 
     // Click on the route name to go to the detail page
     await page
@@ -187,6 +187,6 @@ test('should CRUD route with required fields', async ({ page }) => {
     await uiHasToastMsg(page, {
       hasText: 'Delete Route Successfully',
     });
-    await expect(page.getByRole('cell', { name: routeName })).toBeHidden();
+    await expect(page.getByRole('link', { name: routeName })).toBeHidden();
   });
 });

@@ -199,12 +199,17 @@ export const GlobalRuleCards = () => {
         { name: plugin }
       ),
       [
-        t('globalRules.card.rule', { id: ruleId }),
+        t(
+          disable
+            ? 'globalRules.toggle.disableText'
+            : 'globalRules.toggle.enableText',
+          { name: plugin, id: ruleId }
+        ),
         copies,
         droppedText(preview.dropped),
       ]
         .filter(Boolean)
-        .join('. '),
+        .join(' '),
       label,
       disable
     );

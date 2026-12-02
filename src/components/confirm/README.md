@@ -20,6 +20,7 @@ if (ok) await remove();
 - `ConfirmHost` must be mounted once. `UIProvider` (`src/components/UIProvider.tsx`) does it, so do not mount another one.
 - The promise resolves `false` on cancel, Escape and an outside click, so callers never need a separate close handler.
 - Only one confirmation is open at a time. Calling `confirm` while another is open resolves the earlier one as `false`.
+- Write the title as the action and what it acts on, and the description as whole sentences that say what happens. The description may hold blocks, such as the list of what is deleted. An icon beside them follows `destructive`.
 - `confirm` lives in `store.ts` and the component in `ConfirmHost.tsx` so that the fast-refresh lint rule (components-only files) stays satisfied.
 
 ## Toasts

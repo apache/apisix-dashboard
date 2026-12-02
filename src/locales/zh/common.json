@@ -353,11 +353,13 @@
     "toggle": {
       "enable": "启用",
       "disable": "停用",
-      "enableTitle": "启用 {{name}}",
-      "disableTitle": "停用 {{name}}"
+      "enableTitle": "启用插件 {{name}}",
+      "disableTitle": "停用插件 {{name}}",
+      "enableText": "全局规则 {{id}} 中的插件 {{name}} 将被启用，并对所有请求生效。",
+      "disableText": "全局规则 {{id}} 中的插件 {{name}} 将被停用，其配置予以保留。"
     },
     "deleteRule": "将删除规则 {{id}}。",
-    "confirmSave": "保存 {{name}}",
+    "confirmSave": "保存插件 {{name}}",
     "dropped": "同时会移除这些未知插件：{{names}}。",
     "clash": "这些插件仍会存在于多条规则中，网关会拒绝写入：{{names}}。请先删除其中一条规则。",
     "gone": "该规则中已经没有 {{name}}。",
@@ -486,7 +488,7 @@
       "title": "添加 {{name}}"
     },
     "delete": {
-      "content": "是否要删除 {{name}}",
+      "content": "{{name}} 将被删除，此操作无法撤销。",
       "success": "删除 {{name}} 成功",
       "title": "删除 {{name}}",
       "confirm": "确定要删除 <0>{{name}}</0> 吗？"
@@ -521,7 +523,18 @@
       "serviceId": "服务 ID",
       "upstreamId": "上游 ID"
     },
-    "server": "服务地址"
+    "server": "服务地址",
+    "bulk": {
+      "select": "选择 {{name}}",
+      "selectAll": "选择本页全部",
+      "selected": "已选 {{total}} 项",
+      "delete": "删除所选",
+      "title": "删除所选项目",
+      "description": "以下 {{total}} 项将被删除，此操作无法撤销。",
+      "done": "已删除 {{total}} 项",
+      "failed": "{{total}} 项删除失败，{{done}} 项已删除。",
+      "dismiss": "关闭"
+    }
   },
   "mark": {
     "question": "?"

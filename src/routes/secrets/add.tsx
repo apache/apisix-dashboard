@@ -76,8 +76,8 @@ const SecretAddForm = () => {
         <FormSectionGeneral form={form} fields={{ id: 'id' }} />
         <FormPartSecret form={form} />
         <FormActions>
-          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/secrets" />
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
         </FormActions>
       </form>
     </form.AppForm>

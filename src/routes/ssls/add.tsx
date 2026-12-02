@@ -83,8 +83,8 @@ const SSLAddForm = () => {
       >
         <FormPartSSL form={form} fields={sslFields} />
         <FormActions>
-          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/ssls" />
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
         </FormActions>
       </form>
     </form.AppForm>

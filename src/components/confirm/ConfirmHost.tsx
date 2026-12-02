@@ -25,6 +25,9 @@ import {
 } from '@api7/ui-components';
 import { useSyncExternalStore } from 'react';
 
+import IconWarning from '~icons/tabler/alert-triangle';
+import IconQuestion from '~icons/tabler/help-circle';
+
 import { getPending, setPending, subscribe } from './store';
 
 export const ConfirmHost = () => {
@@ -46,10 +49,35 @@ export const ConfirmHost = () => {
       {current && (
         <DialogContent size="sm" showCloseButton={false}>
           <DialogHeader>
-            <DialogTitle>{current.title}</DialogTitle>
-            {current.description && (
-              <DialogDescription>{current.description}</DialogDescription>
-            )}
+            <div className="flex items-start gap-3">
+              <span
+                aria-hidden="true"
+                className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
+                  current.destructive
+                    ? 'bg-destructive-subtle text-destructive-text'
+                    : 'bg-secondary text-primary-text'
+                }`}
+              >
+                {current.destructive ? (
+                  <IconWarning className="size-5" />
+                ) : (
+                  <IconQuestion className="size-5" />
+                )}
+              </span>
+              <div className="flex min-w-0 flex-col gap-1.5 pt-1.5">
+                <DialogTitle className="text-base leading-6 font-semibold break-words">
+                  {current.title}
+                </DialogTitle>
+                {current.description && (
+                  <DialogDescription
+                    render={<div />}
+                    className="text-sm leading-6"
+                  >
+                    {current.description}
+                  </DialogDescription>
+                )}
+              </div>
+            </div>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => settle(false)}>

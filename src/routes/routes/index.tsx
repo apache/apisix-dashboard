@@ -154,6 +154,10 @@ export const RouteList = (props: RouteListProps) => {
       list={list}
       columns={columns}
       getRowId={(row) => row.value.id}
+      deleteTarget={(row) => ({
+        name: (row.value as { name?: string }).name || row.value.id,
+        api: `${API_ROUTES}/${row.value.id}`,
+      })}
       resource="routes"
       add={
         <ToAddPageBtn

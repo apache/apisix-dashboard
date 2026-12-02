@@ -85,11 +85,11 @@ const CredentialAddForm = () => {
           fields={{ desc: 'desc', labels: 'labels', plugins: 'plugins' }}
         />
         <FormActions>
-          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn
             to="/consumers/detail/$username/credentials"
             params={{ username }}
           />
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
         </FormActions>
       </form>
     </form.AppForm>

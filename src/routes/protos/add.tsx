@@ -70,8 +70,8 @@ const ProtoAddForm = () => {
       >
         <FormPartProto form={form} fields={{ content: 'content' }} />
         <FormActions>
-          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/protos" />
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
         </FormActions>
       </form>
     </form.AppForm>

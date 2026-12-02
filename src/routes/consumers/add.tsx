@@ -80,8 +80,8 @@ const ConsumerAddForm = () => {
       >
         <FormPartConsumer form={form} fields={consumerFields} />
         <FormActions>
-          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/consumers" />
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
         </FormActions>
       </form>
     </form.AppForm>

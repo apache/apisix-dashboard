@@ -68,10 +68,12 @@ export function useResourceList<T, K extends QueryKey>({
     loading: query.isPending || query.isPlaceholderData,
     error: query.isError ? query.error : null,
     retry: () => query.refetch(),
-    // The last row of a page that is not the first is gone: show the page
+    // The last rows of a page that is not the first are gone: show the page
     // before it, which loads by itself. Otherwise read the list again.
-    afterDelete: async () => {
-      if (rows.length === 1 && page.pageIndex > 0) {
+    afterDelete: async (removed?: unknown) => {
+      // a single deletion passes its response here, a bulk one its count
+      const gone = typeof removed === 'number' ? removed : 1;
+      if (rows.length <= gone && page.pageIndex > 0) {
         setPage({ ...page, pageIndex: page.pageIndex - 1 });
         return;
       }

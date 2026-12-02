@@ -108,8 +108,8 @@ export const StreamRouteAddForm = (props: Props) => {
           serviceIdReadOnly={serviceIdReadOnly}
         />
         <FormActions>
-          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn {...cancelLink} />
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
         </FormActions>
       </form>
     </form.AppForm>

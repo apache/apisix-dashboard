@@ -191,7 +191,7 @@ test('should CRUD route under service with required fields', async ({
     await servicesPom.toServiceRoutes(page, testServiceId);
     await servicesPom.isServiceRoutesPage(page);
 
-    await expect(page.getByRole('cell', { name: routeName })).toBeVisible();
+    await expect(page.getByRole('link', { name: routeName })).toBeVisible();
 
     // Click on the route name to go to the detail page
     await page
@@ -217,6 +217,6 @@ test('should CRUD route under service with required fields', async ({
     await uiHasToastMsg(page, {
       hasText: 'Delete Route Successfully',
     });
-    await expect(page.getByRole('cell', { name: routeName })).toBeHidden();
+    await expect(page.getByRole('link', { name: routeName })).toBeHidden();
   });
 });
