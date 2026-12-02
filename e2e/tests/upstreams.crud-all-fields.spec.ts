@@ -22,7 +22,7 @@ import { uiHasToastMsg } from '@e2e/utils/ui';
 import {
   uiCheckUpstreamAllFields,
   uiFillUpstreamAllFields,
-} from '@e2e/utils/ui/upstreams';
+} from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams } from '@/apis/upstreams';

@@ -22,7 +22,7 @@ import { uiCannotSubmitEmptyForm, uiHasToastMsg } from '@e2e/utils/ui';
 import {
   uiCheckUpstreamRequiredFields,
   uiFillUpstreamRequiredFields,
-} from '@e2e/utils/ui/upstreams';
+} from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -118,12 +118,12 @@ test('should CRUD upstream with required fields', async ({ page }) => {
 
     // Update a node - change the host of the first node
     const nodesSection = page.getByRole('group', { name: 'Nodes' });
-    const rows = nodesSection.locator('tr.ant-table-row');
-    const firstRowHost = rows.nth(0).getByRole('textbox').first();
+    const firstRowHost = nodesSection
+      .getByRole('row')
+      .nth(1)
+      .getByLabel('Host', { exact: true });
     await firstRowHost.fill('updated-test.com');
     await expect(firstRowHost).toHaveValue('updated-test.com');
-    // Click outside nodes table to trigger useClickOutside → MobX → RHF sync
-    await page.getByLabel('Description').click();
 
     // Click the Save button to save changes
     const saveBtn = page.getByRole('button', { name: 'Save' });

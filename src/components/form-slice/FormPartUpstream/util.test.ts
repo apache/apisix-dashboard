@@ -21,7 +21,12 @@ import { produceStreamRoute } from '@/components/form-slice/FormPartStreamRoute/
 import { produceRmUpstreamWhenHas } from '@/utils/form-producer';
 import { pipeProduce } from '@/utils/producer';
 
-import { isUntouchedInlineUpstream, produceRmEmptyUpstreamFields } from './util';
+import {
+  isUntouchedInlineUpstream,
+  produceRmDisabledChecks,
+  produceRmEmptyUpstreamFields,
+  withUpstreamDefaults,
+} from './util';
 
 // Regression for apache/apisix-dashboard#3395.
 //
@@ -266,5 +271,57 @@ describe('submit pipelines with an untouched inline upstream', () => {
     } as never) as Record<string, unknown>;
     expect(body).not.toHaveProperty('upstream');
     expect(body.server_port).toBe(9100);
+  });
+});
+
+describe('withUpstreamDefaults', () => {
+  it('fills the always present fields', () => {
+    expect(withUpstreamDefaults({ name: 'u' })).toEqual({
+      name: 'u',
+      scheme: 'http',
+      type: 'roundrobin',
+      hash_on: 'vars',
+      pass_host: 'pass',
+      tls: { verify: false },
+    });
+  });
+
+  it('keeps stored values and the other TLS fields', () => {
+    const upstream = withUpstreamDefaults({
+      scheme: 'https',
+      tls: { client_cert: 'c' },
+    });
+    expect(upstream.scheme).toBe('https');
+    expect(upstream.tls).toEqual({ verify: false, client_cert: 'c' });
+  });
+});
+
+describe('produceRmDisabledChecks', () => {
+  const checks = { active: { type: 'http' }, passive: { type: 'http' } };
+
+  it('drops all checks when they are off', () => {
+    expect(
+      produceRmDisabledChecks({ checks, __checksEnabled: false })
+    ).toEqual({ __checksEnabled: false });
+  });
+
+  it('drops only the passive checks when they are off', () => {
+    expect(
+      produceRmDisabledChecks({
+        checks,
+        __checksEnabled: true,
+        __checksPassiveEnabled: false,
+      }).checks
+    ).toEqual({ active: { type: 'http' } });
+  });
+
+  it('keeps both when both are on', () => {
+    expect(
+      produceRmDisabledChecks({
+        checks,
+        __checksEnabled: true,
+        __checksPassiveEnabled: true,
+      }).checks
+    ).toEqual(checks);
   });
 });

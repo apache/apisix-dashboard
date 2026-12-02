@@ -39,7 +39,10 @@ return (
 | Field | Use |
 | --- | --- |
 | `PasswordField` | A text field masked until the toggle button is pressed. The toggle is named after the field label, for example `Show Token`, so `getByLabel('Token')` in e2e needs `exact: true` to find the input only. |
-| `TagsField` | A list of free text tags, committed on Enter or blur. |
+| `TagsField` | A list of free text tags, committed on Enter or blur. A comma does not split a tag. `valueType="number"` stores whole numbers, written as plain digits. |
+| `JsonObjectField` | A JSON object as text. A valid object is the value at once, an empty text is `{}`, an invalid text keeps its error and is the value itself, so the schema of the form refuses the submit. |
+| `NodesField` | The nodes of an upstream as a table with one input per cell. Takes `readOnly`. A cell shows its error after it is left, and every cell does after a refused submit. |
+| `NumberField` | The number field of the library, but an empty input is `undefined` instead of `null`. `integer` limits it to whole numbers. |
 | `TextareaUploadField` | A textarea that can also be filled from a local file, with a size limit. |
 | `LabelsField` | `key:value` tags for the `labels` of a resource. A tag is added on Enter, comma or blur, and stored labels keep their stored key and value. |
 | `PluginsField` | The `plugins` object of a resource, with the plugin cards and the select and edit drawers (defined in `../form-slice/FormItemPlugins/`). Pass `readOnly` for a detail page and keep the field outside `FormDisabledScope`: a disabled fieldset would also disable the buttons that open a plugin for viewing. |
@@ -48,6 +51,8 @@ return (
 `FormActions.tsx` holds the button row of a form and its cancel buttons. `FormCancelBtn` is for add pages and goes back to the list through the router, so the unsaved changes guard applies. `FormCancelButton` is for the edit mode of a detail page and takes the `onClick` of `useEditCancelGuard`. Both are `type="button"`.
 
 Shared form parts live in `../form-slice/`. `FormPartBasic` takes a `before` slot that renders above the name. `FormSectionPlugins` takes `schema` (`consumer_schema` for credentials). A part that contains a plugins section, such as `FormPartConsumer` and `FormPartCredential`, takes `readOnly` and puts only its other fields in the disabled scope, so the plugin buttons keep working.
+
+`FormPartUpstream` (in `../form-slice/FormPartUpstream/`) is bound with a prefix, `fields="upstream"`, so that the same part serves the upstream page and the inline upstream of a resource. Three things go with it. A new form starts from `withUpstreamDefaults`, which sets the select defaults the gateway applies anyway. A stored upstream is loaded with `produceToUpstreamForm(withUpstreamDefaults(data))`, which derives the two health check switches `__checksEnabled` and `__checksPassiveEnabled`. The submit handler calls `produceRmDisabledChecks` before `pipeProduce`, because the fields of a switched off section stay in the form. The nodes are edited by `NodesField`, which writes every keystroke to the form and keeps a node without a port without a port.
 
 `JsonEditor` is the Monaco editor without any form library. It keeps the `window.__monacoEditor__` seam of the e2e helpers, so new Monaco editors must be created through it. The legacy editor sets the same seam until its last user is migrated.
 

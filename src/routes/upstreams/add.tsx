@@ -15,23 +15,28 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group } from '@mantine/core';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import { postUpstreamReq } from '@/apis/upstreams';
-import { FormPartUpstreamSchema } from '@/components/form-slice/FormPartUpstream/schema';
-import { produceRmEmptyUpstreamFields } from '@/components/form-slice/FormPartUpstream/util';
+import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { FormPartUpstream } from '@/components/form-slice/FormPartUpstream';
+import {
+  FormPartUpstreamSchema,
+  type UpstreamFormValues,
+} from '@/components/form-slice/FormPartUpstream/schema';
+import {
+  produceRmDisabledChecks,
+  produceRmEmptyUpstreamFields,
+  withUpstreamDefaults,
+} from '@/components/form-slice/FormPartUpstream/util';
 import { FormTOCBox } from '@/components/form-slice/FormSection';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/legacy/form/Btn';
-import { FormPartUpstream } from '@/components/legacy/form-slice/FormPartUpstream';
 import PageHeader from '@/components/page/PageHeader';
 import { req } from '@/config/req';
-import { useUnsavedChangesGuard } from '@/hooks/legacy/useUnsavedChangesGuard';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { pipeProduce } from '@/utils/producer';
 
 const PostUpstreamSchema = FormPartUpstreamSchema.omit({
@@ -40,18 +45,16 @@ const PostUpstreamSchema = FormPartUpstreamSchema.omit({
 
 type PostUpstreamType = z.infer<typeof PostUpstreamSchema>;
 
+// The upstream sits under a key, which is the shape that the inline upstream
+// of a route has as well.
+const FormSchema = z.object({ upstream: PostUpstreamSchema });
+
 const UpstreamAddForm = () => {
   const { t } = useTranslation();
   const router = useRouter();
-  const form = useForm({
-    resolver: zodResolver(PostUpstreamSchema),
-    shouldUnregister: true,
-    mode: 'all',
-  });
-  const { bypass } = useUnsavedChangesGuard(form);
 
   const postUpstream = useMutation({
-    mutationFn: (d: PostUpstreamType) => postUpstreamReq(req, pipeProduce(produceRmEmptyUpstreamFields)(d) as PostUpstreamType),
+    mutationFn: (d: PostUpstreamType) => postUpstreamReq(req, d),
     async onSuccess(data) {
       toast.success(t('info.add.success', { name: t('upstreams.singular') }));
       bypass();
@@ -62,20 +65,41 @@ const UpstreamAddForm = () => {
     },
   });
 
+  const form = useAppForm({
+    defaultValues: {
+      upstream: withUpstreamDefaults({
+        __checksEnabled: false,
+        __checksPassiveEnabled: false,
+      }),
+    } as { upstream: UpstreamFormValues },
+    validators: { onChange: FormSchema },
+    onSubmit: async ({ value }) => {
+      const upstream = produceRmDisabledChecks(
+        PostUpstreamSchema.parse(value.upstream)
+      );
+      await postUpstream.mutateAsync(
+        pipeProduce(produceRmEmptyUpstreamFields)(upstream)
+      );
+    },
+  });
+  const { bypass } = useUnsavedChangesGuard(form);
+
   return (
-    <FormProvider {...form}>
+    <form.AppForm>
       <form
-        onSubmit={form.handleSubmit((d) =>
-          postUpstream.mutateAsync(pipeProduce(produceRmEmptyUpstreamFields)(d))
-        )}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
       >
-        <FormPartUpstream />
-        <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+        <FormPartUpstream form={form} fields="upstream" />
+        <FormActions>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
           <FormCancelBtn to="/upstreams" />
-        </Group>
+        </FormActions>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 

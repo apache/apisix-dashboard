@@ -25,6 +25,7 @@ import {
   uiGetMonacoEditor,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
+import { uiAddNode, uiSelectOption } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -74,27 +75,12 @@ test('can create upstream -> service -> route', async ({ page }) => {
     // Fill in basic fields
     await page.getByLabel('Name', { exact: true }).fill(upstream.name);
 
-    // Configure nodes section
-    const nodesSection = page.getByRole('group', { name: 'Nodes' });
-    const addNodeBtn = page.getByRole('button', { name: 'Add a Node' });
+    await uiAddNode(page, {
+      host: upstream.nodes[0].host,
+      port: upstream.nodes[0].port,
+    });
 
-    // Add node
-    await addNodeBtn.click();
-    const rows = nodesSection.locator('tr.ant-table-row');
-
-    // Fill host
-    const hostInput = rows.first().locator('input').first();
-    await hostInput.click();
-    await hostInput.fill(upstream.nodes[0].host);
-
-    // Fill port
-    const portInput = rows.first().locator('input').nth(1);
-    await portInput.click();
-    await portInput.fill(upstream.nodes[0].port.toString());
-
-    // Set scheme to HTTPS
-    await page.getByRole('textbox', { name: 'Scheme' }).click();
-    await page.getByRole('option', { name: upstream.scheme }).click();
+    await uiSelectOption(page, 'Scheme', upstream.scheme);
 
     const postReq = page.waitForResponse(
       (r) => r.url().includes(API_UPSTREAMS) && r.request().method() === 'POST'
@@ -129,11 +115,11 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await expect(name).toBeDisabled();
 
     // Verify scheme
-    const schemeField = page.getByRole('textbox', {
+    const schemeField = page.getByRole('combobox', {
       name: 'Scheme',
       exact: true,
     });
-    await expect(schemeField).toHaveValue(upstream.scheme);
+    await expect(schemeField).toContainText(upstream.scheme);
     await expect(schemeField).toBeDisabled();
   });
 

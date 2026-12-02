@@ -33,6 +33,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -66,17 +67,16 @@ test(
 
   // Add a node and fill its host + port + weight, then submit IMMEDIATELY.
   // No blur. No waitForTimeout. The form must still receive the values.
-  const nodesSection = page.getByRole('group', { name: 'Nodes' });
-  await page.getByRole('button', { name: 'Add a Node' }).click();
-  const rows = nodesSection.locator('tr.ant-table-row');
-
-  await rows.first().locator('input').first().fill('node-sync.local');
-  await rows.first().locator('input').nth(1).fill('8080');
-  await rows.first().locator('input').nth(2).fill('5');
+  // The last cell keeps the focus: it is not blurred before the submit.
+  await uiAddNode(page, {
+    host: 'node-sync.local',
+    port: 8080,
+    weight: 5,
+  });
 
   // Click Save immediately — DO NOT blur the weight cell first. The fix
   // (debounced syncToForm on every onValuesChange) ensures the typed
-  // values reach react-hook-form before the submit handler runs.
+  // values reach the form before the submit handler runs.
   await upstreamsPom.getAddBtn(page).click();
   await uiHasToastMsg(page, { hasText: 'Add Upstream Successfully' });
   await upstreamsPom.isDetailPage(page);

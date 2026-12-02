@@ -14,11 +14,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { SelectItem,Separator } from '@api7/ui-components';
+import { SelectItem } from '@api7/ui-components';
 import { useTranslation } from 'react-i18next';
 
 import { withForm } from '@/components/form';
 
+import { FormOrDivider } from './FormOrDivider';
 import { FormSection } from './FormSection';
 import { type SecretFormValues, secretManagers } from './secret-form';
 
@@ -147,11 +148,7 @@ export const FormPartSecret = withForm({
                           />
                         )}
                       </form.AppField>
-                      <div className="my-2 flex items-center gap-3 text-sm text-muted-foreground">
-                        <Separator className="flex-1" aria-hidden="true" />
-                        {t('or')}
-                        <Separator className="flex-1" aria-hidden="true" />
-                      </div>
+                      <FormOrDivider />
                       <FormSection legend={t('form.secrets.gcp.auth_config')}>
                         <form.AppField name="auth_config.client_email">
                           {(f) => (

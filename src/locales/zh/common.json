@@ -181,7 +181,8 @@
     },
     "tagsInput": {
       "placeholder": "输入文本，然后回车或失去焦点",
-      "remove": "删除 {{tag}}"
+      "remove": "删除 {{tag}}",
+      "errorNumber": "请输入整数"
     },
     "upload": {
       "fileOverSize": "文件尺寸太大",

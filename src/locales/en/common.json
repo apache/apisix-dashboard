@@ -181,7 +181,8 @@
     },
     "tagsInput": {
       "placeholder": "Input text, then enter or blur",
-      "remove": "Remove {{tag}}"
+      "remove": "Remove {{tag}}",
+      "errorNumber": "Enter a whole number"
     },
     "upload": {
       "fileOverSize": "file size is too large",
