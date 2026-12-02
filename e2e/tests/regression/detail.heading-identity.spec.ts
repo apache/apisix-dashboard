@@ -14,11 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { routesPom } from '@e2e/pom/routes';
 import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailEdit, uiExpectDetailId } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -54,17 +53,17 @@ test.afterAll(clean);
 test('the detail heading names the resource, and edit mode says so', async ({
   page,
 }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: ROUTE_ID });
+  await routesPom.toDetail(page, ROUTE_ID);
 
   // Scoped to the page body, so that a heading of a dialog (the settings
   // dialog can open by itself) cannot make the lookup resolve two elements.
   const heading = page.getByRole('main').getByRole('heading', { level: 1 });
   await expect(heading).toHaveText(ROUTE_NAME);
-  await uiExpectDetailId(page, ROUTE_ID);
+  await routesPom.expectId(page, ROUTE_ID);
 
   // Edit mode has its own string (`info.edit.title`), or the user is left
   // with no "you are editing" signal.
-  await uiDetailEdit(page);
+  await routesPom.startEdit(page);
   await expect(heading).toHaveText('Edit Route');
   await expect(page.getByRole('main')).toContainText(`(${ROUTE_NAME})`);
 });

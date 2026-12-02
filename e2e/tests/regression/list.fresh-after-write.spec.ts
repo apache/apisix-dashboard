@@ -18,7 +18,6 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -66,9 +65,9 @@ test('a list read just before a write shows the write', async ({ page }) => {
 
   await link(NAME).click();
   await upstreamsPom.isDetailPage(page);
-  await uiDetailEdit(page);
+  await upstreamsPom.startEdit(page);
   await page.getByLabel('Name', { exact: true }).fill(RENAMED);
-  await page.getByRole('button', { name: 'Save' }).click();
+  await upstreamsPom.getSaveBtn(page).click();
   await upstreamsPom.isDetailPage(page);
 
   await upstreamsPom.getUpstreamNavBtn(page).click();

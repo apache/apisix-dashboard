@@ -36,7 +36,7 @@ import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit } from '@e2e/utils/ui/detail';
+import { uiDetailDelete } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
 
@@ -160,12 +160,12 @@ test('route edit shows exactly one error toast when the request gets no response
     }
   );
 
-  await uiGoto(page, '/routes/detail/$id', { id: routeId });
+  await routesPom.toDetail(page, routeId);
   await routesPom.isDetailPage(page);
 
-  await uiDetailEdit(page);
+  await routesPom.startEdit(page);
   await page.getByLabel('Description').first().fill('network error regression');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await routesPom.getSaveBtn(page).click();
 
   const errorToasts = page
     .getByTestId('toast')

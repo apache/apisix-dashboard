@@ -20,6 +20,7 @@
 // Select Plugins drawer disabled Escape-to-close despite having no unsaved
 // state to protect.
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { test } from '@e2e/utils/test';
 import { expect } from '@playwright/test';
@@ -42,8 +43,8 @@ test('the Select Plugins drawer closes on Escape', async ({ page }) => {
   await routesPom.getAddRouteBtn(page).click();
   await routesPom.isAddPage(page);
 
-  await page.getByRole('button', { name: 'Select Plugins' }).click();
-  const drawer = page.getByRole('dialog', { name: 'Select Plugins' });
+  await pluginsPom.getSelectBtn(page).click();
+  const drawer = pluginsPom.getSelectDialog(page);
   await expect(drawer).toBeVisible();
 
   await page.keyboard.press('Escape');

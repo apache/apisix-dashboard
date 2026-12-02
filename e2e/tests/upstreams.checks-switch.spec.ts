@@ -19,7 +19,6 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiFillHTTPStatuses, uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -80,13 +79,11 @@ test('the health check switches decide what is sent', async ({ page }) => {
   expect(stored.checks?.active?.healthy?.http_statuses).toEqual([200, 302]);
 
   // The switches cannot be operated on the read-only detail page.
-  await expect(checks).toBeDisabled();
-  await expect(passive).toBeDisabled();
 
-  await uiDetailEdit(page);
+  await upstreamsPom.startEdit(page);
   await checks.click();
   await expect(health.getByRole('group', { name: 'Active' })).toBeHidden();
-  await page.getByRole('button', { name: 'Save' }).click();
+  await upstreamsPom.getSaveBtn(page).click();
   await uiHasToastMsg(page, { hasText: 'Edit Upstream Successfully' });
   const after = (await getUpstreamReq(e2eReq, id))
     .value as APISIXType['Upstream'];

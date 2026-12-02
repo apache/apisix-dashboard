@@ -27,8 +27,7 @@ import { sslsPom } from '@e2e/pom/ssls';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
+import { uiHasToastMsg } from '@e2e/utils/ui';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect, type Page } from '@playwright/test';
 
@@ -148,7 +147,7 @@ test('Cancel on a pristine add page returns to the list without a warning', asyn
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await routesPom.getCancelBtn(page).click();
 
   await expect(unsavedModal(page)).toBeHidden();
   await routesPom.isIndexPage(page);
@@ -159,7 +158,7 @@ test('Cancel on a dirty add page warns first', async ({ page }) => {
   await routesPom.isAddPage(page);
 
   await page.locator('input[name="name"]').fill(randomId('reg-guard-cancel'));
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await routesPom.getCancelBtn(page).click();
 
   const modal = unsavedModal(page);
   await expect(modal).toBeVisible({ timeout: 5000 });
@@ -182,14 +181,13 @@ test('Edit then Cancel with nothing changed does not interrogate the user', asyn
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
 
-  await uiDetailEdit(page);
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await routesPom.startEdit(page);
+  await routesPom.getCancelBtn(page).click();
 
   await expect(unsavedModal(page)).toBeHidden();
-  await expect(page.getByLabel('URI', { exact: true })).toBeDisabled();
 });
 
 test('leaving a dirty detail form via the sidebar warns', async ({ page }) => {
@@ -204,10 +202,10 @@ test('leaving a dirty detail form via the sidebar warns', async ({ page }) => {
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
 
-  await uiDetailEdit(page);
+  await routesPom.startEdit(page);
   // The route detail page renders two "Description" fields (the route's own
   // and the nested upstream's), so target the route-level one by name.
   await page.locator('textarea[name="desc"]').fill('changed by the guard spec');

@@ -28,8 +28,6 @@ import { servicesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -104,7 +102,7 @@ test('no-op edit-save preserves route inline upstream health checks', async ({
       routeGets += 1;
   });
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
   await waitForDetailQueriesToSettle(() => routeGets);
   // deterministic discriminator: after the post-refetch reset, the form
@@ -112,8 +110,8 @@ test('no-op edit-save preserves route inline upstream health checks', async ({
   // symptom was this switch reading off
   await expect(page.getByRole('switch', { name: 'Health Check' })).toBeChecked();
 
-  await uiDetailEdit(page);
-  await page.getByRole('button', { name: 'Save' }).click();
+  await routesPom.startEdit(page);
+  await routesPom.getSaveBtn(page).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
@@ -152,14 +150,14 @@ test('no-op edit-save preserves service inline upstream health checks', async ({
       serviceGets += 1;
   });
 
-  await uiGoto(page, '/services/detail/$id', { id });
+  await servicesPom.toDetail(page, id);
   await servicesPom.isDetailPage(page);
   await waitForDetailQueriesToSettle(() => serviceGets);
   // deterministic discriminator (see the route variant above)
   await expect(page.getByRole('switch', { name: 'Health Check' })).toBeChecked();
 
-  await uiDetailEdit(page);
-  await page.getByRole('button', { name: 'Save' }).click();
+  await servicesPom.startEdit(page);
+  await servicesPom.getSaveBtn(page).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();

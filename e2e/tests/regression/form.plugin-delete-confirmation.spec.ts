@@ -23,12 +23,11 @@
 //   - apache/apisix-dashboard#3342 no confirmation dialog when deleting a
 //     plugin
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -61,12 +60,12 @@ test.afterAll(async () => {
 test('removing a plugin from a route requires confirmation', async ({
   page,
 }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: routeId });
+  await routesPom.toDetail(page, routeId);
   await routesPom.isDetailPage(page);
 
-  await uiDetailEdit(page);
+  await routesPom.startEdit(page);
 
-  const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+  const pluginsSection = pluginsPom.getSection(page);
   const pluginChip = pluginsSection.getByTestId(`plugin-${pluginName}`);
   await expect(pluginChip).toBeVisible();
 

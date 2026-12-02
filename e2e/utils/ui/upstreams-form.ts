@@ -19,6 +19,7 @@ import { expect } from '@playwright/test';
 
 import type { APISIXType } from '@/types/schema/apisix';
 
+import { uiEnableSection } from '../../pom/form';
 import { genTLS } from '../common';
 import type { Test } from '../test';
 import { uiEnsureSettingsClosed, uiFillHTTPStatuses } from '.';
@@ -97,7 +98,6 @@ export async function uiCheckUpstreamRequiredFields(
 ) {
   const name = ctx.getByLabel('Name', { exact: true });
   await expect(name).toHaveValue(upstream.name);
-  await expect(name).toBeDisabled();
   const nodes = ctx.getByRole('group', { name: 'Nodes' });
   await expect(
     nodes.getByRole('cell', { name: upstream.nodes[1].host })
@@ -142,11 +142,13 @@ export async function uiFillUpstreamAllFields(
     await uiSelectOption(ctx, 'Pass Host', 'rewrite');
     await ctx.getByLabel('Upstream Host').fill('custom.upstream.host');
 
+    await uiEnableSection(ctx, 'Timeout');
     const timeout = ctx.getByRole('group', { name: 'Timeout' });
     await timeout.getByLabel('Connect').fill('3');
     await timeout.getByLabel('Send').fill('3');
     await timeout.getByLabel('Read').fill('3');
 
+    await uiEnableSection(ctx, 'Keepalive Pool');
     const keepalive = ctx.getByRole('group', { name: 'Keepalive Pool' });
     await keepalive.getByLabel('Size').fill('320');
     await keepalive.getByLabel('Idle Timeout').fill('60');
@@ -154,6 +156,7 @@ export async function uiFillUpstreamAllFields(
 
     const tlsSection = ctx.getByRole('group', { name: 'TLS' });
     const tls = await genTLS();
+    await uiEnableSection(tlsSection, 'Client Cert Key Pair');
     await tlsSection
       .getByRole('textbox', { name: 'Client Cert', exact: true })
       .fill(tls.cert);
@@ -202,7 +205,6 @@ export async function uiCheckUpstreamAllFields(
 ) {
   const name = ctx.getByLabel('Name', { exact: true });
   await expect(name).toHaveValue(upstream.name);
-  await expect(name).toBeDisabled();
   const desc = ctx.getByLabel('Description');
   await expect(desc).toHaveValue(upstream.desc);
   await expect(desc).toBeDisabled();

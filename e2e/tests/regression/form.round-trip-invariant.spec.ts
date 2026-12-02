@@ -33,6 +33,9 @@
 // legitimately cannot reproduce them. The SSL client-block case is covered by
 // ssls.noop-edit-preserves-client.spec.ts, which re-enters the key.
 
+import { routesPom } from '@e2e/pom/routes';
+import { servicesPom } from '@e2e/pom/services';
+import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
@@ -64,12 +67,34 @@ const canonicalize = (value: unknown): unknown => {
   return value;
 };
 
+/** How the spec reaches a stored resource and saves it again. */
+type Screens = Pick<RoundTripCase, 'open' | 'startEdit' | 'save'>;
+
+const ofPom = (
+  pom: Pick<typeof routesPom, 'toDetail' | 'startEdit' | 'save'>
+): Screens => ({
+  open: pom.toDetail,
+  startEdit: pom.startEdit,
+  save: pom.save,
+});
+
+// resources that have no page object of the whole kind yet
+const ofPath = (
+  path: FileRouteTypes['to'],
+  params: (id: string) => Record<string, string>
+): Screens => ({
+  open: (page, id) => uiGoto(page, path, params(id) as never),
+  startEdit: uiDetailEdit,
+  save: (page) => page.getByRole('button', { name: 'Save' }).click(),
+});
+
 type RoundTripCase = {
   label: string;
   // PUT a rich resource, returning its id and the stored value (S1).
   seed: () => Promise<{ id: string; stored: Record<string, unknown> }>;
-  detailTo: FileRouteTypes['to'];
-  params: (id: string) => Record<string, string>;
+  open: (page: Page, id: string) => Promise<unknown>;
+  startEdit: (page: Page) => Promise<unknown>;
+  save: (page: Page) => Promise<unknown>;
   // Re-read the stored value after the no-op save (S2).
   read: (id: string) => Promise<Record<string, unknown>>;
   cleanup: (id: string) => Promise<void>;
@@ -105,8 +130,7 @@ const cases: RoundTripCase[] = [
       });
       return { id, stored };
     },
-    detailTo: '/routes/detail/$id',
-    params: (id) => ({ id }),
+    ...ofPom(routesPom),
     read: (id) => get(`/routes/${id}`),
     cleanup: (id) => del(`/routes/${id}`),
   },
@@ -128,8 +152,7 @@ const cases: RoundTripCase[] = [
       });
       return { id, stored };
     },
-    detailTo: '/services/detail/$id',
-    params: (id) => ({ id }),
+    ...ofPom(servicesPom),
     read: (id) => get(`/services/${id}`),
     cleanup: (id) => del(`/services/${id}`),
   },
@@ -155,8 +178,7 @@ const cases: RoundTripCase[] = [
       });
       return { id, stored };
     },
-    detailTo: '/upstreams/detail/$id',
-    params: (id) => ({ id }),
+    ...ofPom(upstreamsPom),
     read: (id) => get(`/upstreams/${id}`),
     cleanup: (id) => del(`/upstreams/${id}`),
   },
@@ -176,8 +198,7 @@ const cases: RoundTripCase[] = [
       });
       return { id: username, stored };
     },
-    detailTo: '/consumers/detail/$username',
-    params: (username) => ({ username }),
+    ...ofPath('/consumers/detail/$username', (username) => ({ username })),
     read: (username) => get(`/consumers/${username}`),
     cleanup: (username) => del(`/consumers/${username}`),
   },
@@ -192,16 +213,15 @@ const cases: RoundTripCase[] = [
       });
       return { id, stored };
     },
-    detailTo: '/consumer_groups/detail/$id',
-    params: (id) => ({ id }),
+    ...ofPath('/consumer_groups/detail/$id', (id) => ({ id })),
     read: (id) => get(`/consumer_groups/${id}`),
     cleanup: (id) => del(`/consumer_groups/${id}`),
   },
 ];
 
-const noopEditSave = async (page: Page) => {
-  await uiDetailEdit(page);
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+const noopEditSave = async (page: Page, c: RoundTripCase) => {
+  await c.startEdit(page);
+  await c.save(page);
   await uiHasToastMsg(page, { hasText: /success/i });
 };
 
@@ -209,8 +229,8 @@ for (const c of cases) {
   test(`no-op edit-save preserves a ${c.label} unchanged`, async ({ page }) => {
     const { id, stored: before } = await c.seed();
     try {
-      await uiGoto(page, c.detailTo, c.params(id));
-      await noopEditSave(page);
+      await c.open(page, id);
+      await noopEditSave(page, c);
 
       const after = await c.read(id);
       expect(

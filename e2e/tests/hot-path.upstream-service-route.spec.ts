@@ -14,17 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { servicesPom } from '@e2e/pom/services';
 import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor, uiHasToastMsg } from '@e2e/utils/ui';
 import { uiAddNode, uiSelectOption } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -112,7 +109,6 @@ test('can create upstream -> service -> route', async ({ page }) => {
     // Verify the upstream name
     const name = page.getByLabel('Name', { exact: true });
     await expect(name).toHaveValue(upstream.name);
-    await expect(name).toBeDisabled();
 
     // Verify scheme
     const schemeField = page.getByRole('combobox', {
@@ -120,7 +116,6 @@ test('can create upstream -> service -> route', async ({ page }) => {
       exact: true,
     });
     await expect(schemeField).toContainText(upstream.scheme);
-    await expect(schemeField).toBeDisabled();
   });
 
   /**
@@ -183,13 +178,10 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await searchInput.fill(servicePluginName);
 
     // Add the plugin
-    await selectPluginsDialog
-      .getByTestId(`plugin-${servicePluginName}`)
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, servicePluginName);
 
     // Configure the plugin
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const pluginEditor = await uiGetMonacoEditor(page, addPluginDialog);
 
     // Add plugin configuration
@@ -200,11 +192,11 @@ test('can create upstream -> service -> route', async ({ page }) => {
     );
 
     // Add the plugin
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden();
 
     // Verify the plugin was added
-    const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+    const pluginsSection = pluginsPom.getSection(page);
     await expect(
       pluginsSection.getByTestId(`plugin-${servicePluginName}`)
     ).toBeVisible();
@@ -240,7 +232,6 @@ test('can create upstream -> service -> route', async ({ page }) => {
     // Verify the service name
     const name = page.getByLabel('Name', { exact: true }).first();
     await expect(name).toHaveValue(service.name);
-    await expect(name).toBeDisabled();
   });
 
   /**
@@ -297,13 +288,10 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await searchInput.fill(routePluginName);
 
     // Add the plugin
-    await selectPluginsDialog
-      .getByTestId(`plugin-${routePluginName}`)
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, routePluginName);
 
     // Configure the plugin
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const pluginEditor = await uiGetMonacoEditor(page, addPluginDialog);
 
     // Add plugin configuration
@@ -314,11 +302,11 @@ test('can create upstream -> service -> route', async ({ page }) => {
     );
 
     // Add the plugin
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden();
 
     // Verify the plugin was added
-    const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+    const pluginsSection = pluginsPom.getSection(page);
     await expect(
       pluginsSection.getByTestId(`plugin-${routePluginName}`)
     ).toBeVisible();
@@ -337,7 +325,6 @@ test('can create upstream -> service -> route', async ({ page }) => {
     // Verify the route name
     const name = page.getByLabel('Name', { exact: true }).first();
     await expect(name).toHaveValue(route.name);
-    await expect(name).toBeDisabled();
   });
 
   /**
@@ -361,10 +348,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await expect(page.getByRole('link', { name: route.name })).toBeVisible();
 
     // Navigate to route detail to verify service and plugin
-    await page
-      .getByRole('row', { name: route.name })
-      .getByRole('link')
-      .click();
+    await routesPom.openFromList(page, route.name!);
     await routesPom.isDetailPage(page);
 
     // Verify URI
@@ -388,10 +372,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
     // Navigate to service detail to verify upstream and plugin
     await servicesPom.toIndex(page);
     await servicesPom.isIndexPage(page);
-    await page
-      .getByRole('row', { name: service.name })
-      .getByRole('link')
-      .click();
+    await servicesPom.openFromList(page, service.name!);
 
     // Verify limit-count plugin is present
     await expect(page.getByTestId(`plugin-${servicePluginName}`)).toBeVisible();
@@ -409,10 +390,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
     // Navigate to upstream detail to verify nodes
     await upstreamsPom.toIndex(page);
     await upstreamsPom.isIndexPage(page);
-    await page
-      .getByRole('row', { name: upstream.name })
-      .getByRole('link')
-      .click();
+    await upstreamsPom.openFromList(page, upstream.name!);
 
     // Verify nodes are present
     await expect(

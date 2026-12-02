@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 import { routesPom } from '@e2e/pom/routes';
-import { servicesPom } from '@e2e/pom/services';
+import { serviceRoutesPom,servicesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
@@ -117,10 +117,7 @@ test('should only show routes with current service_id', async ({ page }) => {
     await servicesPom.toIndex(page);
     await servicesPom.isIndexPage(page);
 
-    await page
-      .getByRole('row', { name: serviceName })
-      .getByRole('link')
-      .click();
+    await servicesPom.openFromList(page, serviceName);
     await servicesPom.isDetailPage(page);
 
     await servicesPom.getServiceRoutesTab(page).click();
@@ -163,10 +160,7 @@ test('should display routes list under service', async ({ page }) => {
   await servicesPom.isIndexPage(page);
 
   // Click on the service to go to detail page
-  await page
-    .getByRole('row', { name: serviceName })
-    .getByRole('link')
-    .click();
+  await servicesPom.openFromList(page, serviceName);
   await servicesPom.isDetailPage(page);
 
   // Navigate to Routes tab
@@ -193,10 +187,7 @@ test('should display routes list under service', async ({ page }) => {
 
   await test.step('should be able to navigate to route detail', async () => {
     // Click on the first route's View button
-    await page
-      .getByRole('row', { name: routes[0].name })
-      .getByRole('link')
-      .click();
+    await serviceRoutesPom.openFromList(page, routes[0].name!);
 
     await servicesPom.isServiceRouteDetailPage(page);
 

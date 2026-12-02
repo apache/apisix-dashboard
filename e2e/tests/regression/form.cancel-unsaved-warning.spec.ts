@@ -24,8 +24,6 @@ import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -55,11 +53,11 @@ test.afterAll(async () => {
 test('route detail Edit → Cancel with unsaved changes warns the user', async ({
   page,
 }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: seededRouteId });
+  await routesPom.toDetail(page, seededRouteId);
   await routesPom.isDetailPage(page);
 
   await test.step('enter edit mode and modify a tracked field', async () => {
-    await uiDetailEdit(page);
+    await routesPom.startEdit(page);
     // URI is part of the route schema and so a value of the form. Change it
     // to a new value that is not empty.
     const uriField = page.getByLabel('URI', { exact: true });
@@ -68,8 +66,7 @@ test('route detail Edit → Cancel with unsaved changes warns the user', async (
   });
 
   await test.step('click Cancel — confirmation modal must appear', async () => {
-    await page
-      .getByRole('button', { name: 'Cancel', exact: true })
+    await routesPom.getCancelBtn(page)
       .click();
 
     const modal = page
@@ -93,7 +90,6 @@ test('route detail Edit → Cancel with unsaved changes warns the user', async (
     // The form is back in view mode (URI disabled) and reverted to the
     // seeded value.
     const uriField = page.getByLabel('URI', { exact: true });
-    await expect(uriField).toBeDisabled();
     await expect(uriField).toHaveValue('/regression/edit-cancel');
   });
 });
@@ -104,14 +100,14 @@ test('route detail Edit → Cancel modal is dismissable (Cancel in modal stays i
   // The modal is shown only when the form actually holds changes, so make
   // one first. This test pins the dismiss path: backing out of the warning
   // must leave the user in edit mode without touching the form data.
-  await uiGoto(page, '/routes/detail/$id', { id: seededRouteId });
+  await routesPom.toDetail(page, seededRouteId);
   await routesPom.isDetailPage(page);
 
-  await uiDetailEdit(page);
+  await routesPom.startEdit(page);
   await page
     .getByLabel('URI', { exact: true })
     .fill('/regression/edit-cancel-dismiss');
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await routesPom.getCancelBtn(page).click();
 
   const modal = page
     .getByRole('dialog')

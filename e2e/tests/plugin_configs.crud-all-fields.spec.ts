@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 import { pluginConfigsPom } from '@e2e/pom/plugin_configs';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
@@ -87,12 +88,9 @@ test('should CRUD plugin config with all fields', async ({ page }) => {
     const searchInput = selectPluginsDialog.getByPlaceholder('Search');
     await searchInput.fill('response-rewrite');
 
-    await selectPluginsDialog
-      .getByTestId('plugin-response-rewrite')
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, 'response-rewrite');
 
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const pluginEditor = await uiGetMonacoEditor(page, addPluginDialog);
     await uiFillMonacoEditor(
       page,
@@ -100,24 +98,24 @@ test('should CRUD plugin config with all fields', async ({ page }) => {
       '{"body": "test response body", "headers": {"X-Custom-Header": "custom-value"}}'
     );
     // add plugin
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden();
 
-    const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+    const pluginsSection = pluginsPom.getSection(page);
     const responseRewritePlugin = pluginsSection.getByTestId(
       'plugin-response-rewrite'
     );
     await responseRewritePlugin.getByRole('button', { name: 'Edit' }).click();
 
     // should show edit plugin dialog
-    const editPluginDialog = page.getByRole('dialog', { name: 'Edit Plugin' });
+    const editPluginDialog = pluginsPom.getEditDialog(page);
 
     await expect(
       editPluginDialog.getByText('test response body')
     ).toBeVisible();
     await expect(editPluginDialog.getByText('X-Custom-Header')).toBeVisible();
     // save edit plugin dialog
-    await editPluginDialog.getByRole('button', { name: 'Save' }).click();
+    await pluginsPom.confirmSave(editPluginDialog);
     await expect(editPluginDialog).toBeHidden();
 
     // Submit the form
@@ -176,20 +174,20 @@ test('should CRUD plugin config with all fields', async ({ page }) => {
     await labelsInput.press('Enter');
 
     // Update response-rewrite plugin configuration
-    const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+    const pluginsSection = pluginsPom.getSection(page);
     const responseRewritePlugin = pluginsSection.getByTestId(
       'plugin-response-rewrite'
     );
     await responseRewritePlugin.getByRole('button', { name: 'Edit' }).click();
 
-    const editPluginDialog = page.getByRole('dialog', { name: 'Edit Plugin' });
+    const editPluginDialog = pluginsPom.getEditDialog(page);
     const pluginEditor = await uiGetMonacoEditor(page, editPluginDialog);
     await uiFillMonacoEditor(
       page,
       pluginEditor,
       '{"body": "updated response body", "headers": {"X-Updated-Header": "updated-value"}}'
     );
-    await editPluginDialog.getByRole('button', { name: 'Save' }).click();
+    await pluginsPom.confirmSave(editPluginDialog);
     await expect(editPluginDialog).toBeHidden();
 
     // Click the Save button to save changes

@@ -33,7 +33,6 @@ import { safeClean } from '@e2e/utils/clean';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { watchForCrashes } from '@e2e/utils/ui/crash';
 import { expect } from '@playwright/test';
 
@@ -71,7 +70,7 @@ test('upstream with all zero weights renders detail without "percent" crash', as
   const created = await putUpstreamReq(e2eReq, upstream);
   const upstreamId = created.data.value.id;
 
-  await uiGoto(page, '/upstreams/detail/$id', { id: upstreamId });
+  await upstreamsPom.toDetail(page, upstreamId);
   await upstreamsPom.isDetailPage(page);
 
   // Allow any async rendering / charts to settle.

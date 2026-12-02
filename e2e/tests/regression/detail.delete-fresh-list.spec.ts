@@ -19,7 +19,6 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -40,14 +39,11 @@ test('the list does not show a route that was just deleted on its page', async (
 
   // the list is cached from here on, and the delete follows at once
   await routesPom.toIndex(page);
-  const row = page.getByRole('row', { name });
-  await row.getByRole('link').click();
+  const row = routesPom.getRow(page, name);
+  await routesPom.openFromList(page, name);
   await routesPom.isDetailPage(page);
-  await uiDetailDelete(page);
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Delete' })
-    .click();
+  await routesPom.startDelete(page);
+  await routesPom.confirmDelete(page);
   await uiHasToastMsg(page, { hasText: 'Delete Route Successfully' });
 
   await routesPom.isIndexPage(page);

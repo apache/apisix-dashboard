@@ -27,8 +27,6 @@ import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -57,12 +55,12 @@ test('tag set stays editable when a stored label value contains a colon', async 
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
   // the stored labels display as joined tags
   await expect(page.getByText('registry:docker.io:5000')).toBeVisible();
 
-  await uiDetailEdit(page);
+  await routesPom.startEdit(page);
 
   // adding a tag re-parses the whole set: unfixed, the colon-value
   // survivor fails the exactly-one-colon check, an error shows, and the
@@ -72,7 +70,7 @@ test('tag set stays editable when a stored label value contains a colon', async 
   await labelsInput.press('Enter');
   await expect(page.getByText('team:gateway')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Save' }).click();
+  await routesPom.getSaveBtn(page).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
@@ -101,16 +99,16 @@ test('a new label whose value contains a colon can be typed in', async ({
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
-  await uiDetailEdit(page);
+  await routesPom.startEdit(page);
 
   const labelsInput = page.getByLabel('Labels', { exact: true }).first();
   await labelsInput.fill('mirror:registry.local:5443');
   await labelsInput.press('Enter');
   await expect(page.getByText('mirror:registry.local:5443')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Save' }).click();
+  await routesPom.getSaveBtn(page).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();

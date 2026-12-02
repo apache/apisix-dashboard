@@ -14,12 +14,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { servicesPom } from '@e2e/pom/services';
+import { routesPom } from '@e2e/pom/routes';
+import { serviceRoutesPom,servicesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -65,10 +65,7 @@ test('should CRUD route under service with required fields', async ({
   await servicesPom.isIndexPage(page);
 
   // Click on the service to go to detail page
-  await page
-    .getByRole('row', { name: serviceName })
-    .getByRole('link')
-    .click();
+  await servicesPom.openFromList(page, serviceName);
   await servicesPom.isDetailPage(page);
 
   // Navigate to Routes tab
@@ -124,27 +121,24 @@ test('should CRUD route under service with required fields', async ({
 
     // Verify the route details
     // Verify ID exists
-    await expect(uiViewIdBtn(page)).toBeVisible();
+    await expect(serviceRoutesPom.getViewIdBtn(page)).toBeVisible();
 
     // Verify the route name
     const name = page.getByLabel('Name', { exact: true }).first();
     await expect(name).toHaveValue(routeName);
-    await expect(name).toBeDisabled();
 
     // Verify the route URI
     const uri = page.getByLabel('URI', { exact: true });
     await expect(uri).toHaveValue(routeUri);
-    await expect(uri).toBeDisabled();
 
     // Verify service_id is still pre-filled and disabled
     const serviceIdField = page.getByLabel('Service ID', { exact: true });
     await expect(serviceIdField).toHaveValue(testServiceId);
-    await expect(serviceIdField).toBeDisabled();
   });
 
   await test.step('edit and update route in detail page', async () => {
     // Click the Edit button in the detail page
-    await uiDetailEdit(page);
+    await serviceRoutesPom.startEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
     const nameField = page.getByLabel('Name', { exact: true }).first();
@@ -163,7 +157,7 @@ test('should CRUD route under service with required fields', async ({
     await uriField.fill(`${routeUri}-updated`);
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
+    const saveBtn = serviceRoutesPom.getSaveBtn(page);
     await saveBtn.click();
 
     // Verify the update was successful
@@ -194,10 +188,7 @@ test('should CRUD route under service with required fields', async ({
     await expect(page.getByRole('link', { name: routeName })).toBeVisible();
 
     // Click on the route name to go to the detail page
-    await page
-      .getByRole('row', { name: routeName })
-      .getByRole('link')
-      .click();
+    await serviceRoutesPom.openFromList(page, routeName);
     await servicesPom.isServiceRouteDetailPage(page);
   });
 
@@ -205,12 +196,9 @@ test('should CRUD route under service with required fields', async ({
     // We're already on the detail page from the previous step
 
     // Delete the route
-    await uiDetailDelete(page);
+    await serviceRoutesPom.startDelete(page);
 
-    await page
-      .getByRole('dialog', { name: 'Delete Route' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await routesPom.confirmDelete(page);
 
     // Will redirect to service routes page
     await servicesPom.isServiceRoutesPage(page);

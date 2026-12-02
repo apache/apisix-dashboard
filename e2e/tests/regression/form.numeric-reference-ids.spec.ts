@@ -108,7 +108,7 @@ const saveUntouched = async (page: Page, resource: string) => {
 test('a route whose id and references are numbers renders, resolves and saves', async ({
   page,
 }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: String(ROUTE_ID) });
+  await routesPom.toDetail(page, String(ROUTE_ID));
   await routesPom.isDetailPage(page);
 
   await expect(refInput(page, 'upstream_id')).toHaveValue(
@@ -153,7 +153,7 @@ test('a stream route whose upstream_id is a number renders, resolves and saves',
 test('a service whose upstream_id is a number renders, resolves and saves', async ({
   page,
 }) => {
-  await uiGoto(page, '/services/detail/$id', { id: SERVICE_ID });
+  await servicesPom.toDetail(page, SERVICE_ID);
   await servicesPom.isDetailPage(page);
 
   await expect(refInput(page, 'upstream_id')).toHaveValue(

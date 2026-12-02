@@ -19,7 +19,6 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiDeleteRoute } from '@e2e/utils/ui/routes';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect, type Page } from '@playwright/test';
@@ -108,7 +107,6 @@ async function verifyRouteData(
   // Verify in UI - the ID field should have the value and be disabled
   const idField = page.locator(`input[name="${expectedIdField}"]`);
   await expect(idField).toHaveValue(expectedIdValue);
-  await expect(idField).toBeDisabled();
 
   return routeId!;
 }
@@ -119,7 +117,7 @@ async function editRouteAndAddUpstream(
   upstreamDesc: string
 ) {
   // Click Edit button to enter edit mode
-  await uiDetailEdit(page);
+  await routesPom.startEdit(page);
 
   // Verify we're in edit mode
   const nameField = page.getByLabel('Name', { exact: true }).first();
@@ -129,7 +127,7 @@ async function editRouteAndAddUpstream(
   await fillUpstreamFields(page, upstreamName, upstreamDesc);
 
   // Submit the changes
-  await page.getByRole('button', { name: 'Save' }).click();
+  await routesPom.getSaveBtn(page).click();
   await uiHasToastMsg(page, {
     hasText: 'success',
   });

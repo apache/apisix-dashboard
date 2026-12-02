@@ -14,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
@@ -45,8 +46,8 @@ test.afterAll(async () => {
 const openPicker = async (page: import('@playwright/test').Page) => {
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
-  await page.getByRole('button', { name: 'Select Plugins' }).click();
-  const picker = page.getByRole('dialog', { name: 'Select Plugins' });
+  await pluginsPom.getSelectBtn(page).click();
+  const picker = pluginsPom.getSelectDialog(page);
   await expect(picker).toBeVisible();
   return picker;
 };
@@ -57,11 +58,8 @@ const openPluginDrawer = async (
 ) => {
   const picker = await openPicker(page);
   await picker.getByPlaceholder('Search').fill(plugin);
-  await picker
-    .getByTestId(`plugin-${plugin}`)
-    .getByRole('button', { name: 'Add' })
-    .click();
-  const drawer = page.getByRole('dialog', { name: 'Add Plugin' });
+  await pluginsPom.pick(picker, plugin);
+  const drawer = pluginsPom.getAddDialog(page);
   await expect(drawer).toBeVisible();
   return drawer;
 };

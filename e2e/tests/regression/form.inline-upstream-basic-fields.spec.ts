@@ -32,8 +32,7 @@ import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
+import { uiHasToastMsg } from '@e2e/utils/ui';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -66,7 +65,7 @@ test('no-op edit-save preserves inline upstream name/desc/labels', async ({
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
 
   // the editable surface whose content the submit pipeline discards:
@@ -79,8 +78,8 @@ test('no-op edit-save preserves inline upstream name/desc/labels', async ({
     upstreamSection.getByLabel('Name', { exact: true })
   ).toHaveValue(seededUpstream.name);
 
-  await uiDetailEdit(page);
-  await page.getByRole('button', { name: 'Save' }).click();
+  await routesPom.startEdit(page);
+  await routesPom.getSaveBtn(page).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();

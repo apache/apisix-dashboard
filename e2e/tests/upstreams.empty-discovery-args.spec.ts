@@ -18,7 +18,6 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams, putUpstreamReq } from '@/apis/upstreams';
@@ -73,7 +72,7 @@ test('should preserve empty discovery_args after editing upstream', async ({
 
   await test.step('edit upstream description and save', async () => {
     // Click Edit button
-    await uiDetailEdit(page);
+    await upstreamsPom.startEdit(page);
 
     // Verify we're in edit mode
     const nameField = page.getByLabel('Name', { exact: true }).first();
@@ -92,7 +91,7 @@ test('should preserve empty discovery_args after editing upstream', async ({
     );
 
     // Save the changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
+    const saveBtn = upstreamsPom.getSaveBtn(page);
     await saveBtn.click();
 
     // Verify the update was successful
@@ -123,12 +122,12 @@ test('should refuse to save invalid discovery_args', async ({ page }) => {
   const row = page.locator('tr').filter({ hasText: upstream.name });
   await row.getByRole('link').click();
   await upstreamsPom.isDetailPage(page);
-  await uiDetailEdit(page);
+  await upstreamsPom.startEdit(page);
 
   await page.getByLabel('Discovery Args').fill('{ not json');
   await expect(page.getByText('JSON format is not valid')).toBeVisible();
   // The form cannot be saved, and the text is still in the box.
-  await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+  await expect(upstreamsPom.getSaveBtn(page)).toBeDisabled();
   await expect(page.getByText('JSON format is not valid')).toBeVisible();
   await expect(page.getByLabel('Discovery Args')).toHaveValue('{ not json');
   const resp = await e2eReq.get(`${API_UPSTREAMS}/${upstream.id}`);

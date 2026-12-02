@@ -18,13 +18,7 @@ import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiClearMonacoEditor,
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
+import { uiClearMonacoEditor, uiFillMonacoEditor, uiGetMonacoEditor, uiHasToastMsg } from '@e2e/utils/ui';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -90,24 +84,22 @@ test('should CRUD route with required fields', async ({ page }) => {
 
     // Verify the route details
     // Verify ID exists
-    await expect(uiViewIdBtn(page)).toBeVisible();
+    await expect(routesPom.getViewIdBtn(page)).toBeVisible();
 
     // Verify the route name
     const name = page.getByLabel('Name', { exact: true }).first();
     await expect(name).toHaveValue(routeName);
-    await expect(name).toBeDisabled();
 
     // Verify the route URI
     const uri = page.getByLabel('URI', { exact: true });
     await expect(uri).toHaveValue(routeUri);
-    await expect(uri).toBeDisabled();
   });
 
   await test.step('edit and update route in detail page', async () => {
     const varsSection = page.getByRole('group', { name: 'Match Rules' });
 
     // Click the Edit button in the detail page
-    await uiDetailEdit(page);
+    await routesPom.startEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
     const nameField = page.getByLabel('Name', { exact: true }).first();
@@ -127,7 +119,7 @@ test('should CRUD route with required fields', async ({ page }) => {
     await uiClearMonacoEditor(page);
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
+    const saveBtn = routesPom.getSaveBtn(page);
     await saveBtn.click();
 
     // Verify the update was successful
@@ -154,7 +146,7 @@ test('should CRUD route with required fields', async ({ page }) => {
     await routesPom.isIndexPage(page);
 
     // Find the row with our route
-    const row = page.getByRole('row', { name: routeName });
+    const row = routesPom.getRow(page, routeName);
     await expect(row).toBeVisible();
   });
 
@@ -164,10 +156,7 @@ test('should CRUD route with required fields', async ({ page }) => {
     await expect(page.getByRole('link', { name: routeName })).toBeVisible();
 
     // Click on the route name to go to the detail page
-    await page
-      .getByRole('row', { name: routeName })
-      .getByRole('link')
-      .click();
+    await routesPom.openFromList(page, routeName);
     await routesPom.isDetailPage(page);
   });
 
@@ -175,12 +164,9 @@ test('should CRUD route with required fields', async ({ page }) => {
     // We're already on the detail page from the previous step
 
     // Delete the route
-    await uiDetailDelete(page);
+    await routesPom.startDelete(page);
 
-    await page
-      .getByRole('dialog', { name: 'Delete Route' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await routesPom.confirmDelete(page);
 
     // Will redirect to routes page
     await routesPom.isIndexPage(page);

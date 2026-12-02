@@ -19,7 +19,6 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete } from '@e2e/utils/ui/detail';
 import {
   uiCheckServiceAllFields,
   uiFillServiceAllFields,
@@ -53,7 +52,7 @@ test('should CRUD service with all fields', async ({ page }) => {
   });
 
   // Submit the form
-  const addBtn = page.getByRole('button', { name: 'Add', exact: true });
+  const addBtn = servicesPom.getAddBtn(page);
   await addBtn.click();
 
   // Wait for success message
@@ -95,12 +94,12 @@ test('should CRUD service with all fields', async ({ page }) => {
     await servicesPom.isDetailPage(page);
 
     // Delete the service
-    await uiDetailDelete(page);
+    await servicesPom.startDelete(page);
 
     // Confirm deletion
-    const deleteDialog = page.getByRole('dialog', { name: 'Delete Service' });
+    const deleteDialog = servicesPom.getDeleteDialog(page);
     await expect(deleteDialog).toBeVisible();
-    await deleteDialog.getByRole('button', { name: 'Delete' }).click();
+    await servicesPom.confirmDelete(page);
 
     // Verify successful deletion
     await servicesPom.isIndexPage(page);

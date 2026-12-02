@@ -29,7 +29,7 @@ import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
+import { uiHasToastMsg } from '@e2e/utils/ui';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -104,7 +104,7 @@ test.describe('routes vars editor', () => {
     } as unknown as APISIXType['Route']);
     const routeId = created.data.value.id;
 
-    await uiGoto(page, '/routes/detail/$id', { id: routeId });
+    await routesPom.toDetail(page, routeId);
     await routesPom.isDetailPage(page);
 
     // The Match Rules section must render the vars region; both the variable

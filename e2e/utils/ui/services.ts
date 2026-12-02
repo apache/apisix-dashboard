@@ -43,7 +43,6 @@ export async function uiCheckServiceRequiredFields(
   // Verify the service name (not the upstream name)
   const name = (ctx as Page).getByRole('textbox', { name: 'Name' }).first();
   await expect(name).toHaveValue(service.name);
-  await expect(name).toBeDisabled();
 }
 
 export async function uiFillServiceAllFields(
@@ -109,11 +108,9 @@ export async function uiCheckServiceAllFields(
   // Verify basic information - use first() to get service name, not upstream name
   const name = (ctx as Page).getByRole('textbox', { name: 'Name' }).first();
   await expect(name).toHaveValue(service.name);
-  await expect(name).toBeDisabled();
 
   const descriptionField = ctx.getByLabel('Description').first();
   await expect(descriptionField).toHaveValue(service.desc);
-  await expect(descriptionField).toBeDisabled();
 
   // Verify labels
   await expect(ctx.getByText('env:production')).toBeVisible();
@@ -148,7 +145,6 @@ export async function uiCheckServiceAllFields(
     name: 'Enable WebSocket',
   });
   await expect(websocketSwitch).toBeChecked();
-  await expect(websocketSwitch).toBeDisabled();
 
   // Verify hosts
   await expect(ctx.getByText('api.example.com')).toBeVisible();

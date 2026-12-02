@@ -22,6 +22,7 @@
 // dashboard's zod resolver strips it before the request): anything the
 // user typed there was silently discarded on a "successful" save.
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { streamRoutesPom } from '@e2e/pom/stream_routes';
 import { randomId } from '@e2e/utils/common';
@@ -48,9 +49,7 @@ test('stream route forms do not offer the unsupported Plugin Config ID', async (
   await streamRoutesPom.toAdd(page);
   await streamRoutesPom.isAddPage(page);
   // the plugins section itself must stay
-  await expect(
-    page.getByRole('button', { name: 'Select Plugins' })
-  ).toBeVisible();
+  await expect(pluginsPom.getSelectBtn(page)).toBeVisible();
   await expect(page.getByLabel('Plugin Config ID')).toHaveCount(0);
 
   const name = randomId('reg-no-pcid');

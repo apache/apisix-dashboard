@@ -19,7 +19,6 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -64,14 +63,14 @@ test('the nodes table sends what is on the screen', async ({ page }) => {
   });
 
   await test.step('an emptied port stays empty', async () => {
-    await uiDetailEdit(page);
+    await upstreamsPom.startEdit(page);
     const row = page
       .getByRole('group', { name: 'Nodes' })
       .getByRole('row')
       .filter({ has: page.getByLabel('Host', { exact: true }) })
       .first();
     await row.getByLabel('Port', { exact: true }).fill('');
-    await page.getByRole('button', { name: 'Save' }).click();
+    await upstreamsPom.getSaveBtn(page).click();
     await uiHasToastMsg(page, { hasText: 'Edit Upstream Successfully' });
     const [node] = await storedNodes(page);
     expect(node.host).toBe('a.example.com');
@@ -79,7 +78,7 @@ test('the nodes table sends what is on the screen', async ({ page }) => {
   });
 
   await test.step('a row can be removed and a bad host shows its error', async () => {
-    await uiDetailEdit(page);
+    await upstreamsPom.startEdit(page);
     const nodes = page.getByRole('group', { name: 'Nodes' });
     const row = await uiAddNode(page, { host: 'b.example.com' });
     await row.getByLabel('Host', { exact: true }).fill('');
@@ -87,7 +86,7 @@ test('the nodes table sends what is on the screen', async ({ page }) => {
     await expect(nodes.getByRole('alert')).toBeVisible();
     await row.getByRole('button', { name: 'Delete' }).click();
     await expect(nodes.getByRole('alert')).toBeHidden();
-    await page.getByRole('button', { name: 'Save' }).click();
+    await upstreamsPom.getSaveBtn(page).click();
     await uiHasToastMsg(page, { hasText: 'Edit Upstream Successfully' });
     expect(await storedNodes(page)).toHaveLength(1);
   });

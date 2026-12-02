@@ -90,8 +90,8 @@ test('XSS payload in route name is rendered as text, not executed', async ({
   expect(xssFired, 'XSS payload must not execute').toBe(false);
 
   // If saved, the round trip preserves the literal payload text.
-  if (page.url().includes('/routes/detail/')) {
-    const routeId = page.url().split('/').pop()!;
+  if (routesPom.detailPattern().test(new URL(page.url()).pathname)) {
+    const routeId = routesPom.idFromUrl(page);
     const route = (await getRouteReq(e2eReq, routeId)).value;
     expect(route.name).toBe(routeName);
   }

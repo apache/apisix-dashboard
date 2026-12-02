@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 import { pluginMetadataPom } from '@e2e/pom/plugin_metadata';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import {
@@ -77,13 +78,10 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
     await searchInput.fill('http-logger');
 
     // Click Add button for http-logger
-    await selectPluginsDialog
-      .getByTestId('plugin-http-logger')
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, 'http-logger');
 
     // Add Plugin dialog should appear
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     await expect(addPluginDialog).toBeVisible();
 
     // Fill in comprehensive configuration with all available fields
@@ -106,7 +104,7 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
     );
 
     // Click Add button
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
 
     // Should show success message
     await uiHasToastMsg(page, {
@@ -129,7 +127,7 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
     await httpLoggerCard.getByRole('button', { name: 'Edit' }).click();
 
     // Edit Plugin dialog should appear
-    const editPluginDialog = page.getByRole('dialog', { name: 'Edit Plugin' });
+    const editPluginDialog = pluginsPom.getEditDialog(page);
     await expect(editPluginDialog).toBeVisible();
 
     // Verify existing configuration is shown
@@ -157,7 +155,7 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
     );
 
     // Click Save button
-    await editPluginDialog.getByRole('button', { name: 'Save' }).click();
+    await pluginsPom.confirmSave(editPluginDialog);
 
     // Should show success message
     await uiHasToastMsg(page, {
@@ -172,7 +170,7 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
     // Re-open the edit dialog via UI
     const httpLoggerCard = page.getByTestId('plugin-http-logger');
     await httpLoggerCard.getByRole('button', { name: 'Edit' }).click();
-    const editPluginDialog = page.getByRole('dialog', { name: 'Edit Plugin' });
+    const editPluginDialog = pluginsPom.getEditDialog(page);
     await expect(editPluginDialog).toBeVisible();
 
     // Get Monaco editor value using helper

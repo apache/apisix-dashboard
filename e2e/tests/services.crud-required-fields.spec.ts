@@ -19,7 +19,6 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
 import {
   uiCheckServiceRequiredFields,
   uiFillServiceRequiredFields,
@@ -74,7 +73,7 @@ test('should CRUD service with required fields', async ({ page }) => {
   await test.step('auto navigate to service detail page', async () => {
     await servicesPom.isDetailPage(page);
     // Verify ID exists
-    await expect(uiViewIdBtn(page)).toBeVisible();
+    await expect(servicesPom.getViewIdBtn(page)).toBeVisible();
     await uiCheckServiceRequiredFields(page, {
       name: serviceName,
     });
@@ -87,10 +86,7 @@ test('should CRUD service with required fields', async ({ page }) => {
 
   await test.step('navigate to service detail page', async () => {
     // Click on the service name to go to the detail page
-    await page
-      .getByRole('row', { name: serviceName })
-      .getByRole('link')
-      .click();
+    await servicesPom.openFromList(page, serviceName);
     await servicesPom.isDetailPage(page);
     const name = page.getByRole('textbox', { name: 'Name' }).first();
     await expect(name).toHaveValue(serviceName);
@@ -98,7 +94,7 @@ test('should CRUD service with required fields', async ({ page }) => {
 
   await test.step('edit and update service in detail page', async () => {
     // Click the Edit button in the detail page
-    await uiDetailEdit(page);
+    await servicesPom.startEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
     const nameField = page.getByRole('textbox', { name: 'Name' }).first();
@@ -123,7 +119,7 @@ test('should CRUD service with required fields', async ({ page }) => {
     await expect(labelsField).toHaveValue('');
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
+    const saveBtn = servicesPom.getSaveBtn(page);
     await saveBtn.click();
 
     // Verify the update was successful
@@ -147,24 +143,18 @@ test('should CRUD service with required fields', async ({ page }) => {
     await servicesPom.isIndexPage(page);
 
     // Find the row with our service
-    const row = page.getByRole('row', { name: serviceName });
+    const row = servicesPom.getRow(page, serviceName);
     await expect(row).toBeVisible();
   });
 
   await test.step('delete service in detail page', async () => {
     // Navigate back to detail page
-    await page
-      .getByRole('row', { name: serviceName })
-      .getByRole('link')
-      .click();
+    await servicesPom.openFromList(page, serviceName);
     await servicesPom.isDetailPage(page);
 
-    await uiDetailDelete(page);
+    await servicesPom.startDelete(page);
 
-    await page
-      .getByRole('dialog', { name: 'Delete Service' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await servicesPom.confirmDelete(page);
 
     // will redirect to services page
     await servicesPom.isIndexPage(page);

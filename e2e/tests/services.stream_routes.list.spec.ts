@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { servicesPom } from '@e2e/pom/services';
+import { servicesPom, serviceStreamRoutesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
@@ -117,10 +117,7 @@ test('should only show stream routes with current service_id', async ({
     await servicesPom.toIndex(page);
     await servicesPom.isIndexPage(page);
 
-    await page
-      .getByRole('row', { name: serviceName })
-      .getByRole('link')
-      .click();
+    await servicesPom.openFromList(page, serviceName);
     await servicesPom.isDetailPage(page);
 
     await servicesPom.getServiceStreamRoutesTab(page).click();
@@ -174,10 +171,7 @@ test('should display stream routes list under service', async ({ page }) => {
   await servicesPom.isIndexPage(page);
 
   // Click on the service to go to detail page
-  await page
-    .getByRole('row', { name: serviceName })
-    .getByRole('link')
-    .click();
+  await servicesPom.openFromList(page, serviceName);
   await servicesPom.isDetailPage(page);
 
   // Navigate to Stream Routes tab
@@ -210,10 +204,7 @@ test('should display stream routes list under service', async ({ page }) => {
 
   await test.step('should be able to navigate to stream route detail', async () => {
     // Click on the first stream route's View button
-    await page
-      .getByRole('row', { name: streamRoutes[0].server_addr })
-      .getByRole('link')
-      .click();
+    await serviceStreamRoutesPom.openFromList(page, streamRoutes[0].server_addr);
 
     await servicesPom.isServiceStreamRouteDetailPage(page);
 

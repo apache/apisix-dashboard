@@ -55,7 +55,7 @@ test('a 401 response must not produce a success toast', async ({ page }) => {
   await routesPom.toIndex(page);
   await routesPom.isIndexPage(page);
 
-  const row = page.getByRole('row', { name });
+  const row = routesPom.getRow(page, name);
   await expect(row).toBeVisible();
 
   // Force the DELETE to come back as a 401, the way an expired/rotated
@@ -73,10 +73,7 @@ test('a 401 response must not produce a success toast', async ({ page }) => {
   });
 
   await uiRowMenuDelete(page, row);
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Delete' })
-    .click();
+  await routesPom.confirmDelete(page);
 
   // The settings modal must open so the user can fix the key ...
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();

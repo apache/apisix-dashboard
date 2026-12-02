@@ -19,7 +19,6 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiCannotSubmitEmptyForm, uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
 import { uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
 import {
   uiCheckUpstreamRequiredFields,
@@ -68,7 +67,7 @@ test('should CRUD upstream with required fields', async ({ page }) => {
   await test.step('auto navigate to upstream detail page', async () => {
     await upstreamsPom.isDetailPage(page);
     // Verify ID exists
-    await expect(uiViewIdBtn(page)).toBeVisible();
+    await expect(upstreamsPom.getViewIdBtn(page)).toBeVisible();
     await uiCheckUpstreamRequiredFields(page, {
       name: upstreamName,
       nodes,
@@ -82,10 +81,7 @@ test('should CRUD upstream with required fields', async ({ page }) => {
 
   await test.step('navigate to upstream detail page', async () => {
     // Click on the upstream name to go to the detail page
-    await page
-      .getByRole('row', { name: upstreamName })
-      .getByRole('link')
-      .click();
+    await upstreamsPom.openFromList(page, upstreamName);
     await upstreamsPom.isDetailPage(page);
     const name = page.getByLabel('Name', { exact: true });
     await expect(name).toHaveValue(upstreamName);
@@ -93,7 +89,7 @@ test('should CRUD upstream with required fields', async ({ page }) => {
 
   await test.step('edit and update upstream in detail page', async () => {
     // Click the Edit button in the detail page
-    await uiDetailEdit(page);
+    await upstreamsPom.startEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
     const nameField = page.getByLabel('Name', { exact: true });
@@ -126,7 +122,7 @@ test('should CRUD upstream with required fields', async ({ page }) => {
     await expect(firstRowHost).toHaveValue('updated-test.com');
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
+    const saveBtn = upstreamsPom.getSaveBtn(page);
     await saveBtn.click();
 
     // Verify the update was successful
@@ -154,18 +150,15 @@ test('should CRUD upstream with required fields', async ({ page }) => {
     await upstreamsPom.isIndexPage(page);
 
     // Find the row with our upstream
-    const row = page.getByRole('row', { name: upstreamName });
+    const row = upstreamsPom.getRow(page, upstreamName);
     await expect(row).toBeVisible();
   });
 
   await test.step('delete upstream in detail page', async () => {
     // Delete the upstream
-    await uiRowMenuDelete(page, page.getByRole('row', { name: upstreamName }));
+    await uiRowMenuDelete(page, upstreamsPom.getRow(page, upstreamName));
 
-    await page
-      .getByRole('dialog', { name: 'Delete Upstream' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await upstreamsPom.confirmDelete(page);
 
     // will redirect to upstreams page
     await upstreamsPom.isIndexPage(page);

@@ -14,16 +14,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { pluginsPom } from '@e2e/pom/plugins';
 import { servicesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
+import { uiFillMonacoEditor, uiGetMonacoEditor, uiHasToastMsg } from '@e2e/utils/ui';
 import { expect, type Request } from '@playwright/test';
 
 import {
@@ -59,17 +55,14 @@ test('a service with only a plugin is created without an upstream', async ({
   await servicesPom.isAddPage(page);
   await page.getByRole('textbox', { name: 'Name' }).first().fill(name);
 
-  await page.getByRole('button', { name: 'Select Plugins' }).click();
-  const selectDialog = page.getByRole('dialog', { name: 'Select Plugins' });
+  await pluginsPom.getSelectBtn(page).click();
+  const selectDialog = pluginsPom.getSelectDialog(page);
   await selectDialog.getByPlaceholder('Search').fill('public-api');
-  await selectDialog
-    .getByTestId('plugin-public-api')
-    .getByRole('button', { name: 'Add' })
-    .click();
-  const addDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+  await pluginsPom.pick(selectDialog, 'public-api');
+  const addDialog = pluginsPom.getAddDialog(page);
   const editor = await uiGetMonacoEditor(page, addDialog);
   await uiFillMonacoEditor(page, editor, '{}');
-  await addDialog.getByRole('button', { name: 'Add' }).click();
+  await pluginsPom.confirmAdd(addDialog);
   await expect(addDialog).toBeHidden();
 
   await servicesPom.getAddBtn(page).click();
@@ -95,11 +88,11 @@ test('a service without an upstream stays without one after an edit', async ({
   });
 
   await servicesPom.toIndex(page);
-  await page.goto(`./services/detail/${id}`);
+  await servicesPom.toDetail(page, id);
   await servicesPom.isDetailPage(page);
-  await uiDetailEdit(page);
+  await servicesPom.startEdit(page);
   await page.getByLabel('Description').first().fill('edited');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await servicesPom.getSaveBtn(page).click();
   await uiHasToastMsg(page, { hasText: 'Edit Service Successfully' });
 
   const stored = (await getServiceReq(e2eReq, id)).value;

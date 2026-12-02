@@ -14,17 +14,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiGetMonacoEditorValue,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
+import { uiFillMonacoEditor, uiGetMonacoEditor, uiGetMonacoEditorValue, uiHasToastMsg } from '@e2e/utils/ui';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -81,20 +76,17 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
     const searchInput = selectPluginsDialog.getByPlaceholder('Search');
     await searchInput.fill('key-auth');
 
-    await selectPluginsDialog
-      .getByTestId('plugin-key-auth')
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, 'key-auth');
 
     // Add plugin with initial configuration
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const pluginEditor = await uiGetMonacoEditor(page, addPluginDialog);
     await uiFillMonacoEditor(page, pluginEditor, '{"hide_credentials": true}');
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden();
 
     // Verify the plugin was added
-    const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+    const pluginsSection = pluginsPom.getSection(page);
     await expect(pluginsSection.getByTestId('plugin-key-auth')).toBeVisible();
 
     // Submit the form
@@ -117,14 +109,14 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
 
   await test.step('edit plugin to have empty configuration and verify it persists', async () => {
     // Click the Edit button in the detail page
-    await uiDetailEdit(page);
+    await routesPom.startEdit(page);
 
     // Verify we're in edit mode
     const nameField = page.getByLabel('Name', { exact: true }).first();
     await expect(nameField).toBeEnabled();
 
     // Verify the key-auth plugin is visible in edit mode
-    const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+    const pluginsSection = pluginsPom.getSection(page);
     const keyAuthPlugin = pluginsSection.getByTestId('plugin-key-auth');
     await expect(keyAuthPlugin).toBeVisible();
 
@@ -132,14 +124,14 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
     await keyAuthPlugin.getByRole('button', { name: 'Edit' }).click();
 
     // Edit plugin to have empty configuration
-    const editPluginDialog = page.getByRole('dialog', { name: 'Edit Plugin' });
+    const editPluginDialog = pluginsPom.getEditDialog(page);
     const pluginEditor = await uiGetMonacoEditor(page, editPluginDialog);
 
     // Clear the editor and set empty object
     await uiFillMonacoEditor(page, pluginEditor, '{}');
 
     // Save the plugin
-    await editPluginDialog.getByRole('button', { name: 'Save' }).click();
+    await pluginsPom.confirmSave(editPluginDialog);
     await expect(editPluginDialog).toBeHidden();
 
     // Verify the plugin is still visible after making config empty
@@ -150,7 +142,7 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
     await descriptionField.fill('Updated description after emptying key-auth config');
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
+    const saveBtn = routesPom.getSaveBtn(page);
     await saveBtn.click();
 
     // Verify the update was successful
@@ -213,20 +205,17 @@ test('should preserve plugin with empty configuration (key-auth) during creation
     const searchInput = selectPluginsDialog.getByPlaceholder('Search');
     await searchInput.fill('key-auth');
 
-    await selectPluginsDialog
-      .getByTestId('plugin-key-auth')
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, 'key-auth');
 
     // Add plugin with empty configuration
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const pluginEditor = await uiGetMonacoEditor(page, addPluginDialog);
     await uiFillMonacoEditor(page, pluginEditor, '{}');
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden();
 
     // Verify the plugin was added in the form
-    const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+    const pluginsSection = pluginsPom.getSection(page);
     await expect(pluginsSection.getByTestId('plugin-key-auth')).toBeVisible();
 
     // Submit the form

@@ -21,6 +21,7 @@
 // Related issue:
 //   - apache/apisix-dashboard#3289 multi-auth schema validation wrong
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
@@ -79,22 +80,19 @@ test('Route accepts multi-auth plugin with valid config', async ({ page }) => {
   );
 
   await test.step('add multi-auth plugin with a valid 2-plugin config', async () => {
-    await page.getByRole('button', { name: 'Select Plugins' }).click();
-    const selectDialog = page.getByRole('dialog', { name: 'Select Plugins' });
+    await pluginsPom.getSelectBtn(page).click();
+    const selectDialog = pluginsPom.getSelectDialog(page);
     await selectDialog.getByPlaceholder('Search').fill('multi-auth');
-    await selectDialog
-      .getByTestId('plugin-multi-auth')
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectDialog, 'multi-auth');
 
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const editor = await uiGetMonacoEditor(page, addPluginDialog, false);
     await uiFillMonacoEditor(
       page,
       editor,
       JSON.stringify(validMultiAuthConfig)
     );
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden({ timeout: 10000 });
   });
 

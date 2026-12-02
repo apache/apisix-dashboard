@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 import { globalRulePom as pom } from '@e2e/pom/global_rules';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { test } from '@e2e/utils/test';
 import { uiGetMonacoEditor } from '@e2e/utils/ui';
 import { expect, type Locator, type Page } from '@playwright/test';
@@ -22,18 +23,15 @@ import { expect, type Locator, type Page } from '@playwright/test';
 const openPicker = async (page: Page) => {
   await pom.toIndex(page);
   await pom.getAddPluginBtn(page).click();
-  const picker = page.getByRole('dialog', { name: 'Select Plugins' });
+  const picker = pluginsPom.getSelectDialog(page);
   await picker.getByPlaceholder('Search').fill('limit-count');
   return picker;
 };
 
 const openEditor = async (page: Page) => {
   const picker = await openPicker(page);
-  await picker
-    .getByTestId('plugin-limit-count')
-    .getByRole('button', { name: 'Add' })
-    .click();
-  const drawer = page.getByRole('dialog', { name: 'Add Plugin' });
+  await pluginsPom.pick(picker, 'limit-count');
+  const drawer = pluginsPom.getAddDialog(page);
   await uiGetMonacoEditor(page, drawer);
   return drawer;
 };

@@ -29,6 +29,7 @@
 // section must NOT turn into a half-built `upstream` object in the request
 // body, which the Admin API rejects (upstream needs nodes or discovery).
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
@@ -36,10 +37,8 @@ import { test } from '@e2e/utils/test';
 import {
   uiFillMonacoEditor,
   uiGetMonacoEditor,
-  uiGoto,
   uiHasToastMsg,
 } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect, type Page, type Request } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq, putRouteReq } from '@/apis/routes';
@@ -83,25 +82,20 @@ test('add page: a route with only uri + public-api and no upstream is accepted',
     await page.getByLabel('Name', { exact: true }).first().fill(routeName);
     await page.getByLabel('URI', { exact: true }).fill(routeUri);
 
-    await page.getByRole('button', { name: 'Select Plugins' }).click();
+    await pluginsPom.getSelectBtn(page).click();
     const selectPluginsDialog = page.getByRole('dialog', {
       name: 'Select Plugins',
     });
     await selectPluginsDialog.getByPlaceholder('Search').fill(pluginName);
-    await selectPluginsDialog
-      .getByTestId(`plugin-${pluginName}`)
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, pluginName);
 
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const editor = await uiGetMonacoEditor(page, addPluginDialog);
     await uiFillMonacoEditor(page, editor, '{}');
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden();
     await expect(
-      page
-        .getByRole('group', { name: 'Plugins' })
-        .getByTestId(`plugin-${pluginName}`)
+      pluginsPom.getSection(page).getByTestId(`plugin-${pluginName}`)
     ).toBeVisible();
   });
 
@@ -144,15 +138,15 @@ test('edit page: a no-op save keeps an API-created plugins-only route upstream-f
   const routeId = res.data.value.id;
   const bodies = captureRouteWrites(page);
 
-  await uiGoto(page, '/routes/detail/$id', { id: routeId });
+  await routesPom.toDetail(page, routeId);
   await routesPom.isDetailPage(page);
 
   await test.step('enter edit mode and save without changes', async () => {
-    await uiDetailEdit(page);
+    await routesPom.startEdit(page);
     await expect(
       page.getByLabel('Name', { exact: true }).first()
     ).toBeEnabled();
-    await page.getByRole('button', { name: 'Save' }).click();
+    await routesPom.getSaveBtn(page).click();
     await uiHasToastMsg(page, { hasText: 'success' });
     await routesPom.isDetailPage(page);
   });

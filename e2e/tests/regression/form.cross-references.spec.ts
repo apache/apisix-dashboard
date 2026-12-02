@@ -14,11 +14,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { routesPom } from '@e2e/pom/routes';
+import { upstreamsPom } from '@e2e/pom/upstreams';
 import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import {
@@ -94,7 +95,7 @@ test.afterAll(clean);
 test('a resolved reference is a real link to the referenced resource', async ({
   page,
 }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: ROUTE_ID });
+  await routesPom.toDetail(page, ROUTE_ID);
 
   // getByRole('link') is load-bearing: it fails if the control regresses to
   // a button, which would be dead inside a disabled fieldset.
@@ -106,11 +107,11 @@ test('a resolved reference is a real link to the referenced resource', async ({
   await expect(link).toHaveAccessibleName(`View Upstream: ${UPSTREAM_NAME}`);
 
   await link.click();
-  await expect(page).toHaveURL(new RegExp(`/upstreams/detail/${UPSTREAM_ID}`));
+  await upstreamsPom.expectDetailUrl(page, UPSTREAM_ID);
 });
 
 test('a dangling reference warns and is not clickable', async ({ page }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: DANGLING_ROUTE_ID });
+  await routesPom.toDetail(page, DANGLING_ROUTE_ID);
 
   // Deliberately tight. Inheriting the global retry policy made a 404 take
   // ~8s of backoff to settle; the field's own retry predicate brings that
@@ -123,17 +124,17 @@ test('a dangling reference warns and is not clickable', async ({ page }) => {
   // The point of the warning state: a reference that resolves to nothing
   // must not send the user to a page that only says so.
   await expect(
-    page.locator(`a[href*="/upstreams/detail/${MISSING_UPSTREAM_ID}"]`)
+    page.locator(`a[href*="${upstreamsPom.detailPath(MISSING_UPSTREAM_ID)}"]`)
   ).toHaveCount(0);
 });
 
 test('the resolved state follows what is typed into the field', async ({
   page,
 }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: ROUTE_ID });
+  await routesPom.toDetail(page, ROUTE_ID);
   await expect(page.getByRole('link', { name: UPSTREAM_NAME })).toBeVisible();
 
-  await uiDetailEdit(page);
+  await routesPom.startEdit(page);
 
   // The field carries no label of its own — "Upstream ID" is the legend of
   // the fieldset around it, which names the group, not the input.

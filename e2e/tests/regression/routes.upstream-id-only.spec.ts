@@ -30,7 +30,6 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -137,7 +136,7 @@ test.describe('routes upstream_id only', () => {
   });
 
   await test.step('edit and switch to upstream_id', async () => {
-    await uiDetailEdit(page);
+    await routesPom.startEdit(page);
 
     const upstreamSection = page.getByRole('group', {
       name: 'Upstream',
@@ -149,7 +148,7 @@ test.describe('routes upstream_id only', () => {
     await upstreamIdInput.fill(preCreatedUpstreamId);
     await expect(upstreamIdInput).toHaveValue(preCreatedUpstreamId);
 
-    await page.getByRole('button', { name: 'Save' }).click();
+    await routesPom.getSaveBtn(page).click();
     await uiHasToastMsg(page, { hasText: 'success' });
   });
 
