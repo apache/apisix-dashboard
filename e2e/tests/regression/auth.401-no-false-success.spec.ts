@@ -92,6 +92,12 @@ test('a 401 response must not produce a success toast', async ({ page }) => {
     .getByTestId('toast')
     .filter({ hasText: /successfully/i });
   await expect(successToast).toHaveCount(0);
+  // The settings dialog is modal, so the page behind it is out of the
+  // accessibility tree until it is closed.
+  await page
+    .getByRole('dialog', { name: 'Settings' })
+    .getByRole('button', { name: 'Close' })
+    .click();
   await expect(row).toBeVisible();
 });
 
@@ -110,9 +116,9 @@ test.describe('fresh install recovery', () => {
     await expect(settingsModal).toBeVisible();
 
     const { adminKey } = await getAPISIXConf();
-    await page.getByLabel('Admin Key').fill(adminKey);
+    await page.getByLabel('Admin Key', { exact: true }).fill(adminKey);
     // close the modal, then recover via Retry — no page.reload()
-    await settingsModal.getByRole('button').first().click();
+    await settingsModal.getByRole('button', { name: 'Close' }).click();
     await page.getByRole('button', { name: 'Retry' }).click();
 
     await expect(page.getByText('Something went wrong')).toBeHidden();

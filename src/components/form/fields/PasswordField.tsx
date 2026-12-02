@@ -14,15 +14,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Input, InputGroup } from '@api7/ui-components';
 import {
   FormItem,
   type TextFieldProps,
   useFieldContext,
 } from '@api7/ui-components/form';
-import { Eye, EyeOff } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+
+import { PasswordInput } from '../PasswordInput';
 
 /**
  * A text field for secrets. The value is masked until the toggle button next
@@ -39,14 +37,6 @@ export const PasswordField = ({
   ...inputProps
 }: TextFieldProps) => {
   const field = useFieldContext<string | undefined>();
-  const { t } = useTranslation();
-  const [visible, setVisible] = useState(false);
-  // Name the field in the button label, so that a screen reader user can tell
-  // the toggles of several secrets apart.
-  const toggleLabel =
-    typeof label === 'string'
-      ? t(visible ? 'form.password.hideFor' : 'form.password.showFor', { label })
-      : t(visible ? 'form.password.hide' : 'form.password.show');
 
   return (
     <FormItem
@@ -58,26 +48,14 @@ export const PasswordField = ({
       moreInfoLabel={moreInfoLabel}
       className={className}
     >
-      <InputGroup>
-        <Input
-          {...inputProps}
-          type={visible ? 'text' : 'password'}
-          name={field.name}
-          value={field.state.value ?? ''}
-          onValueChange={(value) => field.handleChange(value)}
-          onBlur={field.handleBlur}
-        />
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label={toggleLabel}
-          aria-pressed={visible}
-          onClick={() => setVisible((v) => !v)}
-        >
-          {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-        </Button>
-      </InputGroup>
+      <PasswordInput
+        {...inputProps}
+        label={typeof label === 'string' ? label : undefined}
+        name={field.name}
+        value={field.state.value ?? ''}
+        onValueChange={(value) => field.handleChange(value)}
+        onBlur={field.handleBlur}
+      />
     </FormItem>
   );
 };

@@ -15,17 +15,20 @@
  * limitations under the License.
  */
 import {
-  Divider,
-  InputWrapper,
-  Modal,
-  PasswordInput,
-  Text,
-} from '@mantine/core';
-import { useDebouncedCallback } from '@mantine/hooks';
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  LabeledField,
+  Separator,
+} from '@api7/ui-components';
 import { useAtom } from 'jotai';
 import { useTranslation } from 'react-i18next';
 
+import { PasswordInput } from '@/components/form/PasswordInput';
 import { queryClient } from '@/config/global';
+import { useDebouncedCallback } from '@/hooks/useDebouncedCallback';
 import { adminKeyAtom, isSettingsOpenAtom } from '@/stores/global';
 import { sha } from '~build/git';
 
@@ -35,46 +38,44 @@ const AdminKey = () => {
   const { t } = useTranslation();
   const [adminKey, setAdminKey] = useAtom(adminKeyAtom);
 
-  // the atom must update per keystroke (controlled input + the axios
-  // interceptor reads it), but refreshing every mounted query per
-  // keystroke hammered the Admin API: typing a 32-char key fired 32
-  // full refetch storms. Refresh once the user pauses.
-  // - invalidate with refetchType 'none' + a single refetchQueries():
-  //   marks everything stale and issues exactly one fetch per query
-  //   (the old invalidate + refetch pair double-fetched active queries),
-  //   while still refetching observer-less error-state queries, which
-  //   recovery from a wrong key depends on
-  // - flushOnUnmount: pasting a key and immediately closing the modal
-  //   unmounts this component — the pending refresh must still fire
-  const refreshQueries = useDebouncedCallback(
-    () => {
-      queryClient.invalidateQueries({ refetchType: 'none' });
-      queryClient.refetchQueries();
-    },
-    { delay: REFRESH_DEBOUNCE_MS, flushOnUnmount: true }
-  );
+  // The atom must update per keystroke (controlled input, and the axios
+  // interceptor reads it), but refreshing every mounted query per keystroke
+  // hammered the Admin API: typing a 32 character key fired 32 full refetch
+  // storms. Refresh once the user pauses.
+  // - Invalidate with refetchType 'none' plus a single refetchQueries(): it
+  //   marks everything stale and issues exactly one fetch per query (the old
+  //   invalidate plus refetch pair double fetched active queries), while it
+  //   still refetches observer-less error-state queries, which the recovery
+  //   from a wrong key depends on.
+  // - The pending refresh runs on unmount: pasting a key and closing the
+  //   dialog at once unmounts this component, and the refresh must still
+  //   fire.
+  const refreshQueries = useDebouncedCallback(() => {
+    queryClient.invalidateQueries({ refetchType: 'none' });
+    queryClient.refetchQueries();
+  }, REFRESH_DEBOUNCE_MS);
 
   return (
-    <PasswordInput
-      label={t('settings.adminKey')}
-      value={adminKey}
-      onChange={(e) => {
-        setAdminKey(e.currentTarget.value);
-        refreshQueries();
-      }}
-      required
-    />
+    <LabeledField label={t('settings.adminKey')}>
+      <PasswordInput
+        label={t('settings.adminKey')}
+        value={adminKey}
+        onValueChange={(value) => {
+          setAdminKey(value);
+          refreshQueries();
+        }}
+        required
+      />
+    </LabeledField>
   );
 };
 
 const UICommitSha = () => {
   const { t } = useTranslation();
   return (
-    <InputWrapper label={t('settings.ui-commit-sha')}>
-      <Text c="gray.6" size="sm">
-        {sha}
-      </Text>
-    </InputWrapper>
+    <LabeledField label={t('settings.ui-commit-sha')}>
+      <p className="m-0 text-sm text-muted-foreground">{sha}</p>
+    </LabeledField>
   );
 };
 
@@ -83,15 +84,17 @@ export const SettingsModal = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useAtom(isSettingsOpenAtom);
 
   return (
-    <Modal
-      opened={isSettingsOpen}
-      onClose={() => setIsSettingsOpen(false)}
-      centered
-      title={t('settings.title')}
-    >
-      <AdminKey />
-      <Divider my="lg" />
-      <UICommitSha />
-    </Modal>
+    <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+      <DialogContent size="md">
+        <DialogHeader>
+          <DialogTitle>{t('settings.title')}</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <AdminKey />
+          <Separator className="my-6" />
+          <UICommitSha />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
   );
 };

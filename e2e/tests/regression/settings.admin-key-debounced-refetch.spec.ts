@@ -31,7 +31,7 @@ test('typing the admin key does not refetch per keystroke', async ({
   page,
 }) => {
   await page.goto('./services');
-  const adminKeyInput = page.getByLabel('Admin Key');
+  const adminKeyInput = page.getByLabel('Admin Key', { exact: true });
   await expect(adminKeyInput).toBeVisible();
 
   // count Admin API requests issued while typing
