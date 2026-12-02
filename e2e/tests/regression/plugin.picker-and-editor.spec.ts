@@ -64,7 +64,9 @@ test('dragging in the editor selects text and keeps the drawer', async ({
 }) => {
   const drawer = await openEditor(page);
   await dragRight(page, drawer.locator('.monaco-editor').first());
-  // a drawer that is swiped away leaves after its transition
+  // A drawer that is swiped away leaves after its transition. Nothing signals
+  // that it stays, so only the time of the transition can be waited for.
+  // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(600);
   await expect(drawer).toBeVisible();
 });
