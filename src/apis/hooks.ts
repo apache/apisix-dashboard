@@ -32,7 +32,6 @@ import {
 } from './consumer_groups';
 import { getConsumerListReq, getConsumerReq } from './consumers';
 import { getCredentialListReq, getCredentialReq } from './credentials';
-import { getGlobalRuleListReq, getGlobalRuleReq } from './global_rules';
 import { getPluginConfigListReq, getPluginConfigReq } from './plugin_configs';
 import { getProtoListReq, getProtoReq } from './protos';
 import { getSecretListReq, getSecretReq } from './secrets';
@@ -107,15 +106,6 @@ export const getServiceQueryOptions = genDetailQueryOptions(
 export const getServiceListQueryOptions = genListQueryOptions(
   'services',
   getServiceListReq
-);
-
-export const getGlobalRuleQueryOptions = genDetailQueryOptions(
-  'global_rule',
-  getGlobalRuleReq
-);
-export const getGlobalRuleListQueryOptions = genListQueryOptions(
-  'global_rules',
-  getGlobalRuleListReq
 );
 
 export const getPluginConfigQueryOptions = genDetailQueryOptions(

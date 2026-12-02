@@ -62,7 +62,8 @@
       "update_time": "更新时间"
     },
     "json": {
-      "parseError": "JSON格式无效"
+      "parseError": "JSON格式无效",
+      "format": "格式化"
     },
     "password": {
       "hide": "隐藏内容",
@@ -310,7 +311,56 @@
     }
   },
   "globalRules": {
-    "singular": "全局规则"
+    "singular": "全局规则",
+    "card": {
+      "rule": "规则 {{id}}",
+      "empty": "空规则"
+    },
+    "issue": {
+      "duplicate": "存在于多条规则",
+      "unavailable": "不可用",
+      "shared": "多插件规则",
+      "renamed": "ID 不规范",
+      "empty": "空"
+    },
+    "note": {
+      "unavailable": "网关没有这个插件。在 APISIX 配置中启用后才能编辑。",
+      "drops": "保存时会从该规则中移除 {{names}}，因为网关无法写入它。",
+      "blocked": "需要先处理 {{names}}，这条规则才能保存。"
+    },
+    "effect": {
+      "notRun": "网关不会执行同时存在于多条规则中的插件。",
+      "runTwice": "网关会执行每一份配置，而新版本不允许这种用法。",
+      "unknown": "APISIX 3.15.0 起这样的插件不会执行，更早版本会执行每一份。"
+    },
+    "alert": {
+      "duplicate": "以下插件同时存在于多条规则中：{{names}}。",
+      "nonStandard": "部分全局规则不是“一条规则一个插件、规则 ID 即插件名”的形式。强烈推荐迁移到该形式。"
+    },
+    "duplicate": {
+      "title": "{{name}} 存在于多条规则中",
+      "description": "选择要保留的一份，保存时移除其余副本。",
+      "keep": "保留这一份",
+      "remove": "将移除这些规则中的副本：{{ids}}。"
+    },
+    "deleteShared": {
+      "description": "规则 {{id}} 包含这些插件：{{names}}。",
+      "plugin": "只移除这个插件",
+      "rule": "删除整条规则"
+    },
+    "toggle": {
+      "enable": "启用",
+      "disable": "停用",
+      "enableTitle": "启用 {{name}}",
+      "disableTitle": "停用 {{name}}"
+    },
+    "deleteRule": "将删除规则 {{id}}。",
+    "confirmSave": "保存 {{name}}",
+    "dropped": "同时会移除这些未知插件：{{names}}。",
+    "clash": "这些插件仍会存在于多条规则中，网关会拒绝写入：{{names}}。请先删除其中一条规则。",
+    "gone": "该规则中已经没有 {{name}}。",
+    "exists": "{{name}} 已经是一条全局规则。",
+    "idTaken": "ID 为 {{id}} 的全局规则里是其他插件。请先修改那条规则。"
   },
   "help-us-translate": "帮助我们进行翻译!",
   "info": {
@@ -366,7 +416,9 @@
   },
   "pluginMetadata": {
     "search": "搜索插件元数据",
-    "singular": "插件元数据"
+    "singular": "插件元数据",
+    "add": "添加插件元数据",
+    "loadFailed": "以下插件的元数据加载失败：{{names}}"
   },
   "protos": {
     "singular": "Proto"
@@ -460,5 +512,9 @@
     "created": "创建于",
     "updated": "更新于",
     "viewId": "查看 ID"
+  },
+  "pluginCards": {
+    "search": "按插件名称搜索",
+    "enable": "启用 {{name}}"
   }
 }

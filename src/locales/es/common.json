@@ -62,7 +62,8 @@
       "update_time": "Actualizado en"
     },
     "json": {
-      "parseError": "El formato JSON no es válido"
+      "parseError": "El formato JSON no es válido",
+      "format": "Formatear"
     },
     "password": {
       "hide": "Ocultar valor",
@@ -310,7 +311,56 @@
     }
   },
   "globalRules": {
-    "singular": "Regla Global"
+    "singular": "Regla Global",
+    "card": {
+      "rule": "Regla {{id}}",
+      "empty": "Regla vacía"
+    },
+    "issue": {
+      "duplicate": "En varias reglas",
+      "unavailable": "No disponible",
+      "shared": "Varios plugins",
+      "renamed": "ID no estándar",
+      "empty": "Vacía"
+    },
+    "note": {
+      "unavailable": "La puerta de enlace no tiene este plugin. Actívelo en la configuración de APISIX para editarlo.",
+      "drops": "Al guardar se quita {{names}} de esta regla, porque la puerta de enlace no puede escribirlo.",
+      "blocked": "Esta regla no se puede guardar hasta resolver {{names}}."
+    },
+    "effect": {
+      "notRun": "La puerta de enlace no ejecuta un plugin que está en varias reglas.",
+      "runTwice": "La puerta de enlace ejecuta cada copia, y las versiones nuevas no lo permiten.",
+      "unknown": "Desde APISIX 3.15.0 un plugin así no se ejecuta, y las versiones anteriores ejecutan cada copia."
+    },
+    "alert": {
+      "duplicate": "Estos plugins están en varias reglas: {{names}}.",
+      "nonStandard": "Algunas reglas globales no siguen la forma de un plugin por regla con el nombre del plugin. Se recomienda encarecidamente migrar a esta forma."
+    },
+    "duplicate": {
+      "title": "{{name}} está en varias reglas",
+      "description": "Elija la copia que se conserva. Las demás se quitan al guardarla.",
+      "keep": "Conservar esta copia",
+      "remove": "Se quitan las copias de estas reglas: {{ids}}."
+    },
+    "deleteShared": {
+      "description": "La regla {{id}} tiene estos plugins: {{names}}.",
+      "plugin": "Quitar solo este plugin",
+      "rule": "Eliminar toda la regla"
+    },
+    "toggle": {
+      "enable": "Activar",
+      "disable": "Desactivar",
+      "enableTitle": "Activar {{name}}",
+      "disableTitle": "Desactivar {{name}}"
+    },
+    "deleteRule": "Se elimina la regla {{id}}.",
+    "confirmSave": "Guardar {{name}}",
+    "dropped": "También se quitan estos plugins desconocidos: {{names}}.",
+    "clash": "Estos plugins seguirían en varias reglas, así que la puerta de enlace rechazaría la escritura: {{names}}. Elimine primero una de esas reglas.",
+    "gone": "{{name}} ya no está en esta regla.",
+    "exists": "{{name}} ya es una regla global.",
+    "idTaken": "Una regla global con el ID {{id}} ya contiene otros plugins. Cambie primero esa regla."
   },
   "help-us-translate": "¡Ayúdanos a Traducir!",
   "info": {
@@ -366,7 +416,9 @@
   },
   "pluginMetadata": {
     "search": "Buscar Metadatos de Plugin",
-    "singular": "Metadatos de Plugin"
+    "singular": "Metadatos de Plugin",
+    "add": "Añadir metadatos de plugin",
+    "loadFailed": "No se pudieron cargar los metadatos de: {{names}}"
   },
   "protos": {
     "singular": "Proto"
@@ -460,5 +512,9 @@
     "created": "Creado",
     "updated": "Actualizado",
     "viewId": "Ver ID"
+  },
+  "pluginCards": {
+    "search": "Buscar por nombre de plugin",
+    "enable": "Activar {{name}}"
   }
 }

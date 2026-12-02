@@ -62,7 +62,8 @@
       "update_time": "Güncellenme"
     },
     "json": {
-      "parseError": "JSON formatı geçerli değil"
+      "parseError": "JSON formatı geçerli değil",
+      "format": "Biçimlendir"
     },
     "password": {
       "hide": "Değeri gizle",
@@ -310,7 +311,56 @@
     }
   },
   "globalRules": {
-    "singular": "Global Rule"
+    "singular": "Global Rule",
+    "card": {
+      "rule": "Kural {{id}}",
+      "empty": "Boş kural"
+    },
+    "issue": {
+      "duplicate": "Birden fazla kuralda",
+      "unavailable": "Kullanılamıyor",
+      "shared": "Birden fazla eklenti",
+      "renamed": "Standart dışı kimlik",
+      "empty": "Boş"
+    },
+    "note": {
+      "unavailable": "Ağ geçidinde bu eklenti yok. Düzenlemek için APISIX yapılandırmasında etkinleştirin.",
+      "drops": "Kaydetmek {{names}} eklentisini bu kuraldan kaldırır, çünkü ağ geçidi onu yazamaz.",
+      "blocked": "{{names}} çözülmeden bu kural kaydedilemez."
+    },
+    "effect": {
+      "notRun": "Ağ geçidi birden fazla kuralda bulunan bir eklentiyi çalıştırmaz.",
+      "runTwice": "Ağ geçidi her kopyayı çalıştırır ve yeni sürümler buna izin vermez.",
+      "unknown": "APISIX 3.15.0 ve sonrasında böyle bir eklenti çalıştırılmaz, eski sürümler her kopyayı çalıştırır."
+    },
+    "alert": {
+      "duplicate": "Bu eklentiler birden fazla kuralda: {{names}}.",
+      "nonStandard": "Bazı genel kurallar, eklentinin adını taşıyan kural başına tek eklenti biçiminde değil. Bu biçime geçmeniz önemle tavsiye edilir."
+    },
+    "duplicate": {
+      "title": "{{name}} birden fazla kuralda",
+      "description": "Saklanacak kopyayı seçin. Diğerleri kaydedilirken kaldırılır.",
+      "keep": "Bu kopyayı sakla",
+      "remove": "Şu kurallardaki kopyalar kaldırılır: {{ids}}."
+    },
+    "deleteShared": {
+      "description": "{{id}} kuralında şu eklentiler var: {{names}}.",
+      "plugin": "Yalnızca bu eklentiyi kaldır",
+      "rule": "Tüm kuralı sil"
+    },
+    "toggle": {
+      "enable": "Etkinleştir",
+      "disable": "Devre dışı bırak",
+      "enableTitle": "{{name}} eklentisini etkinleştir",
+      "disableTitle": "{{name}} eklentisini devre dışı bırak"
+    },
+    "deleteRule": "{{id}} kuralı silinir.",
+    "confirmSave": "{{name}} kaydet",
+    "dropped": "Şu bilinmeyen eklentiler de kaldırılır: {{names}}.",
+    "clash": "Bu eklentiler hâlâ birden fazla kuralda olurdu, bu yüzden ağ geçidi yazmayı reddeder: {{names}}. Önce bu kurallardan birini silin.",
+    "gone": "{{name}} artık bu kuralda değil.",
+    "exists": "{{name}} zaten bir genel kural.",
+    "idTaken": "{{id}} kimlikli genel kural başka eklentiler içeriyor. Önce o kuralı değiştirin."
   },
   "help-us-translate": "Çeviri Yapmak İster misiniz?",
   "info": {
@@ -366,7 +416,9 @@
   },
   "pluginMetadata": {
     "search": "Plugin Metadata Ara",
-    "singular": "Plugin Metadata"
+    "singular": "Plugin Metadata",
+    "add": "Eklenti meta verisi ekle",
+    "loadFailed": "Şunların meta verisi yüklenemedi: {{names}}"
   },
   "protos": {
     "singular": "Proto"
@@ -460,5 +512,9 @@
     "created": "Oluşturulma",
     "updated": "Güncellenme",
     "viewId": "ID değerini göster"
+  },
+  "pluginCards": {
+    "search": "Eklenti adına göre ara",
+    "enable": "{{name}} eklentisini etkinleştir"
   }
 }

@@ -62,7 +62,8 @@
       "update_time": "Geändert am"
     },
     "json": {
-      "parseError": "JSON Format ist ungültig"
+      "parseError": "JSON Format ist ungültig",
+      "format": "Formatieren"
     },
     "password": {
       "hide": "Wert ausblenden",
@@ -310,7 +311,56 @@
     }
   },
   "globalRules": {
-    "singular": "Globale Regel"
+    "singular": "Globale Regel",
+    "card": {
+      "rule": "Regel {{id}}",
+      "empty": "Leere Regel"
+    },
+    "issue": {
+      "duplicate": "In mehreren Regeln",
+      "unavailable": "Nicht verfügbar",
+      "shared": "Mehrere Plugins",
+      "renamed": "Nicht standardmäßige ID",
+      "empty": "Leer"
+    },
+    "note": {
+      "unavailable": "Das Gateway kennt dieses Plugin nicht. Aktivieren Sie es in der APISIX-Konfiguration, um es zu bearbeiten.",
+      "drops": "Beim Speichern wird {{names}} aus dieser Regel entfernt, weil das Gateway es nicht schreiben kann.",
+      "blocked": "Diese Regel kann erst gespeichert werden, wenn {{names}} bereinigt ist."
+    },
+    "effect": {
+      "notRun": "Das Gateway führt ein Plugin nicht aus, das in mehreren Regeln steht.",
+      "runTwice": "Das Gateway führt jede Kopie aus, und neuere Versionen erlauben das nicht.",
+      "unknown": "Ab APISIX 3.15.0 wird ein solches Plugin nicht ausgeführt, ältere Versionen führen jede Kopie aus."
+    },
+    "alert": {
+      "duplicate": "Diese Plugins stehen in mehreren Regeln: {{names}}.",
+      "nonStandard": "Einige globale Regeln entsprechen nicht der Form „ein Plugin pro Regel, benannt nach dem Plugin“. Die Umstellung wird dringend empfohlen."
+    },
+    "duplicate": {
+      "title": "{{name}} steht in mehreren Regeln",
+      "description": "Wählen Sie die Kopie, die bleiben soll. Die anderen werden beim Speichern entfernt.",
+      "keep": "Diese Kopie behalten",
+      "remove": "Die Kopien in diesen Regeln werden entfernt: {{ids}}."
+    },
+    "deleteShared": {
+      "description": "Regel {{id}} enthält diese Plugins: {{names}}.",
+      "plugin": "Nur dieses Plugin entfernen",
+      "rule": "Ganze Regel löschen"
+    },
+    "toggle": {
+      "enable": "Aktivieren",
+      "disable": "Deaktivieren",
+      "enableTitle": "{{name}} aktivieren",
+      "disableTitle": "{{name}} deaktivieren"
+    },
+    "deleteRule": "Regel {{id}} wird gelöscht.",
+    "confirmSave": "{{name}} speichern",
+    "dropped": "Diese unbekannten Plugins werden ebenfalls entfernt: {{names}}.",
+    "clash": "Diese Plugins stünden weiterhin in mehreren Regeln, daher würde das Gateway das Schreiben ablehnen: {{names}}. Löschen Sie zuerst eine dieser Regeln.",
+    "gone": "{{name}} ist nicht mehr in dieser Regel.",
+    "exists": "{{name}} ist bereits eine globale Regel.",
+    "idTaken": "Eine globale Regel mit der ID {{id}} enthält bereits andere Plugins. Ändern Sie zuerst diese Regel."
   },
   "help-us-translate": "Helfen Sie uns übersetzen!",
   "info": {
@@ -366,7 +416,9 @@
   },
   "pluginMetadata": {
     "search": "Plugin Metadaten durchsuchen",
-    "singular": "Plugin Metadaten"
+    "singular": "Plugin Metadaten",
+    "add": "Plugin-Metadaten hinzufügen",
+    "loadFailed": "Metadaten konnten nicht geladen werden für: {{names}}"
   },
   "protos": {
     "singular": "Proto"
@@ -460,5 +512,9 @@
     "created": "Erstellt",
     "updated": "Aktualisiert",
     "viewId": "ID anzeigen"
+  },
+  "pluginCards": {
+    "search": "Nach Plugin-Namen suchen",
+    "enable": "{{name}} aktivieren"
   }
 }

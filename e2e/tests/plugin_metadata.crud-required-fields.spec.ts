@@ -49,7 +49,7 @@ test('should CRUD plugin metadata with required fields only', async ({
 
   await test.step('add plugin metadata with simple configuration', async () => {
     // Click Select Plugins button
-    await pluginMetadataPom.getSelectPluginsBtn(page).click();
+    await pluginMetadataPom.getAddBtn(page).click();
 
     // Select Plugins dialog should appear
     const selectPluginsDialog = page.getByRole('dialog', {

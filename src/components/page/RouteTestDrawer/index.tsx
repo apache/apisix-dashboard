@@ -199,7 +199,6 @@ export const RouteTestDrawer = (props: Props) => {
                 <div className="mb-1 flex items-center justify-between">
                   <span className="text-sm font-medium">{t('test.headers')}</span>
                   <Button
-                    size="sm"
                     variant="secondary"
                     onClick={() =>
                       patch({
@@ -259,7 +258,6 @@ export const RouteTestDrawer = (props: Props) => {
                 <div className="mb-1 flex items-center justify-between">
                   <span className="text-sm font-medium">{t('test.curl')}</span>
                   <Button
-                    size="sm"
                     variant="secondary"
                     onClick={async () => {
                       await navigator.clipboard.writeText(curl);
@@ -305,7 +303,7 @@ export const RouteTestDrawer = (props: Props) => {
                           onOpenChange={setHeadersOpen}
                         >
                           <CollapsibleTrigger
-                            render={<Button size="sm" variant="ghost" />}
+                            render={<Button variant="ghost" />}
                           >
                             {t('test.responseHeaders')}
                           </CollapsibleTrigger>

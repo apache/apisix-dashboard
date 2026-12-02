@@ -14,10 +14,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Skeleton } from '@api7/ui-components';
+import { Button, Skeleton } from '@api7/ui-components';
 import { Editor } from '@monaco-editor/react';
 import { clsx } from 'clsx';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { jsonDefaults, monaco, setupMonacoEditor } from '@/utils/monaco';
 
@@ -47,6 +48,8 @@ export type JsonEditorProps = {
   /** Shows the loading skeleton, for example while the schema is fetched. */
   loading?: boolean;
   height?: number | string;
+  /** Takes the height that is left in a flex column, instead of `height`. */
+  fill?: boolean;
   language?: string;
 };
 
@@ -64,7 +67,11 @@ export const JsonEditor = (props: JsonEditorProps) => {
     loading,
     height = 500,
     language,
+    fill,
   } = props;
+  const { t } = useTranslation();
+  const editorRef = useRef<monaco.editor.IStandaloneCodeEditor>(null);
+  const canFormat = !readOnly && (!language || language === 'json');
 
   useEffect(() => {
     jsonDefaults.setDiagnosticsOptions({
@@ -78,40 +85,69 @@ export const JsonEditor = (props: JsonEditorProps) => {
   }, [schema]);
 
   return (
-    <div style={{ position: 'relative' }}>
-      {loading && (
-        <Skeleton
-          data-testid="editor-loading"
-          className="absolute inset-0 z-[1] h-full w-full"
-        />
-      )}
-      <Editor
-        height={height}
-        wrapperProps={{
-          className: clsx(
-            'editor-wrapper',
-            readOnly && 'editor-wrapper--disabled'
-          ),
-        }}
-        value={value}
-        onChange={(v) => onChange(v ?? '')}
-        onValidate={(markers) => onValidate?.(markers?.[0]?.message ?? null)}
-        onMount={(editor) => {
-          // Test seam for the Playwright Monaco helpers. Keyed on the Vite
-          // mode, not NODE_ENV: the e2e image is a production build
-          // (`vite build --mode test`), so it runs the same React that the
-          // release ships.
-          if (import.meta.env.DEV || import.meta.env.MODE === 'test') {
-            window.__monacoEditor__ = editor;
+    // a drag in the editor selects text, so it must not swipe a drawer away
+    <div
+      data-base-ui-swipe-ignore
+      className={clsx('flex flex-col gap-2', fill && 'min-h-80 flex-1')}
+    >
+      {canFormat && (
+        <Button
+          type="button"
+          variant="outline"
+          className="self-end"
+          disabled={loading}
+          onClick={() =>
+            void editorRef.current
+              ?.getAction('editor.action.formatDocument')
+              ?.run()
           }
-        }}
-        loading={
-          <Skeleton data-testid="editor-loading" className="h-full w-full" />
-        }
-        options={{ ...options, readOnly }}
-        defaultLanguage="json"
-        {...(language && { language })}
-      />
+        >
+          {t('form.json.format')}
+        </Button>
+      )}
+      <div className={clsx('relative', fill && 'min-h-0 flex-1')}>
+        <div className={clsx(fill && 'absolute inset-0')}>
+          {loading && (
+            <Skeleton
+              data-testid="editor-loading"
+              className="absolute inset-0 z-[1] h-full w-full"
+            />
+          )}
+          <Editor
+            height={fill ? '100%' : height}
+            wrapperProps={{
+              className: clsx(
+                'editor-wrapper',
+                readOnly && 'editor-wrapper--disabled'
+              ),
+            }}
+            value={value}
+            onChange={(v) => onChange(v ?? '')}
+            onValidate={(markers) =>
+              onValidate?.(markers?.[0]?.message ?? null)
+            }
+            onMount={(editor) => {
+              editorRef.current = editor;
+              // Test seam for the Playwright Monaco helpers. Keyed on the Vite
+              // mode, not NODE_ENV: the e2e image is a production build
+              // (`vite build --mode test`), so it runs the same React that the
+              // release ships.
+              if (import.meta.env.DEV || import.meta.env.MODE === 'test') {
+                window.__monacoEditor__ = editor;
+              }
+            }}
+            loading={
+              <Skeleton
+                data-testid="editor-loading"
+                className="h-full w-full"
+              />
+            }
+            options={{ ...options, readOnly }}
+            defaultLanguage="json"
+            {...(language && { language })}
+          />
+        </div>
+      </div>
     </div>
   );
 };

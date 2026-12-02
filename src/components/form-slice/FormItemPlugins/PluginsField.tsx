@@ -26,8 +26,11 @@ import {
 } from '@/apis/plugins';
 import type { APISIXType } from '@/types/schema/apisix';
 
-import type { PluginCardProps } from './PluginCard';
-import { PluginCardList, PluginCardListSearch } from './PluginCardList';
+import {
+  PluginCardList,
+  PluginCardListSearch,
+  type PluginMode,
+} from './PluginCardList';
 import { type PluginConfig, PluginEditorDrawer } from './PluginEditorDrawer';
 import { SelectPluginsDrawer } from './SelectPluginsDrawer';
 
@@ -70,7 +73,7 @@ export const PluginsField = (props: PluginsFieldProps) => {
   );
 
   const [curPluginName, setCurPluginName] = useState<string | null>(null);
-  const [mode, setMode] = useState<PluginCardProps['mode']>('edit');
+  const [mode, setMode] = useState<PluginMode>('edit');
   const [editorOpened, setEditorOpened] = useState(false);
   const [selectPluginsOpened, setSelectPluginsOpened] = useState(false);
   const [search, setSearch] = useState('');
@@ -114,7 +117,7 @@ export const PluginsField = (props: PluginsFieldProps) => {
   );
 
   const handleOpen = useCallback(
-    (m: PluginCardProps['mode'], name: string) => {
+    (m: PluginMode, name: string) => {
       setCurPluginName(name);
       setMode(m);
       setEditorOpened(true);

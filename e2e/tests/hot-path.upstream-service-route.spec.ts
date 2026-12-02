@@ -378,7 +378,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await expect(methods).toContainText('GET');
 
     // Verify CORS plugin is present
-    await expect(page.getByText('cors')).toBeVisible();
+    await expect(page.getByTestId('plugin-cors')).toBeVisible();
 
     // Verify service id is present
     await expect(page.locator('input[name="service_id"]')).toHaveValue(
@@ -394,7 +394,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
       .click();
 
     // Verify limit-count plugin is present
-    await expect(page.getByText(servicePluginName)).toBeVisible();
+    await expect(page.getByTestId(`plugin-${servicePluginName}`)).toBeVisible();
 
     // Verify upstream id is present
     await expect(page.locator('input[name="upstream_id"]').first()).toHaveValue(

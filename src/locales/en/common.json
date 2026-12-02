@@ -62,7 +62,8 @@
       "update_time": "Updated At"
     },
     "json": {
-      "parseError": "JSON format is not valid"
+      "parseError": "JSON format is not valid",
+      "format": "Format"
     },
     "password": {
       "hide": "Hide value",
@@ -310,7 +311,56 @@
     }
   },
   "globalRules": {
-    "singular": "Global Rule"
+    "singular": "Global Rule",
+    "card": {
+      "rule": "Rule {{id}}",
+      "empty": "Empty rule"
+    },
+    "issue": {
+      "duplicate": "In several rules",
+      "unavailable": "Unavailable",
+      "shared": "Multiple plugins",
+      "renamed": "Non-standard ID",
+      "empty": "Empty"
+    },
+    "note": {
+      "unavailable": "The gateway has no such plugin. Enable it in the APISIX configuration to edit it.",
+      "drops": "Saving removes {{names}} from this rule, because the gateway cannot write it.",
+      "blocked": "This rule cannot be saved before {{names}} is resolved."
+    },
+    "effect": {
+      "notRun": "The gateway does not run a plugin that several rules have.",
+      "runTwice": "The gateway runs each copy, and newer versions do not allow this.",
+      "unknown": "From APISIX 3.15.0 on such a plugin is not run, and older versions run each copy."
+    },
+    "alert": {
+      "duplicate": "These plugins are in several rules: {{names}}.",
+      "nonStandard": "Some global rules are not one plugin per rule named after the plugin. Moving to this form is highly recommended."
+    },
+    "duplicate": {
+      "title": "{{name}} is in several rules",
+      "description": "Choose the copy to keep. The others are removed when it is saved.",
+      "keep": "Keep this copy",
+      "remove": "The copies in these rules are removed: {{ids}}."
+    },
+    "deleteShared": {
+      "description": "Rule {{id}} has these plugins: {{names}}.",
+      "plugin": "Remove this plugin only",
+      "rule": "Delete the whole rule"
+    },
+    "toggle": {
+      "enable": "Enable",
+      "disable": "Disable",
+      "enableTitle": "Enable {{name}}",
+      "disableTitle": "Disable {{name}}"
+    },
+    "deleteRule": "Rule {{id}} is deleted.",
+    "confirmSave": "Save {{name}}",
+    "dropped": "These unknown plugins are removed as well: {{names}}.",
+    "clash": "These plugins would still be in several rules, so the gateway would refuse the write: {{names}}. Delete one of those rules first.",
+    "gone": "{{name}} is no longer in this rule.",
+    "exists": "{{name}} is already a global rule.",
+    "idTaken": "A global rule with the ID {{id}} already holds other plugins. Change that rule first."
   },
   "help-us-translate": "Help Us Translate!",
   "info": {
@@ -366,7 +416,9 @@
   },
   "pluginMetadata": {
     "search": "Search Plugin Metadata",
-    "singular": "Plugin Metadata"
+    "singular": "Plugin Metadata",
+    "add": "Add Plugin Metadata",
+    "loadFailed": "Could not load the metadata of: {{names}}"
   },
   "protos": {
     "singular": "Proto"
@@ -460,5 +512,9 @@
     "created": "Created",
     "updated": "Updated",
     "viewId": "View ID"
+  },
+  "pluginCards": {
+    "search": "Search by plugin name",
+    "enable": "Enable {{name}}"
   }
 }

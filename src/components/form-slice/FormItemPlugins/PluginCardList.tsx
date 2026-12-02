@@ -18,7 +18,12 @@ import { Input } from '@api7/ui-components';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { PluginCard, type PluginCardProps } from './PluginCard';
+import { confirm } from '@/components/confirm/store';
+import { matchesPlugin } from '@/components/plugin-cards/assets';
+import {
+  PluginTile,
+  type TileAction,
+} from '@/components/plugin-cards/PluginTile';
 
 type PluginCardListSearchProps = {
   placeholder?: string;
@@ -41,74 +46,66 @@ export const PluginCardListSearch = (props: PluginCardListSearchProps) => {
   );
 };
 
-type PluginListItemProps = Pick<
-  PluginCardProps,
-  'onAdd' | 'onEdit' | 'onDelete' | 'onView' | 'mode'
-> & {
-  name: string;
-};
-const PluginListItem = (props: PluginListItemProps) => {
-  const { mode, name, onAdd, onEdit, onDelete, onView } = props;
-  return (
-    <li>
-      <PluginCard
-        mode={mode}
-        name={name}
-        onAdd={() => onAdd?.(name)}
-        onEdit={() => onEdit?.(name)}
-        onDelete={() => onDelete?.(name)}
-        onView={() => onView?.(name)}
-      />
-    </li>
-  );
+/** What can be done with the plugins of a list. */
+export type PluginMode = 'add' | 'edit' | 'view';
+
+type Handlers = {
+  mode: PluginMode;
+  onAdd?: (name: string) => void;
+  onEdit?: (name: string) => void;
+  onDelete?: (name: string) => void;
+  onView?: (name: string) => void;
 };
 
-const PluginListItems = (props: { list: PluginListItemProps[] }) => {
-  const { list } = props;
-  return (
-    <>
-      {list.map((option) => (
-        <PluginListItem key={option.name} {...option} />
-      ))}
-    </>
-  );
+export type PluginCardListProps = Handlers & {
+  placeholder?: string;
+  cols?: number;
+  h?: number | string;
+  mah?: number | string;
+  search: string;
+  plugins: string[];
 };
-
-export type PluginCardListProps = Omit<PluginListItemProps, 'name'> &
-  {
-    placeholder?: string;
-    cols?: number;
-    h?: number | string;
-    mah?: number | string;
-    search: string;
-    plugins: string[];
-  };
 
 export const PluginCardList = (props: PluginCardListProps) => {
   const { search = '', cols = 3, h, mah, plugins } = props;
   const { mode, onAdd, onEdit, onDelete, onView } = props;
   const { t } = useTranslation();
 
-  const list = useMemo(() => {
-    const query = search.toLowerCase().trim();
-    const matched = !query
-      ? plugins
-      : plugins.filter((d) => d.toLowerCase().includes(query));
-    return matched.map((name) => ({
-      name,
-      mode,
-      onAdd,
-      onEdit,
-      onDelete,
-      onView,
-    }));
-  }, [search, plugins, mode, onAdd, onEdit, onDelete, onView]);
+  const list = useMemo(
+    () => plugins.filter((name) => matchesPlugin(name, search)),
+    [search, plugins]
+  );
+
+  const askDelete = async (name: string) => {
+    const ok = await confirm({
+      title: t('info.delete.title', { name }),
+      description: t('info.delete.content', { name }),
+      confirmLabel: t('form.btn.delete'),
+      cancelLabel: t('form.btn.cancel'),
+      destructive: true,
+    });
+    if (ok) onDelete?.(name);
+  };
+
+  const actions = (name: string): TileAction[] => {
+    if (mode === 'add') {
+      return [{ label: t('form.btn.add'), onClick: () => onAdd?.(name) }];
+    }
+    if (mode === 'view') {
+      return [{ label: t('form.btn.view'), onClick: () => onView?.(name) }];
+    }
+    return [
+      { label: t('form.btn.edit'), onClick: () => onEdit?.(name) },
+      {
+        label: t('form.btn.delete'),
+        destructive: true,
+        onClick: () => void askDelete(name),
+      },
+    ];
+  };
 
   return (
-    <div
-      className="mt-4 overflow-y-auto"
-      style={{ height: h, maxHeight: mah }}
-    >
+    <div className="mt-4 overflow-y-auto" style={{ height: h, maxHeight: mah }}>
       {!list.length ? (
         <p className="m-0 py-2 text-center text-muted-foreground">
           {t('noData')}
@@ -118,7 +115,9 @@ export const PluginCardList = (props: PluginCardListProps) => {
           className="m-0 grid list-none gap-4 p-0"
           style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
         >
-          <PluginListItems list={list} />
+          {list.map((name) => (
+            <PluginTile key={name} plugin={name} actions={actions(name)} />
+          ))}
         </ul>
       )}
     </div>
