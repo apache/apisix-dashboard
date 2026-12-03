@@ -28,6 +28,16 @@ import { isNotFoundError, isUnauthorizedError } from '@/utils/error';
 export const dropCachedQueries = () =>
   queryClient.removeQueries({ type: 'inactive', fetchStatus: 'idle' });
 
+/**
+ * Reads the lists again, including one that is on screen, as the list under a
+ * drawer is. Only lists: asking for a resource that was just deleted would
+ * answer 404.
+ */
+export const refetchLists = () =>
+  queryClient.invalidateQueries({
+    predicate: (query) => query.meta?.list === true,
+  });
+
 export const queryClient: QueryClient = new QueryClient({
   // runs before the `onSuccess` of the mutation, which is what navigates
   mutationCache: new MutationCache({ onSuccess: () => dropCachedQueries() }),

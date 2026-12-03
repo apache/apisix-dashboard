@@ -114,6 +114,8 @@ export const TagsField = ({
                     aria-label={String(tag)}
                     removeLabel={t('form.tagsInput.remove', {
                       tag: String(tag),
+                      // an attribute, which React escapes itself
+                      interpolation: { escapeValue: false },
                     })}
                   >
                     {tag}

@@ -32,6 +32,7 @@ import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
 import type { DetailResource } from '@/components/page/DetailNotFound';
 import { RelativeTime } from '@/components/page/RelativeTime';
 import { RowAction } from '@/components/page/RowActions';
+import { refetchLists } from '@/config/query-client';
 import { fromEpochSeconds } from '@/utils/format-time';
 
 /** What a header can say about a stored resource. */
@@ -106,7 +107,11 @@ export const ResourceActions = (props: ResourceActionsProps) => {
           name={t(`${resource}.singular`)}
           target={id}
           api={deleteApi}
-          onSuccess={onDeleted}
+          onSuccess={async () => {
+            await onDeleted();
+            // the list that is left for can be on screen already
+            void refetchLists();
+          }}
         />
       </MenuContent>
     </Menu>

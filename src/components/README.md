@@ -18,7 +18,7 @@ The frame around every page and the parts shared by pages, built from `@api7/ui-
 - A link that looks like a button is a link for the accessibility tree. Locate it with `getByRole('link')`.
 - Style an anchor or a router link with `buttonVariants()`. Do not render it through `Button`, whose Base UI parent forces button semantics.
 - `Btn.tsx` has `RouteLinkBtn`, a router link styled by `buttonVariants()` (`variant`, `size`). `ToAddPageBtn` uses it, so the Add control of a list is a link for the accessibility tree and e2e locates it with `getByRole('link')`. A control that acts on the page is a `Button`, for example Test, Actions and the plugin card buttons. Edit and Delete of a resource are items of its `Actions` menu, so e2e locates them with the `menuitem` role.
-- `page/DeleteResourceBtn.tsx` exports `DeleteResourceMenuItem`, the Delete item of a menu of actions, which asks through `confirm()` (see `confirm/README.md`). After a delete it drops the cache as every write does (see [Cached data after a write](#cached-data-after-a-write)) before it calls `onSuccess`, so `onSuccess` only has to navigate or to refetch the list that is shown. `page/Tabs.tsx` wraps the library tabs with `items`, a controlled `value` and `onChange`. `page/CopyableId.tsx` copies through the clipboard API and shows a tooltip.
+- `page/DeleteResourceBtn.tsx` exports `DeleteResourceMenuItem`, the Delete item of a menu of actions, which asks through `confirm()` (see `confirm/README.md`). After a delete it drops the cache as every write does (see [Cached data after a write](#cached-data-after-a-write)) before it calls `onSuccess`, so `onSuccess` only has to navigate or to refetch the list that is shown. `ResourceActions` (`page/ResourceHeader.tsx`) also reads the lists again once its `onDeleted` is done, because the list under a drawer is on screen the whole time. `page/Tabs.tsx` wraps the library tabs with `items`, a controlled `value` and `onChange`. `page/CopyableId.tsx` copies through the clipboard API and shows a tooltip.
 - `form-slice/FormSection/` is a native `fieldset` with a `legend`, drawn as a card inside drawers and form pages.
 - The plugin UI (`form-slice/FormItemPlugins/`) and `page/RouteTestDrawer` use the library `Drawer`. The plugin editor drawer ignores Escape on purpose, because the editor uses it for its own popups, and every other way to close it asks for confirmation when there are edits. The confirm dialogs open above a drawer, because both layers are portals and the later one paints on top.
 - Buttons keep their default size. `size="sm"` is only for a button that sits in a line of text, such as Retry in an alert, Clear filters, View ID and the back link.
@@ -59,6 +59,8 @@ A route loader takes what is cached, however old, and `useSuspenseQuery` does no
 - A write that goes through `useMutation` gets this from the mutation cache of the client. A page does not invalidate lists itself.
 - A write that calls `req` directly has to call `dropCachedQueries` after it succeeds, as `page/DeleteResourceBtn.tsx` does.
 - Queries on screen are kept, so a page that shows what it has just changed refetches that query itself.
+- A list that stays on screen under a drawer is read again with `refetchLists`. It finds the lists by `meta.list`, which the list query options of `apis/hooks.ts` carry, so a list query that is written by hand needs it too.
+- A translation that puts a value of the user into an attribute turns the escaping of i18next off, since React escapes it again.
 
 ## Tables
 

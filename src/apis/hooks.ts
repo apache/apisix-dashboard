@@ -63,6 +63,7 @@ const genListQueryOptions =
     return queryOptions({
       queryKey: [key, props],
       queryFn: () => listReq(req, props),
+      meta: { list: true },
     });
   };
 
@@ -140,6 +141,7 @@ export const getCredentialListQueryOptions = (
   return queryOptions({
     queryKey: ['credentials', username, params],
     queryFn: () => getCredentialListReq(req, { username, ...params }),
+    meta: { list: true },
   });
 };
 
