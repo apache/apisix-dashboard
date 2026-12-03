@@ -55,12 +55,16 @@ const getE2EServerDir = () => {
   return path.join(currentDir, '../server');
 };
 
+const confPath = path.join(getE2EServerDir(), 'apisix_conf.yml');
+
+// the file is tracked, so it is put back byte for byte
+let originalConf: string;
+
 const updateAPISIXConf = async (
   func: (v: WritableDraft<APISIXConf>) => void
 ) => {
-  const confPath = path.join(getE2EServerDir(), 'apisix_conf.yml');
-  const fileContent = await readFile(confPath, 'utf-8');
-  const config = parse(fileContent) as APISIXConf;
+  originalConf = await readFile(confPath, 'utf-8');
+  const config = parse(originalConf) as APISIXConf;
 
   const updatedContent = stringify(produce(config, func));
   await writeFile(confPath, updatedContent, 'utf-8');
@@ -87,9 +91,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  await updateAPISIXConf((d) => {
-    d.apisix.proxy_mode = 'http&stream';
-  });
+  await writeFile(confPath, originalConf, 'utf-8');
   await restartDockerServices();
 });
 
