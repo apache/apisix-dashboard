@@ -1,45 +1,33 @@
 {
-  "type": "object",
-  "additionalProperties": false,
   "required": [
     "id",
     "plugins"
   ],
+  "type": "object",
   "properties": {
-    "name": {
-      "type": "string",
+    "desc": {
       "maxLength": 256,
-      "minLength": 1
+      "type": "string"
     },
     "labels": {
+      "type": "object",
       "description": "key/value pairs to specify attributes",
       "patternProperties": {
         ".*": {
+          "type": "string",
+          "minLength": 1,
           "maxLength": 256,
           "description": "value of label",
-          "pattern": "^\\S+$",
-          "type": "string",
-          "minLength": 1
+          "pattern": "^\\S+$"
         }
-      },
-      "type": "object"
-    },
-    "desc": {
-      "type": "string",
-      "maxLength": 256
-    },
-    "plugins": {
-      "type": "object"
-    },
-    "create_time": {
-      "type": "integer"
+      }
     },
     "id": {
       "anyOf": [
         {
+          "maxLength": 64,
           "type": "string",
           "pattern": "^[a-zA-Z0-9-_.]+$",
-          "maxLength": 64,
           "minLength": 1
         },
         {
@@ -48,8 +36,20 @@
         }
       ]
     },
+    "name": {
+      "maxLength": 256,
+      "type": "string",
+      "minLength": 1
+    },
+    "create_time": {
+      "type": "integer"
+    },
     "update_time": {
       "type": "integer"
+    },
+    "plugins": {
+      "type": "object"
     }
-  }
+  },
+  "additionalProperties": false
 }

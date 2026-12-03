@@ -38,6 +38,9 @@ const StreamRoute = z
     server_port: z.number().int().gte(1).lte(65535).optional(),
     remote_addr: z.string().optional(),
     sni: z.string().optional(),
+    // the gateway refuses a stream route with both `sni` and `snis`
+    snis: z.array(z.string()).optional(),
+    tls_passthrough: z.boolean().optional(),
     plugins: APISIXPlugins.Plugins.optional(),
     upstream: APISIXUpstreams.Upstream.omit({ id: true }).optional(),
     upstream_id: APISIXCommon.RefId.optional(),
