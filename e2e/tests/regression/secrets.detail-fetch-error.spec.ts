@@ -75,7 +75,7 @@ test('secret detail shows the error page, not a blank editable form, when its fe
     }
   );
 
-  await uiGoto(page, '/secrets/detail/$manager/$id', {
+  await uiGoto(page, '/secrets/$manager/$id', {
     manager: 'vault',
     id: secretId,
   });

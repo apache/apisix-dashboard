@@ -31,7 +31,7 @@ test.describe('Services Empty State', () => {
 
     test('should display custom empty state when no services exist', async ({ page }) => {
         await test.step('navigate to services page', async () => {
-            await servicesPom.getServiceNavBtn(page).click();
+            await servicesPom.backToList(page);
             await servicesPom.isIndexPage(page);
         });
 

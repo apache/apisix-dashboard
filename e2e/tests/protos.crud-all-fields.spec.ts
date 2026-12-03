@@ -18,7 +18,6 @@
 import { protosPom } from '@e2e/pom/protos';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiDetailDelete, uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { API_PROTOS } from '@/config/constant';
@@ -105,8 +104,7 @@ test.describe('CRUD proto with all fields', () => {
       await protosPom.isIndexPage(page);
 
       // Find and click the View button for the created proto
-      const row = page.locator('tr').filter({ hasText: createdProtoId });
-      await row.getByRole('link').click();
+      await protosPom.openFromList(page, new RegExp(createdProtoId));
 
       // Verify we're on the detail page
       await protosPom.isDetailPage(page);
@@ -134,14 +132,13 @@ message UpdatedTestMessage {
       await protosPom.toIndex(page);
       await protosPom.isIndexPage(page);
 
-      const row = page.locator('tr').filter({ hasText: createdProtoId });
-      await row.getByRole('link').click();
+      await protosPom.openFromList(page, new RegExp(createdProtoId));
       await protosPom.isDetailPage(page);
     });
 
     await test.step('enter edit mode and update content', async () => {
       // Click Edit button to enter edit mode
-      await uiDetailEdit(page);
+      await protosPom.startEdit(page);
 
       // Clear and fill the content field
       const contentField = page.getByLabel('Content', { exact: true });
@@ -150,8 +147,7 @@ message UpdatedTestMessage {
     });
 
     await test.step('save the changes', async () => {
-      // Click Save button
-      await page.getByRole('button', { name: 'Save' }).click();
+      await protosPom.save(page);
 
       // Verify we're back in detail view mode
       await protosPom.isDetailPage(page);
@@ -182,12 +178,11 @@ message UpdatedTestMessage {
       await protosPom.isIndexPage(page);
 
       // Find and click the View button
-      const row = page.locator('tr').filter({ hasText: createdProtoId });
-      await row.getByRole('link').click();
+      await protosPom.openFromList(page, new RegExp(createdProtoId));
       await protosPom.isDetailPage(page);
 
       // Click Delete button
-      await uiDetailDelete(page);
+      await protosPom.startDelete(page);
 
       // Confirm deletion in the dialog
       const deleteDialog = page.getByRole('dialog', {

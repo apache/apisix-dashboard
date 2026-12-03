@@ -19,6 +19,7 @@
 // such data behind. The list is given by the test, and the writes are caught.
 
 import { globalRulePom as pom } from '@e2e/pom/global_rules';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { test } from '@e2e/utils/test';
 import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
 import { expect, type Page } from '@playwright/test';
@@ -84,7 +85,7 @@ test('a plugin of two rules is named, and saving one copy removes the other', as
     .getByRole('button', { name: 'Keep this copy' })
     .click();
 
-  const drawer = page.getByRole('dialog', { name: 'Edit Plugin' });
+  const drawer = pluginsPom.getEditDialog(page);
   const editor = await uiGetMonacoEditor(page, drawer);
   await uiFillMonacoEditor(page, editor, '{"header_name": "X-Kept"}');
   await drawer.getByRole('button', { name: 'Save' }).click();
@@ -100,7 +101,7 @@ test('a plugin of two rules is named, and saving one copy removes the other', as
   ]);
 });
 
-test('an unknown plugin can only be viewed and deleted, and saving a neighbour drops it', async ({
+test('an unknown plugin can only be deleted, and saving a neighbour drops it', async ({
   page,
 }) => {
   const writes = await serve(page, {
@@ -110,7 +111,6 @@ test('an unknown plugin can only be viewed and deleted, and saving a neighbour d
   await expect(unknown.getByText('Unavailable')).toBeVisible();
   await expect(unknown.getByRole('switch')).toBeDisabled();
   await expect(unknown.getByRole('button', { name: 'Edit' })).toBeHidden();
-  await expect(unknown.getByRole('button', { name: 'View' })).toBeVisible();
 
   const card = pom.getCard(page, 'request-id', 'mixed');
   await card.getByRole('button', { name: /Multiple plugins/ }).hover();

@@ -22,7 +22,6 @@ export const sslFields = {
   status: 'status',
   type: 'type',
   ssl_protocols: 'ssl_protocols',
-  sni: 'sni',
   snis: 'snis',
   cert: 'cert',
   key: 'key',

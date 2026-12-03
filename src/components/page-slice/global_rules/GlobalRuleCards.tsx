@@ -49,7 +49,7 @@ import { DeleteSharedDialog, DuplicateDialog } from './RuleDialogs';
 import { useGlobalRules, writeSteps } from './useGlobalRules';
 
 type Target = { ruleId: string; plugin: string };
-type Editor = Target & { mode: 'add' | 'edit' | 'view'; config: PluginConf };
+type Editor = Target & { mode: 'add' | 'edit'; config: PluginConf };
 type Intent = 'edit' | 'toggle';
 
 export const GlobalRuleCards = () => {
@@ -338,15 +338,6 @@ export const GlobalRuleCards = () => {
             : undefined
         }
         actions={[
-          ...(plugin
-            ? [
-                {
-                  label: t('form.btn.view'),
-                  onClick: () =>
-                    openEditor({ mode: 'view', ruleId, plugin, config }),
-                },
-              ]
-            : []),
           ...(plugin && !unavailable
             ? [
                 {

@@ -19,9 +19,11 @@
 // valid name. Either the field validation rejects it, or the API rejects
 // and a toast surfaces the error.
 
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
+import { uiFillUri } from '@e2e/utils/ui/tags';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -45,16 +47,13 @@ test('whitespace-only route name is rejected', async ({ page }) => {
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByLabel('Name', { exact: true }).first().fill('     ');
-  await page.getByLabel('URI', { exact: true }).fill('/edge/whitespace');
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill('     ');
+  await uiFillUri(page, '/edge/whitespace');
   await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(
     upstreamSection,
     { nodes, name: 'edge-ws-up', desc: 'edge' }

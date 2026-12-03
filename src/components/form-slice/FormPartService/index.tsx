@@ -17,8 +17,10 @@
 import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
+import { useOptional } from '@/components/form/form-cards';
 import { FormDisabledScope } from '@/components/form/FormDisabledScope';
 
+import { AdvancedSection } from '../AdvancedSection';
 import { FormPartBasic } from '../FormPartBasic';
 import type { UpstreamFormValues } from '../FormPartUpstream/schema';
 import { FormSection } from '../FormSection';
@@ -37,48 +39,85 @@ type ServiceValues = {
   plugins?: Record<string, object>;
 };
 
+export type ServiceSection = 'basic' | 'upstream' | 'plugins';
+
+const ALL_SECTIONS: readonly ServiceSection[] = [
+  'basic',
+  'upstream',
+  'plugins',
+];
+
 /** The fields of a service. */
 export const FormPartService = withFieldGroup({
   defaultValues: {} as ServiceValues,
-  props: {} as { readOnly?: boolean },
-  render: function FormPartServiceRender({ group, readOnly = false }) {
+  props: {} as {
+    readOnly?: boolean;
+    /** The sections to show. The others keep their values in the form. */
+    sections?: readonly ServiceSection[];
+  },
+  render: function FormPartServiceRender({
+    group,
+    readOnly = false,
+    sections = ALL_SECTIONS,
+  }) {
     const { t } = useTranslation();
+    const optional = useOptional();
     return (
       <>
         <FormDisabledScope disabled={readOnly}>
-          <FormPartBasic
-            form={group}
-            fields={{ name: 'name', desc: 'desc', labels: 'labels' }}
-          />
-          <FormSection legend={t('form.services.settings')}>
-            <group.AppField name="enable_websocket">
-              {(f) => (
-                <f.SwitchField
-                  label={t('form.services.enableWebsocket')}
-                  disabled={readOnly}
-                />
-              )}
-            </group.AppField>
-            <group.AppField name="script">
-              {(f) => <f.TextField label={t('form.services.script')} />}
-            </group.AppField>
-            <group.AppField name="hosts">
-              {(f) => <f.TagsField label={t('form.services.hosts')} />}
-            </group.AppField>
-          </FormSection>
-          <FormSectionUpstream
-            form={group}
-            fields={{ upstream_id: 'upstream_id', upstream: 'upstream' }}
-            readOnly={readOnly}
-          />
+          {sections.includes('basic') && (
+            <>
+              <FormPartBasic
+                form={group}
+                fields={{ name: 'name', desc: 'desc', labels: 'labels' }}
+              />
+              <FormSection legend={t('form.services.settings')}>
+                <group.AppField name="enable_websocket">
+                  {(f) => (
+                    <f.SwitchField
+                      label={t('form.services.enableWebsocket')}
+                      disabled={readOnly}
+                    />
+                  )}
+                </group.AppField>
+                <group.AppField name="hosts">
+                  {(f) => (
+                    <f.TagsField
+                      {...optional}
+                      label={t('form.services.hosts')}
+                    />
+                  )}
+                </group.AppField>
+                <AdvancedSection filled={!!group.state.values.script}>
+                  <group.AppField name="script">
+                    {(f) => (
+                      <f.TextField
+                        {...optional}
+                        label={t('form.services.script')}
+                      />
+                    )}
+                  </group.AppField>
+                </AdvancedSection>
+              </FormSection>
+            </>
+          )}
+          {sections.includes('upstream') && (
+            <FormSectionUpstream
+              form={group}
+              fields={{ upstream_id: 'upstream_id', upstream: 'upstream' }}
+              readOnly={readOnly}
+            />
+          )}
         </FormDisabledScope>
         {/* Not inside the disabled scope: a disabled fieldset would also
-            disable the buttons that open a plugin for viewing. */}
-        <FormSectionPlugins
-          form={group}
-          fields={{ plugins: 'plugins' }}
-          readOnly={readOnly}
-        />
+            disable the search of the plugins. */}
+        {sections.includes('plugins') && (
+          <FormSectionPlugins
+            form={group}
+            fields={{ plugins: 'plugins' }}
+            readOnly={readOnly}
+          />
+        )}
       </>
     );
   },

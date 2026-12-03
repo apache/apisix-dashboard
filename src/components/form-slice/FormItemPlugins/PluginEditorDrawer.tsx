@@ -34,7 +34,6 @@ import { JsonEditor } from '@/components/form/JsonEditor';
 
 import type { PluginCardListProps } from './PluginCardList';
 import { PluginDocsLink } from './PluginDocsLink';
-import { redactByPaths } from './redact';
 
 export type { PluginConfig };
 export type PluginEditorDrawerProps = Pick<PluginCardListProps, 'mode'> & {
@@ -59,25 +58,7 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
   const { opened, onSave, onClose, plugin, mode, schema } = props;
   const { name, config } = plugin;
   const { t } = useTranslation();
-  // The gateway tells which fields are secret: `encrypt_fields` rides along
-  // inside the schema object that the drawer already receives.
-  const encryptFields = useMemo(
-    () => (schema as { encrypt_fields?: string[] })?.encrypt_fields ?? [],
-    [schema]
-  );
-  const [revealed, setRevealed] = useState(false);
-  const redacted = useMemo(
-    () => redactByPaths(config, encryptFields),
-    [config, encryptFields]
-  );
-  // Only offer the toggle when redaction changed something: a control that
-  // promises to reveal secrets on a plugin that has none lies about the data.
-  const hasSecrets = toConfigStr(redacted as object) !== toConfigStr(config);
-  const isView = mode === 'view';
-  const displayConfig =
-    isView && hasSecrets && !revealed ? (redacted as object) : config;
-
-  const [text, setText] = useState(() => toConfigStr(displayConfig));
+  const [text, setText] = useState(() => toConfigStr(config));
   const [markerError, setMarkerError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   // Text that is not JSON is reported while it is typed, so that the user sees
@@ -93,28 +74,23 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
   const shownError = submitError ?? parseError;
 
   useEffect(() => {
-    setText(toConfigStr(displayConfig));
+    setText(toConfigStr(config));
     setSubmitError(null);
-  }, [displayConfig]);
+  }, [config]);
 
-  // A reopened drawer must start redacted, otherwise one reveal leaks into
-  // every later view.
   useEffect(() => {
-    if (!opened) {
-      setRevealed(false);
-      setMarkerError(null);
-    }
+    if (!opened) setMarkerError(null);
   }, [opened]);
 
   const close = () => {
     onClose();
-    setText(toConfigStr(displayConfig));
+    setText(toConfigStr(config));
     setSubmitError(null);
     setMarkerError(null);
   };
 
   const handleClose = () => {
-    if (!isView && text !== toConfigStr(config)) {
+    if (text !== toConfigStr(config)) {
       void confirm({
         title: t('info.unsaved.title'),
         description: t('info.unsaved.content'),
@@ -153,11 +129,7 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
   };
 
   const title =
-    mode === 'add'
-      ? t('form.plugins.addPlugin')
-      : mode === 'edit'
-        ? t('form.plugins.editPlugin')
-        : t('form.plugins.viewPlugin');
+    mode === 'add' ? t('form.plugins.addPlugin') : t('form.plugins.editPlugin');
 
   return (
     <Drawer
@@ -183,18 +155,6 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
             <h3 className="m-0 text-lg font-bold">{name}</h3>
             <PluginDocsLink name={name} withLabel />
           </div>
-          {isView && hasSecrets && (
-            <Button
-              className="mb-2 self-start"
-              variant="secondary"
-              aria-pressed={revealed}
-              onClick={() => setRevealed((v) => !v)}
-            >
-              {revealed
-                ? t('form.plugins.hideSecrets')
-                : t('form.plugins.showSecrets')}
-            </Button>
-          )}
           <JsonEditor
             value={text}
             onChange={(v) => {
@@ -202,7 +162,6 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
               setSubmitError(null);
             }}
             onValidate={setMarkerError}
-            readOnly={isView}
             schema={schema}
             loading={!schema}
             fill
@@ -217,14 +176,11 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
             </p>
           )}
         </DrawerBody>
-        {!isView && (
-          <DrawerFooter>
-            <Button variant="secondary" onClick={handleSave}>
-              {mode === 'add' && t('form.btn.add')}
-              {mode === 'edit' && t('form.btn.save')}
-            </Button>
-          </DrawerFooter>
-        )}
+        <DrawerFooter>
+          <Button variant="secondary" onClick={handleSave}>
+            {mode === 'add' ? t('form.btn.add') : t('form.btn.save')}
+          </Button>
+        </DrawerFooter>
       </DrawerContent>
     </Drawer>
   );

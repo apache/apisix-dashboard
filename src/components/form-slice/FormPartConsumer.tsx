@@ -50,6 +50,16 @@ export const FormPartConsumer = withFieldGroup({
             form={group}
             fields={{ desc: 'desc', labels: 'labels' }}
             showName={false}
+            after={
+              <group.AppField name="group_id">
+                {(field) => (
+                  <field.ResourceRefField
+                    resource="consumerGroups"
+                    label={t('form.consumers.groupId')}
+                  />
+                )}
+              </group.AppField>
+            }
             before={
               <group.AppField name="username">
                 {(field) => (
@@ -61,17 +71,9 @@ export const FormPartConsumer = withFieldGroup({
               </group.AppField>
             }
           />
-          <group.AppField name="group_id">
-            {(field) => (
-              <field.ResourceRefField
-                resource="consumerGroups"
-                label={t('form.consumers.groupId')}
-              />
-            )}
-          </group.AppField>
         </FormDisabledScope>
         {/* Not inside the disabled scope: a disabled fieldset would also
-            disable the buttons that open a plugin for viewing. */}
+            disable the search of the plugins. */}
         <FormSectionPlugins
           form={group}
           fields={{ plugins: 'plugins' }}

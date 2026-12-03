@@ -19,6 +19,7 @@ import { expect } from '@playwright/test';
 
 import type { APISIXType } from '@/types/schema/apisix';
 
+import { uiEnableSection } from '../../pom/form';
 import { genTLS } from '../common';
 import type { Test } from '../test';
 import { uiEnsureSettingsClosed, uiFillHTTPStatuses } from '.';
@@ -40,54 +41,115 @@ export async function uiSelectOption(
     .click();
 }
 
-/** The rows that hold a node in an editable table of nodes. */
-const uiNodeRows = (ctx: Page | Locator) =>
+/** The table of the nodes of an upstream. */
+export const uiNodesTable = (ctx: Page | Locator) =>
   ctx
-    .getByRole('group', { name: 'Nodes' })
-    .getByRole('row')
-    .filter({ has: pageOf(ctx).getByLabel('Host', { exact: true }) });
+    .getByRole('table')
+    .filter({
+      has: pageOf(ctx).getByRole('columnheader', { name: 'Weight' }),
+    })
+    .first();
 
-/** Adds a node and fills the cells that are given. */
-export async function uiAddNode(
-  ctx: Page | Locator,
-  node: { host: string; port?: number; weight?: number; priority?: number }
-) {
-  const rows = uiNodeRows(ctx);
-  const before = await rows.count();
-  await ctx.getByRole('button', { name: 'Add a Node' }).click();
-  await expect(rows).toHaveCount(before + 1);
-  const row = rows.last();
-  await row.getByLabel('Host', { exact: true }).fill(node.host);
+/** The rows of the nodes of the priority that is shown. */
+export const uiNodeRows = (ctx: Page | Locator) =>
+  uiNodesTable(ctx)
+    .getByRole('row')
+    .filter({ has: pageOf(ctx).getByRole('button', { name: 'Edit' }) });
+
+export const uiNodeRow = (ctx: Page | Locator, host: string) =>
+  uiNodeRows(ctx).filter({
+    has: pageOf(ctx).getByRole('cell', { name: host, exact: true }),
+  });
+
+/** Shows the nodes of a priority. */
+export const uiShowPriority = (ctx: Page | Locator, priority: number) =>
+  ctx
+    .getByRole('tab', { name: new RegExp(`^Priority ${priority}\\b`) })
+    .first()
+    .click();
+
+type NodeCells = {
+  host?: string;
+  port?: number;
+  weight?: number;
+  priority?: number;
+};
+
+const sendNodeDialog = async (
+  dialog: Locator,
+  node: NodeCells,
+  confirm: 'Add' | 'Save'
+) => {
   for (const [cell, value] of [
+    ['Priority', node.priority],
+    ['Host', node.host],
     ['Port', node.port],
     ['Weight', node.weight],
-    ['Priority', node.priority],
   ] as const) {
     if (value !== undefined) {
-      await row.getByLabel(cell, { exact: true }).fill(String(value));
+      await dialog
+        .getByRole('textbox', { name: cell, exact: true })
+        .fill(String(value));
     }
   }
-  return row;
+  await dialog.getByRole('button', { name: confirm, exact: true }).click();
+};
+
+const fillNodeDialog = async (...args: Parameters<typeof sendNodeDialog>) => {
+  await sendNodeDialog(...args);
+  await expect(args[0]).toBeHidden();
+};
+
+/** Tries to add a node, and gives back the dialog, which may have refused it. */
+export async function uiTryAddNode(ctx: Page | Locator, node: NodeCells) {
+  await ctx.getByRole('button', { name: 'Add a Node' }).first().click();
+  const dialog = pageOf(ctx).getByRole('dialog', { name: 'Add a Node' });
+  await sendNodeDialog(dialog, node, 'Add');
+  return dialog;
 }
 
-/**
- * Fill the upstream form with the required fields. The second node that is
- * added is removed again, to cover the removal of a row.
- */
+/** Adds a node in its dialog, and gives back its row. */
+export async function uiAddNode(
+  ctx: Page | Locator,
+  node: NodeCells & { host: string }
+) {
+  await ctx.getByRole('button', { name: 'Add a Node' }).first().click();
+  const dialog = pageOf(ctx).getByRole('dialog', { name: 'Add a Node' });
+  await fillNodeDialog(dialog, node, 'Add');
+  return uiNodeRow(ctx, node.host);
+}
+
+/** Changes the cells that are given of the node with this host. */
+export async function uiEditNode(
+  ctx: Page | Locator,
+  host: string,
+  changes: NodeCells
+) {
+  await uiNodeRow(ctx, host).getByRole('button', { name: 'Edit' }).click();
+  const dialog = pageOf(ctx).getByRole('dialog', { name: 'Edit Node' });
+  await fillNodeDialog(dialog, changes, 'Save');
+}
+
+export async function uiDeleteNode(ctx: Page | Locator, host: string) {
+  const row = uiNodeRow(ctx, host);
+  await row.getByRole('button', { name: `Actions for ${host}` }).click();
+  await pageOf(ctx).getByRole('menuitem', { name: 'Delete' }).click();
+  await expect(row).toHaveCount(0);
+}
+
 export async function uiFillUpstreamRequiredFields(
   ctx: Page | Locator,
   upstream: Partial<APISIXType['Upstream']>
 ) {
-  await ctx.getByLabel('Name', { exact: true }).fill(upstream.name);
-  const nodes = ctx.getByRole('group', { name: 'Nodes' });
-  await expect(nodes.getByText('No Data')).toBeVisible();
+  await ctx.getByRole('textbox', { name: 'Name', exact: true }).fill(upstream.name);
+  await expect(uiNodesTable(ctx).getByText('No Data')).toBeVisible();
 
   await uiAddNode(ctx, { host: upstream.nodes[1].host });
   await uiAddNode(ctx, { host: upstream.nodes[0].host });
   await uiAddNode(ctx, { host: 'to-be-removed.example.com' });
   const rows = uiNodeRows(ctx);
   await expect(rows).toHaveCount(3);
-  await rows.last().getByRole('button', { name: 'Delete' }).click();
+  await uiDeleteNode(ctx, 'to-be-removed.example.com');
   await expect(rows).toHaveCount(2);
 }
 
@@ -95,16 +157,10 @@ export async function uiCheckUpstreamRequiredFields(
   ctx: Page | Locator,
   upstream: Partial<APISIXType['Upstream']>
 ) {
-  const name = ctx.getByLabel('Name', { exact: true });
+  const name = ctx.getByRole('textbox', { name: 'Name', exact: true });
   await expect(name).toHaveValue(upstream.name);
-  await expect(name).toBeDisabled();
-  const nodes = ctx.getByRole('group', { name: 'Nodes' });
-  await expect(
-    nodes.getByRole('cell', { name: upstream.nodes[1].host })
-  ).toBeVisible();
-  await expect(
-    nodes.getByRole('cell', { name: upstream.nodes[0].host })
-  ).toBeVisible();
+  await expect(uiNodeRow(ctx, upstream.nodes[1].host)).toBeVisible();
+  await expect(uiNodeRow(ctx, upstream.nodes[0].host)).toBeVisible();
 }
 
 export async function uiFillUpstreamAllFields(
@@ -116,7 +172,7 @@ export async function uiFillUpstreamAllFields(
   await uiEnsureSettingsClosed(page);
 
   await test.step('fill in required fields', async () => {
-    await ctx.getByLabel('Name', { exact: true }).fill(upstream.name);
+    await ctx.getByRole('textbox', { name: 'Name', exact: true }).fill(upstream.name);
     await ctx.getByLabel('Description').fill(upstream.desc);
     await uiAddNode(ctx, {
       host: 'node1.example.com',
@@ -135,18 +191,20 @@ export async function uiFillUpstreamAllFields(
   await test.step('fill in all optional fields', async () => {
     await uiSelectOption(ctx, 'Type', 'chash');
     await uiSelectOption(ctx, 'Hash On', 'header');
-    await ctx.getByLabel('Key', { exact: true }).fill('X-Custom-Header');
+    await ctx.getByRole('textbox', { name: 'Key', exact: true }).fill('X-Custom-Header');
     await uiSelectOption(ctx, 'Scheme', 'https');
     await ctx.getByLabel('Retries').fill('5');
     await ctx.getByLabel('Retry Timeout').fill('6');
     await uiSelectOption(ctx, 'Pass Host', 'rewrite');
     await ctx.getByLabel('Upstream Host').fill('custom.upstream.host');
 
+    await uiEnableSection(ctx, 'Timeout');
     const timeout = ctx.getByRole('group', { name: 'Timeout' });
     await timeout.getByLabel('Connect').fill('3');
     await timeout.getByLabel('Send').fill('3');
     await timeout.getByLabel('Read').fill('3');
 
+    await uiEnableSection(ctx, 'Keepalive Pool');
     const keepalive = ctx.getByRole('group', { name: 'Keepalive Pool' });
     await keepalive.getByLabel('Size').fill('320');
     await keepalive.getByLabel('Idle Timeout').fill('60');
@@ -154,6 +212,7 @@ export async function uiFillUpstreamAllFields(
 
     const tlsSection = ctx.getByRole('group', { name: 'TLS' });
     const tls = await genTLS();
+    await uiEnableSection(tlsSection, 'Client Cert Key Pair');
     await tlsSection
       .getByRole('textbox', { name: 'Client Cert', exact: true })
       .fill(tls.cert);
@@ -163,7 +222,7 @@ export async function uiFillUpstreamAllFields(
     await tlsSection.getByRole('switch', { name: 'Verify' }).click();
 
     const health = ctx.getByRole('group', { name: 'Health Check' });
-    await health.getByRole('switch', { name: 'Health Check' }).click();
+    await health.getByRole('switch', { name: 'Health Checks' }).click();
 
     const active = health.getByRole('group', { name: 'Active' });
     await uiSelectOption(active, 'Type', 'http');
@@ -200,33 +259,33 @@ export async function uiCheckUpstreamAllFields(
   ctx: Page | Locator,
   upstream: Partial<APISIXType['Upstream']>
 ) {
-  const name = ctx.getByLabel('Name', { exact: true });
+  const name = ctx.getByRole('textbox', { name: 'Name', exact: true });
   await expect(name).toHaveValue(upstream.name);
-  await expect(name).toBeDisabled();
   const desc = ctx.getByLabel('Description');
   await expect(desc).toHaveValue(upstream.desc);
-  await expect(desc).toBeDisabled();
 
-  const nodes = ctx.getByRole('group', { name: 'Nodes' });
   for (const [host, port, weight, priority] of [
-    ['node1.example.com', '8080', '10', '1'],
-    ['node2.example.com', '8081', '5', '2'],
-  ]) {
-    const row = nodes.getByRole('row').filter({ hasText: host });
+    ['node1.example.com', '8080', '10', 1],
+    ['node2.example.com', '8081', '5', 2],
+  ] as const) {
+    await uiShowPriority(ctx, priority);
+    const row = uiNodeRow(ctx, host);
     await expect(row.getByRole('cell').nth(1)).toHaveText(port);
     await expect(row.getByRole('cell').nth(2)).toHaveText(weight);
-    await expect(row.getByRole('cell').nth(3)).toHaveText(priority);
   }
 
-  const select = async (scope: Locator, label: string, value: string) => {
+  const select = async (
+    scope: Page | Locator,
+    label: string,
+    value: string
+  ) => {
     const field = scope.getByRole('combobox', { name: label, exact: true });
     await expect(field).toContainText(value);
-    await expect(field).toBeDisabled();
   };
   const lb = ctx.getByRole('group', { name: 'Load Balancing' });
   await select(lb, 'Type', 'chash');
   await select(lb, 'Hash On', 'header');
-  await expect(lb.getByLabel('Key', { exact: true })).toHaveValue(
+  await expect(lb.getByRole('textbox', { name: 'Key', exact: true })).toHaveValue(
     'X-Custom-Header'
   );
   await select(ctx, 'Scheme', 'https');
@@ -250,7 +309,7 @@ export async function uiCheckUpstreamAllFields(
   await expect(tls.getByRole('switch', { name: 'Verify' })).toBeChecked();
 
   const health = ctx.getByRole('group', { name: 'Health Check' });
-  await expect(health.getByRole('switch', { name: 'Health Check' })).toBeChecked();
+  await expect(health.getByRole('switch', { name: 'Health Checks' })).toBeChecked();
   const active = health.getByRole('group', { name: 'Active' });
   const passive = health.getByRole('group', { name: 'Passive' });
   await expect(active).toBeVisible();

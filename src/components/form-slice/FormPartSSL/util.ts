@@ -43,7 +43,13 @@ export type SSLDetailFormValues = Omit<
  * here, on the raw values and before the schema parses them.
  */
 export const produceRmDisabledClient = produce(
-  (draft: { __clientEnabled?: boolean; client?: unknown }) => {
+  (draft: {
+    __clientEnabled?: boolean;
+    client?: unknown;
+    snis?: string[];
+  }) => {
     if (!draft.__clientEnabled) delete draft.client;
+    // the gateway refuses an empty list
+    if (draft.snis?.length === 0) delete draft.snis;
   }
 );

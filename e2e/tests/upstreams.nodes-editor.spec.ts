@@ -18,9 +18,7 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
-import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
+import { uiAddNode, uiDeleteNode, uiEditNode, uiNodeRow, uiNodeRows, uiTryAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams, getUpstreamReq } from '@/apis/upstreams';
@@ -35,7 +33,7 @@ test.afterAll(async () => {
 });
 
 const storedNodes = async (page: import('@playwright/test').Page) => {
-  const id = page.url().split('/').pop()!;
+  const id = upstreamsPom.idFromUrl(page);
   const upstream = (await getUpstreamReq(e2eReq, id))
     .value as APISIXType['Upstream'];
   return upstream.nodes as APISIXType['UpstreamNode'][];
@@ -44,65 +42,54 @@ const storedNodes = async (page: import('@playwright/test').Page) => {
 test('the nodes table sends what is on the screen', async ({ page }) => {
   await upstreamsPom.toAdd(page);
   await upstreamsPom.isAddPage(page);
-  await page.getByLabel('Name', { exact: true }).fill(randomId('nodes-editor'));
+  await page
+    .getByRole('textbox', { name: 'Name', exact: true })
+    .fill(randomId('nodes-editor'));
 
-  await test.step('a cell that is typed in and not left is submitted', async () => {
-    const row = await uiAddNode(page, { host: 'a.example.com' });
-    // The weight has the focus when the submit button is clicked.
-    await row.getByLabel('Weight', { exact: true }).fill('7');
-    await upstreamsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add Upstream Successfully' });
+  await test.step('a node that is changed in its dialog is submitted', async () => {
+    await uiAddNode(page, { host: 'a.example.com' });
+    await uiEditNode(page, 'a.example.com', { weight: 7 });
+    await upstreamsPom.submitAdd(page);
     await upstreamsPom.isDetailPage(page);
-    // The nodes table is read-only on the detail page.
-    await expect(page.getByRole('button', { name: 'Add a Node' })).toBeHidden();
-    await expect(
-      page.getByRole('group', { name: 'Nodes' }).getByLabel('Host')
-    ).toHaveCount(0);
     expect(await storedNodes(page)).toEqual([
       { host: 'a.example.com', port: 80, weight: 7, priority: 0 },
     ]);
   });
 
   await test.step('an emptied port stays empty', async () => {
-    await uiDetailEdit(page);
-    const row = page
-      .getByRole('group', { name: 'Nodes' })
-      .getByRole('row')
-      .filter({ has: page.getByLabel('Host', { exact: true }) })
-      .first();
-    await row.getByLabel('Port', { exact: true }).fill('');
-    await page.getByRole('button', { name: 'Save' }).click();
-    await uiHasToastMsg(page, { hasText: 'Edit Upstream Successfully' });
+    await uiNodeRow(page, 'a.example.com')
+      .getByRole('button', { name: 'Edit' })
+      .click();
+    const dialog = page.getByRole('dialog', { name: 'Edit Node' });
+    await dialog.getByRole('textbox', { name: 'Port', exact: true }).fill('');
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await upstreamsPom.save(page);
     const [node] = await storedNodes(page);
     expect(node.host).toBe('a.example.com');
     expect(node.port).toBeUndefined();
   });
 
-  await test.step('a row can be removed and a bad host shows its error', async () => {
-    await uiDetailEdit(page);
-    const nodes = page.getByRole('group', { name: 'Nodes' });
-    const row = await uiAddNode(page, { host: 'b.example.com' });
-    await row.getByLabel('Host', { exact: true }).fill('');
-    await row.getByLabel('Weight', { exact: true }).click();
-    await expect(nodes.getByRole('alert')).toBeVisible();
-    await row.getByRole('button', { name: 'Delete' }).click();
-    await expect(nodes.getByRole('alert')).toBeHidden();
-    await page.getByRole('button', { name: 'Save' }).click();
-    await uiHasToastMsg(page, { hasText: 'Edit Upstream Successfully' });
+  await test.step('a removed node is not sent', async () => {
+    await uiAddNode(page, { host: 'b.example.com' });
+    await uiDeleteNode(page, 'b.example.com');
+    await upstreamsPom.save(page);
     expect(await storedNodes(page)).toHaveLength(1);
   });
 });
 
-test('an invalid node blocks the submit and shows its error', async ({
+test('an invalid node is refused by its dialog and not added', async ({
   page,
 }) => {
   await upstreamsPom.toAdd(page);
   await upstreamsPom.isAddPage(page);
-  await page.getByLabel('Name', { exact: true }).fill(randomId('nodes-invalid'));
-  // The host stays empty: its error shows at once and the form cannot be sent.
-  await page.getByRole('button', { name: 'Add a Node' }).click();
-  await expect(
-    page.getByRole('group', { name: 'Nodes' }).getByRole('alert')
-  ).toBeVisible();
-  await expect(upstreamsPom.getAddBtn(page)).toBeDisabled();
+
+  // without a host the dialog stays and says so
+  const dialog = await uiTryAddNode(page, { port: 80 });
+  await expect(dialog.getByRole('textbox', { name: 'Host' })).toHaveAttribute(
+    'aria-invalid',
+    'true'
+  );
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(uiNodeRows(page)).toHaveCount(0);
 });

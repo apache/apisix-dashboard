@@ -30,8 +30,6 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams } from '@/apis/upstreams';
@@ -60,7 +58,7 @@ test('object-form nodes survive display and no-op edit-save', async ({
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/upstreams/detail/$id', { id });
+  await upstreamsPom.toDetail(page, id);
   await upstreamsPom.isDetailPage(page);
 
   // display must not shred the IPv6 host nor invent a port for the
@@ -71,8 +69,8 @@ test('object-form nodes survive display and no-op edit-save', async ({
   await expect(portlessRow).toBeVisible();
   await expect(portlessRow.getByRole('cell', { name: '1', exact: true })).toHaveCount(1); // weight only, no port=1 cell
 
-  await uiDetailEdit(page);
-  await page.getByRole('button', { name: 'Save' }).click();
+  await upstreamsPom.startEdit(page);
+  await upstreamsPom.getSaveBtn(page).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();

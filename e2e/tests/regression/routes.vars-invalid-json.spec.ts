@@ -23,15 +23,13 @@
 //
 // Part of apache/apisix-dashboard#3417 (error handling item 7).
 
+import { uiOpenOnDemand,uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
+import { uiFillUri } from '@e2e/utils/ui/tags';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -68,16 +66,13 @@ test('invalid vars JSON blocks Add with a field error instead of failing silentl
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByLabel('Name', { exact: true }).first().fill(routeName);
-  await page.getByLabel('URI', { exact: true }).fill('/regression/vars-json');
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+  await uiFillUri(page, '/regression/vars-json');
   await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(upstreamSection, {
     nodes,
     name: randomId('reg-up'),
@@ -85,6 +80,7 @@ test('invalid vars JSON blocks Add with a field error instead of failing silentl
   });
 
   const varsSection = page.getByRole('group', { name: 'Match Rules' });
+  await uiOpenOnDemand(page, 'Vars');
   const varsEditor = await uiGetMonacoEditor(page, varsSection);
   await uiFillMonacoEditor(page, varsEditor, '[["arg_name", "==", "tmp"'); // missing brackets
 
@@ -96,8 +92,7 @@ test('invalid vars JSON blocks Add with a field error instead of failing silentl
 
   // Fixing the JSON lets the very same form submit successfully.
   await uiFillMonacoEditor(page, varsEditor, '[["arg_name", "==", "tmp"]]');
-  await routesPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+  await routesPom.submitAdd(page);
   await routesPom.isDetailPage(page);
   expect(postCount).toBe(1);
 });

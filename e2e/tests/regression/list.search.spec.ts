@@ -165,7 +165,7 @@ test('the boxes follow the address when it changes', async ({ page }) => {
   await expectOnly(page, plain.name, dot.name);
 
   // the navigation entry is the list without a condition
-  await routesPom.getRouteNavBtn(page).click();
+  await routesPom.backToList(page);
   await expect(box(page, 'Search by name')).toHaveValue('');
   // other routes can fill the first page, so count rows instead of naming one
   const rows = page.getByRole('row').filter({ has: page.getByRole('link') });
@@ -223,7 +223,7 @@ test('consumers are searched by label key', async ({ page }) => {
 });
 
 test('credentials are searched by name', async ({ page }) => {
-  await uiGoto(page, `/consumers/detail/${CONSUMER}/credentials`);
+  await uiGoto(page, `/consumers/${CONSUMER}/credentials`);
   await box(page, 'Search by name').fill('FIRST');
 
   await expect(link(page, 'first-credential')).toBeVisible();

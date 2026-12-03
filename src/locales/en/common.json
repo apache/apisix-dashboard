@@ -20,18 +20,18 @@
     "basic": {
       "desc": "Description",
       "labels": {
-        "errorFormat": "The format of label is wrong, it should be `key:value`",
         "key": "Key",
-        "placeholder": "Input text like `key:value`, then enter or blur",
         "title": "Labels",
-        "value": "Value"
+        "value": "Value",
+        "add": "Add label",
+        "keyOf": "Label key {{n}}",
+        "valueOf": "Label value {{n}}",
+        "removeRow": "Remove label {{n}}",
+        "errorRequired": "Key and value are required",
+        "errorDuplicate": "This key is used twice"
       },
       "name": "Name",
       "status": "Status",
-      "statusOption": {
-        "0": "Disabled",
-        "1": "Enabled"
-      },
       "title": "Basic Information"
     },
     "btn": {
@@ -45,8 +45,7 @@
       "edit": "Edit",
       "save": "Save",
       "skip": "Skip",
-      "upload": "Upload",
-      "view": "View"
+      "upload": "Upload"
     },
     "consumers": {
       "groupId": "Group ID",
@@ -76,23 +75,23 @@
       "configId": "Plugin Config ID",
       "docsFor": "{{name}} documentation",
       "editPlugin": "Edit Plugin",
-      "hideSecrets": "Hide secrets",
       "label": "Plugins",
       "searchForSelectedPlugins": "Search for Selected Plugins",
       "selectPlugins": {
         "title": "Select Plugins"
       },
-      "showSecrets": "Show secrets",
-      "viewPlugin": "View Plugin"
+      "mergeHint": "Merged with the plugins of the plugin config. A plugin set here replaces the one of the same name."
     },
     "protos": {
       "content": "Content",
       "contentPlaceholder": "Paste or upload {{fileTypes}} file"
     },
     "ref": {
-      "view": "View {{name}}",
-      "viewNamed": "View {{resource}}: {{name}}",
-      "missing": "No {{name}} with this ID"
+      "create": "Add {{name}}",
+      "missing": "No {{name}} with this ID",
+      "refresh": "Refresh",
+      "refreshNamed": "Refresh {{name}}",
+      "select": "Select"
     },
     "routes": {
       "enableWebsocket": "Enable WebSocket",
@@ -144,7 +143,14 @@
       "enableWebsocket": "Enable WebSocket",
       "hosts": "Hosts",
       "script": "Script",
-      "settings": "Service Settings"
+      "settings": "Service Settings",
+      "firstRoute": "Add first route",
+      "firstRouteDesc": "Create a route of the service together with it",
+      "firstRouteFailed": "The service was added, but its first route was not",
+      "pluginToggle": {
+        "enableText": "Enable plugin {{name}} of this service?",
+        "disableText": "Disable plugin {{name}} of this service? Its config is kept."
+      }
     },
     "ssls": {
       "cert": "Certificate",
@@ -165,7 +171,8 @@
       "sni": "SNI",
       "snis": "SNIs",
       "ssl_protocols": "SSL Protocols",
-      "type": "Certificate Type"
+      "type": "Certificate Type",
+      "tls": "TLS"
     },
     "streamRoutes": {
       "protocol": {
@@ -273,7 +280,12 @@
         "title": "Nodes",
         "weight": {
           "title": "Weight"
-        }
+        },
+        "edit": "Edit Node",
+        "search": "Search by host",
+        "priorities": "Priorities",
+        "priorityTab": "Priority {{priority}}",
+        "repeated": "The node {{node}} is already in the list."
       },
       "passHost": "Pass Host",
       "retries": "Retries",
@@ -307,8 +319,18 @@
       "updateTime": "Update Time",
       "upstreamHost": "Upstream Host",
       "upstreamHostDesc": "Set this when `pass_host` is `rewrite`",
-      "upstreamId": "Upstream ID"
-    }
+      "upstreamId": "Upstream ID",
+      "source": {
+        "title": "Upstream source",
+        "reference": "Existing upstream",
+        "nodes": "Nodes",
+        "discovery": "Service discovery"
+      }
+    },
+    "optional": "(Optional)",
+    "advanced": "Advanced settings",
+    "configure": "Configure",
+    "configureNamed": "Configure {{name}}"
   },
   "globalRules": {
     "singular": "Global Rule",
@@ -534,6 +556,14 @@
       "done": "Deleted items: {{total}}",
       "failed": "Items that could not be deleted: {{total}}. Items deleted: {{done}}.",
       "dismiss": "Dismiss"
+    },
+    "status": {
+      "enable": "Enable",
+      "disable": "Disable",
+      "enableTitle": "Enable {{name}}",
+      "disableTitle": "Disable {{name}}",
+      "enableText": "{{target}} takes effect again.",
+      "disableText": "{{target}} stops taking effect until it is enabled again."
     }
   },
   "mark": {

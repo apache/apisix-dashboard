@@ -14,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
@@ -39,7 +40,7 @@ test('a row has one link to its detail and a menu named after it', async ({
   });
 
   await uiGoto(page, '/routes');
-  const row = page.getByRole('row', { name });
+  const row = routesPom.getRow(page, name);
   await expect(row).toBeVisible();
 
   // The identifier is the link, and the other actions are in the menu.
@@ -48,15 +49,12 @@ test('a row has one link to its detail and a menu named after it', async ({
 
   await uiOpenRowMenu(row);
   const items = page.getByRole('menuitem');
-  await expect(items).toHaveCount(1);
   // what destroys comes last
-  await expect(items.last()).toHaveText('Delete');
+  await expect(items).toHaveText(['Edit', 'Test', 'Disable', 'Delete']);
   await page.keyboard.press('Escape');
 
   await row.getByRole('link').click();
-  await expect(page).toHaveURL((url) =>
-    url.pathname.includes('/routes/detail')
-  );
+  await routesPom.expectDetailUrl(page);
 });
 
 test('a page size that the table has no option for is the default', async ({
@@ -109,10 +107,7 @@ test('deleting the last row of the last page shows the page before it', async ({
   await expect(rows).toHaveCount(1);
 
   await uiRowMenuDelete(page, rows.first());
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Delete' })
-    .click();
+  await routesPom.confirmDelete(page);
 
   await expect(page).toHaveURL((u) => !u.searchParams.has('page'));
   await expect(rows).toHaveCount(10);

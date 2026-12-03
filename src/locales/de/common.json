@@ -20,18 +20,18 @@
     "basic": {
       "desc": "Beschreibung",
       "labels": {
-        "errorFormat": "Das Format des Labels ist falsch, es sollte `key:value` sein",
-        "key": "Key",
-        "placeholder": "Text wie `key:value` eingeben, dann mit Enter oder Fokus verlassen",
+        "key": "Schlüssel",
         "title": "Labels",
-        "value": "Wert"
+        "value": "Wert",
+        "add": "Label hinzufügen",
+        "keyOf": "Label-Schlüssel {{n}}",
+        "valueOf": "Label-Wert {{n}}",
+        "removeRow": "Label {{n}} entfernen",
+        "errorRequired": "Schlüssel und Wert sind erforderlich",
+        "errorDuplicate": "Dieser Schlüssel kommt doppelt vor"
       },
       "name": "Name",
       "status": "Status",
-      "statusOption": {
-        "0": "Deaktiviert",
-        "1": "Aktiviert"
-      },
       "title": "Basisinformation"
     },
     "btn": {
@@ -45,8 +45,7 @@
       "edit": "Bearbeiten",
       "save": "Speichern",
       "skip": "Überspringen",
-      "upload": "Hochladen",
-      "view": "Anzeigen"
+      "upload": "Hochladen"
     },
     "consumers": {
       "groupId": "Gruppen ID",
@@ -76,23 +75,23 @@
       "configId": "Plugin-Konfigurations-ID",
       "docsFor": "Dokumentation zu {{name}}",
       "editPlugin": "Plugin bearbeiten",
-      "hideSecrets": "Geheimnisse verbergen",
       "label": "Plugins",
       "searchForSelectedPlugins": "Nach ausgewählten Plugins suchen",
       "selectPlugins": {
         "title": "Plugins auswählen"
       },
-      "showSecrets": "Geheimnisse anzeigen",
-      "viewPlugin": "Plugin anzeigen"
+      "mergeHint": "Wird mit den Plugins der Plugin-Konfiguration zusammengeführt. Ein hier gesetztes Plugin ersetzt das gleichnamige."
     },
     "protos": {
       "content": "Inhalt",
       "contentPlaceholder": "Datei {{fileTypes}} einfügen oder hochladen"
     },
     "ref": {
-      "view": "{{name}} anzeigen",
-      "viewNamed": "{{resource}} anzeigen: {{name}}",
-      "missing": "{{name}} mit dieser ID existiert nicht"
+      "create": "{{name}} hinzufügen",
+      "missing": "{{name}} mit dieser ID existiert nicht",
+      "refresh": "Aktualisieren",
+      "refreshNamed": "{{name}} aktualisieren",
+      "select": "Auswählen"
     },
     "routes": {
       "enableWebsocket": "WebSocket aktivieren",
@@ -144,7 +143,14 @@
       "enableWebsocket": "WebSocket aktivieren",
       "hosts": "Hosts",
       "script": "Skript",
-      "settings": "Service Einstellungen"
+      "settings": "Service Einstellungen",
+      "firstRoute": "Erste Route hinzufügen",
+      "firstRouteDesc": "Zusammen mit dem Service eine Route anlegen",
+      "firstRouteFailed": "Der Service wurde hinzugefügt, seine erste Route jedoch nicht",
+      "pluginToggle": {
+        "enableText": "Plugin {{name}} dieses Service aktivieren?",
+        "disableText": "Plugin {{name}} dieses Service deaktivieren? Seine Konfiguration bleibt erhalten."
+      }
     },
     "ssls": {
       "cert": "Zertifikat",
@@ -165,7 +171,8 @@
       "sni": "SNI",
       "snis": "SNIs",
       "ssl_protocols": "SSL Protokolle",
-      "type": "Zertifikatstyp"
+      "type": "Zertifikatstyp",
+      "tls": "TLS"
     },
     "streamRoutes": {
       "protocol": {
@@ -273,7 +280,12 @@
         "title": "Nodes",
         "weight": {
           "title": "Gewicht"
-        }
+        },
+        "edit": "Knoten bearbeiten",
+        "search": "Nach Host suchen",
+        "priorities": "Prioritäten",
+        "priorityTab": "Priorität {{priority}}",
+        "repeated": "Der Knoten {{node}} ist bereits in der Liste."
       },
       "passHost": "Host übergeben",
       "retries": "Wiederholungen",
@@ -307,8 +319,18 @@
       "updateTime": "Aktualisierungszeit",
       "upstreamHost": "Upstream Host",
       "upstreamHostDesc": "Setzen Sie dies, wenn `pass_host` den Wert `rewrite` hat",
-      "upstreamId": "Upstream ID"
-    }
+      "upstreamId": "Upstream ID",
+      "source": {
+        "title": "Upstream-Quelle",
+        "reference": "Vorhandener Upstream",
+        "nodes": "Knoten",
+        "discovery": "Service Discovery"
+      }
+    },
+    "optional": "(Optional)",
+    "advanced": "Erweiterte Einstellungen",
+    "configure": "Konfigurieren",
+    "configureNamed": "{{name}} konfigurieren"
   },
   "globalRules": {
     "singular": "Globale Regel",
@@ -534,6 +556,14 @@
       "done": "Gelöschte Einträge: {{total}}",
       "failed": "Nicht gelöschte Einträge: {{total}}. Gelöschte Einträge: {{done}}.",
       "dismiss": "Schließen"
+    },
+    "status": {
+      "enable": "Aktivieren",
+      "disable": "Deaktivieren",
+      "enableTitle": "{{name}} aktivieren",
+      "disableTitle": "{{name}} deaktivieren",
+      "enableText": "{{target}} ist wieder wirksam.",
+      "disableText": "{{target}} ist bis zur erneuten Aktivierung unwirksam."
     }
   },
   "mark": {

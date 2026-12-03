@@ -16,7 +16,7 @@
  */
 import { isNil } from 'rambdax';
 
-import type { APISIXType } from '@/types/schema/apisix';
+import { APISIX, type APISIXType } from '@/types/schema/apisix';
 
 import { objToUpstreamNodes } from './nodes-conversion';
 
@@ -56,4 +56,29 @@ export const setNodeCell = (
     Object.assign(next, { [key]: value });
   }
   return next;
+};
+
+export const nodeCells = ['host', 'port', 'weight', 'priority'] as const;
+export type NodeCell = (typeof nodeCells)[number];
+
+export const nodeCellError = (node: UpstreamNode, cell: NodeCell) => {
+  const result = APISIX.UpstreamNode.shape[cell].safeParse(node[cell]);
+  return result.success ? undefined : result.error.issues[0].message;
+};
+
+/**
+ * The nodes whose host has the searched text, by priority, the highest first.
+ * A node without a priority has 0. Each keeps its place in the whole list.
+ */
+export const groupNodes = (nodes: UpstreamNode[], search: string) => {
+  const text = search.trim().toLowerCase();
+  const groups = new Map<number, { node: UpstreamNode; index: number }[]>();
+  nodes.forEach((node, index) => {
+    if (!node.host.toLowerCase().includes(text)) return;
+    const priority = node.priority ?? 0;
+    groups.set(priority, [...(groups.get(priority) ?? []), { node, index }]);
+  });
+  return [...groups]
+    .sort(([a], [b]) => b - a)
+    .map(([priority, items]) => ({ priority, items }));
 };

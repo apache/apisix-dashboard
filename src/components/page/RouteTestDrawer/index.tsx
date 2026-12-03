@@ -25,6 +25,7 @@ import {
   Drawer,
   DrawerBody,
   DrawerContent,
+  DrawerFooter,
   DrawerHeader,
   DrawerTitle,
   Input,
@@ -271,16 +272,6 @@ export const RouteTestDrawer = (props: Props) => {
                 <pre className={preClass}>{curl}</pre>
               </div>
 
-              <div className="flex justify-end">
-                <Button
-                  onClick={onSend}
-                  disabled={!canSend || sending}
-                  {...(!canSend && { title: t('test.gatewayUrlRequired') })}
-                >
-                  {t('test.send')}
-                </Button>
-              </div>
-
               {result && (
                 <div>
                   <p className="m-0 mb-1 text-sm font-medium">
@@ -328,6 +319,15 @@ export const RouteTestDrawer = (props: Props) => {
             </div>
           )}
         </DrawerBody>
+        <DrawerFooter>
+          <Button
+            onClick={onSend}
+            disabled={!canSend || sending}
+            {...(!canSend && { title: t('test.gatewayUrlRequired') })}
+          >
+            {t('test.send')}
+          </Button>
+        </DrawerFooter>
       </DrawerContent>
     </Drawer>
   );

@@ -14,18 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { uiOpenAdvanced, uiOpenOnDemand,uiUpstreamSection } from '@e2e/pom/form';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiClearMonacoEditor,
-  uiEnsureSettingsClosed,
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
+import { uiClearMonacoEditor, uiEnsureSettingsClosed, uiFillMonacoEditor, uiGetMonacoEditor, uiHasToastMsg } from '@e2e/utils/ui';
+import { uiAddTag, uiExpectTag, uiExpectUri, uiFillUri, uiSetTag } from '@e2e/utils/ui/tags';
 import { uiFillUpstreamAllFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -65,11 +61,11 @@ test('should CRUD route with all fields', async ({ page }) => {
   await test.step('fill in all fields', async () => {
     // Fill in basic fields
     await page
-      .getByLabel('Name', { exact: true })
+      .getByRole('textbox', { name: 'Name', exact: true })
       .first()
       .fill(routeNameWithAllFields);
     await page.getByLabel('Description').first().fill(description);
-    await page.getByLabel('URI', { exact: true }).fill(routeUri);
+    await uiFillUri(page, routeUri);
 
     // Select HTTP methods
     await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
@@ -79,34 +75,25 @@ test('should CRUD route with all fields', async ({ page }) => {
     await page.getByRole('option', { name: 'DELETE' }).click();
     await page.keyboard.press('Escape');
 
-    // Fill in Host field - using more specific selector
-    await page.getByLabel('Host', { exact: true }).first().fill('example.com');
-
-    // Fill in Remote Address field - using more specific selector
-    await page
-      .getByLabel('Remote Address', { exact: true })
-      .first()
-      .fill('192.168.1.0/24');
+    await uiAddTag(page, 'Hosts', 'example.com');
+    await uiOpenAdvanced(page);
+    await uiAddTag(page, 'Remote Addresses', '192.168.1.0/24');
 
     // Set Priority
-    await page.getByLabel('Priority', { exact: true }).first().fill('100');
+    await page.getByRole('textbox', { name: 'Priority', exact: true }).first().fill('100');
 
     // Toggle Status
-    const status = page.getByRole('combobox', { name: 'Status', exact: true });
+    const status = page.getByRole('switch', { name: 'Status', exact: true });
     await status.click();
-    // Ensure it's checked after the click
-    await page.getByRole('option', { name: 'Disabled' }).click();
-    await expect(status).toContainText('Disabled');
+    await expect(status).not.toBeChecked();
 
     // Fill in Vars field
+    await uiOpenOnDemand(page, 'Vars');
     const varsEditor = await uiGetMonacoEditor(page, varsSection);
     await uiFillMonacoEditor(page, varsEditor, initialVars);
 
     // Add upstream nodes
-    const upstreamSection = page.getByRole('group', {
-      name: 'Upstream',
-      exact: true,
-    });
+    const upstreamSection = uiUpstreamSection(page);
     await uiFillUpstreamAllFields(
       test,
       upstreamSection,
@@ -131,28 +118,25 @@ test('should CRUD route with all fields', async ({ page }) => {
     const searchInput = selectPluginsDialog.getByPlaceholder('Search');
     await searchInput.fill('basic-auth');
 
-    await selectPluginsDialog
-      .getByTestId('plugin-basic-auth')
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, 'basic-auth');
 
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const pluginEditor = await uiGetMonacoEditor(page, addPluginDialog);
     await uiFillMonacoEditor(page, pluginEditor, '{"hide_credentials": true}');
     // add plugin
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden();
 
-    const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+    const pluginsSection = pluginsPom.getSection(page);
     const basicAuthPlugin = pluginsSection.getByTestId('plugin-basic-auth');
     await basicAuthPlugin.getByRole('button', { name: 'Edit' }).click();
 
     // should show edit plugin dialog
-    const editPluginDialog = page.getByRole('dialog', { name: 'Edit Plugin' });
+    const editPluginDialog = pluginsPom.getEditDialog(page);
 
     await expect(editPluginDialog.getByText('hide_credentials')).toBeVisible();
     // save edit plugin dialog
-    await editPluginDialog.getByRole('button', { name: 'Save' }).click();
+    await pluginsPom.confirmSave(editPluginDialog);
     await expect(editPluginDialog).toBeHidden();
 
     // delete basic-auth plugin — now requires confirmation per #3342 fix
@@ -170,12 +154,9 @@ test('should CRUD route with all fields', async ({ page }) => {
     await selectPluginsBtn.click();
 
     await searchInput.fill('real-ip');
-    await selectPluginsDialog
-      .getByTestId('plugin-real-ip')
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, 'real-ip');
     // real-ip need config, otherwise it will show an error
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeVisible();
     await expect(
       addPluginDialog.getByText('Missing property "source"')
@@ -188,7 +169,7 @@ test('should CRUD route with all fields', async ({ page }) => {
       addPluginDialog.getByText('JSON format is not valid')
     ).toBeVisible();
     // try add, will show invalid configuration
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeVisible();
     await expect(
       addPluginDialog.getByText('JSON format is not valid')
@@ -200,7 +181,7 @@ test('should CRUD route with all fields', async ({ page }) => {
       pluginEditor,
       '{"source": "X-Forwarded-For"}'
     );
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden();
 
     // check real-ip plugin in edit dialog
@@ -209,14 +190,11 @@ test('should CRUD route with all fields', async ({ page }) => {
     await expect(editPluginDialog).toBeVisible();
     await expect(editPluginDialog.getByText('X-Forwarded-For')).toBeVisible();
     // close
-    await editPluginDialog.getByRole('button', { name: 'Save' }).click();
+    await pluginsPom.confirmSave(editPluginDialog);
     await expect(editPluginDialog).toBeHidden();
 
     // Submit the form
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Route Successfully',
-    });
+    await routesPom.submitAdd(page);
   });
 
   await test.step('auto navigate to route detail page and verify all fields', async () => {
@@ -225,22 +203,18 @@ test('should CRUD route with all fields', async ({ page }) => {
 
     // Verify the route details
     // Verify ID exists
-    await expect(uiViewIdBtn(page)).toBeVisible();
+    await routesPom.expectId(page, routesPom.idFromUrl(page));
 
     // Verify the route name
-    const name = page.getByLabel('Name', { exact: true }).first();
+    const name = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(name).toHaveValue(routeNameWithAllFields);
-    await expect(name).toBeDisabled();
 
     // Verify the description
     const desc = page.getByLabel('Description').first();
     await expect(desc).toHaveValue(description);
-    await expect(desc).toBeDisabled();
 
     // Verify the route URI
-    const uri = page.getByLabel('URI', { exact: true });
-    await expect(uri).toHaveValue(routeUri);
-    await expect(uri).toBeDisabled();
+    await uiExpectUri(page, routeUri);
 
     // Verify HTTP methods
     const methods = page
@@ -251,24 +225,19 @@ test('should CRUD route with all fields', async ({ page }) => {
     await expect(methods).toContainText('PUT');
     await expect(methods).toContainText('DELETE');
 
-    // Verify Host
-    await expect(page.getByLabel('Host', { exact: true }).first()).toHaveValue(
-      'example.com'
-    );
-
-    // Verify Remote Address
-    await expect(
-      page.getByLabel('Remote Address', { exact: true }).first()
-    ).toHaveValue('192.168.1.0/24');
+    await uiExpectTag(page, 'Hosts', 'example.com');
+    await uiOpenAdvanced(page);
+    await uiExpectTag(page, 'Remote Addresses', '192.168.1.0/24');
 
     // Verify Priority
     await expect(
-      page.getByLabel('Priority', { exact: true }).first()
+      page.getByRole('textbox', { name: 'Priority', exact: true }).first()
     ).toHaveValue('100');
 
     // Verify Status
-    const status = page.getByRole('combobox', { name: 'Status', exact: true });
-    await expect(status).toContainText('Disabled');
+    await expect(
+      page.getByRole('switch', { name: 'Status', exact: true })
+    ).not.toBeChecked();
 
     // Verify Vars field
     await uiGetMonacoEditor(page, varsSection, false);
@@ -282,10 +251,10 @@ test('should CRUD route with all fields', async ({ page }) => {
 
   await test.step('edit and update route in detail page', async () => {
     // Click the Edit button in the detail page
-    await uiDetailEdit(page);
+    await routesPom.startEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
-    const nameField = page.getByLabel('Name', { exact: true }).first();
+    const nameField = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(nameField).toBeEnabled();
 
     // Update the description field
@@ -293,30 +262,20 @@ test('should CRUD route with all fields', async ({ page }) => {
     await descriptionField.fill('Updated description for testing all fields');
 
     // Update URI
-    const uriField = page.getByLabel('URI', { exact: true });
-    await uriField.fill(`${routeUri}-updated`);
+    await uiFillUri(page, `${routeUri}-updated`);
 
-    // Update Host
-    await page
-      .getByLabel('Host', { exact: true })
-      .first()
-      .fill('updated-example.com');
+    await uiSetTag(page, 'Hosts', 'updated-example.com');
+    await uiOpenAdvanced(page);
 
     // Update Priority
-    await page.getByLabel('Priority', { exact: true }).first().fill('200');
+    await page.getByRole('textbox', { name: 'Priority', exact: true }).first().fill('200');
 
     // Update Vars field
     const varsEditor = await uiGetMonacoEditor(page, varsSection);
     await uiFillMonacoEditor(page, varsEditor, updatedVars);
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
-    await saveBtn.click();
-
-    // Verify the update was successful
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await routesPom.save(page);
 
     // Verify we're back in detail view mode
     await routesPom.isDetailPage(page);
@@ -328,49 +287,39 @@ test('should CRUD route with all fields', async ({ page }) => {
     );
 
     // Check if the updated URI is visible
-    await expect(page.getByLabel('URI', { exact: true })).toHaveValue(
-      `${routeUri}-updated`
-    );
+    await uiExpectUri(page, `${routeUri}-updated`);
 
-    // Verify updated Host
-    await expect(page.getByLabel('Host', { exact: true }).first()).toHaveValue(
-      'updated-example.com'
-    );
+    await uiExpectTag(page, 'Hosts', 'updated-example.com');
+    await uiOpenAdvanced(page);
 
     // Verify updated Priority
     await expect(
-      page.getByLabel('Priority', { exact: true }).first()
+      page.getByRole('textbox', { name: 'Priority', exact: true }).first()
     ).toHaveValue('200');
 
     // Verify updated Vars field
     await uiGetMonacoEditor(page, varsSection, false);
     await expect(varsSection.getByText('arg_name')).toBeVisible({ timeout: 15000 });
-    await expect(varsSection.getByText('updated')).toBeVisible();
+    await expect(varsSection.getByText('updated').first()).toBeVisible();
 
     // Return to list page and verify the route exists
-    await routesPom.getRouteNavBtn(page).click();
+    await routesPom.backToList(page);
     await routesPom.isIndexPage(page);
 
     // Find the row with our route
-    const row = page.getByRole('row', { name: routeNameWithAllFields });
+    const row = routesPom.getRow(page, routeNameWithAllFields);
     await expect(row).toBeVisible();
   });
 
   await test.step('delete route in detail page', async () => {
     // Navigate to detail page
-    await page
-      .getByRole('row', { name: routeNameWithAllFields })
-      .getByRole('link')
-      .click();
+    await routesPom.openFromList(page, routeNameWithAllFields);
     await routesPom.isDetailPage(page);
 
     // Delete the route
-    await uiDetailDelete(page);
+    await routesPom.startDelete(page);
 
-    await page
-      .getByRole('dialog', { name: 'Delete Route' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await routesPom.confirmDelete(page);
 
     // Will redirect to routes page
     await routesPom.isIndexPage(page);

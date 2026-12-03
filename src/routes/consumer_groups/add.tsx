@@ -15,22 +15,21 @@
  * limitations under the License.
  */
 import { toast } from '@api7/ui-components';
-import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { z } from 'zod';
+import { type z } from 'zod';
 
 import { putConsumerGroupReq } from '@/apis/consumer_groups';
 import { useAppForm } from '@/components/form';
 import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
 import { FormPartBasic } from '@/components/form-slice/FormPartBasic';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
 import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
-import { ContentCard } from '@/components/page/ContentCard';
-import { StepHeader } from '@/components/page/ResourcePage';
+import { AddDrawer } from '@/components/page/ResourceDrawer';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
@@ -40,7 +39,8 @@ type ConsumerGroupFormValues = z.input<typeof APISIX.ConsumerGroupPut>;
 
 const ConsumerGroupAddForm = () => {
   const { t } = useTranslation();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [id] = useState(() => nanoid());
 
   const form = useAppForm({
@@ -57,15 +57,13 @@ const ConsumerGroupAddForm = () => {
   const putConsumerGroup = useMutation({
     mutationFn: (d: APISIXType['ConsumerGroupPut']) =>
       putConsumerGroupReq(req, d),
-    async onSuccess(response) {
+    async onSuccess() {
       toast.success(
         t('info.add.success', { name: t('consumerGroups.singular') })
       );
       bypass();
-      await router.navigate({
-        to: '/consumer_groups/detail/$id',
-        params: { id: response.data.value.id },
-      });
+      await queryClient.invalidateQueries({ queryKey: ['consumer_groups'] });
+      await navigate({ to: '/consumer_groups', search: true });
     },
   });
 
@@ -78,6 +76,7 @@ const ConsumerGroupAddForm = () => {
           void form.handleSubmit();
         }}
       >
+        <SaveError error={putConsumerGroup.error} />
         <FormSectionGeneral form={form} fields={{ id: 'id' }} />
         <FormPartBasic
           form={form}
@@ -95,18 +94,10 @@ const ConsumerGroupAddForm = () => {
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   return (
-    <ContentCard>
-      <StepHeader
-        resource="consumerGroups"
-        back={{ to: '/consumer_groups' }}
-        title={t('info.add.title', { name: t('consumerGroups.singular') })}
-      />
-      <FormTOCBox>
-        <ConsumerGroupAddForm />
-      </FormTOCBox>
-    </ContentCard>
+    <AddDrawer resource="consumerGroups" list={{ to: '/consumer_groups' }}>
+      <ConsumerGroupAddForm />
+    </AddDrawer>
   );
 }
 

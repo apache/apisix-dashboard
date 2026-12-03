@@ -23,13 +23,11 @@
 //   - apache/apisix-dashboard#3326 unsaved plugin config silently discarded
 //     on drawer close
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -50,15 +48,12 @@ test('closing Add Plugin drawer with unsaved edits warns the user', async ({
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByRole('button', { name: 'Select Plugins' }).click();
-  const selectDialog = page.getByRole('dialog', { name: 'Select Plugins' });
+  await pluginsPom.getSelectBtn(page).click();
+  const selectDialog = pluginsPom.getSelectDialog(page);
   await selectDialog.getByPlaceholder('Search').fill(pluginName);
-  await selectDialog
-    .getByTestId(`plugin-${pluginName}`)
-    .getByRole('button', { name: 'Add' })
-    .click();
+  await pluginsPom.pick(selectDialog, pluginName);
 
-  const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+  const addPluginDialog = pluginsPom.getAddDialog(page);
   await expect(addPluginDialog).toBeVisible();
 
   // Dirty the editor — non-default JSON is the trigger condition.

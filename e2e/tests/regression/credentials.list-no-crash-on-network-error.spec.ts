@@ -66,7 +66,7 @@ test('credentials list page does not crash when its request is aborted', async (
     (route) => route.abort('failed')
   );
 
-  await uiGoto(page, '/consumers/detail/$username/credentials', { username });
+  await uiGoto(page, '/consumers/$username/credentials', { username });
 
   // Give React time to render the error path.
   await page.waitForTimeout(1500);

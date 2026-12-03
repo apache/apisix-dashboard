@@ -22,9 +22,11 @@ import { getSSLListQueryOptions } from '@/apis/hooks';
 import { ContentCard } from '@/components/page/ContentCard';
 import { CopyableId } from '@/components/page/CopyableId';
 import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
+import { EditRowAction } from '@/components/page/EditRowAction';
 import { ChipList, LabelsCell, StatusCell } from '@/components/page/ListCells';
 import { ResourceList } from '@/components/page/ResourceList';
 import { actionsColumn, RowActions } from '@/components/page/RowActions';
+import { StatusRowAction } from '@/components/page/StatusRowAction';
 import { TableTime } from '@/components/page/TableCells';
 import { TableLink } from '@/components/page/TableLink';
 import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
@@ -53,7 +55,7 @@ const SSLList = () => {
       cell: ({ row }) => (
         <CopyableId value={row.original.value.id}>
           <TableLink
-            to="/ssls/detail/$id"
+            to="/ssls/$id"
             params={{ id: row.original.value.id }}
             title={row.original.value.id}
           >
@@ -95,6 +97,17 @@ const SSLList = () => {
       ...actionsColumn(t),
       cell: ({ row }) => (
         <RowActions label={row.original.value.id}>
+          <EditRowAction
+            to="/ssls/$id"
+            params={{ id: row.original.value.id }}
+          />
+          <StatusRowAction
+            name={t('ssls.singular')}
+            target={row.original.value.id}
+            api={`${API_SSLS}/${row.original.value.id}`}
+            status={row.original.value.status}
+            onSuccess={list.retry}
+          />
           <DeleteResourceMenuItem
             name={t('ssls.singular')}
             target={row.original.value.id}

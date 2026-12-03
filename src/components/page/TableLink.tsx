@@ -33,4 +33,5 @@ const TableAnchor = forwardRef<HTMLAnchorElement, ComponentProps<'a'>>(
 );
 TableAnchor.displayName = 'TableLink';
 
+/** Give it `search={true}` where the list stays under what it links to. */
 export const TableLink = createLink(TableAnchor);

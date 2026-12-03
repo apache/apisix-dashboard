@@ -15,13 +15,10 @@
  * limitations under the License.
  */
 import { globalRulePom as pom } from '@e2e/pom/global_rules';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor, uiHasToastMsg } from '@e2e/utils/ui';
 import { expect, type Page } from '@playwright/test';
 
 import { API_GLOBAL_RULES } from '@/config/constant';
@@ -50,13 +47,10 @@ const readRules = async (): Promise<Record<string, Plugins>> => {
 
 const pickPlugin = async (page: Page, plugin: string) => {
   await pom.getAddPluginBtn(page).click();
-  const picker = page.getByRole('dialog', { name: 'Select Plugins' });
+  const picker = pluginsPom.getSelectDialog(page);
   await picker.getByPlaceholder('Search').fill(plugin);
-  await picker
-    .getByTestId(`plugin-${plugin}`)
-    .getByRole('button', { name: 'Add' })
-    .click();
-  return page.getByRole('dialog', { name: 'Add Plugin' });
+  await pluginsPom.pick(picker, plugin);
+  return pluginsPom.getAddDialog(page);
 };
 
 const fill = async (
@@ -104,7 +98,7 @@ test('a plugin is added, edited, switched off and deleted on its card', async ({
 
   await test.step('a plugin that is in a rule is not offered again', async () => {
     await pom.getAddPluginBtn(page).click();
-    const picker = page.getByRole('dialog', { name: 'Select Plugins' });
+    const picker = pluginsPom.getSelectDialog(page);
     await picker.getByPlaceholder('Search').fill('response-rewrite');
     await expect(picker.getByTestId('plugin-response-rewrite')).toBeHidden();
     await page.keyboard.press('Escape');
@@ -113,7 +107,7 @@ test('a plugin is added, edited, switched off and deleted on its card', async ({
 
   await test.step('edit', async () => {
     await card.getByRole('button', { name: 'Edit' }).click();
-    const drawer = page.getByRole('dialog', { name: 'Edit Plugin' });
+    const drawer = pluginsPom.getEditDialog(page);
     await fill(page, drawer, '{"body": "second"}');
     await drawer.getByRole('button', { name: 'Save' }).click();
     await expect(drawer).toBeHidden();
@@ -181,7 +175,7 @@ test('a plugin of a shared rule is edited without touching the others', async ({
   await expect(card.getByText('Multiple plugins')).toBeVisible();
 
   await card.getByRole('button', { name: 'Edit' }).click();
-  const drawer = page.getByRole('dialog', { name: 'Edit Plugin' });
+  const drawer = pluginsPom.getEditDialog(page);
   await fill(page, drawer, '{"include_in_response": false}');
   await drawer.getByRole('button', { name: 'Save' }).click();
   await expect(drawer).toBeHidden();

@@ -30,7 +30,7 @@ import type { APISIXType } from '@/types/schema/apisix';
 
 test('should navigate to consumers page', async ({ page }) => {
   await test.step('navigate to consumers page', async () => {
-    await consumersPom.getConsumerNavBtn(page).click();
+    await consumersPom.backToList(page);
     await consumersPom.isIndexPage(page);
   });
 

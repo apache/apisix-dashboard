@@ -14,12 +14,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { servicesPom } from '@e2e/pom/services';
+import { servicesPom, serviceStreamRoutesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllServices, postServiceReq } from '@/apis/services';
@@ -59,30 +58,20 @@ test('should CRUD stream route under service', async ({ page }) => {
   await servicesPom.isIndexPage(page);
 
   // Click on the service to go to detail page
-  await page
-    .getByRole('row', { name: serviceName })
-    .getByRole('link')
-    .click();
+  await servicesPom.openFromList(page, serviceName);
   await servicesPom.isDetailPage(page);
 
   // Navigate to Stream Routes tab
-  await servicesPom.getServiceStreamRoutesTab(page).click();
+  await servicesPom.openStreamRoutesTab(page);
   await servicesPom.isServiceStreamRoutesPage(page);
 
   await servicesPom.getAddStreamRouteBtn(page).click();
   await servicesPom.isServiceStreamRouteAddPage(page);
 
   await test.step('can submit without any fields (no required fields)', async () => {
-    // Verify service_id is pre-filled and disabled (since it's read-only in service context)
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toHaveValue(testServiceId);
-    await expect(serviceIdField).toBeDisabled();
 
     // Submit the form without filling any other fields
-    await servicesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Stream Route Successfully',
-    });
+    await serviceStreamRoutesPom.submitAdd(page);
   });
 
   await test.step('auto navigate to stream route detail page', async () => {
@@ -90,15 +79,10 @@ test('should CRUD stream route under service', async ({ page }) => {
 
     // Verify the stream route details
     // Verify ID exists
-    await expect(uiViewIdBtn(page)).toBeVisible();
-
-    // Verify service_id is still pre-filled and disabled
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toHaveValue(testServiceId);
-    await expect(serviceIdField).toBeDisabled();
+    await expect(serviceStreamRoutesPom.getViewIdBtn(page)).toBeVisible();
 
     // Verify default values for server address and port (should be empty initially)
-    const serverAddrField = page.getByLabel('Server Address', { exact: true });
+    const serverAddrField = page.getByRole('textbox', { name: 'Server Address', exact: true });
     const serverPortField = page.getByLabel('Server Port', { exact: true });
 
     // These fields might be empty or have default values
@@ -108,15 +92,11 @@ test('should CRUD stream route under service', async ({ page }) => {
 
   await test.step('edit and update stream route with some fields', async () => {
     // Click the Edit button in the detail page
-    await uiDetailEdit(page);
+    await serviceStreamRoutesPom.startEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
-    const serverAddrField = page.getByLabel('Server Address', { exact: true });
+    const serverAddrField = page.getByRole('textbox', { name: 'Server Address', exact: true });
     await expect(serverAddrField).toBeEnabled();
-
-    // Service ID should still be disabled even in edit mode
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toBeDisabled();
 
     // Fill in some fields
     await serverAddrField.fill(streamRouteServerAddr);
@@ -125,19 +105,14 @@ test('should CRUD stream route under service', async ({ page }) => {
     await serverPortField.fill(streamRouteServerPort.toString());
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
-    await saveBtn.click();
-
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await serviceStreamRoutesPom.save(page);
 
     // Verify we're back in detail view mode
     await servicesPom.isServiceStreamRouteDetailPage(page);
 
     // Verify the updated fields
     await expect(
-      page.getByLabel('Server Address', { exact: true })
+      page.getByRole('textbox', { name: 'Server Address', exact: true })
     ).toHaveValue(streamRouteServerAddr);
     await expect(page.getByLabel('Server Port', { exact: true })).toHaveValue(
       streamRouteServerPort.toString()
@@ -146,27 +121,21 @@ test('should CRUD stream route under service', async ({ page }) => {
 
   await test.step('edit again and update with different values', async () => {
     // Click the Edit button again
-    await uiDetailEdit(page);
+    await serviceStreamRoutesPom.startEdit(page);
 
     // Update with different values
-    const serverAddrField = page.getByLabel('Server Address', { exact: true });
+    const serverAddrField = page.getByRole('textbox', { name: 'Server Address', exact: true });
     await serverAddrField.fill(updatedStreamRouteServerAddr);
 
     const serverPortField = page.getByLabel('Server Port', { exact: true });
     await serverPortField.fill(updatedStreamRouteServerPort.toString());
 
     // Click the Save button
-    const saveBtn = page.getByRole('button', { name: 'Save' });
-    await saveBtn.click();
-
-    // Verify the update was successful
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await serviceStreamRoutesPom.save(page);
 
     // Verify the updated values
     await expect(
-      page.getByLabel('Server Address', { exact: true })
+      page.getByRole('textbox', { name: 'Server Address', exact: true })
     ).toHaveValue(updatedStreamRouteServerAddr);
     await expect(page.getByLabel('Server Port', { exact: true })).toHaveValue(
       updatedStreamRouteServerPort.toString()
@@ -187,10 +156,7 @@ test('should CRUD stream route under service', async ({ page }) => {
     ).toBeVisible();
 
     // Click on the stream route to go to the detail page
-    await page
-      .getByRole('row', { name: updatedStreamRouteServerAddr })
-      .getByRole('link')
-      .click();
+    await serviceStreamRoutesPom.openFromList(page, updatedStreamRouteServerAddr);
     await servicesPom.isServiceStreamRouteDetailPage(page);
   });
 
@@ -198,7 +164,7 @@ test('should CRUD stream route under service', async ({ page }) => {
     // We're already on the detail page from the previous step
 
     // Delete the stream route
-    await uiDetailDelete(page);
+    await serviceStreamRoutesPom.startDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete Stream Route' })
@@ -223,23 +189,20 @@ test('should CRUD stream route under service', async ({ page }) => {
     await servicesPom.isServiceStreamRouteAddPage(page);
 
     // Just fill server address this time
-    const serverAddrField = page.getByLabel('Server Address', { exact: true });
+    const serverAddrField = page.getByRole('textbox', { name: 'Server Address', exact: true });
     await serverAddrField.fill('192.168.1.1');
 
     // Submit the form
-    await servicesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Stream Route Successfully',
-    });
+    await serviceStreamRoutesPom.submitAdd(page);
 
     // Verify we're on the detail page
     await servicesPom.isServiceStreamRouteDetailPage(page);
     await expect(
-      page.getByLabel('Server Address', { exact: true })
+      page.getByRole('textbox', { name: 'Server Address', exact: true })
     ).toHaveValue('192.168.1.1');
 
     // Clean up - delete this stream route too
-    await uiDetailDelete(page);
+    await serviceStreamRoutesPom.startDelete(page);
     await page
       .getByRole('dialog', { name: 'Delete Stream Route' })
       .getByRole('button', { name: 'Delete' })

@@ -19,11 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete } from '@e2e/utils/ui/detail';
-import {
-  uiCheckServiceAllFields,
-  uiFillServiceAllFields,
-} from '@e2e/utils/ui/services';
+import { uiCheckServiceAllFields, uiCheckServiceNodes,uiFillServiceAllFields } from '@e2e/utils/ui/services';
 import { expect } from '@playwright/test';
 
 import { deleteAllServices } from '@/apis/services';
@@ -53,13 +49,7 @@ test('should CRUD service with all fields', async ({ page }) => {
   });
 
   // Submit the form
-  const addBtn = page.getByRole('button', { name: 'Add', exact: true });
-  await addBtn.click();
-
-  // Wait for success message
-  await uiHasToastMsg(page, {
-    hasText: 'Add Service Successfully',
-  });
+  await servicesPom.submitAdd(page);
 
   // Verify automatic redirection to detail page
   await servicesPom.isDetailPage(page);
@@ -69,11 +59,16 @@ test('should CRUD service with all fields', async ({ page }) => {
       name: serviceNameWithAllFields,
       desc: description,
     });
+
+    const id = servicesPom.idFromUrl(page);
+    await servicesPom.toUpstreamTab(page, id);
+    await uiCheckServiceNodes(page);
+    await servicesPom.toDetail(page, id);
   });
 
   await test.step('return to list page and verify', async () => {
     // Return to the service list page
-    await servicesPom.getServiceNavBtn(page).click();
+    await servicesPom.backToList(page);
     await servicesPom.isIndexPage(page);
 
     // Verify the created service is visible in the list
@@ -89,18 +84,18 @@ test('should CRUD service with all fields', async ({ page }) => {
     await expect(row).toBeVisible();
 
     // Click to view details
-    await row.getByRole('link').click();
+    await servicesPom.openFromList(page, serviceNameWithAllFields);
 
     // Verify entered detail page
     await servicesPom.isDetailPage(page);
 
     // Delete the service
-    await uiDetailDelete(page);
+    await servicesPom.startDelete(page);
 
     // Confirm deletion
-    const deleteDialog = page.getByRole('dialog', { name: 'Delete Service' });
+    const deleteDialog = servicesPom.getDeleteDialog(page);
     await expect(deleteDialog).toBeVisible();
-    await deleteDialog.getByRole('button', { name: 'Delete' }).click();
+    await servicesPom.confirmDelete(page);
 
     // Verify successful deletion
     await servicesPom.isIndexPage(page);

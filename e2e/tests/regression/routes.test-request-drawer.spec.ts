@@ -14,10 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { routesPom } from '@e2e/pom/routes';
 import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -52,9 +52,10 @@ test.afterAll(clean);
 test('route test-request drawer prefills curl, updates live, and falls back when unreachable', async ({
   page,
 }) => {
-  await uiGoto(page, `/routes/detail/${ROUTE_ID}`);
+  await routesPom.toDetail(page, ROUTE_ID);
 
-  await page.getByRole('button', { name: 'Test', exact: true }).click();
+  await routesPom.getActionsBtn(page).click();
+  await page.getByRole('menuitem', { name: 'Test', exact: true }).click();
 
   // Set a gateway base so curl is concrete.
   await page.getByLabel('Gateway URL').fill('http://127.0.0.1:9080');

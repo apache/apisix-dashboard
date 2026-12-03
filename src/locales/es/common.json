@@ -20,18 +20,18 @@
     "basic": {
       "desc": "Descripción",
       "labels": {
-        "errorFormat": "El formato de la etiqueta es incorrecto, debe ser `clave:valor`",
         "key": "Clave",
-        "placeholder": "Introduce texto como `clave:valor`, luego presiona Enter o fuera de foco",
         "title": "Etiquetas",
-        "value": "Valor"
+        "value": "Valor",
+        "add": "Añadir etiqueta",
+        "keyOf": "Clave de etiqueta {{n}}",
+        "valueOf": "Valor de etiqueta {{n}}",
+        "removeRow": "Eliminar etiqueta {{n}}",
+        "errorRequired": "La clave y el valor son obligatorios",
+        "errorDuplicate": "Esta clave está repetida"
       },
       "name": "Nombre",
       "status": "Estado",
-      "statusOption": {
-        "0": "Deshabilitado",
-        "1": "Habilitado"
-      },
       "title": "Información Básica"
     },
     "btn": {
@@ -45,8 +45,7 @@
       "edit": "Editar",
       "save": "Guardar",
       "skip": "Omitir",
-      "upload": "Subir",
-      "view": "Ver"
+      "upload": "Subir"
     },
     "consumers": {
       "groupId": "ID de Grupo",
@@ -76,23 +75,23 @@
       "configId": "ID de Configuración de Plugin",
       "docsFor": "Documentación de {{name}}",
       "editPlugin": "Editar Plugin",
-      "hideSecrets": "Ocultar secretos",
       "label": "Plugins",
       "searchForSelectedPlugins": "Buscar Plugins Seleccionados",
       "selectPlugins": {
         "title": "Seleccionar Plugins"
       },
-      "showSecrets": "Mostrar secretos",
-      "viewPlugin": "Ver Plugin"
+      "mergeHint": "Se combina con los plugins de la configuración de plugins. Un plugin definido aquí sustituye al del mismo nombre."
     },
     "protos": {
       "content": "Contenido",
       "contentPlaceholder": "Pegar o subir archivo {{fileTypes}}"
     },
     "ref": {
-      "view": "Ver {{name}}",
-      "viewNamed": "Ver {{resource}}: {{name}}",
-      "missing": "{{name}} con este ID no existe"
+      "create": "Añadir {{name}}",
+      "missing": "{{name}} con este ID no existe",
+      "refresh": "Actualizar",
+      "refreshNamed": "Actualizar {{name}}",
+      "select": "Seleccionar"
     },
     "routes": {
       "enableWebsocket": "Habilitar WebSocket",
@@ -144,7 +143,14 @@
       "enableWebsocket": "Habilitar WebSocket",
       "hosts": "Hosts",
       "script": "Script",
-      "settings": "Configuración del Servicio"
+      "settings": "Configuración del Servicio",
+      "firstRoute": "Añadir primera ruta",
+      "firstRouteDesc": "Crear una ruta del servicio junto con él",
+      "firstRouteFailed": "Se añadió el servicio, pero no su primera ruta",
+      "pluginToggle": {
+        "enableText": "¿Activar el plugin {{name}} de este servicio?",
+        "disableText": "¿Desactivar el plugin {{name}} de este servicio? Su configuración se conserva."
+      }
     },
     "ssls": {
       "cert": "Certificado",
@@ -165,7 +171,8 @@
       "sni": "SNI",
       "snis": "SNIs",
       "ssl_protocols": "Protocolos SSL",
-      "type": "Tipo de Certificado"
+      "type": "Tipo de Certificado",
+      "tls": "TLS"
     },
     "streamRoutes": {
       "protocol": {
@@ -273,7 +280,12 @@
         "title": "Nodos",
         "weight": {
           "title": "Peso"
-        }
+        },
+        "edit": "Editar nodo",
+        "search": "Buscar por host",
+        "priorities": "Prioridades",
+        "priorityTab": "Prioridad {{priority}}",
+        "repeated": "El nodo {{node}} ya está en la lista."
       },
       "passHost": "Pasar Host",
       "retries": "Reintentos",
@@ -307,8 +319,18 @@
       "updateTime": "Hora de Actualización",
       "upstreamHost": "Host de Upstream",
       "upstreamHostDesc": "Configura esto cuando `pass_host` sea `rewrite`",
-      "upstreamId": "ID de Upstream"
-    }
+      "upstreamId": "ID de Upstream",
+      "source": {
+        "title": "Origen del upstream",
+        "reference": "Upstream existente",
+        "nodes": "Nodos",
+        "discovery": "Descubrimiento de servicios"
+      }
+    },
+    "optional": "(Opcional)",
+    "advanced": "Configuración avanzada",
+    "configure": "Configurar",
+    "configureNamed": "Configurar {{name}}"
   },
   "globalRules": {
     "singular": "Regla Global",
@@ -534,6 +556,14 @@
       "done": "Elementos eliminados: {{total}}",
       "failed": "Elementos que no se pudieron eliminar: {{total}}. Elementos eliminados: {{done}}.",
       "dismiss": "Cerrar"
+    },
+    "status": {
+      "enable": "Habilitar",
+      "disable": "Deshabilitar",
+      "enableTitle": "Habilitar {{name}}",
+      "disableTitle": "Deshabilitar {{name}}",
+      "enableText": "{{target}} vuelve a tener efecto.",
+      "disableText": "{{target}} deja de tener efecto hasta que se habilite de nuevo."
     }
   },
   "mark": {

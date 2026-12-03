@@ -19,7 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
+import { uiCheckLabels,uiFillLabels } from '@e2e/utils/ui/labels';
 import {
   uiCheckServiceRequiredFields,
   uiFillServiceRequiredFields,
@@ -57,40 +57,26 @@ test('should CRUD service with required fields', async ({ page }) => {
     const nameField = page.getByRole('textbox', { name: 'Name' }).first();
     await expect(nameField).toHaveValue(serviceName);
 
-    await servicesPom.getAddBtn(page).click();
-
-    // Wait for either success or error toast (longer timeout for CI)
-    const alertMsg = page.getByTestId('toast');
-    await expect(alertMsg).toBeVisible({ timeout: 30000 });
-
-    // Check if it's a success message
-    await expect(alertMsg).toContainText('Add Service Successfully', { timeout: 5000 });
-
-    // Close the toast
-    await alertMsg.getByLabel('Close').click();
-    await expect(alertMsg).toBeHidden();
+    await servicesPom.submitAdd(page);
   });
 
   await test.step('auto navigate to service detail page', async () => {
     await servicesPom.isDetailPage(page);
     // Verify ID exists
-    await expect(uiViewIdBtn(page)).toBeVisible();
+    await servicesPom.expectId(page, servicesPom.idFromUrl(page));
     await uiCheckServiceRequiredFields(page, {
       name: serviceName,
     });
   });
 
   await test.step('can see service in list page', async () => {
-    await servicesPom.getServiceNavBtn(page).click();
+    await servicesPom.backToList(page);
     await expect(page.getByRole('link', { name: serviceName })).toBeVisible();
   });
 
   await test.step('navigate to service detail page', async () => {
     // Click on the service name to go to the detail page
-    await page
-      .getByRole('row', { name: serviceName })
-      .getByRole('link')
-      .click();
+    await servicesPom.openFromList(page, serviceName);
     await servicesPom.isDetailPage(page);
     const name = page.getByRole('textbox', { name: 'Name' }).first();
     await expect(name).toHaveValue(serviceName);
@@ -98,7 +84,7 @@ test('should CRUD service with required fields', async ({ page }) => {
 
   await test.step('edit and update service in detail page', async () => {
     // Click the Edit button in the detail page
-    await uiDetailEdit(page);
+    await servicesPom.startEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
     const nameField = page.getByRole('textbox', { name: 'Name' }).first();
@@ -109,27 +95,16 @@ test('should CRUD service with required fields', async ({ page }) => {
     await descriptionField.fill('Updated description for testing');
 
     // Add a simple label (key:value format)
-    // Use first() to get service labels field, not upstream labels
-    const labelsField = page.getByPlaceholder('Input text like `key:value`,').first();
-    await expect(labelsField).toBeEnabled();
 
     // Add a single label in key:value format
-    await labelsField.click();
-    await labelsField.fill('version:v1');
-    await labelsField.press('Enter');
+    await uiFillLabels(page, { 'version': 'v1' });
+
 
     // Verify the label was added by checking if the input is cleared
     // This indicates the tag was successfully created
-    await expect(labelsField).toHaveValue('');
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
-    await saveBtn.click();
-
-    // Verify the update was successful
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await servicesPom.save(page);
 
     // Verify we're back in detail view mode
     await servicesPom.isDetailPage(page);
@@ -140,31 +115,25 @@ test('should CRUD service with required fields', async ({ page }) => {
     );
 
     // check labels
-    await expect(page.getByText('version:v1')).toBeVisible();
+    await uiCheckLabels(page, { version: 'v1' });
 
     // Return to list page and verify the service exists
-    await servicesPom.getServiceNavBtn(page).click();
+    await servicesPom.backToList(page);
     await servicesPom.isIndexPage(page);
 
     // Find the row with our service
-    const row = page.getByRole('row', { name: serviceName });
+    const row = servicesPom.getRow(page, serviceName);
     await expect(row).toBeVisible();
   });
 
   await test.step('delete service in detail page', async () => {
     // Navigate back to detail page
-    await page
-      .getByRole('row', { name: serviceName })
-      .getByRole('link')
-      .click();
+    await servicesPom.openFromList(page, serviceName);
     await servicesPom.isDetailPage(page);
 
-    await uiDetailDelete(page);
+    await servicesPom.startDelete(page);
 
-    await page
-      .getByRole('dialog', { name: 'Delete Service' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await servicesPom.confirmDelete(page);
 
     // will redirect to services page
     await servicesPom.isIndexPage(page);

@@ -26,8 +26,6 @@ import { sslsPom } from '@e2e/pom/ssls';
 import { genTLS, randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllSSLs } from '@/apis/ssls';
@@ -59,7 +57,7 @@ test('client skip_mtls_uri_regex displays and round-trips', async ({
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/ssls/detail/$id', { id });
+  await sslsPom.toDetail(page, id);
   await sslsPom.isDetailPage(page);
 
   // stored regexes must be visible (unfixed: a bare "on" Switch, values
@@ -67,9 +65,7 @@ test('client skip_mtls_uri_regex displays and round-trips', async ({
   await expect(page.getByText(regexes[0], { exact: true })).toBeVisible();
   await expect(page.getByText(regexes[1], { exact: true })).toBeVisible();
 
-  await uiDetailEdit(page);
-
-  const field = page.getByRole('textbox', {
+  const field = page.getByRole('combobox', {
     name: 'Skip mTLS URI Regex',
     exact: true,
   });

@@ -15,15 +15,31 @@
  * limitations under the License.
  */
 import {
+  getConsumerGroupListQueryOptions,
   getConsumerGroupQueryOptions,
+  getPluginConfigListQueryOptions,
   getPluginConfigQueryOptions,
+  getServiceListQueryOptions,
   getServiceQueryOptions,
+  getSSLListQueryOptions,
+  getSSLQueryOptions,
+  getStreamRouteListQueryOptions,
+  getStreamRouteQueryOptions,
+  getUpstreamListQueryOptions,
   getUpstreamQueryOptions,
 } from '@/apis/hooks';
 import type { FileRoutesByTo } from '@/routeTree.gen';
 
-/** The four referenced resources all carry an optional `name`. */
-type RefDetail = { value?: { name?: string } };
+/** What a choice can be told apart by. Every field but the id is optional. */
+export type RefValue = {
+  id: string;
+  name?: string;
+  snis?: string[];
+  sni?: string;
+  type?: string;
+  server_addr?: string;
+  server_port?: number;
+};
 
 /**
  * The referenceable resources. The `satisfies` checks the route strings
@@ -37,33 +53,73 @@ type RefDetail = { value?: { name?: string } };
  */
 export const REFS = {
   upstreams: {
-    to: '/upstreams/detail/$id',
+    add: '/upstreams/add',
+    getListQueryOptions: getUpstreamListQueryOptions,
     getQueryOptions: getUpstreamQueryOptions,
   },
   services: {
-    to: '/services/detail/$id',
+    add: '/services/add',
+    getListQueryOptions: getServiceListQueryOptions,
     getQueryOptions: getServiceQueryOptions,
   },
   pluginConfigs: {
-    to: '/plugin_configs/detail/$id',
+    add: '/plugin_configs/add',
+    getListQueryOptions: getPluginConfigListQueryOptions,
     getQueryOptions: getPluginConfigQueryOptions,
   },
   consumerGroups: {
-    to: '/consumer_groups/detail/$id',
+    add: '/consumer_groups/add',
+    getListQueryOptions: getConsumerGroupListQueryOptions,
     getQueryOptions: getConsumerGroupQueryOptions,
+  },
+  ssls: {
+    add: '/ssls/add',
+    getListQueryOptions: getSSLListQueryOptions,
+    getQueryOptions: getSSLQueryOptions,
+  },
+  streamRoutes: {
+    add: '/stream_routes/add',
+    getListQueryOptions: getStreamRouteListQueryOptions,
+    getQueryOptions: getStreamRouteQueryOptions,
   },
 } satisfies Record<
   string,
-  { to: keyof FileRoutesByTo; getQueryOptions: (id: string) => unknown }
-> as unknown as Record<
-  'upstreams' | 'services' | 'pluginConfigs' | 'consumerGroups',
   {
-    to: keyof FileRoutesByTo;
+    add: keyof FileRoutesByTo;
+    getListQueryOptions: unknown;
+    getQueryOptions: (id: string) => unknown;
+  }
+> as unknown as Record<
+  | 'upstreams'
+  | 'services'
+  | 'pluginConfigs'
+  | 'consumerGroups'
+  | 'ssls'
+  | 'streamRoutes',
+  {
+    add: keyof FileRoutesByTo;
+    getListQueryOptions: (params: { page: number; page_size: number }) => {
+      queryKey: readonly unknown[];
+      queryFn: () => Promise<{ list: { value: RefValue }[]; total: number }>;
+    };
     getQueryOptions: (id: string) => {
       queryKey: readonly unknown[];
-      queryFn: () => Promise<RefDetail>;
+      queryFn: () => Promise<{ value: RefValue }>;
     };
   }
 >;
 
 export type ResourceRefTarget = keyof typeof REFS;
+
+/** The name of a choice and the line below it. */
+export const describeRef = (value: RefValue) => {
+  const snis = value.snis?.join(', ') || value.sni;
+  const address = [value.server_addr, value.server_port]
+    .filter(Boolean)
+    .join(':');
+  const title = value.name || snis || address || value.id;
+  const detail = [value.type, title === value.id ? '' : value.id]
+    .filter(Boolean)
+    .join(' · ');
+  return { title, detail };
+};

@@ -20,18 +20,18 @@
     "basic": {
       "desc": "描述",
       "labels": {
-        "errorFormat": "标签格式错误，应为 `key:value`",
-        "key": "Key",
-        "placeholder": "输入类似 `key:value` 的文本，然后回车或失去焦点",
+        "key": "键",
         "title": "标签",
-        "value": "值"
+        "value": "值",
+        "add": "添加标签",
+        "keyOf": "标签键 {{n}}",
+        "valueOf": "标签值 {{n}}",
+        "removeRow": "删除标签 {{n}}",
+        "errorRequired": "键和值均为必填",
+        "errorDuplicate": "该键重复"
       },
       "name": "名字",
       "status": "状态",
-      "statusOption": {
-        "0": "已禁用",
-        "1": "已启用"
-      },
       "title": "基本信息"
     },
     "btn": {
@@ -45,8 +45,7 @@
       "edit": "编辑",
       "save": "保存",
       "skip": "跳过",
-      "upload": "上传",
-      "view": "查看"
+      "upload": "上传"
     },
     "consumers": {
       "groupId": "分组 ID",
@@ -76,23 +75,23 @@
       "configId": "插件配置ID",
       "docsFor": "{{name}} 文档",
       "editPlugin": "编辑插件",
-      "hideSecrets": "隐藏密钥",
       "label": "插件",
       "searchForSelectedPlugins": "搜索所选插件",
       "selectPlugins": {
         "title": "选择插件"
       },
-      "showSecrets": "显示密钥",
-      "viewPlugin": "查看插件"
+      "mergeHint": "与插件配置中的插件合并，同名插件以这里设置的为准。"
     },
     "protos": {
       "content": "内容",
       "contentPlaceholder": "粘贴或上传 {{fileTypes}} 文件"
     },
     "ref": {
-      "view": "查看{{name}}",
-      "viewNamed": "查看{{resource}}：{{name}}",
-      "missing": "没有此 ID 的{{name}}"
+      "create": "新建{{name}}",
+      "missing": "没有此 ID 的{{name}}",
+      "refresh": "刷新",
+      "refreshNamed": "刷新{{name}}",
+      "select": "请选择"
     },
     "routes": {
       "enableWebsocket": "启用WebSocket",
@@ -144,7 +143,14 @@
       "enableWebsocket": "启用WebSocket",
       "hosts": "主机列表",
       "script": "脚本",
-      "settings": "服务设置"
+      "settings": "服务设置",
+      "firstRoute": "添加首条路由",
+      "firstRouteDesc": "随服务一起创建一条路由",
+      "firstRouteFailed": "服务已添加，但首条路由添加失败",
+      "pluginToggle": {
+        "enableText": "确认启用该服务的插件 {{name}}？",
+        "disableText": "确认禁用该服务的插件 {{name}}？其配置会保留。"
+      }
     },
     "ssls": {
       "cert": "证书",
@@ -165,7 +171,8 @@
       "sni": "SNI",
       "snis": "SNI 列表",
       "ssl_protocols": "SSL协议",
-      "type": "证书类型"
+      "type": "证书类型",
+      "tls": "TLS"
     },
     "streamRoutes": {
       "protocol": {
@@ -273,7 +280,12 @@
         "title": "节点",
         "weight": {
           "title": "权重"
-        }
+        },
+        "edit": "编辑节点",
+        "search": "按主机名搜索",
+        "priorities": "优先级",
+        "priorityTab": "优先级 {{priority}}",
+        "repeated": "节点 {{node}} 已在列表中。"
       },
       "passHost": "传递 Host",
       "retries": "重试次数",
@@ -307,8 +319,18 @@
       "updateTime": "更新时间",
       "upstreamHost": "上游主机名",
       "upstreamHostDesc": "`pass_host` 为 `rewrite` 时设置",
-      "upstreamId": "上游ID"
-    }
+      "upstreamId": "上游ID",
+      "source": {
+        "title": "上游来源",
+        "reference": "引用已有上游",
+        "nodes": "填写节点",
+        "discovery": "服务发现"
+      }
+    },
+    "optional": "（可选）",
+    "advanced": "高级设置",
+    "configure": "配置",
+    "configureNamed": "配置 {{name}}"
   },
   "globalRules": {
     "singular": "全局规则",
@@ -534,6 +556,14 @@
       "done": "已删除 {{total}} 项",
       "failed": "{{total}} 项删除失败，{{done}} 项已删除。",
       "dismiss": "关闭"
+    },
+    "status": {
+      "enable": "启用",
+      "disable": "禁用",
+      "enableTitle": "启用{{name}}",
+      "disableTitle": "禁用{{name}}",
+      "enableText": "{{target}} 将重新生效。",
+      "disableText": "{{target}} 在重新启用之前不再生效。"
     }
   },
   "mark": {

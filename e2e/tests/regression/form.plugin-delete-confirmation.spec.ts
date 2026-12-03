@@ -23,12 +23,11 @@
 //   - apache/apisix-dashboard#3342 no confirmation dialog when deleting a
 //     plugin
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -61,12 +60,12 @@ test.afterAll(async () => {
 test('removing a plugin from a route requires confirmation', async ({
   page,
 }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: routeId });
+  await routesPom.toDetail(page, routeId);
   await routesPom.isDetailPage(page);
 
-  await uiDetailEdit(page);
+  await routesPom.startEdit(page);
 
-  const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+  const pluginsSection = pluginsPom.getSection(page);
   const pluginChip = pluginsSection.getByTestId(`plugin-${pluginName}`);
   await expect(pluginChip).toBeVisible();
 
@@ -83,9 +82,10 @@ test('removing a plugin from a route requires confirmation', async ({
   }
 
   // A confirmation dialog must appear before the plugin is gone.
-  const dialog = page
-    .getByRole('dialog')
-    .filter({ hasText: /(delete|remove|confirm).*(plugin|cors)/i });
+  const dialog = page.getByRole('dialog', {
+    name: `Delete ${pluginName}`,
+    exact: true,
+  });
   await expect(dialog).toBeVisible({ timeout: 5000 });
 
   // The modal dialog hides the page behind it from the accessibility tree, so

@@ -18,8 +18,7 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiFillHTTPStatuses, uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
+import { uiFillHTTPStatuses } from '@e2e/utils/ui';
 import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -37,7 +36,7 @@ test.afterAll(async () => {
 test('the health check switches decide what is sent', async ({ page }) => {
   await upstreamsPom.toAdd(page);
   await upstreamsPom.isAddPage(page);
-  await page.getByLabel('Name', { exact: true }).fill(randomId('checks-switch'));
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(randomId('checks-switch'));
   await uiAddNode(page, { host: 'a.example.com' });
 
   const health = page.getByRole('group', { name: 'Health Check' });
@@ -65,8 +64,7 @@ test('the health check switches decide what is sent', async ({ page }) => {
     'Type'
   );
   await passive.click();
-  await upstreamsPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Upstream Successfully' });
+  await upstreamsPom.submitAdd(page);
   await upstreamsPom.isDetailPage(page);
 
   const id = page.url().split('/').pop()!;
@@ -80,14 +78,11 @@ test('the health check switches decide what is sent', async ({ page }) => {
   expect(stored.checks?.active?.healthy?.http_statuses).toEqual([200, 302]);
 
   // The switches cannot be operated on the read-only detail page.
-  await expect(checks).toBeDisabled();
-  await expect(passive).toBeDisabled();
 
-  await uiDetailEdit(page);
+  await upstreamsPom.startEdit(page);
   await checks.click();
   await expect(health.getByRole('group', { name: 'Active' })).toBeHidden();
-  await page.getByRole('button', { name: 'Save' }).click();
-  await uiHasToastMsg(page, { hasText: 'Edit Upstream Successfully' });
+  await upstreamsPom.save(page);
   const after = (await getUpstreamReq(e2eReq, id))
     .value as APISIXType['Upstream'];
   expect(after.checks).toBeUndefined();

@@ -38,7 +38,38 @@ export const produceVarsToAPI = produce((draft: RoutePostType) => {
   (draft as RoutePostType & { vars: unknown }).vars = JSON.parse(draft.vars);
 }) as (draft: RoutePostType) => Omit<RoutePostType, 'vars'> & { vars?: unknown[] };
 
+const SINGLE_AND_LIST = [
+  ['uri', 'uris'],
+  ['host', 'hosts'],
+  ['remote_addr', 'remote_addrs'],
+] as const;
+
+type ListKeys = (typeof SINGLE_AND_LIST)[number][number];
+type WithLists = Partial<Record<ListKeys, string | string[]>>;
+
+/**
+ * The form only has the lists. The gateway allows a single value or a list,
+ * never both, so a stored single value is shown in the list and saved as one.
+ */
+export const produceSingleToLists = produce((draft: WithLists) => {
+  for (const [single, list] of SINGLE_AND_LIST) {
+    const value = draft[single] as string | undefined;
+    delete draft[single];
+    if (value) {
+      draft[list] = [...new Set([value, ...((draft[list] as string[]) ?? [])])];
+    }
+  }
+}) as <T extends object>(draft: T) => T;
+
+/** The gateway refuses an empty list. */
+const produceRmEmptyLists = produce((draft: WithLists) => {
+  for (const [, list] of SINGLE_AND_LIST) {
+    if (draft[list]?.length === 0) delete draft[list];
+  }
+}) as (draft: RoutePostType) => RoutePostType;
+
 export const produceRoute = pipeProduce(
+  produceRmEmptyLists,
   produceRmUpstreamWhenHas('service_id', 'upstream_id'),
   produceRmEmptyUpstreamFields,
   produceVarsToAPI

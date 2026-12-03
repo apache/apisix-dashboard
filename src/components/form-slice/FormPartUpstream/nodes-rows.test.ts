@@ -16,7 +16,13 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { newNode, setNodeCell, toNodeList } from './nodes-rows';
+import {
+  groupNodes,
+  newNode,
+  nodeCellError,
+  setNodeCell,
+  toNodeList,
+} from './nodes-rows';
 
 describe('toNodeList', () => {
   it('treats a missing value as no nodes', () => {
@@ -55,5 +61,34 @@ describe('setNodeCell', () => {
   it('sets a value', () => {
     expect(setNodeCell(newNode(), 'host', 'a.test').host).toBe('a.test');
     expect(setNodeCell(newNode(), 'weight', 5).weight).toBe(5);
+  });
+});
+
+describe('groupNodes', () => {
+  const nodes = [
+    { host: 'a.test', weight: 1 },
+    { host: 'b.test', weight: 1, priority: 10 },
+    { host: 'c.test', weight: 1, priority: 0 },
+  ];
+
+  it('groups by priority, the highest first, keeping the places', () => {
+    expect(
+      groupNodes(nodes, '').map((g) => [g.priority, g.items.map((i) => i.index)])
+    ).toEqual([
+      [10, [1]],
+      [0, [0, 2]],
+    ]);
+  });
+
+  it('keeps the nodes whose host has the searched text', () => {
+    expect(groupNodes(nodes, ' C.T ')[0].items[0].index).toBe(2);
+    expect(groupNodes(nodes, 'none')).toEqual([]);
+  });
+});
+
+describe('nodeCellError', () => {
+  it('refuses a node without a host and accepts one without a port', () => {
+    expect(nodeCellError({ host: '', weight: 1 }, 'host')).toBeDefined();
+    expect(nodeCellError({ host: 'a.test', weight: 1 }, 'port')).toBeUndefined();
   });
 });

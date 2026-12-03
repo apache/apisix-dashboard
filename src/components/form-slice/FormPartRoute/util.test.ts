@@ -17,7 +17,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { RoutePostType } from './schema';
-import { produceVarsToAPI } from './util';
+import { produceRoute, produceSingleToLists, produceVarsToAPI } from './util';
 
 const route = (vars?: string) => ({ uri: '/a', vars }) as RoutePostType;
 
@@ -34,5 +34,36 @@ describe('produceVarsToAPI', () => {
 
   it('leaves a route without vars as it is', () => {
     expect(produceVarsToAPI(route()).vars).toBeUndefined();
+  });
+});
+
+describe('uri, host and remote address lists', () => {
+  it('turns a single value into the list', () => {
+    expect(
+      produceSingleToLists({
+        uri: '/a',
+        host: 'a.com',
+        remote_addr: '10.0.0.1',
+      })
+    ).toEqual({
+      uris: ['/a'],
+      hosts: ['a.com'],
+      remote_addrs: ['10.0.0.1'],
+    });
+  });
+
+  it('keeps a stored list, with a single value of it only once', () => {
+    expect(produceSingleToLists({ uri: '/a', uris: ['/a', '/b'] })).toEqual({
+      uris: ['/a', '/b'],
+    });
+    expect(produceSingleToLists({ hosts: ['a.com'] })).toEqual({
+      hosts: ['a.com'],
+    });
+  });
+
+  it('is not sent when it is empty', () => {
+    expect(
+      produceRoute({ name: 'a', uris: ['/a'], hosts: [], remote_addrs: [] })
+    ).toEqual({ name: 'a', uris: ['/a'] });
   });
 });

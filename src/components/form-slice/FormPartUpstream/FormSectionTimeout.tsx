@@ -17,8 +17,10 @@
 import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
+import { useFormCards, useOptional } from '@/components/form/form-cards';
 
 import { FormSection } from '../FormSection';
+import { ToggleSection } from '../ToggleSection';
 
 type TimeoutValues = {
   timeout?: { connect?: number; send?: number; read?: number };
@@ -33,14 +35,39 @@ export const FormSectionTimeout = withFieldGroup({
   render: function FormSectionTimeoutRender({ group }) {
     const { t } = useTranslation();
     const pre = 'form.upstreams.timeout';
+    const cards = useFormCards();
+    const optional = useOptional();
+    const fields = (['connect', 'send', 'read'] as const).map((key) => (
+      <group.AppField key={key} name={`timeout.${key}`}>
+        {(f) => (
+          <f.NumberField {...optional} label={t(`${pre}.${key}`)} unit="s" />
+        )}
+      </group.AppField>
+    ));
+    if (!cards) {
+      return <FormSection legend={t(`${pre}.title`)}>{fields}</FormSection>;
+    }
     return (
-      <FormSection legend={t(`${pre}.title`)}>
-        {(['connect', 'send', 'read'] as const).map((key) => (
-          <group.AppField key={key} name={`timeout.${key}`}>
-            {(f) => <f.NumberField label={t(`${pre}.${key}`)} unit="s" />}
-          </group.AppField>
-        ))}
-      </FormSection>
+      <group.Subscribe
+        selector={(s) =>
+          Object.values(s.values.timeout ?? {}).some((v) => v !== undefined)
+        }
+      >
+        {(filled) => (
+          <ToggleSection
+            title={t(`${pre}.title`)}
+            filled={filled}
+            take={() => {
+              const taken = group.state.values.timeout;
+              group.setFieldValue('timeout', undefined);
+              return taken;
+            }}
+            restore={(taken) => group.setFieldValue('timeout', taken)}
+          >
+            {fields}
+          </ToggleSection>
+        )}
+      </group.Subscribe>
     );
   },
 });

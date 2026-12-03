@@ -15,18 +15,13 @@
  * limitations under the License.
  */
 import { routesPom } from '@e2e/pom/routes';
-import { uiDetailDelete } from '@e2e/utils/ui/detail';
 import type { Page } from '@playwright/test';
 
 import { uiHasToastMsg } from '.';
 
 export async function uiDeleteRoute(page: Page) {
   // Delete the route for cleanup
-  await uiDetailDelete(page);
-  await page
-    .getByRole('dialog', { name: 'Delete Route' })
-    .getByRole('button', { name: 'Delete' })
-    .click();
+  await routesPom.deleteFromDetail(page);
   await uiHasToastMsg(page, {
     hasText: 'Delete Route Successfully',
   });

@@ -16,6 +16,10 @@
  */
 import { pluginConfigsPom } from '@e2e/pom/plugin_configs';
 import { test } from '@e2e/utils/test';
+import {
+  uiFillLabels,
+  uiReadLabels,
+} from '@e2e/utils/ui/labels';
 import { expect } from '@playwright/test';
 
 test.describe('the labels field', () => {
@@ -24,37 +28,27 @@ test.describe('the labels field', () => {
     await pluginConfigsPom.isAddPage(page);
   });
 
-  test('adds every label of a comma separated text', async ({ page }) => {
-    const input = page.getByPlaceholder('key:value');
-    await input.fill('a:1,b:2,c:3,');
-
-    for (const tag of ['a:1', 'b:2', 'c:3']) {
-      await expect(
-        page.getByRole('button', { name: `Remove ${tag}` })
-      ).toBeVisible();
-    }
-    await expect(input).toHaveValue('');
+  test('adds a row for every label', async ({ page }) => {
+    await uiFillLabels(page, { a: '1', b: '2' });
+    await expect.poll(() => uiReadLabels(page)).toEqual(['a:1', 'b:2']);
   });
 
-  test('keeps a text that is not key:value and reports it', async ({
-    page,
-  }) => {
-    const input = page.getByPlaceholder('key:value');
-    await input.fill('good:1,bad,');
-
-    await expect(page.getByRole('button', { name: 'Remove good:1' })).toBeVisible();
-    await expect(input).toHaveValue('bad');
-    await expect(input).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.getByRole('alert')).toBeVisible();
+  test('reports a row without a value', async ({ page }) => {
+    await uiFillLabels(page, { bad: '' });
+    await expect(page.getByRole('alert')).toHaveText(
+      'Key and value are required'
+    );
   });
 
-  test('ignores a label that already exists', async ({ page }) => {
-    const input = page.getByPlaceholder('key:value');
-    await input.fill('a:1');
-    await input.press('Enter');
-    await input.fill('a:1');
-    await input.press('Enter');
+  test('reports a key that is used twice', async ({ page }) => {
+    await uiFillLabels(page, { a: '1' });
+    await uiFillLabels(page, { a: '2' });
+    await expect(page.getByRole('alert')).toHaveText('This key is used twice');
+  });
 
-    await expect(page.getByRole('button', { name: 'Remove a:1' })).toHaveCount(1);
+  test('removes a row', async ({ page }) => {
+    await uiFillLabels(page, { a: '1', b: '2' });
+    await page.getByRole('button', { name: 'Remove label 1' }).click();
+    await expect.poll(() => uiReadLabels(page)).toEqual(['b:2']);
   });
 });

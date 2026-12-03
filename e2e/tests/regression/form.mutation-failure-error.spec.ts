@@ -25,12 +25,12 @@
 //     failed silently. The interceptor was already in place; this test
 //     guards it.
 
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit } from '@e2e/utils/ui/detail';
+import { uiFillUri } from '@e2e/utils/ui/tags';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -72,18 +72,15 @@ test('route create surface a visible error when the Admin API replies 500', asyn
   await routesPom.isAddPage(page);
 
   await page
-    .getByLabel('Name', { exact: true })
+    .getByRole('textbox', { name: 'Name', exact: true })
     .first()
     .fill(randomId('reg-mut-fail'));
-  await page.getByLabel('URI', { exact: true }).fill('/regression/mut-fail');
+  await uiFillUri(page, '/regression/mut-fail');
   await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(
     upstreamSection,
     { nodes, name: randomId('reg-up'), desc: 'reg' }
@@ -127,12 +124,12 @@ test('route edit-save surfaces a visible error when the Admin API replies 500', 
     }
   });
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
 
   // A no-op edit still issues the PUT — enough to exercise the failure path.
-  await uiDetailEdit(page);
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await routesPom.startEdit(page);
+  await routesPom.getSaveBtn(page).click();
 
   const errorToast = page
     .getByTestId('toast')
@@ -158,11 +155,11 @@ test('route delete surfaces a visible error when the Admin API replies 500', asy
     }
   });
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
 
-  await uiDetailDelete(page);
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await routesPom.startDelete(page);
+  await routesPom.confirmDelete(page);
 
   const errorToast = page
     .getByTestId('toast')

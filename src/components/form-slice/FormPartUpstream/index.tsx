@@ -18,15 +18,21 @@ import { SelectGroup, SelectGroupLabel, SelectItem } from '@api7/ui-components';
 import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
+import { useFormCards, useOptional } from '@/components/form/form-cards';
 import { FormDisabledScope } from '@/components/form/FormDisabledScope';
 import { APISIX } from '@/types/schema/apisix';
 
 import { FormOrDivider } from '../FormOrDivider';
 import { FormPartBasic } from '../FormPartBasic';
 import { FormSection } from '../FormSection';
+import { ToggleSection } from '../ToggleSection';
+import { UpstreamSource } from '../UpstreamSource';
 import { FormSectionChecks } from './FormSectionChecks';
 import { FormSectionTimeout } from './FormSectionTimeout';
 import type { UpstreamFormValues } from './schema';
+
+const hasValue = (values: object | undefined) =>
+  Object.values(values ?? {}).some((v) => v !== undefined && v !== '');
 
 const options = (opts: readonly { value: string }[]) =>
   opts.map((o) => ({ label: o.value, value: o.value }));
@@ -37,7 +43,11 @@ const schemeGroups = [
   { label: 'Specific', values: [APISIX.UpstreamSchemeSpecific.value] },
 ];
 
-type UpstreamPartProps = { readOnly?: boolean };
+type UpstreamPartProps = {
+  readOnly?: boolean;
+  /** Left out where the part that holds the upstream chooses its source. */
+  source?: 'own' | 'nodes' | 'discovery';
+};
 
 /**
  * The fields of an upstream. Bind it with `fields="<name of the object>"`,
@@ -49,12 +59,90 @@ type UpstreamPartProps = { readOnly?: boolean };
 export const FormPartUpstream = withFieldGroup({
   defaultValues: {} as UpstreamFormValues,
   props: {} as UpstreamPartProps,
-  render: function FormPartUpstreamRender({ group, readOnly = false }) {
+  render: function FormPartUpstreamRender({
+    group,
+    readOnly = false,
+    source = 'own',
+  }) {
     const { t } = useTranslation();
     const pre = 'form.upstreams';
     const balancers = APISIX.UpstreamBalancer.options;
     const hashOns = APISIX.UpstreamHashOn.options;
     const passHosts = APISIX.UpstreamPassHost.options;
+    const cards = useFormCards();
+    const optional = useOptional();
+    // In the card layout a field explains itself behind an icon.
+    const explain = (text: string) =>
+      cards ? { labelTooltip: text } : { description: text };
+
+    const nodes = (
+      <group.AppField name="nodes">
+        {(f) => <f.NodesField readOnly={readOnly} />}
+      </group.AppField>
+    );
+    const discovery = (
+      <FormSection legend={t(`${pre}.serviceDiscovery.title`)}>
+        <group.AppField name="service_name">
+          {(f) => <f.TextField label={t(`${pre}.serviceName.title`)} />}
+        </group.AppField>
+        <group.AppField name="discovery_type">
+          {(f) => <f.TextField label={t(`${pre}.discoveryType.title`)} />}
+        </group.AppField>
+        <group.AppField name="discovery_args">
+          {(f) => (
+            <f.JsonObjectField label={t(`${pre}.discoveryArgs.title`)} />
+          )}
+        </group.AppField>
+      </FormSection>
+    );
+
+    const keepalive = (
+      <>
+        <group.AppField name="keepalive_pool.size">
+          {(f) => (
+            <f.NumberField {...optional} label={t(`${pre}.keepalivePool.size`)} />
+          )}
+        </group.AppField>
+        <group.AppField name="keepalive_pool.idle_timeout">
+          {(f) => (
+            <f.NumberField
+              {...optional}
+              label={t(`${pre}.keepalivePool.idleTimeout`)}
+              unit="s"
+            />
+          )}
+        </group.AppField>
+        <group.AppField name="keepalive_pool.requests">
+          {(f) => (
+            <f.NumberField
+              {...optional}
+              label={t(`${pre}.keepalivePool.requests`)}
+              integer
+            />
+          )}
+        </group.AppField>
+      </>
+    );
+    const clientTls = (
+      <>
+        <group.AppField name="tls.client_cert">
+          {(f) => <f.TextareaUploadField label={t(`${pre}.tls.clientCert`)} />}
+        </group.AppField>
+        <group.AppField name="tls.client_key">
+          {(f) => <f.TextareaUploadField label={t(`${pre}.tls.clientKey`)} />}
+        </group.AppField>
+        <FormOrDivider />
+        <group.AppField name="tls.client_cert_id">
+          {(f) => (
+            <f.ResourceRefField
+              resource="ssls"
+              label={t(`${pre}.tls.clientCertId`)}
+              disabled={readOnly}
+            />
+          )}
+        </group.AppField>
+      </>
+    );
 
     return (
       <FormDisabledScope disabled={readOnly}>
@@ -62,29 +150,29 @@ export const FormPartUpstream = withFieldGroup({
           form={group}
           fields={{ name: 'name', desc: 'desc', labels: 'labels' }}
         />
-        <FormSection legend={t(`${pre}.findUpstreamFrom`)}>
-          <FormSection legend={t(`${pre}.nodes.title`)}>
-            <group.AppField name="nodes">
-              {(f) => <f.NodesField readOnly={readOnly} />}
-            </group.AppField>
-          </FormSection>
-          <FormOrDivider />
-          <FormSection legend={t(`${pre}.serviceDiscovery.title`)}>
-            <group.AppField name="service_name">
-              {(f) => <f.TextField label={t(`${pre}.serviceName.title`)} />}
-            </group.AppField>
-            <group.AppField name="discovery_type">
-              {(f) => (
-                <f.TextField label={t(`${pre}.discoveryType.title`)} />
-              )}
-            </group.AppField>
-            <group.AppField name="discovery_args">
-              {(f) => (
-                <f.JsonObjectField label={t(`${pre}.discoveryArgs.title`)} />
-              )}
-            </group.AppField>
-          </FormSection>
-        </FormSection>
+        {source === 'nodes' && nodes}
+        {source === 'discovery' && discovery}
+        {source === 'own' &&
+          (cards ? (
+            <UpstreamSource
+              form={group}
+              fields={{
+                nodes: 'nodes',
+                service_name: 'service_name',
+                discovery_type: 'discovery_type',
+                discovery_args: 'discovery_args',
+              }}
+              nodes={nodes}
+              discovery={discovery}
+              readOnly={readOnly}
+            />
+          ) : (
+            <FormSection legend={t(`${pre}.findUpstreamFrom`)}>
+              {nodes}
+              <FormOrDivider />
+              {discovery}
+            </FormSection>
+          ))}
         <FormSection legend={t(`${pre}.connectionConfiguration`)}>
           <group.AppField name="scheme">
             {(f) => (
@@ -129,7 +217,7 @@ export const FormPartUpstream = withFieldGroup({
                 <f.SelectField
                   label={t(`${pre}.hashOn`)}
                   placeholder={hashOns[0].value}
-                  description={t(`${pre}.hashOnDesc`)}
+                  {...explain(t(`${pre}.hashOnDesc`))}
                   items={options(hashOns)}
                 >
                   {hashOns.map((o) => (
@@ -144,7 +232,8 @@ export const FormPartUpstream = withFieldGroup({
               {(f) => (
                 <f.TextField
                   label={t(`${pre}.key`)}
-                  description={t(`${pre}.keyDesc`)}
+                  {...optional}
+                  {...explain(t(`${pre}.keyDesc`))}
                 />
               )}
             </group.AppField>
@@ -169,18 +258,26 @@ export const FormPartUpstream = withFieldGroup({
               {(f) => (
                 <f.TextField
                   label={t(`${pre}.upstreamHost`)}
-                  description={t(`${pre}.upstreamHostDesc`)}
+                  {...optional}
+                  {...explain(t(`${pre}.upstreamHostDesc`))}
                 />
               )}
             </group.AppField>
           </FormSection>
           <FormSection legend={t(`${pre}.retry`)}>
             <group.AppField name="retries">
-              {(f) => <f.NumberField label={t(`${pre}.retries`)} integer />}
+              {(f) => (
+                <f.NumberField
+                  {...optional}
+                  label={t(`${pre}.retries`)}
+                  integer
+                />
+              )}
             </group.AppField>
             <group.AppField name="retry_timeout">
               {(f) => (
                 <f.NumberField
+                  {...optional}
                   label={t(`${pre}.retryTimeout`)}
                   unit="s"
                   integer
@@ -189,52 +286,85 @@ export const FormPartUpstream = withFieldGroup({
             </group.AppField>
           </FormSection>
           <FormSectionTimeout form={group} fields={{ timeout: 'timeout' }} />
-          <FormSection legend={t(`${pre}.keepalivePool.title`)}>
-            <group.AppField name="keepalive_pool.size">
-              {(f) => <f.NumberField label={t(`${pre}.keepalivePool.size`)} />}
-            </group.AppField>
-            <group.AppField name="keepalive_pool.idle_timeout">
-              {(f) => (
-                <f.NumberField
-                  label={t(`${pre}.keepalivePool.idleTimeout`)}
-                  unit="s"
-                />
+          {cards ? (
+            <group.Subscribe
+              selector={(s) => hasValue(s.values.keepalive_pool)}
+            >
+              {(filled) => (
+                <ToggleSection
+                  title={t(`${pre}.keepalivePool.title`)}
+                  filled={filled}
+                  disabled={readOnly}
+                  take={() => {
+                    const taken = group.state.values.keepalive_pool;
+                    group.setFieldValue('keepalive_pool', undefined);
+                    return taken;
+                  }}
+                  restore={(v) => group.setFieldValue('keepalive_pool', v)}
+                >
+                  {keepalive}
+                </ToggleSection>
               )}
-            </group.AppField>
-            <group.AppField name="keepalive_pool.requests">
-              {(f) => (
-                <f.NumberField
-                  label={t(`${pre}.keepalivePool.requests`)}
-                  integer
-                />
-              )}
-            </group.AppField>
-          </FormSection>
+            </group.Subscribe>
+          ) : (
+            <FormSection legend={t(`${pre}.keepalivePool.title`)}>
+              {keepalive}
+            </FormSection>
+          )}
           <FormSection legend={t(`${pre}.tls.title`)}>
             <group.AppField name="tls.verify">
-              {(f) => <f.SwitchField
+              {(f) => (
+                <f.SwitchField
                   label={t(`${pre}.tls.verify`)}
                   disabled={readOnly}
-                />}
+                />
+              )}
             </group.AppField>
-            <FormSection legend={t(`${pre}.tls.clientCertKeyPair`)}>
-              <group.AppField name="tls.client_cert">
-                {(f) => (
-                  <f.TextareaUploadField label={t(`${pre}.tls.clientCert`)} />
+            {cards ? (
+              <group.Subscribe
+                selector={(s) =>
+                  hasValue([
+                    s.values.tls?.client_cert,
+                    s.values.tls?.client_key,
+                    s.values.tls?.client_cert_id,
+                  ])
+                }
+              >
+                {(filled) => (
+                  <ToggleSection
+                    title={t(`${pre}.tls.clientCertKeyPair`)}
+                    filled={filled}
+                    disabled={readOnly}
+                    take={() => {
+                      const tls = group.state.values.tls;
+                      const taken = {
+                        client_cert: tls?.client_cert,
+                        client_key: tls?.client_key,
+                        client_cert_id: tls?.client_cert_id,
+                      };
+                      group.setFieldValue('tls.client_cert', undefined);
+                      group.setFieldValue('tls.client_key', undefined);
+                      group.setFieldValue('tls.client_cert_id', undefined);
+                      return taken;
+                    }}
+                    restore={(v) => {
+                      group.setFieldValue('tls.client_cert', v.client_cert);
+                      group.setFieldValue('tls.client_key', v.client_key);
+                      group.setFieldValue(
+                        'tls.client_cert_id',
+                        v.client_cert_id
+                      );
+                    }}
+                  >
+                    {clientTls}
+                  </ToggleSection>
                 )}
-              </group.AppField>
-              <group.AppField name="tls.client_key">
-                {(f) => (
-                  <f.TextareaUploadField label={t(`${pre}.tls.clientKey`)} />
-                )}
-              </group.AppField>
-              <FormOrDivider />
-              <group.AppField name="tls.client_cert_id">
-                {(f) => (
-                  <f.TextField label={t(`${pre}.tls.clientCertId`)} />
-                )}
-              </group.AppField>
-            </FormSection>
+              </group.Subscribe>
+            ) : (
+              <FormSection legend={t(`${pre}.tls.clientCertKeyPair`)}>
+                {clientTls}
+              </FormSection>
+            )}
           </FormSection>
         </FormSection>
         <FormSectionChecks

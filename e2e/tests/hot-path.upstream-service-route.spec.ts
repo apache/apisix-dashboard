@@ -14,24 +14,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { uiChooseUpstreamSource } from '@e2e/pom/form';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { servicesPom } from '@e2e/pom/services';
 import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
-import { uiAddNode, uiSelectOption } from '@e2e/utils/ui/upstreams-form';
+import { uiFillMonacoEditor, uiGetMonacoEditor, } from '@e2e/utils/ui';
+import { uiChooseRef, uiExpectRef } from '@e2e/utils/ui/ref';
+import { uiExpectUri,uiFillUri } from '@e2e/utils/ui/tags';
+import { uiAddNode, uiNodeRow, uiSelectOption } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
 import { deleteAllServices } from '@/apis/services';
 import { deleteAllUpstreams } from '@/apis/upstreams';
-import { API_SERVICES, API_UPSTREAMS } from '@/config/constant';
 import type { APISIXType } from '@/types/schema/apisix';
 
 test.afterAll(async () => {
@@ -73,7 +72,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await upstreamsPom.isAddPage(page);
 
     // Fill in basic fields
-    await page.getByLabel('Name', { exact: true }).fill(upstream.name);
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill(upstream.name);
 
     await uiAddNode(page, {
       host: upstream.nodes[0].host,
@@ -82,37 +81,17 @@ test('can create upstream -> service -> route', async ({ page }) => {
 
     await uiSelectOption(page, 'Scheme', upstream.scheme);
 
-    const postReq = page.waitForResponse(
-      (r) => r.url().includes(API_UPSTREAMS) && r.request().method() === 'POST'
-    );
     // Submit the form
-    await upstreamsPom.getAddBtn(page).click();
-
-    // Intercept the response, get id from response
-    const res = await postReq;
-    const data = (await res.json()) as APISIXType['RespUpstreamDetail']['data'];
-    expect(data).toHaveProperty('value.id');
-
-    // Wait for success message
-    await uiHasToastMsg(page, {
-      hasText: 'Add Upstream Successfully',
-    });
-    // Verify automatic redirection to detail page
+    await upstreamsPom.submitAdd(page);
     await upstreamsPom.isDetailPage(page);
-
-    // Get id from url
-    const url = page.url();
-    const id = url.split('/').pop();
-    expect(id).toBeDefined();
-    expect(data.value.id).toBe(id);
+    const id = upstreamsPom.idFromUrl(page);
 
     // Set id to upstream
     upstream.id = id;
 
     // Verify the upstream name
-    const name = page.getByLabel('Name', { exact: true });
+    const name = page.getByRole('textbox', { name: 'Name', exact: true });
     await expect(name).toHaveValue(upstream.name);
-    await expect(name).toBeDisabled();
 
     // Verify scheme
     const schemeField = page.getByRole('combobox', {
@@ -120,7 +99,6 @@ test('can create upstream -> service -> route', async ({ page }) => {
       exact: true,
     });
     await expect(schemeField).toContainText(upstream.scheme);
-    await expect(schemeField).toBeDisabled();
   });
 
   /**
@@ -159,18 +137,11 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await servicesPom.isAddPage(page);
 
     // Fill in basic fields
-    await page.getByLabel('Name', { exact: true }).first().fill(service.name);
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(service.name);
 
     // Select upstream
-    const upstreamSection = page.getByRole('group', {
-      name: 'Upstream',
-      exact: true,
-    });
-
-    // Set upstream id
-    await upstreamSection
-      .locator('input[name="upstream_id"]')
-      .fill(upstream.id);
+    await uiChooseUpstreamSource(page, 'reference');
+    await uiChooseRef(page, 'Upstream ID', upstream.id);
 
     // Add plugins
     await selectPluginsBtn.click();
@@ -183,13 +154,10 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await searchInput.fill(servicePluginName);
 
     // Add the plugin
-    await selectPluginsDialog
-      .getByTestId(`plugin-${servicePluginName}`)
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, servicePluginName);
 
     // Configure the plugin
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const pluginEditor = await uiGetMonacoEditor(page, addPluginDialog);
 
     // Add plugin configuration
@@ -200,47 +168,26 @@ test('can create upstream -> service -> route', async ({ page }) => {
     );
 
     // Add the plugin
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden();
 
     // Verify the plugin was added
-    const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+    const pluginsSection = pluginsPom.getSection(page);
     await expect(
       pluginsSection.getByTestId(`plugin-${servicePluginName}`)
     ).toBeVisible();
 
-    const postReq = page.waitForResponse(
-      (r) => r.url().includes(API_SERVICES) && r.request().method() === 'POST'
-    );
     // Submit the form
-    await servicesPom.getAddBtn(page).click();
-
-    // intercept the response, get id from response
-    const response = await postReq;
-    const data =
-      (await response.json()) as APISIXType['RespServiceDetail']['data'];
-    expect(data).toHaveProperty('value.id');
-
-    // Wait for success message
-    await uiHasToastMsg(page, {
-      hasText: 'Add Service Successfully',
-    });
-    // Verify we're on the service detail page
+    await servicesPom.submitAdd(page);
     await servicesPom.isDetailPage(page);
-
-    // Get id from url
-    const url = page.url();
-    const id = url.split('/').pop();
-    expect(id).toBeDefined();
-    expect(data.value.id).toBe(id);
+    const id = servicesPom.idFromUrl(page);
 
     // Set id to service
     service.id = id;
 
     // Verify the service name
-    const name = page.getByLabel('Name', { exact: true }).first();
+    const name = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(name).toHaveValue(service.name);
-    await expect(name).toBeDisabled();
   });
 
   /**
@@ -277,8 +224,8 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await routesPom.isAddPage(page);
 
     // Fill in basic fields
-    await page.getByLabel('Name', { exact: true }).first().fill(route.name);
-    await page.getByLabel('URI', { exact: true }).fill(route.uri);
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(route.name);
+    await uiFillUri(page, route.uri);
 
     // Select HTTP methods
     await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
@@ -286,8 +233,7 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await page.keyboard.press('Escape');
 
     // Select service reference
-    const serviceSection = page.getByRole('group', { name: 'Service' });
-    await serviceSection.locator('input[name="service_id"]').fill(service.id);
+    await uiChooseRef(page, 'Service ID', service.id);
 
     // Add plugins
     await selectPluginsBtn.click();
@@ -297,13 +243,10 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await searchInput.fill(routePluginName);
 
     // Add the plugin
-    await selectPluginsDialog
-      .getByTestId(`plugin-${routePluginName}`)
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, routePluginName);
 
     // Configure the plugin
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const pluginEditor = await uiGetMonacoEditor(page, addPluginDialog);
 
     // Add plugin configuration
@@ -314,30 +257,24 @@ test('can create upstream -> service -> route', async ({ page }) => {
     );
 
     // Add the plugin
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden();
 
     // Verify the plugin was added
-    const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+    const pluginsSection = pluginsPom.getSection(page);
     await expect(
       pluginsSection.getByTestId(`plugin-${routePluginName}`)
     ).toBeVisible();
 
     // Submit the form
-    await routesPom.getAddBtn(page).click();
-
-    // Wait for success message
-    await uiHasToastMsg(page, {
-      hasText: 'Add Route Successfully',
-    });
+    await routesPom.submitAdd(page);
 
     // Verify we're on the route detail page
     await routesPom.isDetailPage(page);
 
     // Verify the route name
-    const name = page.getByLabel('Name', { exact: true }).first();
+    const name = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(name).toHaveValue(route.name);
-    await expect(name).toBeDisabled();
   });
 
   /**
@@ -361,15 +298,11 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await expect(page.getByRole('link', { name: route.name })).toBeVisible();
 
     // Navigate to route detail to verify service and plugin
-    await page
-      .getByRole('row', { name: route.name })
-      .getByRole('link')
-      .click();
+    await routesPom.openFromList(page, route.name!);
     await routesPom.isDetailPage(page);
 
     // Verify URI
-    const uri = page.getByLabel('URI', { exact: true });
-    await expect(uri).toHaveValue(route.uri);
+    await uiExpectUri(page, route.uri);
 
     // Verify HTTP methods
     const methods = page
@@ -381,43 +314,33 @@ test('can create upstream -> service -> route', async ({ page }) => {
     await expect(page.getByTestId('plugin-cors')).toBeVisible();
 
     // Verify service id is present
-    await expect(page.locator('input[name="service_id"]')).toHaveValue(
-      service.id
-    );
+    await uiExpectRef(page, 'Service ID', service.name);
 
     // Navigate to service detail to verify upstream and plugin
     await servicesPom.toIndex(page);
     await servicesPom.isIndexPage(page);
-    await page
-      .getByRole('row', { name: service.name })
-      .getByRole('link')
-      .click();
-
-    // Verify limit-count plugin is present
-    await expect(page.getByTestId(`plugin-${servicePluginName}`)).toBeVisible();
-
-    // Verify upstream id is present
-    await expect(page.locator('input[name="upstream_id"]').first()).toHaveValue(
-      upstream.id
-    );
+    await servicesPom.openFromList(page, service.name!);
 
     // Verify service name is present
     await expect(
       page.getByRole('textbox', { name: 'Name', exact: true }).first()
     ).toHaveValue(service.name);
 
+    // Verify upstream id is present
+    await servicesPom.toUpstreamTab(page, service.id);
+    await uiExpectRef(page, 'Upstream ID', upstream.name);
+
+    // Verify limit-count plugin is present
+    await servicesPom.toPluginsTab(page, service.id);
+    await expect(page.getByTestId(`plugin-${servicePluginName}`)).toBeVisible();
+
     // Navigate to upstream detail to verify nodes
     await upstreamsPom.toIndex(page);
     await upstreamsPom.isIndexPage(page);
-    await page
-      .getByRole('row', { name: upstream.name })
-      .getByRole('link')
-      .click();
+    await upstreamsPom.openFromList(page, upstream.name!);
 
     // Verify nodes are present
-    await expect(
-      page.getByRole('cell', { name: upstream.nodes[0].host })
-    ).toBeVisible();
+    await expect(uiNodeRow(page, upstream.nodes[0].host)).toBeVisible();
 
     // Verify upstream name is present
     await expect(

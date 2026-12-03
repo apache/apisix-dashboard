@@ -28,8 +28,6 @@ import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -64,10 +62,10 @@ test('no-op edit-save keeps empty members inside a plugin config', async ({
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
-  await uiDetailEdit(page);
-  await page.getByRole('button', { name: 'Save' }).click();
+  await routesPom.startEdit(page);
+  await routesPom.getSaveBtn(page).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
@@ -97,10 +95,10 @@ test('no-op edit-save keeps discovery_args on an inline upstream', async ({
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
-  await uiDetailEdit(page);
-  await page.getByRole('button', { name: 'Save' }).click();
+  await routesPom.startEdit(page);
+  await routesPom.getSaveBtn(page).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();

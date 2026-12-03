@@ -24,7 +24,6 @@
 import { consumersPom } from '@e2e/pom/consumers';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
 import { uiCheckLabels, uiFillLabels } from '@e2e/utils/ui/labels';
 import { expect } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
@@ -63,8 +62,7 @@ test('consumer labels are preserved and displayed after save', async ({
     // Confirm labels are visible in form before submit.
     await uiCheckLabels(page, labels);
 
-    await consumersPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add Consumer Successfully' });
+    await consumersPom.submitAdd(page);
     await consumersPom.isDetailPage(page);
   });
 

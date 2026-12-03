@@ -46,16 +46,20 @@ for (const { name, open, edit } of cases) {
       await open(page);
     });
 
+    const leave = (page: Page) =>
+      page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    const list = new RegExp(`/ui/${name}/?$`);
+
     test('is not blocked while nothing was changed', async ({ page }) => {
-      await page.getByRole('link', { name: 'Routes', exact: true }).click();
-      await expect(page).toHaveURL(/\/ui\/routes/);
+      await leave(page);
+      await expect(page).toHaveURL(list);
     });
 
     test('asks first once something was typed, and stays when declined', async ({
       page,
     }) => {
       await edit(page);
-      await page.getByRole('link', { name: 'Routes', exact: true }).click();
+      await leave(page);
 
       const confirmDialog = page.getByRole('dialog', {
         name: 'Unsaved Changes',
@@ -69,13 +73,13 @@ for (const { name, open, edit } of cases) {
 
     test('leaves after the discard is confirmed', async ({ page }) => {
       await edit(page);
-      await page.getByRole('link', { name: 'Routes', exact: true }).click();
+      await leave(page);
 
       await page
         .getByRole('dialog', { name: 'Unsaved Changes' })
         .getByRole('button', { name: 'Discard Changes' })
         .click();
-      await expect(page).toHaveURL(/\/ui\/routes/);
+      await expect(page).toHaveURL(list);
     });
   });
 }

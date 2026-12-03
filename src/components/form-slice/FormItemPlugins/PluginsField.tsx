@@ -25,6 +25,7 @@ import {
   type NeedPluginSchema,
 } from '@/apis/plugins';
 import type { APISIXType } from '@/types/schema/apisix';
+import { isDisabled, type PluginConf, setDisabled } from '@/utils/global-rules';
 
 import {
   PluginCardList,
@@ -36,7 +37,7 @@ import { SelectPluginsDrawer } from './SelectPluginsDrawer';
 
 export type PluginsFieldProps = Omit<FormItemProps, 'layout'> &
   Partial<NeedPluginSchema> & {
-    /** Plugins can be viewed but not added, edited or removed. */
+    /** Plugins are listed, and cannot be added, edited or removed. */
     readOnly?: boolean;
   };
 
@@ -116,6 +117,16 @@ export const PluginsField = (props: PluginsFieldProps) => {
     [field, rawObject]
   );
 
+  // A credential only holds how a consumer is recognised, which cannot be
+  // switched off.
+  const switchable = schema !== 'consumer_schema';
+  const isOn = (name: string) => !isDisabled(rawObject[name] as PluginConf);
+  const handleToggle = (name: string) =>
+    field.handleChange({
+      ...rawObject,
+      [name]: setDisabled(rawObject[name] as PluginConf, isOn(name)),
+    });
+
   const handleOpen = useCallback(
     (m: PluginMode, name: string) => {
       setCurPluginName(name);
@@ -139,17 +150,19 @@ export const PluginsField = (props: PluginsFieldProps) => {
           />
         </div>
         <PluginCardList
-          mode={readOnly ? 'view' : 'edit'}
+          mode="edit"
+          readOnly={readOnly}
           placeholder={t('form.plugins.searchForSelectedPlugins')}
           mah="60vh"
           search={search}
           plugins={selected}
+          isOn={isOn}
+          onToggle={switchable ? handleToggle : undefined}
           onDelete={handleDelete}
-          onView={(name) => handleOpen('view', name)}
           onEdit={(name) => handleOpen('edit', name)}
         />
         <PluginEditorDrawer
-          mode={readOnly ? 'view' : mode}
+          mode={mode}
           schema={curPluginSchema}
           opened={editorOpened}
           onClose={closeEditor}

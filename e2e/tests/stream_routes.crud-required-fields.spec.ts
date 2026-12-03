@@ -19,8 +19,6 @@ import { randomInt } from 'node:crypto';
 import { streamRoutesPom } from '@e2e/pom/stream_routes';
 import { randomId } from '@e2e/utils/common';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit } from '@e2e/utils/ui/detail';
 import {
   uiCheckStreamRouteRequiredFields,
   uiFillStreamRouteRequiredFields,
@@ -56,12 +54,7 @@ test('CRUD stream route with required fields', async ({ page }) => {
   await uiAddNode(page, { host: '127.0.0.2', port: 8080, weight: 1 });
 
   // Submit and land on detail page
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
-
-  // Wait for success toast before checking detail page
-  await uiHasToastMsg(page, {
-    hasText: 'Add Stream Route Successfully',
-  });
+  await streamRoutesPom.submitAdd(page);
 
   await streamRoutesPom.isDetailPage(page);
 
@@ -69,7 +62,7 @@ test('CRUD stream route with required fields', async ({ page }) => {
   await uiCheckStreamRouteRequiredFields(page, streamRouteData);
 
   // Enter edit mode from detail page
-  await uiDetailEdit(page);
+  await streamRoutesPom.startEdit(page);
   await expect(page.getByRole('heading', { name: 'Edit Stream Route' })).toBeVisible();
 
   // Verify pre-filled values
@@ -90,8 +83,7 @@ test('CRUD stream route with required fields', async ({ page }) => {
     labels: updatedData.labels,
   });
 
-  // Submit edit and return to detail page
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await streamRoutesPom.save(page);
   await streamRoutesPom.isDetailPage(page);
 
   // Verify updated values on detail page
@@ -108,7 +100,7 @@ test('CRUD stream route with required fields', async ({ page }) => {
   await uiCheckStreamRouteRequiredFields(page, updatedData);
 
   // Delete from the detail page
-  await uiDetailDelete(page);
+  await streamRoutesPom.startDelete(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await page.waitForURL((url) => url.pathname.endsWith('/stream_routes'));
 

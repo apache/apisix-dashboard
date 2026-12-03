@@ -31,7 +31,7 @@ test('switching the manager keeps the typed values and submits only the selected
     await secretsPom.getAddSecretBtn(page).click();
     await secretsPom.isAddPage(page);
 
-    await page.getByLabel('ID', { exact: true }).fill(id);
+    await page.getByRole('textbox', { name: 'ID', exact: true }).fill(id);
     await page.getByLabel('URI', { exact: true }).fill('http://vault.example.com:8200');
     await page.getByLabel('Prefix', { exact: true }).fill('/secret/test');
     await page.getByLabel('Token', { exact: true }).fill('vault-token');
@@ -78,7 +78,7 @@ test('a gcp secret always submits ssl_verify, off unless switched on', async ({
     await secretsPom.getAddSecretBtn(page).click();
     await secretsPom.isAddPage(page);
 
-    await page.getByLabel('ID', { exact: true }).fill(id);
+    await page.getByRole('textbox', { name: 'ID', exact: true }).fill(id);
     const managerSection = page.getByRole('group', { name: 'Secret Manager' });
     await managerSection.getByRole('combobox').click();
     await page.getByRole('option', { name: 'gcp' }).click();

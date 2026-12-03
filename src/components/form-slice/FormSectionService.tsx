@@ -24,15 +24,14 @@ type ServiceValues = { service_id?: string | number };
 
 /**
  * The service that a route or a stream route belongs to. Bind it with
- * `fields={{ service_id: 'service_id' }}`. `readOnly` keeps the id fixed.
+ * `fields={{ service_id: 'service_id' }}`.
  */
 export const FormSectionService = withFieldGroup({
   defaultValues: {} as ServiceValues,
-  props: {} as { readOnly?: boolean },
-  render: function FormSectionServiceRender({ group, readOnly = false }) {
+  render: function FormSectionServiceRender({ group }) {
     const { t } = useTranslation();
     return (
-      <FormSection legend={t('form.routes.service')} disabled={readOnly}>
+      <FormSection legend={t('form.routes.service')}>
         <group.AppField name="service_id">
           {(f) => (
             <f.ResourceRefField

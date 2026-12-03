@@ -17,8 +17,6 @@
 import { upstreamsPom } from '@e2e/pom/upstreams';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams, putUpstreamReq } from '@/apis/upstreams';
@@ -73,10 +71,10 @@ test('should preserve empty discovery_args after editing upstream', async ({
 
   await test.step('edit upstream description and save', async () => {
     // Click Edit button
-    await uiDetailEdit(page);
+    await upstreamsPom.startEdit(page);
 
     // Verify we're in edit mode
-    const nameField = page.getByLabel('Name', { exact: true }).first();
+    const nameField = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(nameField).toBeEnabled();
 
     // Verify discovery fields are visible
@@ -92,13 +90,7 @@ test('should preserve empty discovery_args after editing upstream', async ({
     );
 
     // Save the changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
-    await saveBtn.click();
-
-    // Verify the update was successful
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await upstreamsPom.save(page);
 
     // Verify we're back in detail view mode
     await upstreamsPom.isDetailPage(page);
@@ -123,12 +115,12 @@ test('should refuse to save invalid discovery_args', async ({ page }) => {
   const row = page.locator('tr').filter({ hasText: upstream.name });
   await row.getByRole('link').click();
   await upstreamsPom.isDetailPage(page);
-  await uiDetailEdit(page);
+  await upstreamsPom.startEdit(page);
 
   await page.getByLabel('Discovery Args').fill('{ not json');
   await expect(page.getByText('JSON format is not valid')).toBeVisible();
   // The form cannot be saved, and the text is still in the box.
-  await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+  await expect(upstreamsPom.getSaveBtn(page)).toBeDisabled();
   await expect(page.getByText('JSON format is not valid')).toBeVisible();
   await expect(page.getByLabel('Discovery Args')).toHaveValue('{ not json');
   const resp = await e2eReq.get(`${API_UPSTREAMS}/${upstream.id}`);

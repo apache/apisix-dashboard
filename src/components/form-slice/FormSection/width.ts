@@ -15,9 +15,7 @@
  * limitations under the License.
  */
 /**
- * The width of the form beside the table of contents in `FormTOCBox`, for a
- * page without one that has to line up with the form pages: 80% of what is
- * left beside the 10% end padding, less when the contents (200px) and the gap
- * (30px) need the room.
+ * The width of the form of a page of its own: 72% of the content card, less
+ * where that would leave under 230px beside the 90% of it.
  */
 export const FORM_COLUMN_WIDTH = 'md:w-[min(72%,calc(90%-230px))]';

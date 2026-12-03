@@ -17,7 +17,6 @@
 import { secretsPom } from '@e2e/pom/secrets';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiDetailDelete, uiDetailEdit, uiExpectDetailId } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { API_SECRETS } from '@/config/constant';
@@ -47,7 +46,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
       await secretsPom.getAddSecretBtn(page).click();
       await secretsPom.isAddPage(page);
 
-      await page.getByLabel('ID', { exact: true }).fill(createdSecretId);
+      await page.getByRole('textbox', { name: 'ID', exact: true }).fill(createdSecretId);
 
       // Select Manager AWS
       const managerSection = page.getByRole('group', { name: 'Secret Manager' });
@@ -81,7 +80,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
 
       const pageContent = await page.locator('body').textContent();
       expect(pageContent).toContain('Secret Manager');
-      await uiExpectDetailId(page, createdSecretId);
+      await secretsPom.expectId(page, createdSecretId);
       // Verify AWS-specific fields are present (labels)
       expect(pageContent).toContain('Access Key ID');
       expect(pageContent).toContain('Secret Access Key');
@@ -108,7 +107,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
     });
 
     await test.step('enter edit mode and update fields', async () => {
-      await uiDetailEdit(page);
+      await secretsPom.startEdit(page);
 
       // Update AWS fields
       for (const [label, value] of Object.entries(updatedFields)) {
@@ -118,7 +117,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
     });
 
     await test.step('save the changes', async () => {
-      await page.getByRole('button', { name: 'Save' }).click();
+      await secretsPom.save(page);
       await secretsPom.isDetailPage(page);
     });
 
@@ -139,7 +138,7 @@ test.describe('CRUD secret with all fields (AWS)', () => {
       await row.getByRole('link').click();
       await secretsPom.isDetailPage(page);
 
-      await uiDetailDelete(page);
+      await secretsPom.startDelete(page);
 
       const deleteDialog = page.getByRole('dialog', { name: 'Delete Secret' });
       await expect(deleteDialog).toBeVisible();

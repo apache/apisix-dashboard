@@ -139,18 +139,20 @@ export const PluginTile = (props: PluginTileProps) => {
             (props.noDescription ?? t('pluginCards.noDescription'))}
         </p>
       </div>
-      <div className="flex divide-x divide-border border-t border-border">
-        {actions.map((action) => (
-          <Button
-            key={action.label}
-            variant="ghost"
-            className={`flex-1 rounded-none ${action.destructive ? 'text-destructive-text' : ''}`}
-            onClick={action.onClick}
-          >
-            {action.label}
-          </Button>
-        ))}
-      </div>
+      {actions.length > 0 && (
+        <div className="flex divide-x divide-border border-t border-border">
+          {actions.map((action) => (
+            <Button
+              key={action.label}
+              variant="ghost"
+              className={`flex-1 rounded-none ${action.destructive ? 'text-destructive-text' : ''}`}
+              onClick={action.onClick}
+            >
+              {action.label}
+            </Button>
+          ))}
+        </div>
+      )}
     </li>
   );
 };

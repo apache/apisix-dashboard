@@ -16,7 +16,8 @@
  */
 import { z } from 'zod';
 
-const Labels = z.record(z.string());
+// The Admin API refuses an empty key or value.
+const Labels = z.record(z.string().min(1), z.string().min(1));
 
 const Expr = z.array(z.unknown());
 

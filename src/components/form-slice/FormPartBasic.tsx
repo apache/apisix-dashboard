@@ -14,12 +14,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { SelectItem } from '@api7/ui-components';
-import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
+import { useOptional } from '@/components/form/form-cards';
 
 import { FormSection, type FormSectionProps } from './FormSection';
 
@@ -29,12 +28,6 @@ type BasicValues = {
   labels?: Record<string, string>;
   status?: 0 | 1;
 };
-
-const statusItems = (t: TFunction) =>
-  ([0, 1] as const).map((value) => ({
-    value,
-    label: t(`form.basic.statusOption.${value}`),
-  }));
 
 export type FormPartBasicProps = Omit<FormSectionProps, 'form'> & {
   /** Rendered at the top of the section, before the name. */
@@ -67,17 +60,22 @@ export const FormPartBasic = withFieldGroup({
     ...sectionProps
   }) {
     const { t } = useTranslation();
+    const optional = useOptional();
     return (
       <FormSection legend={t('form.basic.title')} {...sectionProps}>
         {before}
         {showName && (
           <group.AppField name="name">
-            {(field) => <field.TextField label={t('form.basic.name')} />}
+            {(field) => (
+              <field.TextField {...optional} label={t('form.basic.name')} />
+            )}
           </group.AppField>
         )}
         {showDesc && (
           <group.AppField name="desc">
-            {(field) => <field.TextareaField label={t('form.basic.desc')} />}
+            {(field) => (
+              <field.TextareaField {...optional} label={t('form.basic.desc')} />
+            )}
           </group.AppField>
         )}
         {showLabels && (
@@ -87,19 +85,7 @@ export const FormPartBasic = withFieldGroup({
         )}
         {showStatus && (
           <group.AppField name="status">
-            {(field) => (
-              <field.SelectField
-                label={t('form.basic.status')}
-                placeholder={t('form.basic.statusOption.1')}
-                items={statusItems(t)}
-              >
-                {statusItems(t).map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </field.SelectField>
-            )}
+            {(field) => <field.StatusField label={t('form.basic.status')} />}
           </group.AppField>
         )}
         {after}
