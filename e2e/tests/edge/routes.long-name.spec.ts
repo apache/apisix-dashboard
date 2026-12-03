@@ -20,11 +20,12 @@
 //   1. 100 chars (typical APISIX max) → must accept
 //   2. 1000 chars (way over) → must reject with a visible error
 
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq } from '@/apis/routes';
@@ -48,23 +49,19 @@ test('100-char route name is accepted', async ({ page }) => {
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByLabel('Name', { exact: true }).first().fill(longName);
-  await page.getByLabel('URI', { exact: true }).fill('/edge/long/100');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(longName);
+  await uiFillUri(page, '/edge/long/100');
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(
     upstreamSection,
     { nodes, name: 'edge-long-up-100', desc: 'edge' }
   );
 
-  await routesPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+  await routesPom.submitAdd(page);
   await routesPom.isDetailPage(page);
 
   const routeId = page.url().split('/').pop()!;
@@ -79,16 +76,13 @@ test('1000-char route name is rejected with visible feedback', async ({
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByLabel('Name', { exact: true }).first().fill(tooLong);
-  await page.getByLabel('URI', { exact: true }).fill('/edge/long/1000');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(tooLong);
+  await uiFillUri(page, '/edge/long/1000');
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(
     upstreamSection,
     { nodes, name: 'edge-long-up-1000', desc: 'edge' }
@@ -101,10 +95,10 @@ test('1000-char route name is rejected with visible feedback', async ({
   //   - we never reach the detail page
   //   - an alert toast appears
   const successToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: 'Add Route Successfully' });
   const errorToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /(fail|error|invalid|too long|exceed|length)/i });
 
   const result = await Promise.race([

@@ -27,7 +27,6 @@
 import { consumersPom } from '@e2e/pom/consumers';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { watchForCrashes } from '@e2e/utils/ui/crash';
 import { expect } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
@@ -61,7 +60,7 @@ test('opening API-created consumer detail and acting on it does not crash', asyn
   const crashes = watchForCrashes(page);
 
   await test.step('navigate directly to the consumer detail page', async () => {
-    await uiGoto(page, '/consumers/detail/$username', { username });
+    await consumersPom.toDetail(page, username);
     await consumersPom.isDetailPage(page);
     crashes.expectNoCrash('detail page loaded');
   });

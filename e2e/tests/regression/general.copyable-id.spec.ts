@@ -27,11 +27,6 @@ import type { APISIXType } from '@/types/schema/apisix';
 // the Admin API, into a declarative config, or into another resource's
 // `upstream_id` — but the only way to get it out of the dashboard was to
 // select the text by hand.
-//
-// The control lives in the list's identifier cell rather than on the detail
-// page's id field: detail sections render as a disabled <fieldset> to
-// express read-only, and the HTML spec disables every form control inside
-// one, so a button there is dead exactly where it is most wanted.
 
 const ROUTE_ID = 'reg-copyable-id';
 // A distinct name: an id that also appears in the Name column would make

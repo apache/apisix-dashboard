@@ -26,6 +26,7 @@
 // Fault injection: abort the `/apisix/admin/plugins/{name}` request that the
 // drawer issues when the user picks a plugin to configure.
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
@@ -62,17 +63,14 @@ test('plugin editor drawer recovers when schema fetch fails', async ({
   await routesPom.isAddPage(page);
 
   await test.step('open Select Plugins and add cors', async () => {
-    await page.getByRole('button', { name: 'Select Plugins' }).click();
-    const selectDialog = page.getByRole('dialog', { name: 'Select Plugins' });
+    await pluginsPom.getSelectBtn(page).click();
+    const selectDialog = pluginsPom.getSelectDialog(page);
     await selectDialog.getByPlaceholder('Search').fill(pluginName);
-    await selectDialog
-      .getByTestId(`plugin-${pluginName}`)
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectDialog, pluginName);
   });
 
   await test.step('Add Plugin drawer must not stay in loading state forever', async () => {
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     await expect(addPluginDialog).toBeVisible({ timeout: 5000 });
 
     // After waiting longer than any reasonable loading window, the editor

@@ -49,44 +49,16 @@ test.afterAll(async () => {
   await deleteAllConsumers(e2eReq);
 });
 
-test('the read-only plugin view hides the secret until asked', async ({
-  page,
-}) => {
-  await uiGoto(
-    page,
-    '/consumers/detail/$username/credentials/detail/$id',
-    { username: USERNAME, id: CREDENTIAL }
-  );
-
-  await page.getByRole('button', { name: 'View', exact: true }).click();
-  const drawer = page.getByRole('dialog');
-  await expect(drawer).toBeVisible();
-
-  await expect(drawer).toContainText('••••••');
-  await expect(page.locator('body')).not.toContainText(SECRET);
-
-  // View mode must offer no way to write the redacted text back.
-  await expect(drawer.getByRole('button', { name: 'Save' })).toHaveCount(0);
-
-  await page.getByRole('button', { name: 'Show secrets' }).click();
-  await expect(drawer).toContainText(SECRET);
-});
-
-// The catastrophic direction is the opposite one: if redaction ever leaked
-// into a mutable mode, saving would write `••••••` over a live credential.
-// `displayConfig`'s ternary is what prevents it, and nothing else pins that.
+// Redacted text in the editor would be written over a live credential.
 test('edit mode receives the real config, never the redacted one', async ({
   page,
 }) => {
   await uiGoto(
     page,
-    '/consumers/detail/$username/credentials/detail/$id',
+    '/consumers/$username/credentials/$id',
     { username: USERNAME, id: CREDENTIAL }
   );
 
-  // The plugin card shows View while the page is read-only and Edit once
-  // the page form is editable, so the page's Edit must be clicked first.
-  await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByRole('button', { name: 'Edit', exact: true }).last().click();
 
   const drawer = page.getByRole('dialog');

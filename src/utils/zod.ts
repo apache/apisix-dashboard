@@ -14,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { t } from 'i18next';
 import { type RefinementCtx, z } from 'zod';
 import { init } from 'zod-empty';
 
@@ -51,7 +52,10 @@ export const zOneOf =
       ctx.addIssue({
         path: [key],
         code: z.ZodIssueCode.custom,
-        message: `Either '${key1}' or '${key2}' must be filled, but not both`,
+        message: t('form.validation.eitherOr', {
+          first: String(key1),
+          second: String(key2),
+        }),
       });
     });
     return false;

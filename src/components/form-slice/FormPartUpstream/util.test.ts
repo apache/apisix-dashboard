@@ -21,14 +21,21 @@ import { produceStreamRoute } from '@/components/form-slice/FormPartStreamRoute/
 import { produceRmUpstreamWhenHas } from '@/utils/form-producer';
 import { pipeProduce } from '@/utils/producer';
 
-import { isUntouchedInlineUpstream, produceRmEmptyUpstreamFields } from './util';
+import {
+  isUntouchedInlineUpstream,
+  produceRmDisabledChecks,
+  produceRmDisabledChecksOfNested,
+  produceRmEmptyUpstreamFields,
+  toNestedUpstreamForm,
+  withUpstreamDefaults,
+} from './util';
 
 // Regression for apache/apisix-dashboard#3395.
 //
 // The inline upstream section of the route / service / stream-route forms is
 // always rendered, and its Select / Switch / JSON widgets register a value
-// the moment they mount: scheme=http, type=roundrobin, hash_on=vars,
-// pass_host=pass, tls.verify=false, discovery_args={}. react-hook-form keeps
+// a value: scheme=http, type=roundrobin, hash_on=vars,
+// pass_host=pass, tls.verify=false, discovery_args={}. The form keeps
 // those in the submit values, so a form whose upstream section the user
 // never opened still submitted `upstream: { scheme, type, hash_on, ... }` —
 // an upstream with neither nodes nor discovery, which the Admin API rejects:
@@ -36,13 +43,8 @@ import { isUntouchedInlineUpstream, produceRmEmptyUpstreamFields } from './util'
 //   schema, but matches none
 // A plugins-only route (the public-api example) could not be created, and a
 // route created that way through the Admin API could not be edit-saved.
-//
-// `vite dev` and the NODE_ENV=test e2e build never showed this: under React
-// StrictMode the double-invoked controller effects run the shouldUnregister
-// cleanup, which wipes the mount-time values again. Only a production build
-// (the one shipped inside APISIX) sends them.
 
-/** exactly what react-hook-form holds for a never-opened upstream section */
+/** exactly what the form holds for a never-opened upstream section */
 const untouchedInlineUpstream = () => ({
   name: '',
   desc: '',
@@ -266,5 +268,93 @@ describe('submit pipelines with an untouched inline upstream', () => {
     } as never) as Record<string, unknown>;
     expect(body).not.toHaveProperty('upstream');
     expect(body.server_port).toBe(9100);
+  });
+});
+
+describe('withUpstreamDefaults', () => {
+  it('fills the always present fields', () => {
+    expect(withUpstreamDefaults({ name: 'u' })).toEqual({
+      name: 'u',
+      scheme: 'http',
+      type: 'roundrobin',
+      hash_on: 'vars',
+      pass_host: 'pass',
+      tls: { verify: false },
+    });
+  });
+
+  it('keeps stored values and the other TLS fields', () => {
+    const upstream = withUpstreamDefaults({
+      scheme: 'https',
+      tls: { client_cert: 'c' },
+    });
+    expect(upstream.scheme).toBe('https');
+    expect(upstream.tls).toEqual({ verify: false, client_cert: 'c' });
+  });
+});
+
+describe('produceRmDisabledChecks', () => {
+  const checks = { active: { type: 'http' }, passive: { type: 'http' } };
+
+  it('drops all checks when they are off', () => {
+    expect(
+      produceRmDisabledChecks({ checks, __checksEnabled: false })
+    ).toEqual({ __checksEnabled: false });
+  });
+
+  it('drops only the passive checks when they are off', () => {
+    expect(
+      produceRmDisabledChecks({
+        checks,
+        __checksEnabled: true,
+        __checksPassiveEnabled: false,
+      }).checks
+    ).toEqual({ active: { type: 'http' } });
+  });
+
+  it('keeps both when both are on', () => {
+    expect(
+      produceRmDisabledChecks({
+        checks,
+        __checksEnabled: true,
+        __checksPassiveEnabled: true,
+      }).checks
+    ).toEqual(checks);
+  });
+});
+
+describe('toNestedUpstreamForm', () => {
+  it('adds the switches, and no defaults, also without an upstream', () => {
+    const form = toNestedUpstreamForm({ name: 's' });
+    expect(form.upstream).toEqual({
+      __checksEnabled: false,
+      __checksPassiveEnabled: false,
+    });
+  });
+
+  it('derives the switches from the stored checks', () => {
+    const form = toNestedUpstreamForm({
+      upstream: { checks: { active: { type: 'http' } } },
+    });
+    expect(form.upstream.__checksEnabled).toBe(true);
+    expect(form.upstream.__checksPassiveEnabled).toBe(false);
+  });
+});
+
+describe('produceRmDisabledChecksOfNested', () => {
+  it('leaves values without an upstream alone', () => {
+    const value = { name: 's' };
+    expect(produceRmDisabledChecksOfNested(value)).toBe(value);
+  });
+
+  it('drops the checks of a switched off upstream', () => {
+    expect(
+      produceRmDisabledChecksOfNested({
+        upstream: {
+          checks: { active: { type: 'http' } },
+          __checksEnabled: false,
+        },
+      }).upstream?.checks
+    ).toBeUndefined();
   });
 });

@@ -45,7 +45,7 @@ import { isNotFoundError } from '@/utils/error';
  * that carries this 404 is dropped outright, and the next mount starts over.
  *
  * Only 404s. Every other failure keeps its entry on purpose: recovering from
- * a wrong admin key depends on `SettingsModal`'s debounced
+ * a wrong admin key depends on `SettingsModal`'s
  * `refetchQueries()` reaching exactly these observer-less error-state
  * queries, and `Query.isDisabled()` excludes any query that has not
  * completed a fetch — so a dropped (or `resetQueries`-reset) entry is one

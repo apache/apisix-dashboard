@@ -14,95 +14,118 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemJsonInput } from '@/components/form/JsonInput';
-import { FormItemNumberInput } from '@/components/form/NumberInput';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import { withFieldGroup } from '@/components/form';
+import { FORM_BLOCK } from '@/components/form/rows';
 
 import { FormPartBasic } from '../FormPartBasic';
-import {
-  FormSectionPlugins,
-  FormSectionService,
-  FormSectionUpstream,
-} from '../FormPartRoute';
+import type { UpstreamFormValues } from '../FormPartUpstream/schema';
 import { FormSection } from '../FormSection';
-import type { StreamRoutePostType } from './schema';
+import { FormSectionPlugins } from '../FormSectionPlugins';
+import { FormSectionService } from '../FormSectionService';
+import { FormSectionUpstream } from '../FormSectionUpstream';
 
-const FormSectionStreamRouteBasic = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<StreamRoutePostType>();
-
-  return (
-    <FormSection legend={t('form.streamRoutes.server')}>
-      <FormItemTextInput
-        control={control}
-        name="server_addr"
-        label={t('form.streamRoutes.serverAddr')}
-      />
-      <FormItemNumberInput
-        control={control}
-        name="server_port"
-        label={t('form.streamRoutes.serverPort')}
-        allowDecimal={false}
-      />
-      <FormItemTextInput
-        control={control}
-        name="remote_addr"
-        label={t('form.streamRoutes.remoteAddr')}
-      />
-      <FormItemTextInput
-        control={control}
-        name="sni"
-        label={t('form.streamRoutes.sni')}
-      />
-    </FormSection>
-  );
+type StreamRouteValues = {
+  name?: string;
+  desc?: string;
+  labels?: Record<string, string>;
+  server_addr?: string;
+  server_port?: number;
+  remote_addr?: string;
+  sni?: string;
+  service_id?: string | number;
+  upstream_id?: string | number;
+  upstream?: UpstreamFormValues;
+  plugins?: Record<string, object>;
+  protocol?: {
+    name?: string;
+    superior_id?: string | number;
+    conf?: Record<string, unknown>;
+    logger?: unknown[];
+  };
 };
 
-const FormSectionStreamRouteProtocol = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<StreamRoutePostType>();
-
-  return (
-    <FormSection legend={t('form.streamRoutes.protocol.title')}>
-      <FormItemTextInput
-        control={control}
-        name="protocol.name"
-        label={t('form.streamRoutes.protocol.name')}
-      />
-      <FormItemTextInput
-        control={control}
-        name="protocol.superior_id"
-        label={t('form.streamRoutes.protocol.superiorId')}
-      />
-      <FormItemJsonInput
-        control={control}
-        name="protocol.conf"
-        label={t('form.streamRoutes.protocol.conf')}
-        toObject
-      />
-      <FormItemJsonInput
-        control={control}
-        name="protocol.logger"
-        label={t('form.streamRoutes.protocol.logger')}
-        toObject
-        objValue={[]}
-      />
-    </FormSection>
-  );
+type StreamRoutePartProps = {
+  /** Leaves the service of a stream route out, which keeps it as it is. */
+  hideService?: boolean;
 };
 
-export const FormPartStreamRoute = () => {
-  return (
-    <>
-      <FormPartBasic />
-      <FormSectionStreamRouteBasic />
-      <FormSectionService />
-      <FormSectionUpstream />
-      <FormSectionPlugins showConfigId={false} />
-      <FormSectionStreamRouteProtocol />
-    </>
-  );
-};
+/** The fields of a stream route. */
+export const FormPartStreamRoute = withFieldGroup({
+  defaultValues: {} as StreamRouteValues,
+  props: {} as StreamRoutePartProps,
+  render: function FormPartStreamRouteRender({
+    group,
+    hideService = false,
+  }) {
+    const { t } = useTranslation();
+    const serviceId = group.state.values.service_id;
+    const pre = 'form.streamRoutes';
+    return (
+      <>
+        <div className={FORM_BLOCK}>
+          <FormPartBasic
+            form={group}
+            fields={{ name: 'name', desc: 'desc', labels: 'labels' }}
+          />
+          <FormSection legend={t(`${pre}.server`)}>
+            <group.AppField name="server_addr">
+              {(f) => <f.TextField label={t(`${pre}.serverAddr`)} />}
+            </group.AppField>
+            <group.AppField name="server_port">
+              {(f) => <f.NumberField label={t(`${pre}.serverPort`)} integer />}
+            </group.AppField>
+            <group.AppField name="remote_addr">
+              {(f) => <f.TextField label={t(`${pre}.remoteAddr`)} />}
+            </group.AppField>
+            <group.AppField name="sni">
+              {(f) => <f.TextField label={t(`${pre}.sni`)} />}
+            </group.AppField>
+          </FormSection>
+          {!hideService && (
+            <FormSectionService
+              form={group}
+              fields={{ service_id: 'service_id' }}
+            />
+          )}
+          <FormSectionUpstream
+            form={group}
+            fields={{ upstream_id: 'upstream_id', upstream: 'upstream' }}
+            defaultOn={!serviceId}
+          />
+        </div>
+        <FormSectionPlugins
+          form={group}
+          fields={{ plugins: 'plugins' }}
+        />
+        <div className={FORM_BLOCK}>
+          <FormSection legend={t(`${pre}.protocol.title`)}>
+            <group.AppField name="protocol.name">
+              {(f) => <f.TextField label={t(`${pre}.protocol.name`)} />}
+            </group.AppField>
+            <group.AppField name="protocol.superior_id">
+              {(f) => (
+                <f.ResourceRefField
+                  resource="streamRoutes"
+                  label={t(`${pre}.protocol.superiorId`)}
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="protocol.conf">
+              {(f) => <f.JsonObjectField label={t(`${pre}.protocol.conf`)} />}
+            </group.AppField>
+            <group.AppField name="protocol.logger">
+              {(f) => (
+                <f.JsonObjectField
+                  label={t(`${pre}.protocol.logger`)}
+                  array
+                />
+              )}
+            </group.AppField>
+          </FormSection>
+        </div>
+      </>
+    );
+  },
+});

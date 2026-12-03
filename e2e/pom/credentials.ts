@@ -14,57 +14,28 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { uiGoto } from '@e2e/utils/ui';
 import { expect, type Page } from '@playwright/test';
 
-const locator = {
-  getCredentialsTab: (page: Page) =>
-    page.getByRole('tab', { name: 'Credentials' }),
-  getAddCredentialBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add Credential', exact: true }),
-  getAddBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add', exact: true }),
-};
+import { resourcePom } from './resource';
 
-const assert = {
-  isCredentialsIndexPage: async (page: Page, username: string) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.includes(`/consumers/detail/${username}/credentials`)
-    );
-    const title = page.getByRole('heading', { name: 'Credentials' });
-    await expect(title).toBeVisible();
-  },
-  isCredentialAddPage: async (page: Page, username: string) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith(`/consumers/detail/${username}/credentials/add`)
-    );
-    const title = page.getByRole('heading', { name: 'Add Credential' });
-    await expect(title).toBeVisible();
-  },
-  isCredentialDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.includes('/consumers/detail/') &&
-      url.pathname.includes('/credentials/detail/')
-    );
-    const title = page.getByRole('heading', { name: /^Credential · /u });
-    await expect(title).toBeVisible();
-  },
-};
+const pom = resourcePom({
+  singular: 'Credential',
+  plural: 'Credentials',
+  list: '/consumers/$username/credentials',
+  add: '/consumers/$username/credentials/add',
+  detail: '/consumers/$username/credentials/$id',
+});
 
-const goto = {
-  toCredentialsIndex: (page: Page, username: string) =>
-    uiGoto(page, '/consumers/detail/$username/credentials', { username }),
-  toCredentialAdd: (page: Page, username: string) =>
-    uiGoto(page, '/consumers/detail/$username/credentials/add', { username }),
-  toCredentialDetail: (page: Page, username: string, id: string) =>
-    uiGoto(page, '/consumers/detail/$username/credentials/detail/$id', {
-      username,
-      id,
-    }),
-};
+const getTab = (page: Page) =>
+  page.getByRole('tab', { name: 'Credentials', exact: true });
 
 export const credentialsPom = {
-  ...locator,
-  ...assert,
-  ...goto,
+  ...pom,
+  getCredentialsTab: getTab,
+  getAddCredentialBtn: pom.getAddEntryBtn,
+  // the list is a tab of the consumer, which has the heading
+  isIndexPage: async (page: Page, username?: string) => {
+    await pom.expectListUrl(page, ...(username ? [username] : []));
+    await expect(getTab(page)).toHaveAttribute('aria-selected', 'true');
+  },
 };

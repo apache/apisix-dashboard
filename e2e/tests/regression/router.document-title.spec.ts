@@ -61,19 +61,19 @@ test('nested resource pages get their own title, not the parent detail', async (
   const username = randomId('title_c');
   await e2eReq.put(`/consumers/${username}`, { username });
 
-  await uiGoto(page, '/consumers/detail/$username', { username });
-  await expect(page).toHaveTitle(/^Consumers Detail - /);
+  await uiGoto(page, '/consumers/$username', { username });
+  await expect(page).toHaveTitle(/^Credentials - /);
 
-  await uiGoto(page, '/consumers/detail/$username/credentials/add', {
+  await uiGoto(page, '/consumers/$username/credentials/add', {
     username,
   });
-  // must be the credential add page, NOT "Consumers Detail"
+  // must be the credential add page, NOT the one of the consumer
   await expect(page).toHaveTitle(/^Add Credentials - /);
 
   await deleteAllConsumers(e2eReq);
 });
 
-// #3441 review: /secrets/detail/$manager/$id ends with TWO params; a
+// #3441 review: /secrets/$manager/$id ends with TWO params; a
 // classifier that only inspected the second-to-last segment fell through
 // to the list branch and produced the generic application title.
 test('a detail route with two trailing params still gets its title', async ({
@@ -87,7 +87,7 @@ test('a detail route with two trailing params still gets its title', async ({
     token: 'title-token',
   });
 
-  await uiGoto(page, '/secrets/detail/$manager/$id', { manager, id });
+  await uiGoto(page, '/secrets/$manager/$id', { manager, id });
   await expect(page).toHaveTitle(/^Secrets Detail - /);
 
   await e2eReq.delete(`${API_SECRETS}/${manager}/${id}`).catch(() => {});

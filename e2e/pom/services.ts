@@ -14,129 +14,93 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { uiGoto } from '@e2e/utils/ui';
+import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
 import { expect, type Page } from '@playwright/test';
 
-const locator = {
-  getServiceNavBtn: (page: Page) =>
-    page.getByRole('link', { name: 'Services', exact: true }),
-  getAddServiceBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add Service', exact: true }),
-  getAddBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add', exact: true }),
-  // Service routes locators
-  getServiceRoutesTab: (page: Page) =>
-    page.getByRole('tab', { name: 'Routes', exact: true }),
-  getAddRouteBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add Route', exact: true }),
-  // Service stream routes locators
-  getServiceStreamRoutesTab: (page: Page) =>
-    page.getByRole('tab', { name: 'Stream Routes', exact: true }),
-  getAddStreamRouteBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add Stream Route', exact: true }),
+import { resourcePom } from './resource';
+
+const pom = resourcePom({
+  singular: 'Service',
+  plural: 'Services',
+  list: '/services',
+  add: '/services/add',
+  detail: '/services/$id/edit',
+  home: '/services/$id',
+});
+
+/** The pages of one kind of route below a service. The first id is its. */
+const belowService = (
+  singular: string,
+  plural: string,
+  segment: 'routes' | 'stream_routes'
+) => {
+  const nested = resourcePom({
+    singular,
+    plural,
+    list: `/services/$id/${segment}`,
+    add: `/services/$id/${segment}/add`,
+    detail: `/services/$id/${segment}/$routeId`,
+  });
+  const getTab = (page: Page) =>
+    page.getByRole('tab', { name: plural, exact: true });
+  return {
+    ...nested,
+    getTab,
+    // the list is a tab of the service, which has the heading
+    isIndexPage: async (page: Page) => {
+      await expect(page).toHaveURL((url) =>
+        new RegExp(`/services/[^/]+/${segment}/?$`).test(url.pathname)
+      );
+      await page.waitForLoadState('networkidle');
+      await expect(getTab(page)).toHaveAttribute('aria-selected', 'true');
+    },
+  };
 };
 
-const assert = {
-  isIndexPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) => url.pathname.endsWith('/services'));
-    const title = page.getByRole('heading', { name: 'Services' });
-    await expect(title).toBeVisible();
-  },
-  isAddPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith('/services/add')
-    );
-    const title = page.getByRole('heading', { name: 'Add Service' });
-    await expect(title).toBeVisible();
-  },
-  isDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.includes('/services/detail')
-    );
-    const title = page.getByRole('heading', { name: /^Service · /u });
-    await expect(title).toBeVisible();
-  },
-  // Service routes assertions
-  isServiceRoutesPage: async (page: Page) => {
-    await expect(page).toHaveURL(
-      (url) =>
-        url.pathname.includes('/services/detail') &&
-        url.pathname.includes('/routes')
-    );
-    // Wait for page to load completely
-    await page.waitForLoadState('networkidle');
-    const title = page.getByRole('heading', { name: 'Routes' });
-    await expect(title).toBeVisible();
-  },
-  isServiceRouteAddPage: async (page: Page) => {
-    await expect(page).toHaveURL(
-      (url) =>
-        url.pathname.includes('/services/detail') &&
-        url.pathname.includes('/routes/add')
-    );
-    const title = page.getByRole('heading', { name: 'Add Route' });
-    await expect(title).toBeVisible();
-  },
-  isServiceRouteDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL(
-      (url) =>
-        url.pathname.includes('/services/detail') &&
-        url.pathname.includes('/routes/detail')
-    );
-    const title = page.getByRole('heading', { name: /^Route · /u });
-    await expect(title).toBeVisible();
-  },
-  // Service stream routes assertions
-  isServiceStreamRoutesPage: async (page: Page) => {
-    await expect(page).toHaveURL(
-      (url) =>
-        url.pathname.includes('/services/detail') &&
-        url.pathname.includes('/stream_routes')
-    );
-    // Wait for page to load completely
-    await page.waitForLoadState('networkidle');
-    const title = page.getByRole('heading', { name: 'Stream Routes' });
-    await expect(title).toBeVisible();
-  },
-  isServiceStreamRouteAddPage: async (page: Page) => {
-    await expect(page).toHaveURL(
-      (url) =>
-        url.pathname.includes('/services/detail') &&
-        url.pathname.includes('/stream_routes/add')
-    );
-    const title = page.getByRole('heading', { name: 'Add Stream Route' });
-    await expect(title).toBeVisible();
-  },
-  isServiceStreamRouteDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL(
-      (url) =>
-        url.pathname.includes('/services/detail') &&
-        url.pathname.includes('/stream_routes/detail')
-    );
-    const title = page.getByRole('heading', { name: /^Stream Route · /u });
-    await expect(title).toBeVisible();
-  },
-};
+export const serviceRoutesPom = belowService('Route', 'Routes', 'routes');
+export const serviceStreamRoutesPom = belowService(
+  'Stream Route',
+  'Stream Routes',
+  'stream_routes'
+);
 
-const goto = {
-  toIndex: (page: Page) => uiGoto(page, '/services'),
-  toAdd: (page: Page) => uiGoto(page, '/services/add'),
-  toServiceRoutes: (page: Page, serviceId: string) =>
-    uiGoto(page, '/services/detail/$id/routes', { id: serviceId }),
-  toServiceRouteAdd: (page: Page, serviceId: string) =>
-    uiGoto(page, '/services/detail/$id/routes/add', {
-      id: serviceId,
-    }),
-  toServiceStreamRoutes: (page: Page, serviceId: string) =>
-    uiGoto(page, '/services/detail/$id/stream_routes', { id: serviceId }),
-  toServiceStreamRouteAdd: (page: Page, serviceId: string) =>
-    uiGoto(page, '/services/detail/$id/stream_routes/add', {
-      id: serviceId,
-    }),
+/** The upstream and the plugins of a service are saved on tabs of its page. */
+const tabs = {
+  toUpstreamTab: (page: Page, id: string) =>
+    uiGoto(page, '/services/$id/upstream', { id }),
+  toPluginsTab: (page: Page, id: string) =>
+    uiGoto(page, '/services/$id/plugins', { id }),
+  openRoutesTab: async (page: Page) => {
+    await pom.showHome(page);
+    await serviceRoutesPom.getTab(page).click();
+  },
+  openStreamRoutesTab: async (page: Page) => {
+    await pom.showHome(page);
+    await serviceStreamRoutesPom.getTab(page).click();
+  },
+  saveTab: async (page: Page) => {
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await uiHasToastMsg(page, { hasText: 'Edit Service Successfully' });
+  },
 };
 
 export const servicesPom = {
-  ...locator,
-  ...assert,
-  ...goto,
+  ...pom,
+  ...tabs,
+  getServiceNavBtn: pom.getNavBtn,
+  getAddServiceBtn: pom.getAddEntryBtn,
+  getServiceRoutesTab: serviceRoutesPom.getTab,
+  getAddRouteBtn: serviceRoutesPom.getAddEntryBtn,
+  getServiceStreamRoutesTab: serviceStreamRoutesPom.getTab,
+  getAddStreamRouteBtn: serviceStreamRoutesPom.getAddEntryBtn,
+  isServiceRoutesPage: serviceRoutesPom.isIndexPage,
+  isServiceRouteAddPage: serviceRoutesPom.isAddPage,
+  isServiceRouteDetailPage: serviceRoutesPom.isDetailPage,
+  isServiceStreamRoutesPage: serviceStreamRoutesPom.isIndexPage,
+  isServiceStreamRouteAddPage: serviceStreamRoutesPom.isAddPage,
+  isServiceStreamRouteDetailPage: serviceStreamRoutesPom.isDetailPage,
+  toServiceRoutes: serviceRoutesPom.toIndex,
+  toServiceRouteAdd: serviceRoutesPom.toAdd,
+  toServiceStreamRoutes: serviceStreamRoutesPom.toIndex,
+  toServiceStreamRouteAdd: serviceStreamRoutesPom.toAdd,
 };

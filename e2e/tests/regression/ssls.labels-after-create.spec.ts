@@ -28,7 +28,6 @@ import { sslsPom } from '@e2e/pom/ssls';
 import { genTLS } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
 import { uiCheckLabels } from '@e2e/utils/ui/labels';
 import { uiFillSSLRequiredFields } from '@e2e/utils/ui/ssls';
 import { expect } from '@playwright/test';
@@ -65,20 +64,17 @@ test('SSL labels are preserved and displayed after save', async ({ page }) => {
   await test.step('fill cert / SNI / labels and submit', async () => {
     await uiFillSSLRequiredFields(page, sslData);
 
-    await sslsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add SSL Successfully' });
+    await sslsPom.submitAdd(page);
     // SSL form redirects back to the list after submit, not to detail.
+    await sslsPom.toIndex(page);
     await sslsPom.isIndexPage(page);
   });
 
   let sslId = '';
 
   await test.step('open SSL detail from list', async () => {
-    await page
-      .getByRole('row', { name: snis[0] })
-      .getByRole('button', { name: 'View' })
-      .click();
-    await sslsPom.isDetailPage(page);
+    await sslsPom.openFromList(page, snis[0]);
+  await sslsPom.isDetailPage(page);
     sslId = page.url().split('/').pop()!;
     expect(sslId).toBeTruthy();
   });

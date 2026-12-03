@@ -17,11 +17,9 @@
 
 // Regression for apache/apisix-dashboard#3414: opening a route/service whose
 // INLINE upstream has health checks, clicking Edit, and saving WITHOUT
-// changing anything silently deleted `upstream.checks`. Root cause: the
-// detail pages reset the form with `produceToNestedUpstreamForm`, which set
-// the `__checksEnabled` UI flag nested under `upstream.` while the checks
-// section reads it from the form ROOT — the section unmounted and
-// `shouldUnregister: true` dropped `checks` from the PUT body.
+// changing anything silently deleted `upstream.checks`. The health check
+// switches of the stored upstream must be derived where the checks section
+// reads them, or the section shows as disabled and the checks are lost.
 //
 // A save that changes nothing must be a no-op.
 
@@ -30,7 +28,6 @@ import { servicesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -105,18 +102,18 @@ test('no-op edit-save preserves route inline upstream health checks', async ({
       routeGets += 1;
   });
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
   await waitForDetailQueriesToSettle(() => routeGets);
   // deterministic discriminator: after the post-refetch reset, the form
   // must still show health checks as enabled — the bug's first visible
   // symptom was this switch reading off
-  await expect(page.getByTestId('checksEnabled')).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Health Check' })).toBeChecked();
 
-  await page.getByRole('button', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: 'Save' }).click();
+  await routesPom.startEdit(page);
+  await routesPom.getSaveBtn(page).click();
   await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
+    page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
 
   const after = await e2eReq.get<{ value: APISIXType['Route'] }>(
@@ -153,17 +150,12 @@ test('no-op edit-save preserves service inline upstream health checks', async ({
       serviceGets += 1;
   });
 
-  await uiGoto(page, '/services/detail/$id', { id });
-  await servicesPom.isDetailPage(page);
+  await servicesPom.toUpstreamTab(page, id);
   await waitForDetailQueriesToSettle(() => serviceGets);
   // deterministic discriminator (see the route variant above)
-  await expect(page.getByTestId('checksEnabled')).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Health Checks' })).toBeChecked();
 
-  await page.getByRole('button', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
-  ).toBeVisible();
+  await servicesPom.saveTab(page);
 
   const after = await e2eReq.get<{ value: APISIXType['Service'] }>(
     `/services/${id}`

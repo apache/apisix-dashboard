@@ -15,26 +15,22 @@
  * limitations under the License.
  */
 
-// Regression: the route `vars` Monaco editor's field-level JSON validate
-// rule is ignored by react-hook-form because the route forms attach a zod
-// resolver, and the schema typed vars as a plain optional string. Invalid
-// JSON therefore sailed through validation and JSON.parse threw inside
-// mutationFn — a non-axios error no interceptor sees — so clicking Add did
-// nothing at all. The schema now refines vars for JSON syntax, surfacing a
-// field error under the editor before any request is attempted.
+// Regression: invalid JSON in the route `vars` editor passed validation and
+// made JSON.parse throw inside mutationFn, a non-axios error that no
+// interceptor sees, so clicking Add did nothing at all. The schema of the
+// form checks the JSON syntax of vars and shows a field error under the
+// editor before any request is attempted.
 //
 // Part of apache/apisix-dashboard#3417 (error handling item 7).
 
+import { uiOpenOnDemand,uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -70,37 +66,33 @@ test('invalid vars JSON blocks Add with a field error instead of failing silentl
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByLabel('Name', { exact: true }).first().fill(routeName);
-  await page.getByLabel('URI', { exact: true }).fill('/regression/vars-json');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+  await uiFillUri(page, '/regression/vars-json');
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(upstreamSection, {
     nodes,
     name: randomId('reg-up'),
     desc: 'reg',
   });
 
-  const varsSection = page.getByText('Vars').locator('..');
+  const varsSection = page.getByRole('group', { name: 'Match Rules' });
+  await uiOpenOnDemand(page, 'Vars');
   const varsEditor = await uiGetMonacoEditor(page, varsSection);
   await uiFillMonacoEditor(page, varsEditor, '[["arg_name", "==", "tmp"'); // missing brackets
 
-  await routesPom.getAddBtn(page).click();
-
-  // Field error appears under the editor; nothing was sent; still on Add.
+  // Field error appears under the editor and the form cannot be sent.
   await expect(page.getByText('JSON format is not valid')).toBeVisible();
+  await expect(routesPom.getAddBtn(page)).toBeDisabled();
   expect(postCount).toBe(0);
   await expect(page).toHaveURL((url) => url.pathname.endsWith('/routes/add'));
 
   // Fixing the JSON lets the very same form submit successfully.
   await uiFillMonacoEditor(page, varsEditor, '[["arg_name", "==", "tmp"]]');
-  await routesPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+  await routesPom.submitAdd(page);
   await routesPom.isDetailPage(page);
   expect(postCount).toBe(1);
 });

@@ -1,7 +1,7 @@
 {
   "apisix": {
     "dashboard": "APISIX Dashboard",
-    "logo": "APISIX Logo"
+    "logo": "APISIX-Logo"
   },
   "consumerGroups": {
     "singular": "Konsumenten-Gruppe"
@@ -20,31 +20,31 @@
     "basic": {
       "desc": "Beschreibung",
       "labels": {
-        "errorFormat": "Das Format des Labels ist falsch, es sollte `key:value` sein",
-        "key": "Key",
-        "placeholder": "Text wie `key:value` eingeben, dann mit Enter oder Fokus verlassen",
+        "key": "Schlüssel",
         "title": "Labels",
-        "value": "Wert"
+        "value": "Wert",
+        "add": "Label hinzufügen",
+        "keyOf": "Label-Schlüssel {{n}}",
+        "valueOf": "Label-Wert {{n}}",
+        "removeRow": "Label {{n}} entfernen",
+        "errorRequired": "Schlüssel und Wert sind erforderlich",
+        "errorDuplicate": "Dieser Schlüssel kommt doppelt vor"
       },
       "name": "Name",
       "status": "Status",
-      "statusOption": {
-        "0": "Deaktiviert",
-        "1": "Aktiviert"
-      },
       "title": "Basisinformation"
     },
     "btn": {
       "add": "Hinzufügen",
-      "addARow": "Zeile hinzufügen",
       "cancel": "Abbrechen",
+      "confirm": "Bestätigen",
       "copied": "Kopiert",
       "copy": "Kopieren",
       "delete": "Löschen",
       "edit": "Bearbeiten",
       "save": "Speichern",
-      "upload": "Hochladen",
-      "view": "Anzeigen"
+      "skip": "Überspringen",
+      "upload": "Hochladen"
     },
     "consumers": {
       "groupId": "Gruppen ID",
@@ -55,46 +55,49 @@
       "title": "Allgemein"
     },
     "info": {
-      "create_time": "Erstellt am",
       "id": "ID",
-      "title": "Information",
       "update_time": "Geändert am"
     },
     "json": {
-      "parseError": "JSON Format ist ungültig"
+      "parseError": "JSON Format ist ungültig",
+      "format": "Formatieren"
+    },
+    "password": {
+      "hide": "Wert ausblenden",
+      "hideFor": "{{label}} ausblenden",
+      "show": "Wert anzeigen",
+      "showFor": "{{label}} anzeigen"
     },
     "plugins": {
       "addPlugin": "Plugin hinzufügen",
       "configId": "Plugin-Konfigurations-ID",
       "docsFor": "Dokumentation zu {{name}}",
       "editPlugin": "Plugin bearbeiten",
-      "hideSecrets": "Geheimnisse verbergen",
       "label": "Plugins",
       "searchForSelectedPlugins": "Nach ausgewählten Plugins suchen",
       "selectPlugins": {
         "title": "Plugins auswählen"
       },
-      "showSecrets": "Geheimnisse anzeigen",
-      "viewPlugin": "Plugin anzeigen"
+      "mergeHint": "Wird mit den Plugins der Plugin-Konfiguration zusammengeführt. Ein hier gesetztes Plugin ersetzt das gleichnamige."
     },
     "protos": {
       "content": "Inhalt",
       "contentPlaceholder": "Datei {{fileTypes}} einfügen oder hochladen"
     },
     "ref": {
-      "view": "{{name}} anzeigen",
-      "viewNamed": "{{resource}} anzeigen: {{name}}",
-      "missing": "{{name}} mit dieser ID existiert nicht"
+      "create": "{{name}} hinzufügen",
+      "missing": "{{name}} mit dieser ID existiert nicht",
+      "refresh": "Aktualisieren",
+      "refreshNamed": "{{name}} aktualisieren",
+      "select": "Auswählen"
     },
     "routes": {
       "enableWebsocket": "WebSocket aktivieren",
       "filterFunc": "Filterfunktion",
-      "host": "Host",
       "hosts": "Hosts",
       "matchRules": "Übereinstimmungsregeln",
       "methods": "HTTP Methoden",
       "priority": "Priorität",
-      "remoteAddr": "Remote Adresse",
       "remoteAddrs": "Remote Adressen",
       "service": "Service",
       "uri": "URI",
@@ -116,15 +119,14 @@
         "auth_file": "Auth Datei",
         "client_email": "Client E-Mail",
         "entries_uri": "Einträge URI",
-        "private_key": "Private Key",
+        "private_key": "Privater Schlüssel",
         "project_id": "Projekt ID",
-        "scope": "Scope",
+        "scope": "Geltungsbereich",
         "ssl_verify": "SSL Überprüfung",
         "token_uri": "Token URI"
       },
       "manager": "Secret Manager",
       "managerConfig": "Manager Konfiguration",
-      "title": "Secret Konfiguration",
       "vault": {
         "namespace": "Namespace",
         "prefix": "Präfix",
@@ -136,7 +138,14 @@
       "enableWebsocket": "WebSocket aktivieren",
       "hosts": "Hosts",
       "script": "Skript",
-      "settings": "Service Einstellungen"
+      "settings": "Service Einstellungen",
+      "firstRoute": "Erste Route hinzufügen",
+      "firstRouteDesc": "Zusammen mit dem Service eine Route anlegen",
+      "firstRouteFailed": "Der Service wurde hinzugefügt, seine erste Route jedoch nicht",
+      "pluginToggle": {
+        "enableText": "Plugin {{name}} dieses Service aktivieren?",
+        "disableText": "Plugin {{name}} dieses Service deaktivieren? Seine Konfiguration bleibt erhalten."
+      }
     },
     "ssls": {
       "cert": "Zertifikat",
@@ -151,13 +160,13 @@
         "skipMtlsUriRegex": "mTLS URI-Regex überspringen",
         "title": "Client"
       },
-      "key": "Private Key",
+      "key": "Privater Schlüssel",
       "keyHidden": "••••••",
       "keyHint": "Das Gateway gibt private Schlüssel nie zurück. Geben Sie den Schlüssel erneut ein, um Änderungen zu speichern.",
-      "sni": "SNI",
       "snis": "SNIs",
       "ssl_protocols": "SSL Protokolle",
-      "type": "Zertifikatstyp"
+      "type": "Zertifikatstyp",
+      "tls": "TLS"
     },
     "streamRoutes": {
       "protocol": {
@@ -169,12 +178,14 @@
       },
       "remoteAddr": "Remote Adresse",
       "server": "Server",
-      "serverAddr": "Server Adresse",
-      "serverPort": "Server Port",
+      "serverAddr": "Server-Adresse",
+      "serverPort": "Server-Port",
       "sni": "SNI"
     },
     "tagsInput": {
-      "placeholder": "Text eingeben, dann mit Enter oder Fokus verlassen"
+      "placeholder": "Text eingeben, dann mit Enter oder Fokus verlassen",
+      "remove": "{{tag}} entfernen",
+      "errorNumber": "Bitte eine ganze Zahl eingeben"
     },
     "upload": {
       "fileOverSize": "Dateigrösse ist zu gross",
@@ -183,16 +194,16 @@
     "upstreams": {
       "checks": {
         "active": {
-          "concurrency": "Concurrency",
+          "concurrency": "Parallelität",
           "healthy": {
             "http_statuses": "HTTP Status",
             "interval": "Intervall",
             "successes": "Erfolgreiche",
-            "title": "Healthy"
+            "title": "Fehlerfrei"
           },
           "host": "Host",
           "http_path": "HTTP Pfad",
-          "http_request_headers": "HTTP Request Headers",
+          "http_request_headers": "HTTP-Anfrage-Header",
           "https_verify_certificate": "HTTPS Zertifikat überprüfen",
           "port": "Port",
           "timeout": "Timeout",
@@ -204,14 +215,14 @@
             "interval": "Intervall",
             "tcp_failures": "TCP Fehler",
             "timeouts": "Timeouts",
-            "title": "Unhealthy"
+            "title": "Fehlerhaft"
           }
         },
         "passive": {
           "healthy": {
             "http_statuses": "HTTP Status",
             "successes": "Erfolgreiche",
-            "title": "Healthy"
+            "title": "Fehlerfrei"
           },
           "title": "Passiv",
           "type": "Typ",
@@ -220,10 +231,10 @@
             "http_statuses": "HTTP Status",
             "tcp_failures": "TCP Fehler",
             "timeouts": "Timeouts",
-            "title": "Unhealthy"
+            "title": "Fehlerhaft"
           }
         },
-        "title": "Health Checks"
+        "title": "Zustandsprüfungen"
       },
       "connectionConfiguration": "Verbindungskonfiguration",
       "discoveryArgs": {
@@ -235,17 +246,15 @@
       "findUpstreamFrom": "Upstream finden von",
       "hashOn": "Hash auf",
       "hashOnDesc": "Gültig, wenn Typ den Wert `chash` hat",
-      "identifier": "Upstream Identifikator",
-      "inline": "Inline Upstream Konfiguration",
       "keepalivePool": {
-        "idleTimeout": "IDLE Timeout",
-        "requests": "Requests",
+        "idleTimeout": "Leerlauf-Timeout",
+        "requests": "Anfragen",
         "size": "Grösse",
-        "title": "Keepalive Pool"
+        "title": "Keepalive-Pool"
       },
-      "key": "Key",
+      "key": "Schlüssel",
       "keyDesc": "Gültig, wenn Typ den Wert `chash` hat",
-      "loadBalancing": "Load Balancing",
+      "loadBalancing": "Lastverteilung",
       "nodes": {
         "action": {
           "title": "Aktion"
@@ -260,23 +269,26 @@
         "priority": {
           "title": "Priorität"
         },
-        "title": "Nodes",
         "weight": {
           "title": "Gewicht"
-        }
+        },
+        "edit": "Knoten bearbeiten",
+        "search": "Nach Host suchen",
+        "priorities": "Prioritäten",
+        "priorityTab": "Priorität {{priority}}",
+        "repeated": "Der Knoten {{node}} ist bereits in der Liste."
       },
       "passHost": "Host übergeben",
       "retries": "Wiederholungen",
       "retry": "Wiederholen",
-      "retryTimeout": "Retry Timeout",
+      "retryTimeout": "Timeout für Wiederholungen",
       "scheme": "Schema",
       "serviceDiscovery": {
-        "serviceName": "Service Name",
-        "title": "Service Discovery"
+        "title": "Diensterkennung"
       },
-      "serviceId": "Service ID",
+      "serviceId": "Service-ID",
       "serviceName": {
-        "title": "Service Name"
+        "title": "Service-Name"
       },
       "timeout": {
         "connect": "Verbinden",
@@ -289,19 +301,202 @@
         "clientCert": "Client Zertifikat",
         "clientCertId": "Client Zertifikat ID",
         "clientCertKeyPair": "Client-Zertifikatschlüsselpaar",
-        "clientKey": "Client Key",
+        "clientKey": "Client-Schlüssel",
         "title": "TLS",
         "verify": "Überprüfen"
       },
       "type": "Typ",
-      "updateTime": "Aktualisierungszeit",
-      "upstreamHost": "Upstream Host",
+      "upstreamHost": "Upstream-Host",
       "upstreamHostDesc": "Setzen Sie dies, wenn `pass_host` den Wert `rewrite` hat",
-      "upstreamId": "Upstream ID"
+      "upstreamId": "Upstream-ID",
+      "source": {
+        "title": "Upstream-Quelle",
+        "reference": "Vorhandener Upstream",
+        "nodes": "Knoten",
+        "discovery": "Diensterkennung"
+      },
+      "schemeSpecific": "Spezifisch"
+    },
+    "optional": "(Optional)",
+    "advanced": "Erweiterte Einstellungen",
+    "configure": "Konfigurieren",
+    "configureNamed": "{{name}} konfigurieren",
+    "validation": {
+      "json": "Das JSON-Format ist ungültig",
+      "blankName": "Der Name darf nicht nur aus Leerzeichen bestehen",
+      "eitherOr": "Entweder '{{first}}' oder '{{second}}' muss ausgefüllt werden, aber nicht beide"
     }
   },
   "globalRules": {
-    "singular": "Globale Regel"
+    "singular": "Globale Regel",
+    "card": {
+      "rule": "Regel {{id}}",
+      "empty": "Leere Regel",
+      "noPlugins": "Diese Regel enthält keine Plugins"
+    },
+    "issue": {
+      "duplicate": "In mehreren Regeln",
+      "unavailable": "Nicht verfügbar",
+      "shared": "Mehrere Plugins",
+      "renamed": "Nicht standardmäßige ID",
+      "empty": "Leer"
+    },
+    "note": {
+      "unavailable": "Das Gateway kennt dieses Plugin nicht. Aktivieren Sie es in der APISIX-Konfiguration, um es zu bearbeiten.",
+      "drops": "Beim Speichern wird {{names}} aus dieser Regel entfernt, weil das Gateway es nicht schreiben kann.",
+      "blocked": "Diese Regel kann erst gespeichert werden, wenn {{names}} bereinigt ist."
+    },
+    "effect": {
+      "notRun": "Das Gateway führt ein Plugin nicht aus, das in mehreren Regeln steht.",
+      "runTwice": "Das Gateway führt jede Kopie aus, und neuere Versionen erlauben das nicht.",
+      "unknown": "Ab APISIX 3.15.0 wird ein solches Plugin nicht ausgeführt, ältere Versionen führen jede Kopie aus."
+    },
+    "alert": {
+      "duplicate": "Diese Plugins stehen in mehreren Regeln: {{names}}.",
+      "nonStandard": "Einige globale Regeln entsprechen nicht der Form „ein Plugin pro Regel, benannt nach dem Plugin“. Die Umstellung wird dringend empfohlen.",
+      "unfinished": "Eine Migration der globalen Regeln ist nicht abgeschlossen."
+    },
+    "duplicate": {
+      "title": "{{name}} steht in mehreren Regeln",
+      "description": "Wählen Sie die Kopie, die bleiben soll. Die anderen werden beim Speichern entfernt.",
+      "keep": "Diese Kopie behalten",
+      "remove": "Die Kopien in diesen Regeln werden entfernt: {{ids}}."
+    },
+    "deleteShared": {
+      "description": "Regel {{id}} enthält diese Plugins: {{names}}.",
+      "plugin": "Nur dieses Plugin entfernen",
+      "rule": "Ganze Regel löschen"
+    },
+    "toggle": {
+      "enable": "Aktivieren",
+      "disable": "Deaktivieren",
+      "enableTitle": "Plugin {{name}} aktivieren",
+      "disableTitle": "Plugin {{name}} deaktivieren",
+      "enableText": "Das Plugin {{name}} der globalen Regel {{id}} wird aktiviert und bei jeder Anfrage ausgeführt.",
+      "disableText": "Das Plugin {{name}} der globalen Regel {{id}} wird deaktiviert. Seine Konfiguration bleibt erhalten."
+    },
+    "deleteRule": "Regel {{id}} wird gelöscht.",
+    "confirmSave": "Plugin {{name}} speichern",
+    "dropped": "Diese unbekannten Plugins werden ebenfalls entfernt: {{names}}.",
+    "clash": "Diese Plugins stünden weiterhin in mehreren Regeln, daher würde das Gateway das Schreiben ablehnen: {{names}}. Löschen Sie zuerst eine dieser Regeln.",
+    "gone": "{{name}} ist nicht mehr in dieser Regel.",
+    "exists": "{{name}} ist bereits eine globale Regel.",
+    "idTaken": "Eine globale Regel mit der ID {{id}} enthält bereits andere Plugins. Ändern Sie zuerst diese Regel.",
+    "migrate": {
+      "title": "Globale Regeln migrieren",
+      "open": "Migrieren",
+      "next": "Weiter",
+      "previous": "Zurück",
+      "steps": {
+        "check": "Prüfen",
+        "decide": "Entscheiden",
+        "preview": "Vorschau",
+        "backup": "Sichern",
+        "run": "Migrieren",
+        "result": "Ergebnis"
+      },
+      "intro": "In der Standardform enthält jede globale Regel ein Plugin und ist nach diesem benannt. Die folgenden Regeln entsprechen dieser Form nicht. Bis zum Start der Migration im Schritt „Sichern“ werden keine Daten geschrieben.",
+      "clean": "Alle globalen Regeln entsprechen der Standardform. Eine Migration ist nicht erforderlich.",
+      "count": {
+        "rules": "Zu migrierende Regeln",
+        "duplicates": "Doppelte Plugins",
+        "unknown": "Regeln mit unbekannten Plugins",
+        "empty": "Leere Regeln"
+      },
+      "columns": {
+        "rule": "Regel-ID",
+        "plugins": "Plugins",
+        "problems": "Probleme",
+        "change": "Änderung",
+        "decision": "Erforderliche Entscheidung"
+      },
+      "change": {
+        "none": "Keine",
+        "delete": "Löschen",
+        "rename": "Umbenennen in {{names}}",
+        "split": "Aufteilen in {{names}}",
+        "or": "{{first}} oder {{second}}",
+        "partial": "{{change}}, abhängig von den behaltenen Kopien"
+      },
+      "decision": {
+        "none": "Keine",
+        "copy": "Kopie von {{names}}",
+        "unknown": "Unbekanntes Plugin {{names}}",
+        "empty": "Behalten oder löschen (Standard: löschen)"
+      },
+      "unknown": "Unbekannte Plugins in Regel {{id}}: {{names}}",
+      "leaveRule": "Regel unverändert lassen",
+      "dropUnknown": "Unbekannte Plugins entfernen und den Rest migrieren",
+      "duplicateTitle": "Doppeltes Plugin: {{name}}",
+      "duplicateHint": "Ein Plugin, das in mehreren Regeln vorkommt, wird nicht ausgeführt. Die behaltene Kopie wird wieder wirksam.",
+      "keepCopy": "Kopie der Regel {{id}} behalten",
+      "removeAll": "Alle Kopien entfernen",
+      "deleteEmpty": "Leere Regel {{id}} löschen",
+      "nothingToDecide": "Es sind keine Entscheidungen erforderlich.",
+      "before": "Aktuelle Regeln",
+      "after": "Regeln nach der Migration",
+      "step": {
+        "delete": "Regel {{id}} löschen (Plugins: {{names}})",
+        "create": "Regel {{id}} anlegen (Plugins: {{names}})",
+        "change": "Regel {{id}} aktualisieren (verbleibende Plugins: {{names}})"
+      },
+      "impact": {
+        "protective": "Die folgenden Plugins prüfen Anfragen während des Verschiebens kurzzeitig nicht: {{names}}. Führen Sie die Migration bei geringer Last aus.",
+        "same": "Abgesehen von den getroffenen Entscheidungen werden die Konfigurationen unverändert verschoben und behalten ihre Ausführungsreihenfolge.",
+        "window": "Jedes der folgenden Plugins ist zwischen Entfernen und Neuanlegen inaktiv: {{names}}.",
+        "counters": "Zähler verschobener Ratenbegrenzungs-Plugins werden zurückgesetzt.",
+        "ids": "Regel-IDs ändern sich. Skripte und deklarative Konfigurationen, die darauf verweisen, müssen angepasst werden.",
+        "remaining": "Die folgenden Regeln bleiben in einer abweichenden Form: {{names}}."
+      },
+      "backup": {
+        "title": "Globale Regeln sichern",
+        "file": "global-rules-backup.json (Regeln: {{count}})",
+        "secrets": "Die Sicherungsdatei enthält Plugin-Geheimnisse im Klartext. Bewahren Sie sie sicher auf. Dieser Browser speichert dieselben Daten, bis die Migration abgeschlossen ist.",
+        "writes": "Auszuführende Schreibvorgänge: {{count}}",
+        "inactive": "Während der Migration kurzzeitig inaktive Plugins: {{names}}",
+        "required": "Laden Sie die Sicherung herunter, um die Migration zu ermöglichen.",
+        "requiredConfirm": "Laden Sie die Sicherung herunter und bestätigen Sie die Löschungen, um die Migration zu ermöglichen.",
+        "confirmOnly": "Bestätigen Sie die Löschungen, um die Migration zu ermöglichen."
+      },
+      "download": "Sicherung herunterladen",
+      "start": "Migration starten",
+      "runningTitle": "Migration läuft",
+      "running": "Abgeschlossene Schreibvorgänge: {{done}} von {{total}}. Lassen Sie diese Seite geöffnet.",
+      "done": "Erledigt",
+      "leave": "Die Migration läuft noch. Sie wird fortgesetzt, solange dieser Tab geöffnet bleibt, ihr Fortschritt wird jedoch nicht mehr angezeigt.",
+      "resultTitle": "Ergebnis der Migration",
+      "success": "Die Migration wurde erfolgreich abgeschlossen.",
+      "changed": "Regel {{id}} wurde während der Migration geändert. Die Migration wurde angehalten.",
+      "failed": "Die Migration wurde aufgrund eines Fehlers angehalten: {{message}}.",
+      "restored": "Alle entfernten Plugins wurden in ihren ursprünglichen Regeln wiederhergestellt.",
+      "notRestored": "Einige Plugins konnten nicht wiederhergestellt werden. Setzen Sie die Migration fort oder stellen Sie sie auf dieser Seite wieder her.",
+      "again": "Erneut prüfen",
+      "unfinishedTitle": "Nicht abgeschlossene Migration",
+      "unfinished": "Die Migration wurde nach {{done}} von {{total}} Schreibvorgängen angehalten. Derzeit aus ihren Regeln entfernte Plugins: {{names}}.",
+      "resume": "Migration fortsetzen",
+      "putBack": "Plugins wiederherstellen",
+      "forget": "Eintrag verwerfen",
+      "forgetHint": "Der in diesem Browser gespeicherte Eintrag wird gelöscht. Entfernte Plugins werden nicht wiederhergestellt.",
+      "upgrade": "Die Migration erfordert APISIX 3.15.0 oder neuer. Frühere Versionen führen Plugins regelweise aus, ein Aufteilen würde die Ausführungsreihenfolge ändern. Aktualisieren Sie zuerst APISIX.",
+      "deletes": {
+        "copies": "Löscht die Kopie dauerhaft in: {{ids}}",
+        "plugins": "Löscht dauerhaft: {{names}}"
+      },
+      "deleted": {
+        "title": "Inhalte, die dauerhaft gelöscht werden",
+        "plugin": "{{plugin}} in Regel {{id}}",
+        "emptyRule": "Leere Regel {{id}}",
+        "confirm": "Mir ist bewusst, dass diese Inhalte dauerhaft gelöscht werden."
+      },
+      "rejected": "Regel {{id}} kann in ihrer jetzigen Form nicht geschrieben werden: {{message}}. Die Migration wurde nicht gestartet, nichts wurde entfernt.",
+      "lost": "Nicht wiederhergestellt: {{names}}. Die ursprünglichen Konfigurationen sind in der Sicherung enthalten.",
+      "resumeBlocked": "Die Regeln stimmen nicht mehr mit diesem Eintrag überein, daher kann die Migration nicht fortgesetzt werden. Stellen Sie die Plugins wieder her oder verwerfen Sie den Eintrag.",
+      "confirmRecord": "Dieser Eintrag wurde am {{time}} gespeichert. Die gespeicherten Plugin-Konfigurationen einschließlich Secrets werden in das aktuell verbundene Gateway geschrieben. Fahren Sie nur fort, wenn die Migration auf diesem Gateway gestartet wurde.",
+      "leaveTitle": "Während der Migration verlassen",
+      "leaveConfirm": "Verlassen",
+      "stillRunning": "In diesem Tab läuft noch eine Migration. Die Seite wird aktualisiert, sobald sie abgeschlossen ist.",
+      "rulesChanged": "Die Regeln wurden geändert. Prüfen Sie die Entscheidungen."
+    }
   },
   "help-us-translate": "Helfen Sie uns übersetzen!",
   "info": {
@@ -310,13 +505,13 @@
       "title": "{{name}} hinzufügen"
     },
     "delete": {
-      "content": "Möchten Sie {{name}} löschen?",
+      "content": "{{name}} wird gelöscht. Dies kann nicht rückgängig gemacht werden.",
       "success": "{{name}} erfolgreich gelöscht",
       "title": "{{name}} löschen",
       "confirm": "Möchten Sie <0>{{name}}</0> wirklich löschen?"
     },
     "detail": {
-      "title": "{{name}} Detail",
+      "title": "{{name}}-Details",
       "titleWithId": "{{name}} · {{id}}"
     },
     "edit": {
@@ -329,8 +524,41 @@
       "title": "Nicht gespeicherte Änderungen"
     }
   },
-  "mark": {
-    "question": "?"
+  "list": {
+    "addHint": "Über die Schaltfläche oben hinzufügen.",
+    "allMethods": "ALLE",
+    "clearFilters": "Filter zurücksetzen",
+    "filters": "Filter",
+    "methods": "Methoden",
+    "noMatch": "Keine passenden Ergebnisse",
+    "noMatchHint": "Ändern Sie die Suche, um mehr zu sehen.",
+    "search": {
+      "name": "Nach Name suchen",
+      "uri": "URI",
+      "label": "Label-Schlüssel",
+      "serviceId": "Service-ID",
+      "upstreamId": "Upstream-ID"
+    },
+    "server": "Server",
+    "bulk": {
+      "select": "{{name}} auswählen",
+      "selectAll": "Alle Zeilen dieser Seite auswählen",
+      "selected": "Ausgewählt: {{total}}",
+      "delete": "Auswahl löschen",
+      "title": "Ausgewählte Einträge löschen",
+      "description": "Die folgenden Einträge ({{total}}) werden gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "done": "Gelöschte Einträge: {{total}}",
+      "failed": "Nicht gelöschte Einträge: {{total}}. Gelöschte Einträge: {{done}}.",
+      "dismiss": "Schließen"
+    },
+    "status": {
+      "enable": "Aktivieren",
+      "disable": "Deaktivieren",
+      "enableTitle": "{{name}} aktivieren",
+      "disableTitle": "{{name}} deaktivieren",
+      "enableText": "{{target}} ist wieder wirksam.",
+      "disableText": "{{target}} ist bis zur erneuten Aktivierung unwirksam."
+    }
   },
   "noData": "Keine Daten",
   "or": "ODER",
@@ -338,16 +566,16 @@
     "singular": "Plugin Konfiguration"
   },
   "pluginMetadata": {
-    "search": "Plugin Metadaten durchsuchen",
-    "singular": "Plugin Metadaten"
+    "singular": "Plugin Metadaten",
+    "add": "Plugin-Metadaten hinzufügen",
+    "loadFailed": "Metadaten konnten nicht geladen werden für: {{names}}"
   },
   "protos": {
-    "singular": "Proto"
+    "singular": "Protobuf-Definition"
   },
   "routes": {
     "singular": "Route"
   },
-  "seconds": "Sekunden",
   "secrets": {
     "singular": "Secret"
   },
@@ -356,6 +584,8 @@
   },
   "settings": {
     "adminKey": "Admin Key",
+    "adminKeyHint": "Leer lassen, wenn die Admin API keinen Key verlangt.",
+    "adminKeyRejected": "Die Admin API hat den Admin Key abgelehnt.",
     "title": "Einstellungen",
     "ui-commit-sha": "UI Commit SHA"
   },
@@ -366,7 +596,7 @@
     "globalRules": "Globale Regeln",
     "pluginConfigs": "Plugin Konfigurationen",
     "pluginMetadata": "Plugin Metadaten",
-    "protos": "Protos",
+    "protos": "Protobuf-Definitionen",
     "routes": "Routen",
     "secrets": "Secrets",
     "services": "Services",
@@ -382,29 +612,34 @@
   },
   "table": {
     "actions": "Aktionen",
+    "actionsFor": "Aktionen für {{label}}",
     "disabled": "Deaktiviert",
     "enabled": "Aktiviert"
   },
   "test": {
-    "title": "Test request",
-    "entry": "Test",
-    "gatewayUrl": "Gateway URL",
+    "title": "Testanfrage",
+    "entry": "Testen",
+    "gatewayUrl": "Gateway-URL",
     "gatewayUrlPlaceholder": "http://127.0.0.1:9080",
-    "gatewayUrlRequired": "Set the gateway URL first",
-    "method": "Method",
-    "path": "Path",
-    "wildcardHint": "Replace the wildcard/regex with a concrete path",
-    "headers": "Headers",
-    "addHeader": "Add header",
-    "removeHeader": "Remove header",
-    "body": "Body",
+    "gatewayUrlRequired": "Legen Sie zuerst die Gateway-URL fest",
+    "method": "Methode",
+    "path": "Pfad",
+    "wildcardHint": "Ersetzen Sie den Platzhalter bzw. regulären Ausdruck durch einen konkreten Pfad",
+    "headers": "Header-Felder",
+    "addHeader": "Header hinzufügen",
+    "removeHeader": "Header entfernen",
+    "body": "Anfragetext",
     "curl": "curl",
-    "copy": "Copy",
-    "copied": "Copied",
-    "send": "Send request",
-    "response": "Response",
-    "responseHeaders": "Headers",
-    "blocked": "The browser couldn't read a response (likely cross-origin or unreachable). Copy the command above and run it in a terminal."
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "send": "Anfrage senden",
+    "response": "Antwort",
+    "responseHeaders": "Header-Felder",
+    "blocked": "Der Browser konnte keine Antwort lesen (wahrscheinlich Cross-Origin oder nicht erreichbar). Kopieren Sie den Befehl oben und führen Sie ihn in einem Terminal aus.",
+    "headerName": "Name von Header {{index}}",
+    "headerValue": "Wert von Header {{index}}",
+    "headerNamePlaceholder": "Header",
+    "headerValuePlaceholder": "Wert"
   },
   "upstreams": {
     "singular": "Upstream"
@@ -415,13 +650,41 @@
     "notFound": {
       "description": "{{name}} existiert nicht oder wurde gelöscht.",
       "back": "Zurück zu {{name}}"
-    }
+    },
+    "status": "Fehlerstatus: {{status}}",
+    "network": "Netzwerkfehler"
   },
   "a11y": {
-    "clearSearch": "Suche zurücksetzen",
     "close": "Schließen",
-    "openSettings": "Open settings",
-    "selectLanguage": "Select language",
-    "toggleNavigation": "Toggle navigation"
+    "openSettings": "Einstellungen öffnen",
+    "selectLanguage": "Sprache auswählen",
+    "toggleNavigation": "Navigation ein- oder ausblenden"
+  },
+  "header": {
+    "back": "Zurück",
+    "backTo": "Zurück zu {{name}}",
+    "created": "Erstellt",
+    "updated": "Aktualisiert",
+    "viewId": "ID anzeigen"
+  },
+  "pluginCards": {
+    "search": "Nach Plugin-Namen suchen",
+    "enable": "{{name}} aktivieren",
+    "noDescription": "Keine Beschreibung"
+  },
+  "sourceDescriptions": {
+    "routes": "Regeln, die Client-Anfragen zuordnen und mit den anzuwendenden Plugins an einen Upstream weiterleiten.",
+    "services": "Upstream- und Plugin-Einstellungen, die sich mehrere Routen teilen.",
+    "upstreams": "Gruppen von Backend-Knoten mit Lastverteilung und Health Checks.",
+    "streamRoutes": "Regeln, die TCP- und UDP-Verbindungen zuordnen und an einen Upstream weiterleiten.",
+    "ssls": "Zertifikate und Schlüssel, die APISIX für TLS-Verbindungen verwendet.",
+    "consumers": "Clients Ihrer APIs samt Anmeldeinformationen und Plugins.",
+    "credentials": "Authentifizierungsschlüssel und Geheimnisse, die einen Konsumenten identifizieren.",
+    "consumerGroups": "Plugin-Sätze, die für mehrere Konsumenten gelten.",
+    "pluginConfigs": "Wiederverwendbare Plugin-Sätze, auf die Routen verweisen.",
+    "globalRules": "Plugins, die bei jeder Anfrage an APISIX ausgeführt werden.",
+    "pluginMetadata": "Einstellungen eines Plugins, die überall gelten, wo es verwendet wird.",
+    "secrets": "Verbindungen zu Geheimnisverwaltungen, aus denen Konfigurationen sensible Werte lesen.",
+    "protos": "Protocol-Buffers-Dateien (.proto), die gRPC-Dienste und Nachrichten beschreiben und mit denen das Plugin grpc-transcode sie über HTTP bereitstellt."
   }
 }

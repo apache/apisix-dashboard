@@ -44,13 +44,10 @@ test('deleting a consumer redirects to the consumers list', async ({
   await consumersPom.toIndex(page);
   await consumersPom.isIndexPage(page);
 
-  await page
-    .getByRole('row', { name: username })
-    .getByRole('button', { name: 'View' })
-    .click();
+  await consumersPom.openFromList(page, username);
   await consumersPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await consumersPom.startDelete(page);
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Delete' })

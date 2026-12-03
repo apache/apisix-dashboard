@@ -14,89 +14,82 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { ComboboxItem } from '@mantine/core';
-import { type PropsWithChildren, type ReactNode, useMemo } from 'react';
-import { useFormContext } from 'react-hook-form';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { APISIXType } from '@/types/schema/apisix';
-import { APISIXCommon } from '@/types/schema/apisix/common';
-import { useNamePrefix } from '@/utils/useNamePrefix';
+import { withFieldGroup } from '@/components/form';
+import { useOptional } from '@/components/form/form-cards';
 
-import { FormItemLabels } from '../form/Labels';
-import { FormItemSelect } from '../form/Select';
-import { FormItemTextarea } from '../form/Textarea';
-import { FormItemTextInput } from '../form/TextInput';
 import { FormSection, type FormSectionProps } from './FormSection';
 
-const FormItemStatus = () => {
-  const { control } = useFormContext<APISIXType['Basic']>();
-  const { t } = useTranslation();
-  const np = useNamePrefix();
-  const options = useMemo(
-    (): ComboboxItem[] =>
-      APISIXCommon.Status.options.map((v) => ({
-        value: String(v.value),
-        label: t(`form.basic.statusOption.${v.value}`),
-      })),
-    [t]
-  );
-  return (
-    <FormItemSelect
-      control={control}
-      name={np('status')}
-      label={t('form.basic.status')}
-      defaultValue={APISIXCommon.Status.options[1].value}
-      data={options}
-      from={String}
-      to={Number}
-    />
-  );
+type BasicValues = {
+  name?: string;
+  desc?: string;
+  labels?: Record<string, string>;
+  status?: 0 | 1;
 };
 
-export type FormPartBasicProps = Omit<FormSectionProps, 'form'> &
-  PropsWithChildren & {
-    before?: ReactNode;
-    showStatus?: boolean;
-    showName?: boolean;
-    showDesc?: boolean;
-    showLabels?: boolean;
-  };
+export type FormPartBasicProps = Omit<FormSectionProps, 'form'> & {
+  /** Rendered at the top of the section, before the name. */
+  before?: ReactNode;
+  /** Rendered at the bottom of the section, after the status. */
+  after?: ReactNode;
+  showStatus?: boolean;
+  showName?: boolean;
+  showDesc?: boolean;
+  showLabels?: boolean;
+};
 
-export const FormPartBasic = (props: FormPartBasicProps) => {
-  const {
+/**
+ * The name, description and labels that most resources have, and the status
+ * with `showStatus`. Bind it with
+ * `fields={{ name: 'name', desc: 'desc', labels: 'labels' }}`, and add
+ * `status: 'status'` when the status is shown.
+ */
+export const FormPartBasic = withFieldGroup({
+  defaultValues: {} as BasicValues,
+  props: {} as FormPartBasicProps,
+  render: function FormPartBasicRender({
+    group,
     before,
-    children,
+    after,
     showStatus = false,
     showName = true,
     showDesc = true,
     showLabels = true,
-    ...restProps
-  } = props;
-  const { control } = useFormContext<APISIXType['Basic']>();
-  const { t } = useTranslation();
-  const np = useNamePrefix();
-
-  return (
-    <FormSection legend={t('form.basic.title')} {...restProps}>
-      {before}
-      {showName && (
-        <FormItemTextInput
-          name={np('name')}
-          label={t('form.basic.name')}
-          control={control}
-        />
-      )}
-      {showDesc && (
-        <FormItemTextarea
-          name={np('desc')}
-          label={t('form.basic.desc')}
-          control={control}
-        />
-      )}
-      {showLabels && <FormItemLabels name={np('labels')} control={control} />}
-      {showStatus && <FormItemStatus />}
-      {children}
-    </FormSection>
-  );
-};
+    ...sectionProps
+  }) {
+    const { t } = useTranslation();
+    const optional = useOptional();
+    return (
+      <FormSection legend={t('form.basic.title')} {...sectionProps}>
+        {before}
+        {showName && (
+          <group.AppField name="name">
+            {(field) => (
+              <field.TextField {...optional} label={t('form.basic.name')} />
+            )}
+          </group.AppField>
+        )}
+        {showDesc && (
+          <group.AppField name="desc">
+            {(field) => (
+              <field.TextareaField {...optional} label={t('form.basic.desc')} />
+            )}
+          </group.AppField>
+        )}
+        {showLabels && (
+          <group.AppField name="labels">
+            {(field) => <field.LabelsField />}
+          </group.AppField>
+        )}
+        {showStatus && (
+          <group.AppField name="status">
+            {(field) => <field.StatusField label={t('form.basic.status')} />}
+          </group.AppField>
+        )}
+        {after}
+      </FormSection>
+    );
+  },
+});

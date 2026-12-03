@@ -14,49 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { uiGoto } from '@e2e/utils/ui';
-import { expect, type Page } from '@playwright/test';
+import { resourcePom } from './resource';
 
-const locator = {
-  getConsumerGroupNavBtn: (page: Page) =>
-    page.getByRole('link', { name: 'Consumer Groups' }),
-  getAddConsumerGroupBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add Consumer Group' }),
-  getAddBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add', exact: true }),
-};
-
-const assert = {
-  isIndexPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith('/consumer_groups')
-    );
-    const title = page.getByRole('heading', { name: 'Consumer Groups' });
-    await expect(title).toBeVisible();
-  },
-  isAddPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith('/consumer_groups/add')
-    );
-    const title = page.getByRole('heading', { name: 'Add Consumer Group' });
-    await expect(title).toBeVisible();
-  },
-  isDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.includes('/consumer_groups/detail')
-    );
-    const title = page.getByRole('heading', { name: /^Consumer Group · /u });
-    await expect(title).toBeVisible();
-  },
-};
-
-const goto = {
-  toIndex: (page: Page) => uiGoto(page, '/consumer_groups'),
-  toAdd: (page: Page) => uiGoto(page, '/consumer_groups/add'),
-};
+const pom = resourcePom({
+  singular: 'Consumer Group',
+  plural: 'Consumer Groups',
+  list: '/consumer_groups',
+  add: '/consumer_groups/add',
+  detail: '/consumer_groups/$id',
+});
 
 export const consumerGroupsPom = {
-  ...locator,
-  ...assert,
-  ...goto,
+  ...pom,
+  getConsumerGroupNavBtn: pom.getNavBtn,
+  getAddConsumerGroupBtn: pom.getAddEntryBtn,
 };

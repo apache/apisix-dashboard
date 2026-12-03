@@ -25,7 +25,6 @@ import { safeClean } from '@e2e/utils/clean';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -66,23 +65,20 @@ test.afterAll(async () => {
 test('attempting to delete an in-use upstream surfaces an Admin API error', async ({
   page,
 }) => {
-  await uiGoto(page, '/upstreams/detail/$id', { id: upstreamId });
+  await upstreamsPom.toDetail(page, upstreamId);
   await upstreamsPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Delete' }).click();
-  await page
-    .getByRole('dialog', { name: 'Delete Upstream' })
-    .getByRole('button', { name: 'Delete' })
-    .click();
+  await upstreamsPom.startDelete(page);
+  await upstreamsPom.confirmDelete(page);
 
   // APISIX returns 400 "can not delete this upstream, route [..] is still
   // using it now". The Dashboard must surface this — silent failure or a
   // success toast would be wrong.
   const successToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /delete .*success/i });
   const errorToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /(can not delete|still using|fail|error|in use)/i });
 
   const settled = await Promise.race([

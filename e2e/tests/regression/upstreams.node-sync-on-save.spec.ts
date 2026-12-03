@@ -16,12 +16,9 @@
  */
 /* eslint-disable playwright/no-conditional-in-test -- regression test stabilization */
 
-// Regression: typed values inside an upstream-nodes cell must be synced
-// to react-hook-form *before* the user clicks Save. Master ships a
-// `ob.save()` call on add/remove (so those paths sync), but
-// `onValuesChange` (keystrokes inside a cell) does NOT — so a user who
-// edits a host/port/weight and clicks Save without blurring first loses
-// the change.
+// Regression: a value typed inside a cell of the upstream nodes must be in
+// the form *before* the user clicks Save, so that a user who edits a host,
+// port or weight and saves without leaving the cell does not lose it.
 //
 // Related issue:
 //   - apache/apisix-dashboard#3293 (OPEN, PR open with conflicts) — same
@@ -32,7 +29,7 @@ import { safeClean } from '@e2e/utils/clean';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -62,23 +59,21 @@ test(
   await upstreamsPom.toAdd(page);
   await upstreamsPom.isAddPage(page);
 
-  await page.getByLabel('Name', { exact: true }).fill(upstreamName);
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(upstreamName);
 
   // Add a node and fill its host + port + weight, then submit IMMEDIATELY.
   // No blur. No waitForTimeout. The form must still receive the values.
-  const nodesSection = page.getByRole('group', { name: 'Nodes' });
-  await page.getByRole('button', { name: 'Add a Node' }).click();
-  const rows = nodesSection.locator('tr.ant-table-row');
-
-  await rows.first().locator('input').first().fill('node-sync.local');
-  await rows.first().locator('input').nth(1).fill('8080');
-  await rows.first().locator('input').nth(2).fill('5');
+  // The last cell keeps the focus: it is not blurred before the submit.
+  await uiAddNode(page, {
+    host: 'node-sync.local',
+    port: 8080,
+    weight: 5,
+  });
 
   // Click Save immediately — DO NOT blur the weight cell first. The fix
   // (debounced syncToForm on every onValuesChange) ensures the typed
-  // values reach react-hook-form before the submit handler runs.
-  await upstreamsPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Upstream Successfully' });
+  // values reach the form before the submit handler runs.
+  await upstreamsPom.submitAdd(page);
   await upstreamsPom.isDetailPage(page);
 
   const upstreamId = page.url().split('/').pop()!;

@@ -14,79 +14,84 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
-import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { FormProvider, useForm } from 'react-hook-form';
+import { toast } from '@api7/ui-components';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { type z } from 'zod';
 
 import { putConsumerReq } from '@/apis/consumers';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
+import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
 import { FormPartConsumer } from '@/components/form-slice/FormPartConsumer';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
-import PageHeader from '@/components/page/PageHeader';
+import { AddDrawer } from '@/components/page/ResourceDrawer';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
 
+type ConsumerFormValues = z.input<typeof APISIX.ConsumerPut>;
+
+const consumerFields = {
+  username: 'username',
+  desc: 'desc',
+  labels: 'labels',
+  group_id: 'group_id',
+  plugins: 'plugins',
+} as const;
+
 const ConsumerAddForm = () => {
   const { t } = useTranslation();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.ConsumerPut),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
+  const form = useAppForm({
+    defaultValues: {} as ConsumerFormValues,
+    validators: { onChange: APISIX.ConsumerPut },
+    onSubmit: async ({ value }) => {
+      await putConsumer.mutateAsync(
+        pipeProduce()(APISIX.ConsumerPut.parse(value))
+      );
+    },
   });
   const { bypass } = useUnsavedChangesGuard(form);
 
   const putConsumer = useMutation({
     mutationFn: (d: APISIXType['ConsumerPut']) => putConsumerReq(req, d),
-    async onSuccess(_, res) {
-      notifications.show({
-        message: t('info.add.success', { name: t('consumers.singular') }),
-        color: 'green',
-      });
+    async onSuccess() {
+      toast.success(t('info.add.success', { name: t('consumers.singular') }));
       bypass();
-      await router.navigate({
-        to: '/consumers/detail/$username',
-        params: { username: res.username },
-      });
+      await queryClient.invalidateQueries({ queryKey: ['consumers'] });
+      await navigate({ to: '/consumers', search: true });
     },
   });
 
   return (
-    <FormProvider {...form}>
+    <form.AppForm>
       <form
-        onSubmit={form.handleSubmit((d) =>
-          putConsumer.mutateAsync(pipeProduce()(d))
-        )}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
       >
-        <FormPartConsumer readOnlyUsername={false} />
-        <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+        <SaveError error={putConsumer.error} />
+        <FormPartConsumer form={form} fields={consumerFields} />
+        <FormActions>
           <FormCancelBtn to="/consumers" />
-        </Group>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
+        </FormActions>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   return (
-    <>
-      <PageHeader
-        title={t('info.add.title', { name: t('consumers.singular') })}
-      />
-      <FormTOCBox>
-        <ConsumerAddForm />
-      </FormTOCBox>
-    </>
+    <AddDrawer resource="consumers" list={{ to: '/consumers' }}>
+      <ConsumerAddForm />
+    </AddDrawer>
   );
 }
 

@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/* eslint-disable playwright/no-wait-for-timeout -- regression test stabilization */
 
 // Regression: routes upstream_id from form.
 // Related issues:
@@ -25,12 +24,15 @@
 // upstream_id (no inline upstream nodes) succeeds and persists upstream_id
 // to the Admin API.
 
+import { uiChooseUpstreamSource } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { safeClean } from '@e2e/utils/clean';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiChooseRef, uiExpectRef } from '@e2e/utils/ui/ref';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq } from '@/apis/routes';
@@ -79,32 +81,24 @@ test.describe('routes upstream_id only', () => {
   await routesPom.isAddPage(page);
 
   await test.step('fill required fields and only upstream_id', async () => {
-    await page.getByLabel('Name', { exact: true }).first().fill(routeName);
-    await page.getByLabel('URI', { exact: true }).fill(routeUri);
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+    await uiFillUri(page, routeUri);
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: 'GET' }).click();
     await page.keyboard.press('Escape');
 
-    const upstreamSection = page.getByRole('group', {
-      name: 'Upstream',
-      exact: true,
-    });
-    await upstreamSection
-      .locator('input[name="upstream_id"]')
-      .fill(preCreatedUpstreamId);
-    await expect(
-      upstreamSection.locator('input[name="upstream_id"]')
-    ).toHaveValue(preCreatedUpstreamId);
+    await uiChooseUpstreamSource(page, 'reference');
+    await uiChooseRef(page, 'Upstream ID', preCreatedUpstreamId);
+    await uiExpectRef(page, 'Upstream ID', upstreamName);
   });
 
   await test.step('submit and reach detail page', async () => {
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+    await routesPom.submitAdd(page);
     await routesPom.isDetailPage(page);
   });
 
   await test.step('Admin API has upstream_id and no inline upstream', async () => {
-    const routeId = page.url().split('/').pop()!;
+    const routeId = routesPom.idFromUrl(page);
     const resp = await getRouteReq(e2eReq, routeId);
     const route = resp.value as APISIXType['Route'];
     expect(route.upstream_id).toBe(preCreatedUpstreamId);
@@ -122,55 +116,30 @@ test.describe('routes upstream_id only', () => {
   await routesPom.isAddPage(page);
 
   await test.step('create route with inline upstream first', async () => {
-    await page.getByLabel('Name', { exact: true }).first().fill(editRouteName);
-    await page.getByLabel('URI', { exact: true }).fill(editRouteUri);
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(editRouteName);
+    await uiFillUri(page, editRouteUri);
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: 'POST' }).click();
     await page.keyboard.press('Escape');
 
-    const upstreamSection = page.getByRole('group', {
-      name: 'Upstream',
-      exact: true,
-    });
-    const addNodeBtn = page.getByRole('button', { name: 'Add a Node' });
-    await addNodeBtn.click();
-    const rows = upstreamSection.locator('tr.ant-table-row');
-    const hostInput = rows.first().locator('input').first();
-    const portInput = rows.first().locator('input').nth(1);
-    const weightInput = rows.first().locator('input').nth(2);
-    await hostInput.click();
-    await hostInput.fill('inline.local');
-    await portInput.click();
-    await portInput.fill('80');
-    await weightInput.click();
-    await weightInput.fill('1');
-    await weightInput.blur();
-    await page.waitForTimeout(500);
+    await uiAddNode(page, { host: 'inline.local', port: 80, weight: 1 });
 
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+    await routesPom.submitAdd(page);
     await routesPom.isDetailPage(page);
   });
 
   await test.step('edit and switch to upstream_id', async () => {
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await routesPom.startEdit(page);
 
-    const upstreamSection = page.getByRole('group', {
-      name: 'Upstream',
-      exact: true,
-    });
-    const upstreamIdInput = upstreamSection.locator(
-      'input[name="upstream_id"]'
-    );
-    await upstreamIdInput.fill(preCreatedUpstreamId);
-    await expect(upstreamIdInput).toHaveValue(preCreatedUpstreamId);
+    await uiChooseUpstreamSource(page, 'reference');
+    await uiChooseRef(page, 'Upstream ID', preCreatedUpstreamId);
+    await uiExpectRef(page, 'Upstream ID', upstreamName);
 
-    await page.getByRole('button', { name: 'Save' }).click();
-    await uiHasToastMsg(page, { hasText: 'success' });
+    await routesPom.save(page);
   });
 
   await test.step('Admin API reflects upstream_id and clears inline upstream', async () => {
-    const routeId = page.url().split('/').pop()!;
+    const routeId = routesPom.idFromUrl(page);
     const resp = await getRouteReq(e2eReq, routeId);
     const route = resp.value as APISIXType['Route'];
     expect(route.upstream_id).toBe(preCreatedUpstreamId);

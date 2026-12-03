@@ -31,8 +31,8 @@ test('Add Route page Add button stays reachable after scrolling to bottom', asyn
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  // Scroll the main scrolling region all the way down. Mantine AppShell
-  // uses the document scroll, so window scroll is the right target.
+  // Scroll all the way down. The page scrolls with the document, so the
+  // window is the right target.
   await page.evaluate(() =>
     window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })
   );

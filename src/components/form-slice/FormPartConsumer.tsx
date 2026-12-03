@@ -14,56 +14,62 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemResourceRef } from '@/components/form/ResourceRef';
-import { FormItemTextInput } from '@/components/form/TextInput';
-import type { APISIXType } from '@/types/schema/apisix';
+import { withFieldGroup } from '@/components/form';
+import { FORM_BLOCK } from '@/components/form/rows';
 
-import { FormItemPlugins } from './FormItemPlugins';
 import { FormPartBasic } from './FormPartBasic';
-import { FormSection } from './FormSection';
+import { FormSectionPlugins } from './FormSectionPlugins';
 
-export const FormSectionPluginsOnly = () => {
-  const { t } = useTranslation();
-  return (
-    <FormSection legend={t('form.plugins.label')}>
-      <FormItemPlugins name="plugins" />
-    </FormSection>
-  );
+type ConsumerValues = {
+  username: string;
+  desc?: string;
+  labels?: Record<string, string>;
+  group_id?: string | number;
+  plugins?: Record<string, object>;
 };
 
-export type FormPartConsumerProps = {
-  readOnlyUsername?: boolean;
-};
-
-export const FormPartConsumer = (props: FormPartConsumerProps) => {
-  const { readOnlyUsername = false } = props;
-  const { t } = useTranslation();
-  const { control } = useFormContext<APISIXType['ConsumerPut']>();
-
-  return (
-    <>
-      <FormPartBasic
-        showName={false}
-        before={
-          <FormItemTextInput
-            control={control}
-            name="username"
-            label={t('form.consumers.username')}
-            required
-            readOnly={readOnlyUsername}
+/**
+ * The fields of a consumer. The username is the key of the consumer, so a
+ * stored consumer keeps it read only.
+ */
+export const FormPartConsumer = withFieldGroup({
+  defaultValues: {} as ConsumerValues,
+  props: {} as { readOnlyUsername?: boolean },
+  render: function FormPartConsumerRender({ group, readOnlyUsername = false }) {
+    const { t } = useTranslation();
+    return (
+      <>
+        <div className={FORM_BLOCK}>
+          <FormPartBasic
+            form={group}
+            fields={{ desc: 'desc', labels: 'labels' }}
+            showName={false}
+            after={
+              <group.AppField name="group_id">
+                {(field) => (
+                  <field.ResourceRefField
+                    resource="consumerGroups"
+                    label={t('form.consumers.groupId')}
+                  />
+                )}
+              </group.AppField>
+            }
+            before={
+              <group.AppField name="username">
+                {(field) => (
+                  <field.TextField
+                    label={t('form.consumers.username')}
+                    readOnly={readOnlyUsername}
+                  />
+                )}
+              </group.AppField>
+            }
           />
-        }
-      />
-      <FormItemResourceRef
-        control={control}
-        name="group_id"
-        label={t('form.consumers.groupId')}
-        resource="consumerGroups"
-      />
-      <FormSectionPluginsOnly />
-    </>
-  );
-};
+        </div>
+        <FormSectionPlugins form={group} fields={{ plugins: 'plugins' }} />
+      </>
+    );
+  },
+});

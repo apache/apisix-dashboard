@@ -28,12 +28,13 @@
 // The Admin API accepts all three fields on an inline upstream, so the
 // deletion is not an API-compatibility workaround.
 
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -65,24 +66,17 @@ test('no-op edit-save preserves inline upstream name/desc/labels', async ({
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
 
   // the editable surface whose content the submit pipeline discards:
   // the upstream section's own Name input must display the stored value
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await expect(
-    upstreamSection.getByLabel('Name', { exact: true })
+    upstreamSection.getByRole('textbox', { name: 'Name', exact: true })
   ).toHaveValue(seededUpstream.name);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
-  ).toBeVisible();
+  await routesPom.save(page);
 
   const after = await e2eReq.get<{ value: APISIXType['Route'] }>(
     `/routes/${id}`
@@ -104,15 +98,10 @@ test('add page keeps user-typed inline upstream name and desc', async ({
   await routesPom.getAddRouteBtn(page).click();
   await routesPom.isAddPage(page);
 
-  await page.getByLabel('Name', { exact: true }).first().fill(routeName);
-  await page
-    .getByLabel('URI', { exact: true })
-    .fill(`/reg-inline-basic-add/${routeName}`);
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+  await uiFillUri(page, `/reg-inline-basic-add/${routeName}`);
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   // the helper fills the upstream section's Name input and the nodes (it
   // always adds a second node row, hence two); it does NOT fill desc
   await uiFillUpstreamRequiredFields(upstreamSection, {
@@ -124,8 +113,7 @@ test('add page keeps user-typed inline upstream name and desc', async ({
   });
   await upstreamSection.getByLabel('Description').fill(typedDesc);
 
-  await routesPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+  await routesPom.submitAdd(page);
   await routesPom.isDetailPage(page);
 
   const list = await e2eReq.get<{

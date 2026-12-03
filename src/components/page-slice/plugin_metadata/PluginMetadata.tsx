@@ -14,24 +14,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Drawer, Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
+import { toast } from '@api7/ui-components';
 import { useMutation } from '@tanstack/react-query';
 import { difference } from 'rambdax';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { deletePluginMetadataReq, putPluginMetadataReq } from '@/apis/plugins';
-import type { PluginCardProps } from '@/components/form-slice/FormItemPlugins/PluginCard';
-import {
-  PluginCardList,
-  PluginCardListSearch,
-} from '@/components/form-slice/FormItemPlugins/PluginCardList';
+import { confirm } from '@/components/confirm/store';
+import type { PluginMode } from '@/components/form-slice/FormItemPlugins/PluginCardList';
 import {
   type PluginConfig,
   PluginEditorDrawer,
 } from '@/components/form-slice/FormItemPlugins/PluginEditorDrawer';
 import { SelectPluginsDrawer } from '@/components/form-slice/FormItemPlugins/SelectPluginsDrawer';
+import { matchesPlugin } from '@/components/plugin-cards/assets';
+import { PluginTile } from '@/components/plugin-cards/PluginTile';
+import { PluginTileGrid } from '@/components/plugin-cards/PluginTileGrid';
 
 import { usePluginMetadataList } from './hooks';
 
@@ -57,31 +56,29 @@ export const PluginMetadata = () => {
   const putMetadata = useMutation({
     mutationFn: putPluginMetadataReq,
     onSuccess(_, variables) {
-      notifications.show({
-        message: t('info.edit.success', {
+      toast.success(
+        t('info.edit.success', {
           name: `${t('pluginMetadata.singular')} of ${variables.name}`,
-        }),
-        color: 'green',
-      });
+        })
+      );
       metadataList.refetch();
     },
   });
   const deleteMetadata = useMutation({
     mutationFn: (name: string) => deletePluginMetadataReq(name),
     onSuccess(_, name) {
-      notifications.show({
-        message: t('info.delete.success', {
+      toast.success(
+        t('info.delete.success', {
           name: `${t('pluginMetadata.singular')} of ${name}`,
-        }),
-        color: 'green',
-      });
+        })
+      );
       metadataList.refetch();
     },
   });
 
   // Pure-UI state. None of these mirror query data.
   const [curPluginName, setCurPluginName] = useState<string | null>(null);
-  const [mode, setMode] = useState<PluginCardProps['mode']>('edit');
+  const [mode, setMode] = useState<PluginMode>('edit');
   const [editorOpened, setEditorOpened] = useState(false);
   const [selectPluginsOpened, setSelectPluginsOpened] = useState(false);
   const [search, setSearch] = useState('');
@@ -121,45 +118,76 @@ export const PluginMetadata = () => {
     setCurPluginName(null);
   }, []);
 
-  const handleOpen = useCallback(
-    (m: PluginCardProps['mode'], name: string) => {
-      setCurPluginName(name);
-      setMode(m);
-      setEditorOpened(true);
-    },
-    []
-  );
+  const handleOpen = useCallback((m: PluginMode, name: string) => {
+    setCurPluginName(name);
+    setMode(m);
+    setEditorOpened(true);
+  }, []);
 
   const handleUpdate = useCallback(
     (config: PluginConfig) => putMetadata.mutateAsync(config),
     [putMetadata]
   );
 
-  const handleDelete = useCallback(
-    (name: string) => deleteMetadata.mutateAsync(name),
-    [deleteMetadata]
-  );
+  const handleDelete = async (name: string) => {
+    const ok = await confirm({
+      title: t('info.delete.title', { name }),
+      description: t('info.delete.content', { name }),
+      confirmLabel: t('form.btn.delete'),
+      cancelLabel: t('form.btn.cancel'),
+      destructive: true,
+    });
+    // a failure is reported by the request interceptor
+    if (ok) deleteMetadata.mutate(name);
+  };
 
   return (
-    <Drawer.Stack>
-      <Group>
-        <PluginCardListSearch search={search} setSearch={setSearch} />
-        <SelectPluginsDrawer
-          plugins={unSelected}
-          onAdd={(name) => handleOpen('add', name)}
-          opened={selectPluginsOpened}
-          setOpened={setSelectPluginsOpened}
-        />
-      </Group>
-      <PluginCardList
-        mode="edit"
-        placeholder={t('pluginMetadata.search')}
-        mah="60vh"
+    <>
+      <PluginTileGrid
+        resource="pluginMetadata"
         search={search}
-        plugins={hasConfigNames}
-        onDelete={handleDelete}
-        onEdit={(name) => handleOpen('edit', name)}
-      />
+        setSearch={setSearch}
+        loading={metadataList.isLoading}
+        error={
+          failedPluginNames.length
+            ? t('pluginMetadata.loadFailed', {
+                names: failedPluginNames.join(', '),
+              })
+            : undefined
+        }
+        retry={metadataList.refetch}
+        total={hasConfigNames.length}
+        add={
+          <SelectPluginsDrawer
+            triggerLabel={t('pluginMetadata.add')}
+            plugins={unSelected}
+            onAdd={(name) => handleOpen('add', name)}
+            opened={selectPluginsOpened}
+            setOpened={setSelectPluginsOpened}
+          />
+        }
+      >
+        {hasConfigNames
+          .filter((name) => matchesPlugin(name, search))
+          .sort()
+          .map((name) => (
+            <PluginTile
+              key={name}
+              plugin={name}
+              actions={[
+                {
+                  label: t('form.btn.edit'),
+                  onClick: () => handleOpen('edit', name),
+                },
+                {
+                  label: t('form.btn.delete'),
+                  destructive: true,
+                  onClick: () => void handleDelete(name),
+                },
+              ]}
+            />
+          ))}
+      </PluginTileGrid>
       <PluginEditorDrawer
         mode={mode}
         schema={curPluginSchema}
@@ -168,6 +196,6 @@ export const PluginMetadata = () => {
         plugin={curPlugin}
         onSave={handleUpdate}
       />
-    </Drawer.Stack>
+    </>
   );
 };

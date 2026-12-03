@@ -18,12 +18,13 @@
 // Edge: APISIX legitimately allows two routes that share a URI as long as
 // their methods differ. The dashboard must not pre-block this.
 
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteListReq } from '@/apis/routes';
@@ -53,23 +54,19 @@ test.describe('routes sharing URI with different methods', () => {
   ) => {
     await routesPom.toAdd(page);
     await routesPom.isAddPage(page);
-    await page.getByLabel('Name', { exact: true }).first().fill(name);
-    await page.getByLabel('URI', { exact: true }).fill(sharedUri);
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(name);
+    await uiFillUri(page, sharedUri);
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: method }).click();
     await page.keyboard.press('Escape');
 
-    const upstreamSection = page.getByRole('group', {
-      name: 'Upstream',
-      exact: true,
-    });
+    const upstreamSection = uiUpstreamSection(page);
     await uiFillUpstreamRequiredFields(
       upstreamSection,
       { nodes, name: randomId('edge-up'), desc: 'edge' }
     );
 
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+    await routesPom.submitAdd(page);
     await routesPom.isDetailPage(page);
   };
 
@@ -84,7 +81,7 @@ test.describe('routes sharing URI with different methods', () => {
       page_size: 50,
     });
     const sameUriRoutes = list.list.filter(
-      (r) => (r.value as APISIXType['Route']).uri === sharedUri
+      (r) => (r.value as APISIXType['Route']).uris?.includes(sharedUri)
     );
     expect(sameUriRoutes).toHaveLength(2);
   });

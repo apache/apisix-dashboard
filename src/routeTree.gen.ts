@@ -10,96 +10,165 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as Consumer_groupsRouteRouteImport } from './routes/consumer_groups/route'
+import { Route as ConsumersRouteRouteImport } from './routes/consumers/route'
+import { Route as Plugin_configsRouteRouteImport } from './routes/plugin_configs/route'
+import { Route as ProtosRouteRouteImport } from './routes/protos/route'
+import { Route as RoutesRouteRouteImport } from './routes/routes/route'
+import { Route as SecretsRouteRouteImport } from './routes/secrets/route'
+import { Route as Stream_routesRouteRouteImport } from './routes/stream_routes/route'
+import { Route as UpstreamsRouteRouteImport } from './routes/upstreams/route'
 import { Route as Consumer_groupsIndexRouteImport } from './routes/consumer_groups/index'
+import { Route as Consumer_groupsIdRouteImport } from './routes/consumer_groups/$id'
 import { Route as Consumer_groupsAddRouteImport } from './routes/consumer_groups/add'
 import { Route as ConsumersIndexRouteImport } from './routes/consumers/index'
+import { Route as ConsumersUsernameRouteImport } from './routes/consumers/$username'
 import { Route as ConsumersAddRouteImport } from './routes/consumers/add'
 import { Route as Global_rulesIndexRouteImport } from './routes/global_rules/index'
-import { Route as Global_rulesAddRouteImport } from './routes/global_rules/add'
+import { Route as Global_rulesMigrateRouteImport } from './routes/global_rules/migrate'
 import { Route as Plugin_configsIndexRouteImport } from './routes/plugin_configs/index'
+import { Route as Plugin_configsIdRouteImport } from './routes/plugin_configs/$id'
 import { Route as Plugin_configsAddRouteImport } from './routes/plugin_configs/add'
 import { Route as Plugin_metadataIndexRouteImport } from './routes/plugin_metadata/index'
 import { Route as ProtosIndexRouteImport } from './routes/protos/index'
+import { Route as ProtosIdRouteImport } from './routes/protos/$id'
 import { Route as ProtosAddRouteImport } from './routes/protos/add'
 import { Route as RoutesIndexRouteImport } from './routes/routes/index'
+import { Route as RoutesIdRouteImport } from './routes/routes/$id'
 import { Route as RoutesAddRouteImport } from './routes/routes/add'
 import { Route as SecretsIndexRouteImport } from './routes/secrets/index'
 import { Route as SecretsAddRouteImport } from './routes/secrets/add'
 import { Route as ServicesIndexRouteImport } from './routes/services/index'
+import { Route as ServicesIdRouteImport } from './routes/services/$id'
 import { Route as ServicesAddRouteImport } from './routes/services/add'
 import { Route as SslsIndexRouteImport } from './routes/ssls/index'
+import { Route as SslsIdRouteImport } from './routes/ssls/$id'
 import { Route as SslsAddRouteImport } from './routes/ssls/add'
 import { Route as Stream_routesIndexRouteImport } from './routes/stream_routes/index'
+import { Route as Stream_routesIdRouteImport } from './routes/stream_routes/$id'
 import { Route as Stream_routesAddRouteImport } from './routes/stream_routes/add'
 import { Route as UpstreamsIndexRouteImport } from './routes/upstreams/index'
+import { Route as UpstreamsIdRouteImport } from './routes/upstreams/$id'
 import { Route as UpstreamsAddRouteImport } from './routes/upstreams/add'
-import { Route as Consumer_groupsDetailIdRouteImport } from './routes/consumer_groups/detail.$id'
-import { Route as ConsumersDetailUsernameRouteImport } from './routes/consumers/detail.$username'
-import { Route as Global_rulesDetailIdRouteImport } from './routes/global_rules/detail.$id'
-import { Route as Plugin_configsDetailIdRouteImport } from './routes/plugin_configs/detail.$id'
-import { Route as ProtosDetailIdRouteImport } from './routes/protos/detail.$id'
-import { Route as RoutesDetailIdRouteImport } from './routes/routes/detail.$id'
-import { Route as ServicesDetailIdRouteImport } from './routes/services/detail.$id'
-import { Route as SslsDetailIdRouteImport } from './routes/ssls/detail.$id'
-import { Route as Stream_routesDetailIdRouteImport } from './routes/stream_routes/detail.$id'
-import { Route as UpstreamsDetailIdRouteImport } from './routes/upstreams/detail.$id'
-import { Route as ConsumersDetailUsernameIndexRouteImport } from './routes/consumers/detail.$username/index'
-import { Route as SecretsDetailManagerIdRouteImport } from './routes/secrets/detail.$manager.$id'
-import { Route as ServicesDetailIdIndexRouteImport } from './routes/services/detail.$id/index'
-import { Route as ConsumersDetailUsernameCredentialsIndexRouteImport } from './routes/consumers/detail.$username/credentials/index'
-import { Route as ConsumersDetailUsernameCredentialsAddRouteImport } from './routes/consumers/detail.$username/credentials/add'
-import { Route as ServicesDetailIdRoutesIndexRouteImport } from './routes/services/detail.$id/routes/index'
-import { Route as ServicesDetailIdRoutesAddRouteImport } from './routes/services/detail.$id/routes/add'
-import { Route as ServicesDetailIdStream_routesIndexRouteImport } from './routes/services/detail.$id/stream_routes/index'
-import { Route as ServicesDetailIdStream_routesAddRouteImport } from './routes/services/detail.$id/stream_routes/add'
-import { Route as ConsumersDetailUsernameCredentialsDetailIdRouteImport } from './routes/consumers/detail.$username/credentials/detail.$id'
-import { Route as ServicesDetailIdRoutesDetailRouteIdRouteImport } from './routes/services/detail.$id/routes/detail.$routeId'
-import { Route as ServicesDetailIdStream_routesDetailRouteIdRouteImport } from './routes/services/detail.$id/stream_routes/detail.$routeId'
+import { Route as ConsumersUsernameIndexRouteImport } from './routes/consumers/$username/index'
+import { Route as ConsumersUsernameCredentialsRouteRouteImport } from './routes/consumers/$username/credentials/route'
+import { Route as ConsumersUsernameEditRouteImport } from './routes/consumers/$username/edit'
+import { Route as SecretsManagerIdRouteImport } from './routes/secrets/$manager.$id'
+import { Route as ServicesIdIndexRouteImport } from './routes/services/$id/index'
+import { Route as ServicesIdPluginsRouteImport } from './routes/services/$id/plugins'
+import { Route as ServicesIdRoutesRouteRouteImport } from './routes/services/$id/routes/route'
+import { Route as ServicesIdStream_routesRouteRouteImport } from './routes/services/$id/stream_routes/route'
+import { Route as ServicesIdUpstreamRouteImport } from './routes/services/$id/upstream'
+import { Route as ServicesIdEditRouteImport } from './routes/services/$id_.edit'
+import { Route as ConsumersUsernameCredentialsIndexRouteImport } from './routes/consumers/$username/credentials/index'
+import { Route as ConsumersUsernameCredentialsIdRouteImport } from './routes/consumers/$username/credentials/$id'
+import { Route as ConsumersUsernameCredentialsAddRouteImport } from './routes/consumers/$username/credentials/add'
+import { Route as ServicesIdRoutesIndexRouteImport } from './routes/services/$id/routes/index'
+import { Route as ServicesIdRoutesRouteIdRouteImport } from './routes/services/$id/routes/$routeId'
+import { Route as ServicesIdRoutesAddRouteImport } from './routes/services/$id/routes/add'
+import { Route as ServicesIdStream_routesIndexRouteImport } from './routes/services/$id/stream_routes/index'
+import { Route as ServicesIdStream_routesRouteIdRouteImport } from './routes/services/$id/stream_routes/$routeId'
+import { Route as ServicesIdStream_routesAddRouteImport } from './routes/services/$id/stream_routes/add'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Consumer_groupsIndexRoute = Consumer_groupsIndexRouteImport.update({
-  id: '/consumer_groups/',
-  path: '/consumer_groups/',
+const Consumer_groupsRouteRoute = Consumer_groupsRouteRouteImport.update({
+  id: '/consumer_groups',
+  path: '/consumer_groups',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ConsumersRouteRoute = ConsumersRouteRouteImport.update({
+  id: '/consumers',
+  path: '/consumers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Plugin_configsRouteRoute = Plugin_configsRouteRouteImport.update({
+  id: '/plugin_configs',
+  path: '/plugin_configs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProtosRouteRoute = ProtosRouteRouteImport.update({
+  id: '/protos',
+  path: '/protos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoutesRouteRoute = RoutesRouteRouteImport.update({
+  id: '/routes',
+  path: '/routes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecretsRouteRoute = SecretsRouteRouteImport.update({
+  id: '/secrets',
+  path: '/secrets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Stream_routesRouteRoute = Stream_routesRouteRouteImport.update({
+  id: '/stream_routes',
+  path: '/stream_routes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UpstreamsRouteRoute = UpstreamsRouteRouteImport.update({
+  id: '/upstreams',
+  path: '/upstreams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Consumer_groupsIndexRoute = Consumer_groupsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => Consumer_groupsRouteRoute,
+} as any)
+const Consumer_groupsIdRoute = Consumer_groupsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => Consumer_groupsRouteRoute,
 } as any)
 const Consumer_groupsAddRoute = Consumer_groupsAddRouteImport.update({
-  id: '/consumer_groups/add',
-  path: '/consumer_groups/add',
-  getParentRoute: () => rootRouteImport,
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => Consumer_groupsRouteRoute,
 } as any)
 const ConsumersIndexRoute = ConsumersIndexRouteImport.update({
-  id: '/consumers/',
-  path: '/consumers/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => ConsumersRouteRoute,
+} as any)
+const ConsumersUsernameRoute = ConsumersUsernameRouteImport.update({
+  id: '/$username',
+  path: '/$username',
+  getParentRoute: () => ConsumersRouteRoute,
 } as any)
 const ConsumersAddRoute = ConsumersAddRouteImport.update({
-  id: '/consumers/add',
-  path: '/consumers/add',
-  getParentRoute: () => rootRouteImport,
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => ConsumersRouteRoute,
 } as any)
 const Global_rulesIndexRoute = Global_rulesIndexRouteImport.update({
   id: '/global_rules/',
   path: '/global_rules/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Global_rulesAddRoute = Global_rulesAddRouteImport.update({
-  id: '/global_rules/add',
-  path: '/global_rules/add',
+const Global_rulesMigrateRoute = Global_rulesMigrateRouteImport.update({
+  id: '/global_rules/migrate',
+  path: '/global_rules/migrate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Plugin_configsIndexRoute = Plugin_configsIndexRouteImport.update({
-  id: '/plugin_configs/',
-  path: '/plugin_configs/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => Plugin_configsRouteRoute,
+} as any)
+const Plugin_configsIdRoute = Plugin_configsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => Plugin_configsRouteRoute,
 } as any)
 const Plugin_configsAddRoute = Plugin_configsAddRouteImport.update({
-  id: '/plugin_configs/add',
-  path: '/plugin_configs/add',
-  getParentRoute: () => rootRouteImport,
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => Plugin_configsRouteRoute,
 } as any)
 const Plugin_metadataIndexRoute = Plugin_metadataIndexRouteImport.update({
   id: '/plugin_metadata/',
@@ -107,38 +176,53 @@ const Plugin_metadataIndexRoute = Plugin_metadataIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtosIndexRoute = ProtosIndexRouteImport.update({
-  id: '/protos/',
-  path: '/protos/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProtosRouteRoute,
+} as any)
+const ProtosIdRoute = ProtosIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ProtosRouteRoute,
 } as any)
 const ProtosAddRoute = ProtosAddRouteImport.update({
-  id: '/protos/add',
-  path: '/protos/add',
-  getParentRoute: () => rootRouteImport,
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => ProtosRouteRoute,
 } as any)
 const RoutesIndexRoute = RoutesIndexRouteImport.update({
-  id: '/routes/',
-  path: '/routes/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => RoutesRouteRoute,
+} as any)
+const RoutesIdRoute = RoutesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => RoutesRouteRoute,
 } as any)
 const RoutesAddRoute = RoutesAddRouteImport.update({
-  id: '/routes/add',
-  path: '/routes/add',
-  getParentRoute: () => rootRouteImport,
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => RoutesRouteRoute,
 } as any)
 const SecretsIndexRoute = SecretsIndexRouteImport.update({
-  id: '/secrets/',
-  path: '/secrets/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => SecretsRouteRoute,
 } as any)
 const SecretsAddRoute = SecretsAddRouteImport.update({
-  id: '/secrets/add',
-  path: '/secrets/add',
-  getParentRoute: () => rootRouteImport,
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => SecretsRouteRoute,
 } as any)
 const ServicesIndexRoute = ServicesIndexRouteImport.update({
   id: '/services/',
   path: '/services/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesIdRoute = ServicesIdRouteImport.update({
+  id: '/services/$id',
+  path: '/services/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesAddRoute = ServicesAddRouteImport.update({
@@ -151,164 +235,179 @@ const SslsIndexRoute = SslsIndexRouteImport.update({
   path: '/ssls/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SslsIdRoute = SslsIdRouteImport.update({
+  id: '/ssls/$id',
+  path: '/ssls/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SslsAddRoute = SslsAddRouteImport.update({
   id: '/ssls/add',
   path: '/ssls/add',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Stream_routesIndexRoute = Stream_routesIndexRouteImport.update({
-  id: '/stream_routes/',
-  path: '/stream_routes/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Stream_routesAddRoute = Stream_routesAddRouteImport.update({
-  id: '/stream_routes/add',
-  path: '/stream_routes/add',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UpstreamsIndexRoute = UpstreamsIndexRouteImport.update({
-  id: '/upstreams/',
-  path: '/upstreams/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UpstreamsAddRoute = UpstreamsAddRouteImport.update({
-  id: '/upstreams/add',
-  path: '/upstreams/add',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Consumer_groupsDetailIdRoute = Consumer_groupsDetailIdRouteImport.update({
-  id: '/consumer_groups/detail/$id',
-  path: '/consumer_groups/detail/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConsumersDetailUsernameRoute = ConsumersDetailUsernameRouteImport.update({
-  id: '/consumers/detail/$username',
-  path: '/consumers/detail/$username',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Global_rulesDetailIdRoute = Global_rulesDetailIdRouteImport.update({
-  id: '/global_rules/detail/$id',
-  path: '/global_rules/detail/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Plugin_configsDetailIdRoute = Plugin_configsDetailIdRouteImport.update({
-  id: '/plugin_configs/detail/$id',
-  path: '/plugin_configs/detail/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProtosDetailIdRoute = ProtosDetailIdRouteImport.update({
-  id: '/protos/detail/$id',
-  path: '/protos/detail/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RoutesDetailIdRoute = RoutesDetailIdRouteImport.update({
-  id: '/routes/detail/$id',
-  path: '/routes/detail/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesDetailIdRoute = ServicesDetailIdRouteImport.update({
-  id: '/services/detail/$id',
-  path: '/services/detail/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SslsDetailIdRoute = SslsDetailIdRouteImport.update({
-  id: '/ssls/detail/$id',
-  path: '/ssls/detail/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Stream_routesDetailIdRoute = Stream_routesDetailIdRouteImport.update({
-  id: '/stream_routes/detail/$id',
-  path: '/stream_routes/detail/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UpstreamsDetailIdRoute = UpstreamsDetailIdRouteImport.update({
-  id: '/upstreams/detail/$id',
-  path: '/upstreams/detail/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConsumersDetailUsernameIndexRoute =
-  ConsumersDetailUsernameIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => ConsumersDetailUsernameRoute,
-  } as any)
-const SecretsDetailManagerIdRoute = SecretsDetailManagerIdRouteImport.update({
-  id: '/secrets/detail/$manager/$id',
-  path: '/secrets/detail/$manager/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesDetailIdIndexRoute = ServicesDetailIdIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => ServicesDetailIdRoute,
+  getParentRoute: () => Stream_routesRouteRoute,
 } as any)
-const ConsumersDetailUsernameCredentialsIndexRoute =
-  ConsumersDetailUsernameCredentialsIndexRouteImport.update({
-    id: '/credentials/',
-    path: '/credentials/',
-    getParentRoute: () => ConsumersDetailUsernameRoute,
+const Stream_routesIdRoute = Stream_routesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => Stream_routesRouteRoute,
+} as any)
+const Stream_routesAddRoute = Stream_routesAddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => Stream_routesRouteRoute,
+} as any)
+const UpstreamsIndexRoute = UpstreamsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => UpstreamsRouteRoute,
+} as any)
+const UpstreamsIdRoute = UpstreamsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => UpstreamsRouteRoute,
+} as any)
+const UpstreamsAddRoute = UpstreamsAddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => UpstreamsRouteRoute,
+} as any)
+const ConsumersUsernameIndexRoute = ConsumersUsernameIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ConsumersUsernameRoute,
+} as any)
+const ConsumersUsernameCredentialsRouteRoute =
+  ConsumersUsernameCredentialsRouteRouteImport.update({
+    id: '/credentials',
+    path: '/credentials',
+    getParentRoute: () => ConsumersUsernameRoute,
   } as any)
-const ConsumersDetailUsernameCredentialsAddRoute =
-  ConsumersDetailUsernameCredentialsAddRouteImport.update({
-    id: '/credentials/add',
-    path: '/credentials/add',
-    getParentRoute: () => ConsumersDetailUsernameRoute,
+const ConsumersUsernameEditRoute = ConsumersUsernameEditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => ConsumersUsernameRoute,
+} as any)
+const SecretsManagerIdRoute = SecretsManagerIdRouteImport.update({
+  id: '/$manager/$id',
+  path: '/$manager/$id',
+  getParentRoute: () => SecretsRouteRoute,
+} as any)
+const ServicesIdIndexRoute = ServicesIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ServicesIdRoute,
+} as any)
+const ServicesIdPluginsRoute = ServicesIdPluginsRouteImport.update({
+  id: '/plugins',
+  path: '/plugins',
+  getParentRoute: () => ServicesIdRoute,
+} as any)
+const ServicesIdRoutesRouteRoute = ServicesIdRoutesRouteRouteImport.update({
+  id: '/routes',
+  path: '/routes',
+  getParentRoute: () => ServicesIdRoute,
+} as any)
+const ServicesIdStream_routesRouteRoute =
+  ServicesIdStream_routesRouteRouteImport.update({
+    id: '/stream_routes',
+    path: '/stream_routes',
+    getParentRoute: () => ServicesIdRoute,
   } as any)
-const ServicesDetailIdRoutesIndexRoute =
-  ServicesDetailIdRoutesIndexRouteImport.update({
-    id: '/routes/',
-    path: '/routes/',
-    getParentRoute: () => ServicesDetailIdRoute,
+const ServicesIdUpstreamRoute = ServicesIdUpstreamRouteImport.update({
+  id: '/upstream',
+  path: '/upstream',
+  getParentRoute: () => ServicesIdRoute,
+} as any)
+const ServicesIdEditRoute = ServicesIdEditRouteImport.update({
+  id: '/services/$id_/edit',
+  path: '/services/$id/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsumersUsernameCredentialsIndexRoute =
+  ConsumersUsernameCredentialsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ConsumersUsernameCredentialsRouteRoute,
   } as any)
-const ServicesDetailIdRoutesAddRoute =
-  ServicesDetailIdRoutesAddRouteImport.update({
-    id: '/routes/add',
-    path: '/routes/add',
-    getParentRoute: () => ServicesDetailIdRoute,
+const ConsumersUsernameCredentialsIdRoute =
+  ConsumersUsernameCredentialsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ConsumersUsernameCredentialsRouteRoute,
   } as any)
-const ServicesDetailIdStream_routesIndexRoute =
-  ServicesDetailIdStream_routesIndexRouteImport.update({
-    id: '/stream_routes/',
-    path: '/stream_routes/',
-    getParentRoute: () => ServicesDetailIdRoute,
+const ConsumersUsernameCredentialsAddRoute =
+  ConsumersUsernameCredentialsAddRouteImport.update({
+    id: '/add',
+    path: '/add',
+    getParentRoute: () => ConsumersUsernameCredentialsRouteRoute,
   } as any)
-const ServicesDetailIdStream_routesAddRoute =
-  ServicesDetailIdStream_routesAddRouteImport.update({
-    id: '/stream_routes/add',
-    path: '/stream_routes/add',
-    getParentRoute: () => ServicesDetailIdRoute,
+const ServicesIdRoutesIndexRoute = ServicesIdRoutesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ServicesIdRoutesRouteRoute,
+} as any)
+const ServicesIdRoutesRouteIdRoute = ServicesIdRoutesRouteIdRouteImport.update({
+  id: '/$routeId',
+  path: '/$routeId',
+  getParentRoute: () => ServicesIdRoutesRouteRoute,
+} as any)
+const ServicesIdRoutesAddRoute = ServicesIdRoutesAddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => ServicesIdRoutesRouteRoute,
+} as any)
+const ServicesIdStream_routesIndexRoute =
+  ServicesIdStream_routesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ServicesIdStream_routesRouteRoute,
   } as any)
-const ConsumersDetailUsernameCredentialsDetailIdRoute =
-  ConsumersDetailUsernameCredentialsDetailIdRouteImport.update({
-    id: '/credentials/detail/$id',
-    path: '/credentials/detail/$id',
-    getParentRoute: () => ConsumersDetailUsernameRoute,
+const ServicesIdStream_routesRouteIdRoute =
+  ServicesIdStream_routesRouteIdRouteImport.update({
+    id: '/$routeId',
+    path: '/$routeId',
+    getParentRoute: () => ServicesIdStream_routesRouteRoute,
   } as any)
-const ServicesDetailIdRoutesDetailRouteIdRoute =
-  ServicesDetailIdRoutesDetailRouteIdRouteImport.update({
-    id: '/routes/detail/$routeId',
-    path: '/routes/detail/$routeId',
-    getParentRoute: () => ServicesDetailIdRoute,
-  } as any)
-const ServicesDetailIdStream_routesDetailRouteIdRoute =
-  ServicesDetailIdStream_routesDetailRouteIdRouteImport.update({
-    id: '/stream_routes/detail/$routeId',
-    path: '/stream_routes/detail/$routeId',
-    getParentRoute: () => ServicesDetailIdRoute,
+const ServicesIdStream_routesAddRoute =
+  ServicesIdStream_routesAddRouteImport.update({
+    id: '/add',
+    path: '/add',
+    getParentRoute: () => ServicesIdStream_routesRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/consumer_groups': typeof Consumer_groupsRouteRouteWithChildren
+  '/consumers': typeof ConsumersRouteRouteWithChildren
+  '/plugin_configs': typeof Plugin_configsRouteRouteWithChildren
+  '/protos': typeof ProtosRouteRouteWithChildren
+  '/routes': typeof RoutesRouteRouteWithChildren
+  '/secrets': typeof SecretsRouteRouteWithChildren
+  '/stream_routes': typeof Stream_routesRouteRouteWithChildren
+  '/upstreams': typeof UpstreamsRouteRouteWithChildren
+  '/consumer_groups/$id': typeof Consumer_groupsIdRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
+  '/consumers/$username': typeof ConsumersUsernameRouteWithChildren
   '/consumers/add': typeof ConsumersAddRoute
-  '/global_rules/add': typeof Global_rulesAddRoute
+  '/global_rules/migrate': typeof Global_rulesMigrateRoute
+  '/plugin_configs/$id': typeof Plugin_configsIdRoute
   '/plugin_configs/add': typeof Plugin_configsAddRoute
+  '/protos/$id': typeof ProtosIdRoute
   '/protos/add': typeof ProtosAddRoute
+  '/routes/$id': typeof RoutesIdRoute
   '/routes/add': typeof RoutesAddRoute
   '/secrets/add': typeof SecretsAddRoute
+  '/services/$id': typeof ServicesIdRouteWithChildren
   '/services/add': typeof ServicesAddRoute
+  '/ssls/$id': typeof SslsIdRoute
   '/ssls/add': typeof SslsAddRoute
+  '/stream_routes/$id': typeof Stream_routesIdRoute
   '/stream_routes/add': typeof Stream_routesAddRoute
+  '/upstreams/$id': typeof UpstreamsIdRoute
   '/upstreams/add': typeof UpstreamsAddRoute
   '/consumer_groups/': typeof Consumer_groupsIndexRoute
   '/consumers/': typeof ConsumersIndexRoute
@@ -322,41 +421,45 @@ export interface FileRoutesByFullPath {
   '/ssls/': typeof SslsIndexRoute
   '/stream_routes/': typeof Stream_routesIndexRoute
   '/upstreams/': typeof UpstreamsIndexRoute
-  '/consumer_groups/detail/$id': typeof Consumer_groupsDetailIdRoute
-  '/consumers/detail/$username': typeof ConsumersDetailUsernameRouteWithChildren
-  '/global_rules/detail/$id': typeof Global_rulesDetailIdRoute
-  '/plugin_configs/detail/$id': typeof Plugin_configsDetailIdRoute
-  '/protos/detail/$id': typeof ProtosDetailIdRoute
-  '/routes/detail/$id': typeof RoutesDetailIdRoute
-  '/services/detail/$id': typeof ServicesDetailIdRouteWithChildren
-  '/ssls/detail/$id': typeof SslsDetailIdRoute
-  '/stream_routes/detail/$id': typeof Stream_routesDetailIdRoute
-  '/upstreams/detail/$id': typeof UpstreamsDetailIdRoute
-  '/secrets/detail/$manager/$id': typeof SecretsDetailManagerIdRoute
-  '/consumers/detail/$username/': typeof ConsumersDetailUsernameIndexRoute
-  '/services/detail/$id/': typeof ServicesDetailIdIndexRoute
-  '/consumers/detail/$username/credentials/add': typeof ConsumersDetailUsernameCredentialsAddRoute
-  '/services/detail/$id/routes/add': typeof ServicesDetailIdRoutesAddRoute
-  '/services/detail/$id/stream_routes/add': typeof ServicesDetailIdStream_routesAddRoute
-  '/consumers/detail/$username/credentials/': typeof ConsumersDetailUsernameCredentialsIndexRoute
-  '/services/detail/$id/routes/': typeof ServicesDetailIdRoutesIndexRoute
-  '/services/detail/$id/stream_routes/': typeof ServicesDetailIdStream_routesIndexRoute
-  '/consumers/detail/$username/credentials/detail/$id': typeof ConsumersDetailUsernameCredentialsDetailIdRoute
-  '/services/detail/$id/routes/detail/$routeId': typeof ServicesDetailIdRoutesDetailRouteIdRoute
-  '/services/detail/$id/stream_routes/detail/$routeId': typeof ServicesDetailIdStream_routesDetailRouteIdRoute
+  '/consumers/$username/credentials': typeof ConsumersUsernameCredentialsRouteRouteWithChildren
+  '/services/$id/routes': typeof ServicesIdRoutesRouteRouteWithChildren
+  '/services/$id/stream_routes': typeof ServicesIdStream_routesRouteRouteWithChildren
+  '/consumers/$username/edit': typeof ConsumersUsernameEditRoute
+  '/secrets/$manager/$id': typeof SecretsManagerIdRoute
+  '/services/$id/plugins': typeof ServicesIdPluginsRoute
+  '/services/$id/upstream': typeof ServicesIdUpstreamRoute
+  '/services/$id/edit': typeof ServicesIdEditRoute
+  '/consumers/$username/': typeof ConsumersUsernameIndexRoute
+  '/services/$id/': typeof ServicesIdIndexRoute
+  '/consumers/$username/credentials/$id': typeof ConsumersUsernameCredentialsIdRoute
+  '/consumers/$username/credentials/add': typeof ConsumersUsernameCredentialsAddRoute
+  '/services/$id/routes/$routeId': typeof ServicesIdRoutesRouteIdRoute
+  '/services/$id/routes/add': typeof ServicesIdRoutesAddRoute
+  '/services/$id/stream_routes/$routeId': typeof ServicesIdStream_routesRouteIdRoute
+  '/services/$id/stream_routes/add': typeof ServicesIdStream_routesAddRoute
+  '/consumers/$username/credentials/': typeof ConsumersUsernameCredentialsIndexRoute
+  '/services/$id/routes/': typeof ServicesIdRoutesIndexRoute
+  '/services/$id/stream_routes/': typeof ServicesIdStream_routesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/consumer_groups/$id': typeof Consumer_groupsIdRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
   '/consumers/add': typeof ConsumersAddRoute
-  '/global_rules/add': typeof Global_rulesAddRoute
+  '/global_rules/migrate': typeof Global_rulesMigrateRoute
+  '/plugin_configs/$id': typeof Plugin_configsIdRoute
   '/plugin_configs/add': typeof Plugin_configsAddRoute
+  '/protos/$id': typeof ProtosIdRoute
   '/protos/add': typeof ProtosAddRoute
+  '/routes/$id': typeof RoutesIdRoute
   '/routes/add': typeof RoutesAddRoute
   '/secrets/add': typeof SecretsAddRoute
   '/services/add': typeof ServicesAddRoute
+  '/ssls/$id': typeof SslsIdRoute
   '/ssls/add': typeof SslsAddRoute
+  '/stream_routes/$id': typeof Stream_routesIdRoute
   '/stream_routes/add': typeof Stream_routesAddRoute
+  '/upstreams/$id': typeof UpstreamsIdRoute
   '/upstreams/add': typeof UpstreamsAddRoute
   '/consumer_groups': typeof Consumer_groupsIndexRoute
   '/consumers': typeof ConsumersIndexRoute
@@ -370,40 +473,53 @@ export interface FileRoutesByTo {
   '/ssls': typeof SslsIndexRoute
   '/stream_routes': typeof Stream_routesIndexRoute
   '/upstreams': typeof UpstreamsIndexRoute
-  '/consumer_groups/detail/$id': typeof Consumer_groupsDetailIdRoute
-  '/global_rules/detail/$id': typeof Global_rulesDetailIdRoute
-  '/plugin_configs/detail/$id': typeof Plugin_configsDetailIdRoute
-  '/protos/detail/$id': typeof ProtosDetailIdRoute
-  '/routes/detail/$id': typeof RoutesDetailIdRoute
-  '/ssls/detail/$id': typeof SslsDetailIdRoute
-  '/stream_routes/detail/$id': typeof Stream_routesDetailIdRoute
-  '/upstreams/detail/$id': typeof UpstreamsDetailIdRoute
-  '/secrets/detail/$manager/$id': typeof SecretsDetailManagerIdRoute
-  '/consumers/detail/$username': typeof ConsumersDetailUsernameIndexRoute
-  '/services/detail/$id': typeof ServicesDetailIdIndexRoute
-  '/consumers/detail/$username/credentials/add': typeof ConsumersDetailUsernameCredentialsAddRoute
-  '/services/detail/$id/routes/add': typeof ServicesDetailIdRoutesAddRoute
-  '/services/detail/$id/stream_routes/add': typeof ServicesDetailIdStream_routesAddRoute
-  '/consumers/detail/$username/credentials': typeof ConsumersDetailUsernameCredentialsIndexRoute
-  '/services/detail/$id/routes': typeof ServicesDetailIdRoutesIndexRoute
-  '/services/detail/$id/stream_routes': typeof ServicesDetailIdStream_routesIndexRoute
-  '/consumers/detail/$username/credentials/detail/$id': typeof ConsumersDetailUsernameCredentialsDetailIdRoute
-  '/services/detail/$id/routes/detail/$routeId': typeof ServicesDetailIdRoutesDetailRouteIdRoute
-  '/services/detail/$id/stream_routes/detail/$routeId': typeof ServicesDetailIdStream_routesDetailRouteIdRoute
+  '/consumers/$username/edit': typeof ConsumersUsernameEditRoute
+  '/secrets/$manager/$id': typeof SecretsManagerIdRoute
+  '/services/$id/plugins': typeof ServicesIdPluginsRoute
+  '/services/$id/upstream': typeof ServicesIdUpstreamRoute
+  '/services/$id/edit': typeof ServicesIdEditRoute
+  '/consumers/$username': typeof ConsumersUsernameIndexRoute
+  '/services/$id': typeof ServicesIdIndexRoute
+  '/consumers/$username/credentials/$id': typeof ConsumersUsernameCredentialsIdRoute
+  '/consumers/$username/credentials/add': typeof ConsumersUsernameCredentialsAddRoute
+  '/services/$id/routes/$routeId': typeof ServicesIdRoutesRouteIdRoute
+  '/services/$id/routes/add': typeof ServicesIdRoutesAddRoute
+  '/services/$id/stream_routes/$routeId': typeof ServicesIdStream_routesRouteIdRoute
+  '/services/$id/stream_routes/add': typeof ServicesIdStream_routesAddRoute
+  '/consumers/$username/credentials': typeof ConsumersUsernameCredentialsIndexRoute
+  '/services/$id/routes': typeof ServicesIdRoutesIndexRoute
+  '/services/$id/stream_routes': typeof ServicesIdStream_routesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/consumer_groups': typeof Consumer_groupsRouteRouteWithChildren
+  '/consumers': typeof ConsumersRouteRouteWithChildren
+  '/plugin_configs': typeof Plugin_configsRouteRouteWithChildren
+  '/protos': typeof ProtosRouteRouteWithChildren
+  '/routes': typeof RoutesRouteRouteWithChildren
+  '/secrets': typeof SecretsRouteRouteWithChildren
+  '/stream_routes': typeof Stream_routesRouteRouteWithChildren
+  '/upstreams': typeof UpstreamsRouteRouteWithChildren
+  '/consumer_groups/$id': typeof Consumer_groupsIdRoute
   '/consumer_groups/add': typeof Consumer_groupsAddRoute
+  '/consumers/$username': typeof ConsumersUsernameRouteWithChildren
   '/consumers/add': typeof ConsumersAddRoute
-  '/global_rules/add': typeof Global_rulesAddRoute
+  '/global_rules/migrate': typeof Global_rulesMigrateRoute
+  '/plugin_configs/$id': typeof Plugin_configsIdRoute
   '/plugin_configs/add': typeof Plugin_configsAddRoute
+  '/protos/$id': typeof ProtosIdRoute
   '/protos/add': typeof ProtosAddRoute
+  '/routes/$id': typeof RoutesIdRoute
   '/routes/add': typeof RoutesAddRoute
   '/secrets/add': typeof SecretsAddRoute
+  '/services/$id': typeof ServicesIdRouteWithChildren
   '/services/add': typeof ServicesAddRoute
+  '/ssls/$id': typeof SslsIdRoute
   '/ssls/add': typeof SslsAddRoute
+  '/stream_routes/$id': typeof Stream_routesIdRoute
   '/stream_routes/add': typeof Stream_routesAddRoute
+  '/upstreams/$id': typeof UpstreamsIdRoute
   '/upstreams/add': typeof UpstreamsAddRoute
   '/consumer_groups/': typeof Consumer_groupsIndexRoute
   '/consumers/': typeof ConsumersIndexRoute
@@ -417,43 +533,57 @@ export interface FileRoutesById {
   '/ssls/': typeof SslsIndexRoute
   '/stream_routes/': typeof Stream_routesIndexRoute
   '/upstreams/': typeof UpstreamsIndexRoute
-  '/consumer_groups/detail/$id': typeof Consumer_groupsDetailIdRoute
-  '/consumers/detail/$username': typeof ConsumersDetailUsernameRouteWithChildren
-  '/global_rules/detail/$id': typeof Global_rulesDetailIdRoute
-  '/plugin_configs/detail/$id': typeof Plugin_configsDetailIdRoute
-  '/protos/detail/$id': typeof ProtosDetailIdRoute
-  '/routes/detail/$id': typeof RoutesDetailIdRoute
-  '/services/detail/$id': typeof ServicesDetailIdRouteWithChildren
-  '/ssls/detail/$id': typeof SslsDetailIdRoute
-  '/stream_routes/detail/$id': typeof Stream_routesDetailIdRoute
-  '/upstreams/detail/$id': typeof UpstreamsDetailIdRoute
-  '/secrets/detail/$manager/$id': typeof SecretsDetailManagerIdRoute
-  '/consumers/detail/$username/': typeof ConsumersDetailUsernameIndexRoute
-  '/services/detail/$id/': typeof ServicesDetailIdIndexRoute
-  '/consumers/detail/$username/credentials/add': typeof ConsumersDetailUsernameCredentialsAddRoute
-  '/services/detail/$id/routes/add': typeof ServicesDetailIdRoutesAddRoute
-  '/services/detail/$id/stream_routes/add': typeof ServicesDetailIdStream_routesAddRoute
-  '/consumers/detail/$username/credentials/': typeof ConsumersDetailUsernameCredentialsIndexRoute
-  '/services/detail/$id/routes/': typeof ServicesDetailIdRoutesIndexRoute
-  '/services/detail/$id/stream_routes/': typeof ServicesDetailIdStream_routesIndexRoute
-  '/consumers/detail/$username/credentials/detail/$id': typeof ConsumersDetailUsernameCredentialsDetailIdRoute
-  '/services/detail/$id/routes/detail/$routeId': typeof ServicesDetailIdRoutesDetailRouteIdRoute
-  '/services/detail/$id/stream_routes/detail/$routeId': typeof ServicesDetailIdStream_routesDetailRouteIdRoute
+  '/consumers/$username/credentials': typeof ConsumersUsernameCredentialsRouteRouteWithChildren
+  '/services/$id/routes': typeof ServicesIdRoutesRouteRouteWithChildren
+  '/services/$id/stream_routes': typeof ServicesIdStream_routesRouteRouteWithChildren
+  '/consumers/$username/edit': typeof ConsumersUsernameEditRoute
+  '/secrets/$manager/$id': typeof SecretsManagerIdRoute
+  '/services/$id/plugins': typeof ServicesIdPluginsRoute
+  '/services/$id/upstream': typeof ServicesIdUpstreamRoute
+  '/services/$id_/edit': typeof ServicesIdEditRoute
+  '/consumers/$username/': typeof ConsumersUsernameIndexRoute
+  '/services/$id/': typeof ServicesIdIndexRoute
+  '/consumers/$username/credentials/$id': typeof ConsumersUsernameCredentialsIdRoute
+  '/consumers/$username/credentials/add': typeof ConsumersUsernameCredentialsAddRoute
+  '/services/$id/routes/$routeId': typeof ServicesIdRoutesRouteIdRoute
+  '/services/$id/routes/add': typeof ServicesIdRoutesAddRoute
+  '/services/$id/stream_routes/$routeId': typeof ServicesIdStream_routesRouteIdRoute
+  '/services/$id/stream_routes/add': typeof ServicesIdStream_routesAddRoute
+  '/consumers/$username/credentials/': typeof ConsumersUsernameCredentialsIndexRoute
+  '/services/$id/routes/': typeof ServicesIdRoutesIndexRoute
+  '/services/$id/stream_routes/': typeof ServicesIdStream_routesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/consumer_groups'
+    | '/consumers'
+    | '/plugin_configs'
+    | '/protos'
+    | '/routes'
+    | '/secrets'
+    | '/stream_routes'
+    | '/upstreams'
+    | '/consumer_groups/$id'
     | '/consumer_groups/add'
+    | '/consumers/$username'
     | '/consumers/add'
-    | '/global_rules/add'
+    | '/global_rules/migrate'
+    | '/plugin_configs/$id'
     | '/plugin_configs/add'
+    | '/protos/$id'
     | '/protos/add'
+    | '/routes/$id'
     | '/routes/add'
     | '/secrets/add'
+    | '/services/$id'
     | '/services/add'
+    | '/ssls/$id'
     | '/ssls/add'
+    | '/stream_routes/$id'
     | '/stream_routes/add'
+    | '/upstreams/$id'
     | '/upstreams/add'
     | '/consumer_groups/'
     | '/consumers/'
@@ -467,41 +597,45 @@ export interface FileRouteTypes {
     | '/ssls/'
     | '/stream_routes/'
     | '/upstreams/'
-    | '/consumer_groups/detail/$id'
-    | '/consumers/detail/$username'
-    | '/global_rules/detail/$id'
-    | '/plugin_configs/detail/$id'
-    | '/protos/detail/$id'
-    | '/routes/detail/$id'
-    | '/services/detail/$id'
-    | '/ssls/detail/$id'
-    | '/stream_routes/detail/$id'
-    | '/upstreams/detail/$id'
-    | '/secrets/detail/$manager/$id'
-    | '/consumers/detail/$username/'
-    | '/services/detail/$id/'
-    | '/consumers/detail/$username/credentials/add'
-    | '/services/detail/$id/routes/add'
-    | '/services/detail/$id/stream_routes/add'
-    | '/consumers/detail/$username/credentials/'
-    | '/services/detail/$id/routes/'
-    | '/services/detail/$id/stream_routes/'
-    | '/consumers/detail/$username/credentials/detail/$id'
-    | '/services/detail/$id/routes/detail/$routeId'
-    | '/services/detail/$id/stream_routes/detail/$routeId'
+    | '/consumers/$username/credentials'
+    | '/services/$id/routes'
+    | '/services/$id/stream_routes'
+    | '/consumers/$username/edit'
+    | '/secrets/$manager/$id'
+    | '/services/$id/plugins'
+    | '/services/$id/upstream'
+    | '/services/$id/edit'
+    | '/consumers/$username/'
+    | '/services/$id/'
+    | '/consumers/$username/credentials/$id'
+    | '/consumers/$username/credentials/add'
+    | '/services/$id/routes/$routeId'
+    | '/services/$id/routes/add'
+    | '/services/$id/stream_routes/$routeId'
+    | '/services/$id/stream_routes/add'
+    | '/consumers/$username/credentials/'
+    | '/services/$id/routes/'
+    | '/services/$id/stream_routes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/consumer_groups/$id'
     | '/consumer_groups/add'
     | '/consumers/add'
-    | '/global_rules/add'
+    | '/global_rules/migrate'
+    | '/plugin_configs/$id'
     | '/plugin_configs/add'
+    | '/protos/$id'
     | '/protos/add'
+    | '/routes/$id'
     | '/routes/add'
     | '/secrets/add'
     | '/services/add'
+    | '/ssls/$id'
     | '/ssls/add'
+    | '/stream_routes/$id'
     | '/stream_routes/add'
+    | '/upstreams/$id'
     | '/upstreams/add'
     | '/consumer_groups'
     | '/consumers'
@@ -515,39 +649,52 @@ export interface FileRouteTypes {
     | '/ssls'
     | '/stream_routes'
     | '/upstreams'
-    | '/consumer_groups/detail/$id'
-    | '/global_rules/detail/$id'
-    | '/plugin_configs/detail/$id'
-    | '/protos/detail/$id'
-    | '/routes/detail/$id'
-    | '/ssls/detail/$id'
-    | '/stream_routes/detail/$id'
-    | '/upstreams/detail/$id'
-    | '/secrets/detail/$manager/$id'
-    | '/consumers/detail/$username'
-    | '/services/detail/$id'
-    | '/consumers/detail/$username/credentials/add'
-    | '/services/detail/$id/routes/add'
-    | '/services/detail/$id/stream_routes/add'
-    | '/consumers/detail/$username/credentials'
-    | '/services/detail/$id/routes'
-    | '/services/detail/$id/stream_routes'
-    | '/consumers/detail/$username/credentials/detail/$id'
-    | '/services/detail/$id/routes/detail/$routeId'
-    | '/services/detail/$id/stream_routes/detail/$routeId'
+    | '/consumers/$username/edit'
+    | '/secrets/$manager/$id'
+    | '/services/$id/plugins'
+    | '/services/$id/upstream'
+    | '/services/$id/edit'
+    | '/consumers/$username'
+    | '/services/$id'
+    | '/consumers/$username/credentials/$id'
+    | '/consumers/$username/credentials/add'
+    | '/services/$id/routes/$routeId'
+    | '/services/$id/routes/add'
+    | '/services/$id/stream_routes/$routeId'
+    | '/services/$id/stream_routes/add'
+    | '/consumers/$username/credentials'
+    | '/services/$id/routes'
+    | '/services/$id/stream_routes'
   id:
     | '__root__'
     | '/'
+    | '/consumer_groups'
+    | '/consumers'
+    | '/plugin_configs'
+    | '/protos'
+    | '/routes'
+    | '/secrets'
+    | '/stream_routes'
+    | '/upstreams'
+    | '/consumer_groups/$id'
     | '/consumer_groups/add'
+    | '/consumers/$username'
     | '/consumers/add'
-    | '/global_rules/add'
+    | '/global_rules/migrate'
+    | '/plugin_configs/$id'
     | '/plugin_configs/add'
+    | '/protos/$id'
     | '/protos/add'
+    | '/routes/$id'
     | '/routes/add'
     | '/secrets/add'
+    | '/services/$id'
     | '/services/add'
+    | '/ssls/$id'
     | '/ssls/add'
+    | '/stream_routes/$id'
     | '/stream_routes/add'
+    | '/upstreams/$id'
     | '/upstreams/add'
     | '/consumer_groups/'
     | '/consumers/'
@@ -561,66 +708,47 @@ export interface FileRouteTypes {
     | '/ssls/'
     | '/stream_routes/'
     | '/upstreams/'
-    | '/consumer_groups/detail/$id'
-    | '/consumers/detail/$username'
-    | '/global_rules/detail/$id'
-    | '/plugin_configs/detail/$id'
-    | '/protos/detail/$id'
-    | '/routes/detail/$id'
-    | '/services/detail/$id'
-    | '/ssls/detail/$id'
-    | '/stream_routes/detail/$id'
-    | '/upstreams/detail/$id'
-    | '/secrets/detail/$manager/$id'
-    | '/consumers/detail/$username/'
-    | '/services/detail/$id/'
-    | '/consumers/detail/$username/credentials/add'
-    | '/services/detail/$id/routes/add'
-    | '/services/detail/$id/stream_routes/add'
-    | '/consumers/detail/$username/credentials/'
-    | '/services/detail/$id/routes/'
-    | '/services/detail/$id/stream_routes/'
-    | '/consumers/detail/$username/credentials/detail/$id'
-    | '/services/detail/$id/routes/detail/$routeId'
-    | '/services/detail/$id/stream_routes/detail/$routeId'
+    | '/consumers/$username/credentials'
+    | '/services/$id/routes'
+    | '/services/$id/stream_routes'
+    | '/consumers/$username/edit'
+    | '/secrets/$manager/$id'
+    | '/services/$id/plugins'
+    | '/services/$id/upstream'
+    | '/services/$id_/edit'
+    | '/consumers/$username/'
+    | '/services/$id/'
+    | '/consumers/$username/credentials/$id'
+    | '/consumers/$username/credentials/add'
+    | '/services/$id/routes/$routeId'
+    | '/services/$id/routes/add'
+    | '/services/$id/stream_routes/$routeId'
+    | '/services/$id/stream_routes/add'
+    | '/consumers/$username/credentials/'
+    | '/services/$id/routes/'
+    | '/services/$id/stream_routes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  Consumer_groupsAddRoute: typeof Consumer_groupsAddRoute
-  ConsumersAddRoute: typeof ConsumersAddRoute
-  Global_rulesAddRoute: typeof Global_rulesAddRoute
-  Plugin_configsAddRoute: typeof Plugin_configsAddRoute
-  ProtosAddRoute: typeof ProtosAddRoute
-  RoutesAddRoute: typeof RoutesAddRoute
-  SecretsAddRoute: typeof SecretsAddRoute
+  Consumer_groupsRouteRoute: typeof Consumer_groupsRouteRouteWithChildren
+  ConsumersRouteRoute: typeof ConsumersRouteRouteWithChildren
+  Plugin_configsRouteRoute: typeof Plugin_configsRouteRouteWithChildren
+  ProtosRouteRoute: typeof ProtosRouteRouteWithChildren
+  RoutesRouteRoute: typeof RoutesRouteRouteWithChildren
+  SecretsRouteRoute: typeof SecretsRouteRouteWithChildren
+  Stream_routesRouteRoute: typeof Stream_routesRouteRouteWithChildren
+  UpstreamsRouteRoute: typeof UpstreamsRouteRouteWithChildren
+  Global_rulesMigrateRoute: typeof Global_rulesMigrateRoute
+  ServicesIdRoute: typeof ServicesIdRouteWithChildren
   ServicesAddRoute: typeof ServicesAddRoute
+  SslsIdRoute: typeof SslsIdRoute
   SslsAddRoute: typeof SslsAddRoute
-  Stream_routesAddRoute: typeof Stream_routesAddRoute
-  UpstreamsAddRoute: typeof UpstreamsAddRoute
-  Consumer_groupsIndexRoute: typeof Consumer_groupsIndexRoute
-  ConsumersIndexRoute: typeof ConsumersIndexRoute
   Global_rulesIndexRoute: typeof Global_rulesIndexRoute
-  Plugin_configsIndexRoute: typeof Plugin_configsIndexRoute
   Plugin_metadataIndexRoute: typeof Plugin_metadataIndexRoute
-  ProtosIndexRoute: typeof ProtosIndexRoute
-  RoutesIndexRoute: typeof RoutesIndexRoute
-  SecretsIndexRoute: typeof SecretsIndexRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
   SslsIndexRoute: typeof SslsIndexRoute
-  Stream_routesIndexRoute: typeof Stream_routesIndexRoute
-  UpstreamsIndexRoute: typeof UpstreamsIndexRoute
-  Consumer_groupsDetailIdRoute: typeof Consumer_groupsDetailIdRoute
-  ConsumersDetailUsernameRoute: typeof ConsumersDetailUsernameRouteWithChildren
-  Global_rulesDetailIdRoute: typeof Global_rulesDetailIdRoute
-  Plugin_configsDetailIdRoute: typeof Plugin_configsDetailIdRoute
-  ProtosDetailIdRoute: typeof ProtosDetailIdRoute
-  RoutesDetailIdRoute: typeof RoutesDetailIdRoute
-  ServicesDetailIdRoute: typeof ServicesDetailIdRouteWithChildren
-  SslsDetailIdRoute: typeof SslsDetailIdRoute
-  Stream_routesDetailIdRoute: typeof Stream_routesDetailIdRoute
-  UpstreamsDetailIdRoute: typeof UpstreamsDetailIdRoute
-  SecretsDetailManagerIdRoute: typeof SecretsDetailManagerIdRoute
+  ServicesIdEditRoute: typeof ServicesIdEditRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -632,33 +760,103 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/consumer_groups': {
+      id: '/consumer_groups'
+      path: '/consumer_groups'
+      fullPath: '/consumer_groups'
+      preLoaderRoute: typeof Consumer_groupsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consumers': {
+      id: '/consumers'
+      path: '/consumers'
+      fullPath: '/consumers'
+      preLoaderRoute: typeof ConsumersRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plugin_configs': {
+      id: '/plugin_configs'
+      path: '/plugin_configs'
+      fullPath: '/plugin_configs'
+      preLoaderRoute: typeof Plugin_configsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/protos': {
+      id: '/protos'
+      path: '/protos'
+      fullPath: '/protos'
+      preLoaderRoute: typeof ProtosRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/routes': {
+      id: '/routes'
+      path: '/routes'
+      fullPath: '/routes'
+      preLoaderRoute: typeof RoutesRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/secrets': {
+      id: '/secrets'
+      path: '/secrets'
+      fullPath: '/secrets'
+      preLoaderRoute: typeof SecretsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stream_routes': {
+      id: '/stream_routes'
+      path: '/stream_routes'
+      fullPath: '/stream_routes'
+      preLoaderRoute: typeof Stream_routesRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upstreams': {
+      id: '/upstreams'
+      path: '/upstreams'
+      fullPath: '/upstreams'
+      preLoaderRoute: typeof UpstreamsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/consumer_groups/': {
       id: '/consumer_groups/'
-      path: '/consumer_groups'
+      path: '/'
       fullPath: '/consumer_groups/'
       preLoaderRoute: typeof Consumer_groupsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof Consumer_groupsRouteRoute
+    }
+    '/consumer_groups/$id': {
+      id: '/consumer_groups/$id'
+      path: '/$id'
+      fullPath: '/consumer_groups/$id'
+      preLoaderRoute: typeof Consumer_groupsIdRouteImport
+      parentRoute: typeof Consumer_groupsRouteRoute
     }
     '/consumer_groups/add': {
       id: '/consumer_groups/add'
-      path: '/consumer_groups/add'
+      path: '/add'
       fullPath: '/consumer_groups/add'
       preLoaderRoute: typeof Consumer_groupsAddRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof Consumer_groupsRouteRoute
     }
     '/consumers/': {
       id: '/consumers/'
-      path: '/consumers'
+      path: '/'
       fullPath: '/consumers/'
       preLoaderRoute: typeof ConsumersIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ConsumersRouteRoute
+    }
+    '/consumers/$username': {
+      id: '/consumers/$username'
+      path: '/$username'
+      fullPath: '/consumers/$username'
+      preLoaderRoute: typeof ConsumersUsernameRouteImport
+      parentRoute: typeof ConsumersRouteRoute
     }
     '/consumers/add': {
       id: '/consumers/add'
-      path: '/consumers/add'
+      path: '/add'
       fullPath: '/consumers/add'
       preLoaderRoute: typeof ConsumersAddRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ConsumersRouteRoute
     }
     '/global_rules/': {
       id: '/global_rules/'
@@ -667,26 +865,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Global_rulesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/global_rules/add': {
-      id: '/global_rules/add'
-      path: '/global_rules/add'
-      fullPath: '/global_rules/add'
-      preLoaderRoute: typeof Global_rulesAddRouteImport
+    '/global_rules/migrate': {
+      id: '/global_rules/migrate'
+      path: '/global_rules/migrate'
+      fullPath: '/global_rules/migrate'
+      preLoaderRoute: typeof Global_rulesMigrateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plugin_configs/': {
       id: '/plugin_configs/'
-      path: '/plugin_configs'
+      path: '/'
       fullPath: '/plugin_configs/'
       preLoaderRoute: typeof Plugin_configsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof Plugin_configsRouteRoute
+    }
+    '/plugin_configs/$id': {
+      id: '/plugin_configs/$id'
+      path: '/$id'
+      fullPath: '/plugin_configs/$id'
+      preLoaderRoute: typeof Plugin_configsIdRouteImport
+      parentRoute: typeof Plugin_configsRouteRoute
     }
     '/plugin_configs/add': {
       id: '/plugin_configs/add'
-      path: '/plugin_configs/add'
+      path: '/add'
       fullPath: '/plugin_configs/add'
       preLoaderRoute: typeof Plugin_configsAddRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof Plugin_configsRouteRoute
     }
     '/plugin_metadata/': {
       id: '/plugin_metadata/'
@@ -697,51 +902,72 @@ declare module '@tanstack/react-router' {
     }
     '/protos/': {
       id: '/protos/'
-      path: '/protos'
+      path: '/'
       fullPath: '/protos/'
       preLoaderRoute: typeof ProtosIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ProtosRouteRoute
+    }
+    '/protos/$id': {
+      id: '/protos/$id'
+      path: '/$id'
+      fullPath: '/protos/$id'
+      preLoaderRoute: typeof ProtosIdRouteImport
+      parentRoute: typeof ProtosRouteRoute
     }
     '/protos/add': {
       id: '/protos/add'
-      path: '/protos/add'
+      path: '/add'
       fullPath: '/protos/add'
       preLoaderRoute: typeof ProtosAddRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ProtosRouteRoute
     }
     '/routes/': {
       id: '/routes/'
-      path: '/routes'
+      path: '/'
       fullPath: '/routes/'
       preLoaderRoute: typeof RoutesIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof RoutesRouteRoute
+    }
+    '/routes/$id': {
+      id: '/routes/$id'
+      path: '/$id'
+      fullPath: '/routes/$id'
+      preLoaderRoute: typeof RoutesIdRouteImport
+      parentRoute: typeof RoutesRouteRoute
     }
     '/routes/add': {
       id: '/routes/add'
-      path: '/routes/add'
+      path: '/add'
       fullPath: '/routes/add'
       preLoaderRoute: typeof RoutesAddRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof RoutesRouteRoute
     }
     '/secrets/': {
       id: '/secrets/'
-      path: '/secrets'
+      path: '/'
       fullPath: '/secrets/'
       preLoaderRoute: typeof SecretsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof SecretsRouteRoute
     }
     '/secrets/add': {
       id: '/secrets/add'
-      path: '/secrets/add'
+      path: '/add'
       fullPath: '/secrets/add'
       preLoaderRoute: typeof SecretsAddRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof SecretsRouteRoute
     }
     '/services/': {
       id: '/services/'
       path: '/services'
       fullPath: '/services/'
       preLoaderRoute: typeof ServicesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/$id': {
+      id: '/services/$id'
+      path: '/services/$id'
+      fullPath: '/services/$id'
+      preLoaderRoute: typeof ServicesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/add': {
@@ -758,6 +984,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SslsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ssls/$id': {
+      id: '/ssls/$id'
+      path: '/ssls/$id'
+      fullPath: '/ssls/$id'
+      preLoaderRoute: typeof SslsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ssls/add': {
       id: '/ssls/add'
       path: '/ssls/add'
@@ -767,274 +1000,418 @@ declare module '@tanstack/react-router' {
     }
     '/stream_routes/': {
       id: '/stream_routes/'
-      path: '/stream_routes'
+      path: '/'
       fullPath: '/stream_routes/'
       preLoaderRoute: typeof Stream_routesIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof Stream_routesRouteRoute
+    }
+    '/stream_routes/$id': {
+      id: '/stream_routes/$id'
+      path: '/$id'
+      fullPath: '/stream_routes/$id'
+      preLoaderRoute: typeof Stream_routesIdRouteImport
+      parentRoute: typeof Stream_routesRouteRoute
     }
     '/stream_routes/add': {
       id: '/stream_routes/add'
-      path: '/stream_routes/add'
+      path: '/add'
       fullPath: '/stream_routes/add'
       preLoaderRoute: typeof Stream_routesAddRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof Stream_routesRouteRoute
     }
     '/upstreams/': {
       id: '/upstreams/'
-      path: '/upstreams'
+      path: '/'
       fullPath: '/upstreams/'
       preLoaderRoute: typeof UpstreamsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof UpstreamsRouteRoute
+    }
+    '/upstreams/$id': {
+      id: '/upstreams/$id'
+      path: '/$id'
+      fullPath: '/upstreams/$id'
+      preLoaderRoute: typeof UpstreamsIdRouteImport
+      parentRoute: typeof UpstreamsRouteRoute
     }
     '/upstreams/add': {
       id: '/upstreams/add'
-      path: '/upstreams/add'
+      path: '/add'
       fullPath: '/upstreams/add'
       preLoaderRoute: typeof UpstreamsAddRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof UpstreamsRouteRoute
     }
-    '/consumer_groups/detail/$id': {
-      id: '/consumer_groups/detail/$id'
-      path: '/consumer_groups/detail/$id'
-      fullPath: '/consumer_groups/detail/$id'
-      preLoaderRoute: typeof Consumer_groupsDetailIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/consumers/detail/$username': {
-      id: '/consumers/detail/$username'
-      path: '/consumers/detail/$username'
-      fullPath: '/consumers/detail/$username'
-      preLoaderRoute: typeof ConsumersDetailUsernameRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/global_rules/detail/$id': {
-      id: '/global_rules/detail/$id'
-      path: '/global_rules/detail/$id'
-      fullPath: '/global_rules/detail/$id'
-      preLoaderRoute: typeof Global_rulesDetailIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/plugin_configs/detail/$id': {
-      id: '/plugin_configs/detail/$id'
-      path: '/plugin_configs/detail/$id'
-      fullPath: '/plugin_configs/detail/$id'
-      preLoaderRoute: typeof Plugin_configsDetailIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/protos/detail/$id': {
-      id: '/protos/detail/$id'
-      path: '/protos/detail/$id'
-      fullPath: '/protos/detail/$id'
-      preLoaderRoute: typeof ProtosDetailIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/routes/detail/$id': {
-      id: '/routes/detail/$id'
-      path: '/routes/detail/$id'
-      fullPath: '/routes/detail/$id'
-      preLoaderRoute: typeof RoutesDetailIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services/detail/$id': {
-      id: '/services/detail/$id'
-      path: '/services/detail/$id'
-      fullPath: '/services/detail/$id'
-      preLoaderRoute: typeof ServicesDetailIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ssls/detail/$id': {
-      id: '/ssls/detail/$id'
-      path: '/ssls/detail/$id'
-      fullPath: '/ssls/detail/$id'
-      preLoaderRoute: typeof SslsDetailIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/stream_routes/detail/$id': {
-      id: '/stream_routes/detail/$id'
-      path: '/stream_routes/detail/$id'
-      fullPath: '/stream_routes/detail/$id'
-      preLoaderRoute: typeof Stream_routesDetailIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/upstreams/detail/$id': {
-      id: '/upstreams/detail/$id'
-      path: '/upstreams/detail/$id'
-      fullPath: '/upstreams/detail/$id'
-      preLoaderRoute: typeof UpstreamsDetailIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/consumers/detail/$username/': {
-      id: '/consumers/detail/$username/'
+    '/consumers/$username/': {
+      id: '/consumers/$username/'
       path: '/'
-      fullPath: '/consumers/detail/$username/'
-      preLoaderRoute: typeof ConsumersDetailUsernameIndexRouteImport
-      parentRoute: typeof ConsumersDetailUsernameRoute
+      fullPath: '/consumers/$username/'
+      preLoaderRoute: typeof ConsumersUsernameIndexRouteImport
+      parentRoute: typeof ConsumersUsernameRoute
     }
-    '/secrets/detail/$manager/$id': {
-      id: '/secrets/detail/$manager/$id'
-      path: '/secrets/detail/$manager/$id'
-      fullPath: '/secrets/detail/$manager/$id'
-      preLoaderRoute: typeof SecretsDetailManagerIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services/detail/$id/': {
-      id: '/services/detail/$id/'
-      path: '/'
-      fullPath: '/services/detail/$id/'
-      preLoaderRoute: typeof ServicesDetailIdIndexRouteImport
-      parentRoute: typeof ServicesDetailIdRoute
-    }
-    '/consumers/detail/$username/credentials/': {
-      id: '/consumers/detail/$username/credentials/'
+    '/consumers/$username/credentials': {
+      id: '/consumers/$username/credentials'
       path: '/credentials'
-      fullPath: '/consumers/detail/$username/credentials/'
-      preLoaderRoute: typeof ConsumersDetailUsernameCredentialsIndexRouteImport
-      parentRoute: typeof ConsumersDetailUsernameRoute
+      fullPath: '/consumers/$username/credentials'
+      preLoaderRoute: typeof ConsumersUsernameCredentialsRouteRouteImport
+      parentRoute: typeof ConsumersUsernameRoute
     }
-    '/consumers/detail/$username/credentials/add': {
-      id: '/consumers/detail/$username/credentials/add'
-      path: '/credentials/add'
-      fullPath: '/consumers/detail/$username/credentials/add'
-      preLoaderRoute: typeof ConsumersDetailUsernameCredentialsAddRouteImport
-      parentRoute: typeof ConsumersDetailUsernameRoute
+    '/consumers/$username/edit': {
+      id: '/consumers/$username/edit'
+      path: '/edit'
+      fullPath: '/consumers/$username/edit'
+      preLoaderRoute: typeof ConsumersUsernameEditRouteImport
+      parentRoute: typeof ConsumersUsernameRoute
     }
-    '/services/detail/$id/routes/': {
-      id: '/services/detail/$id/routes/'
+    '/secrets/$manager/$id': {
+      id: '/secrets/$manager/$id'
+      path: '/$manager/$id'
+      fullPath: '/secrets/$manager/$id'
+      preLoaderRoute: typeof SecretsManagerIdRouteImport
+      parentRoute: typeof SecretsRouteRoute
+    }
+    '/services/$id/': {
+      id: '/services/$id/'
+      path: '/'
+      fullPath: '/services/$id/'
+      preLoaderRoute: typeof ServicesIdIndexRouteImport
+      parentRoute: typeof ServicesIdRoute
+    }
+    '/services/$id/plugins': {
+      id: '/services/$id/plugins'
+      path: '/plugins'
+      fullPath: '/services/$id/plugins'
+      preLoaderRoute: typeof ServicesIdPluginsRouteImport
+      parentRoute: typeof ServicesIdRoute
+    }
+    '/services/$id/routes': {
+      id: '/services/$id/routes'
       path: '/routes'
-      fullPath: '/services/detail/$id/routes/'
-      preLoaderRoute: typeof ServicesDetailIdRoutesIndexRouteImport
-      parentRoute: typeof ServicesDetailIdRoute
+      fullPath: '/services/$id/routes'
+      preLoaderRoute: typeof ServicesIdRoutesRouteRouteImport
+      parentRoute: typeof ServicesIdRoute
     }
-    '/services/detail/$id/routes/add': {
-      id: '/services/detail/$id/routes/add'
-      path: '/routes/add'
-      fullPath: '/services/detail/$id/routes/add'
-      preLoaderRoute: typeof ServicesDetailIdRoutesAddRouteImport
-      parentRoute: typeof ServicesDetailIdRoute
-    }
-    '/services/detail/$id/stream_routes/': {
-      id: '/services/detail/$id/stream_routes/'
+    '/services/$id/stream_routes': {
+      id: '/services/$id/stream_routes'
       path: '/stream_routes'
-      fullPath: '/services/detail/$id/stream_routes/'
-      preLoaderRoute: typeof ServicesDetailIdStream_routesIndexRouteImport
-      parentRoute: typeof ServicesDetailIdRoute
+      fullPath: '/services/$id/stream_routes'
+      preLoaderRoute: typeof ServicesIdStream_routesRouteRouteImport
+      parentRoute: typeof ServicesIdRoute
     }
-    '/services/detail/$id/stream_routes/add': {
-      id: '/services/detail/$id/stream_routes/add'
-      path: '/stream_routes/add'
-      fullPath: '/services/detail/$id/stream_routes/add'
-      preLoaderRoute: typeof ServicesDetailIdStream_routesAddRouteImport
-      parentRoute: typeof ServicesDetailIdRoute
+    '/services/$id/upstream': {
+      id: '/services/$id/upstream'
+      path: '/upstream'
+      fullPath: '/services/$id/upstream'
+      preLoaderRoute: typeof ServicesIdUpstreamRouteImport
+      parentRoute: typeof ServicesIdRoute
     }
-    '/consumers/detail/$username/credentials/detail/$id': {
-      id: '/consumers/detail/$username/credentials/detail/$id'
-      path: '/credentials/detail/$id'
-      fullPath: '/consumers/detail/$username/credentials/detail/$id'
-      preLoaderRoute: typeof ConsumersDetailUsernameCredentialsDetailIdRouteImport
-      parentRoute: typeof ConsumersDetailUsernameRoute
+    '/services/$id_/edit': {
+      id: '/services/$id_/edit'
+      path: '/services/$id/edit'
+      fullPath: '/services/$id/edit'
+      preLoaderRoute: typeof ServicesIdEditRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/services/detail/$id/routes/detail/$routeId': {
-      id: '/services/detail/$id/routes/detail/$routeId'
-      path: '/routes/detail/$routeId'
-      fullPath: '/services/detail/$id/routes/detail/$routeId'
-      preLoaderRoute: typeof ServicesDetailIdRoutesDetailRouteIdRouteImport
-      parentRoute: typeof ServicesDetailIdRoute
+    '/consumers/$username/credentials/': {
+      id: '/consumers/$username/credentials/'
+      path: '/'
+      fullPath: '/consumers/$username/credentials/'
+      preLoaderRoute: typeof ConsumersUsernameCredentialsIndexRouteImport
+      parentRoute: typeof ConsumersUsernameCredentialsRouteRoute
     }
-    '/services/detail/$id/stream_routes/detail/$routeId': {
-      id: '/services/detail/$id/stream_routes/detail/$routeId'
-      path: '/stream_routes/detail/$routeId'
-      fullPath: '/services/detail/$id/stream_routes/detail/$routeId'
-      preLoaderRoute: typeof ServicesDetailIdStream_routesDetailRouteIdRouteImport
-      parentRoute: typeof ServicesDetailIdRoute
+    '/consumers/$username/credentials/$id': {
+      id: '/consumers/$username/credentials/$id'
+      path: '/$id'
+      fullPath: '/consumers/$username/credentials/$id'
+      preLoaderRoute: typeof ConsumersUsernameCredentialsIdRouteImport
+      parentRoute: typeof ConsumersUsernameCredentialsRouteRoute
+    }
+    '/consumers/$username/credentials/add': {
+      id: '/consumers/$username/credentials/add'
+      path: '/add'
+      fullPath: '/consumers/$username/credentials/add'
+      preLoaderRoute: typeof ConsumersUsernameCredentialsAddRouteImport
+      parentRoute: typeof ConsumersUsernameCredentialsRouteRoute
+    }
+    '/services/$id/routes/': {
+      id: '/services/$id/routes/'
+      path: '/'
+      fullPath: '/services/$id/routes/'
+      preLoaderRoute: typeof ServicesIdRoutesIndexRouteImport
+      parentRoute: typeof ServicesIdRoutesRouteRoute
+    }
+    '/services/$id/routes/$routeId': {
+      id: '/services/$id/routes/$routeId'
+      path: '/$routeId'
+      fullPath: '/services/$id/routes/$routeId'
+      preLoaderRoute: typeof ServicesIdRoutesRouteIdRouteImport
+      parentRoute: typeof ServicesIdRoutesRouteRoute
+    }
+    '/services/$id/routes/add': {
+      id: '/services/$id/routes/add'
+      path: '/add'
+      fullPath: '/services/$id/routes/add'
+      preLoaderRoute: typeof ServicesIdRoutesAddRouteImport
+      parentRoute: typeof ServicesIdRoutesRouteRoute
+    }
+    '/services/$id/stream_routes/': {
+      id: '/services/$id/stream_routes/'
+      path: '/'
+      fullPath: '/services/$id/stream_routes/'
+      preLoaderRoute: typeof ServicesIdStream_routesIndexRouteImport
+      parentRoute: typeof ServicesIdStream_routesRouteRoute
+    }
+    '/services/$id/stream_routes/$routeId': {
+      id: '/services/$id/stream_routes/$routeId'
+      path: '/$routeId'
+      fullPath: '/services/$id/stream_routes/$routeId'
+      preLoaderRoute: typeof ServicesIdStream_routesRouteIdRouteImport
+      parentRoute: typeof ServicesIdStream_routesRouteRoute
+    }
+    '/services/$id/stream_routes/add': {
+      id: '/services/$id/stream_routes/add'
+      path: '/add'
+      fullPath: '/services/$id/stream_routes/add'
+      preLoaderRoute: typeof ServicesIdStream_routesAddRouteImport
+      parentRoute: typeof ServicesIdStream_routesRouteRoute
     }
   }
 }
 
-interface ConsumersDetailUsernameRouteChildren {
-  ConsumersDetailUsernameIndexRoute: typeof ConsumersDetailUsernameIndexRoute
-  ConsumersDetailUsernameCredentialsAddRoute: typeof ConsumersDetailUsernameCredentialsAddRoute
-  ConsumersDetailUsernameCredentialsIndexRoute: typeof ConsumersDetailUsernameCredentialsIndexRoute
-  ConsumersDetailUsernameCredentialsDetailIdRoute: typeof ConsumersDetailUsernameCredentialsDetailIdRoute
+interface Consumer_groupsRouteRouteChildren {
+  Consumer_groupsIdRoute: typeof Consumer_groupsIdRoute
+  Consumer_groupsAddRoute: typeof Consumer_groupsAddRoute
+  Consumer_groupsIndexRoute: typeof Consumer_groupsIndexRoute
 }
 
-const ConsumersDetailUsernameRouteChildren: ConsumersDetailUsernameRouteChildren =
+const Consumer_groupsRouteRouteChildren: Consumer_groupsRouteRouteChildren = {
+  Consumer_groupsIdRoute: Consumer_groupsIdRoute,
+  Consumer_groupsAddRoute: Consumer_groupsAddRoute,
+  Consumer_groupsIndexRoute: Consumer_groupsIndexRoute,
+}
+
+const Consumer_groupsRouteRouteWithChildren =
+  Consumer_groupsRouteRoute._addFileChildren(Consumer_groupsRouteRouteChildren)
+
+interface ConsumersUsernameCredentialsRouteRouteChildren {
+  ConsumersUsernameCredentialsIdRoute: typeof ConsumersUsernameCredentialsIdRoute
+  ConsumersUsernameCredentialsAddRoute: typeof ConsumersUsernameCredentialsAddRoute
+  ConsumersUsernameCredentialsIndexRoute: typeof ConsumersUsernameCredentialsIndexRoute
+}
+
+const ConsumersUsernameCredentialsRouteRouteChildren: ConsumersUsernameCredentialsRouteRouteChildren =
   {
-    ConsumersDetailUsernameIndexRoute: ConsumersDetailUsernameIndexRoute,
-    ConsumersDetailUsernameCredentialsAddRoute:
-      ConsumersDetailUsernameCredentialsAddRoute,
-    ConsumersDetailUsernameCredentialsIndexRoute:
-      ConsumersDetailUsernameCredentialsIndexRoute,
-    ConsumersDetailUsernameCredentialsDetailIdRoute:
-      ConsumersDetailUsernameCredentialsDetailIdRoute,
+    ConsumersUsernameCredentialsIdRoute: ConsumersUsernameCredentialsIdRoute,
+    ConsumersUsernameCredentialsAddRoute: ConsumersUsernameCredentialsAddRoute,
+    ConsumersUsernameCredentialsIndexRoute:
+      ConsumersUsernameCredentialsIndexRoute,
   }
 
-const ConsumersDetailUsernameRouteWithChildren =
-  ConsumersDetailUsernameRoute._addFileChildren(
-    ConsumersDetailUsernameRouteChildren,
+const ConsumersUsernameCredentialsRouteRouteWithChildren =
+  ConsumersUsernameCredentialsRouteRoute._addFileChildren(
+    ConsumersUsernameCredentialsRouteRouteChildren,
   )
 
-interface ServicesDetailIdRouteChildren {
-  ServicesDetailIdIndexRoute: typeof ServicesDetailIdIndexRoute
-  ServicesDetailIdRoutesAddRoute: typeof ServicesDetailIdRoutesAddRoute
-  ServicesDetailIdStream_routesAddRoute: typeof ServicesDetailIdStream_routesAddRoute
-  ServicesDetailIdRoutesIndexRoute: typeof ServicesDetailIdRoutesIndexRoute
-  ServicesDetailIdStream_routesIndexRoute: typeof ServicesDetailIdStream_routesIndexRoute
-  ServicesDetailIdRoutesDetailRouteIdRoute: typeof ServicesDetailIdRoutesDetailRouteIdRoute
-  ServicesDetailIdStream_routesDetailRouteIdRoute: typeof ServicesDetailIdStream_routesDetailRouteIdRoute
+interface ConsumersUsernameRouteChildren {
+  ConsumersUsernameCredentialsRouteRoute: typeof ConsumersUsernameCredentialsRouteRouteWithChildren
+  ConsumersUsernameEditRoute: typeof ConsumersUsernameEditRoute
+  ConsumersUsernameIndexRoute: typeof ConsumersUsernameIndexRoute
 }
 
-const ServicesDetailIdRouteChildren: ServicesDetailIdRouteChildren = {
-  ServicesDetailIdIndexRoute: ServicesDetailIdIndexRoute,
-  ServicesDetailIdRoutesAddRoute: ServicesDetailIdRoutesAddRoute,
-  ServicesDetailIdStream_routesAddRoute: ServicesDetailIdStream_routesAddRoute,
-  ServicesDetailIdRoutesIndexRoute: ServicesDetailIdRoutesIndexRoute,
-  ServicesDetailIdStream_routesIndexRoute:
-    ServicesDetailIdStream_routesIndexRoute,
-  ServicesDetailIdRoutesDetailRouteIdRoute:
-    ServicesDetailIdRoutesDetailRouteIdRoute,
-  ServicesDetailIdStream_routesDetailRouteIdRoute:
-    ServicesDetailIdStream_routesDetailRouteIdRoute,
+const ConsumersUsernameRouteChildren: ConsumersUsernameRouteChildren = {
+  ConsumersUsernameCredentialsRouteRoute:
+    ConsumersUsernameCredentialsRouteRouteWithChildren,
+  ConsumersUsernameEditRoute: ConsumersUsernameEditRoute,
+  ConsumersUsernameIndexRoute: ConsumersUsernameIndexRoute,
 }
 
-const ServicesDetailIdRouteWithChildren =
-  ServicesDetailIdRoute._addFileChildren(ServicesDetailIdRouteChildren)
+const ConsumersUsernameRouteWithChildren =
+  ConsumersUsernameRoute._addFileChildren(ConsumersUsernameRouteChildren)
+
+interface ConsumersRouteRouteChildren {
+  ConsumersUsernameRoute: typeof ConsumersUsernameRouteWithChildren
+  ConsumersAddRoute: typeof ConsumersAddRoute
+  ConsumersIndexRoute: typeof ConsumersIndexRoute
+}
+
+const ConsumersRouteRouteChildren: ConsumersRouteRouteChildren = {
+  ConsumersUsernameRoute: ConsumersUsernameRouteWithChildren,
+  ConsumersAddRoute: ConsumersAddRoute,
+  ConsumersIndexRoute: ConsumersIndexRoute,
+}
+
+const ConsumersRouteRouteWithChildren = ConsumersRouteRoute._addFileChildren(
+  ConsumersRouteRouteChildren,
+)
+
+interface Plugin_configsRouteRouteChildren {
+  Plugin_configsIdRoute: typeof Plugin_configsIdRoute
+  Plugin_configsAddRoute: typeof Plugin_configsAddRoute
+  Plugin_configsIndexRoute: typeof Plugin_configsIndexRoute
+}
+
+const Plugin_configsRouteRouteChildren: Plugin_configsRouteRouteChildren = {
+  Plugin_configsIdRoute: Plugin_configsIdRoute,
+  Plugin_configsAddRoute: Plugin_configsAddRoute,
+  Plugin_configsIndexRoute: Plugin_configsIndexRoute,
+}
+
+const Plugin_configsRouteRouteWithChildren =
+  Plugin_configsRouteRoute._addFileChildren(Plugin_configsRouteRouteChildren)
+
+interface ProtosRouteRouteChildren {
+  ProtosIdRoute: typeof ProtosIdRoute
+  ProtosAddRoute: typeof ProtosAddRoute
+  ProtosIndexRoute: typeof ProtosIndexRoute
+}
+
+const ProtosRouteRouteChildren: ProtosRouteRouteChildren = {
+  ProtosIdRoute: ProtosIdRoute,
+  ProtosAddRoute: ProtosAddRoute,
+  ProtosIndexRoute: ProtosIndexRoute,
+}
+
+const ProtosRouteRouteWithChildren = ProtosRouteRoute._addFileChildren(
+  ProtosRouteRouteChildren,
+)
+
+interface RoutesRouteRouteChildren {
+  RoutesIdRoute: typeof RoutesIdRoute
+  RoutesAddRoute: typeof RoutesAddRoute
+  RoutesIndexRoute: typeof RoutesIndexRoute
+}
+
+const RoutesRouteRouteChildren: RoutesRouteRouteChildren = {
+  RoutesIdRoute: RoutesIdRoute,
+  RoutesAddRoute: RoutesAddRoute,
+  RoutesIndexRoute: RoutesIndexRoute,
+}
+
+const RoutesRouteRouteWithChildren = RoutesRouteRoute._addFileChildren(
+  RoutesRouteRouteChildren,
+)
+
+interface SecretsRouteRouteChildren {
+  SecretsAddRoute: typeof SecretsAddRoute
+  SecretsIndexRoute: typeof SecretsIndexRoute
+  SecretsManagerIdRoute: typeof SecretsManagerIdRoute
+}
+
+const SecretsRouteRouteChildren: SecretsRouteRouteChildren = {
+  SecretsAddRoute: SecretsAddRoute,
+  SecretsIndexRoute: SecretsIndexRoute,
+  SecretsManagerIdRoute: SecretsManagerIdRoute,
+}
+
+const SecretsRouteRouteWithChildren = SecretsRouteRoute._addFileChildren(
+  SecretsRouteRouteChildren,
+)
+
+interface Stream_routesRouteRouteChildren {
+  Stream_routesIdRoute: typeof Stream_routesIdRoute
+  Stream_routesAddRoute: typeof Stream_routesAddRoute
+  Stream_routesIndexRoute: typeof Stream_routesIndexRoute
+}
+
+const Stream_routesRouteRouteChildren: Stream_routesRouteRouteChildren = {
+  Stream_routesIdRoute: Stream_routesIdRoute,
+  Stream_routesAddRoute: Stream_routesAddRoute,
+  Stream_routesIndexRoute: Stream_routesIndexRoute,
+}
+
+const Stream_routesRouteRouteWithChildren =
+  Stream_routesRouteRoute._addFileChildren(Stream_routesRouteRouteChildren)
+
+interface UpstreamsRouteRouteChildren {
+  UpstreamsIdRoute: typeof UpstreamsIdRoute
+  UpstreamsAddRoute: typeof UpstreamsAddRoute
+  UpstreamsIndexRoute: typeof UpstreamsIndexRoute
+}
+
+const UpstreamsRouteRouteChildren: UpstreamsRouteRouteChildren = {
+  UpstreamsIdRoute: UpstreamsIdRoute,
+  UpstreamsAddRoute: UpstreamsAddRoute,
+  UpstreamsIndexRoute: UpstreamsIndexRoute,
+}
+
+const UpstreamsRouteRouteWithChildren = UpstreamsRouteRoute._addFileChildren(
+  UpstreamsRouteRouteChildren,
+)
+
+interface ServicesIdRoutesRouteRouteChildren {
+  ServicesIdRoutesRouteIdRoute: typeof ServicesIdRoutesRouteIdRoute
+  ServicesIdRoutesAddRoute: typeof ServicesIdRoutesAddRoute
+  ServicesIdRoutesIndexRoute: typeof ServicesIdRoutesIndexRoute
+}
+
+const ServicesIdRoutesRouteRouteChildren: ServicesIdRoutesRouteRouteChildren = {
+  ServicesIdRoutesRouteIdRoute: ServicesIdRoutesRouteIdRoute,
+  ServicesIdRoutesAddRoute: ServicesIdRoutesAddRoute,
+  ServicesIdRoutesIndexRoute: ServicesIdRoutesIndexRoute,
+}
+
+const ServicesIdRoutesRouteRouteWithChildren =
+  ServicesIdRoutesRouteRoute._addFileChildren(
+    ServicesIdRoutesRouteRouteChildren,
+  )
+
+interface ServicesIdStream_routesRouteRouteChildren {
+  ServicesIdStream_routesRouteIdRoute: typeof ServicesIdStream_routesRouteIdRoute
+  ServicesIdStream_routesAddRoute: typeof ServicesIdStream_routesAddRoute
+  ServicesIdStream_routesIndexRoute: typeof ServicesIdStream_routesIndexRoute
+}
+
+const ServicesIdStream_routesRouteRouteChildren: ServicesIdStream_routesRouteRouteChildren =
+  {
+    ServicesIdStream_routesRouteIdRoute: ServicesIdStream_routesRouteIdRoute,
+    ServicesIdStream_routesAddRoute: ServicesIdStream_routesAddRoute,
+    ServicesIdStream_routesIndexRoute: ServicesIdStream_routesIndexRoute,
+  }
+
+const ServicesIdStream_routesRouteRouteWithChildren =
+  ServicesIdStream_routesRouteRoute._addFileChildren(
+    ServicesIdStream_routesRouteRouteChildren,
+  )
+
+interface ServicesIdRouteChildren {
+  ServicesIdRoutesRouteRoute: typeof ServicesIdRoutesRouteRouteWithChildren
+  ServicesIdStream_routesRouteRoute: typeof ServicesIdStream_routesRouteRouteWithChildren
+  ServicesIdPluginsRoute: typeof ServicesIdPluginsRoute
+  ServicesIdUpstreamRoute: typeof ServicesIdUpstreamRoute
+  ServicesIdIndexRoute: typeof ServicesIdIndexRoute
+}
+
+const ServicesIdRouteChildren: ServicesIdRouteChildren = {
+  ServicesIdRoutesRouteRoute: ServicesIdRoutesRouteRouteWithChildren,
+  ServicesIdStream_routesRouteRoute:
+    ServicesIdStream_routesRouteRouteWithChildren,
+  ServicesIdPluginsRoute: ServicesIdPluginsRoute,
+  ServicesIdUpstreamRoute: ServicesIdUpstreamRoute,
+  ServicesIdIndexRoute: ServicesIdIndexRoute,
+}
+
+const ServicesIdRouteWithChildren = ServicesIdRoute._addFileChildren(
+  ServicesIdRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  Consumer_groupsAddRoute: Consumer_groupsAddRoute,
-  ConsumersAddRoute: ConsumersAddRoute,
-  Global_rulesAddRoute: Global_rulesAddRoute,
-  Plugin_configsAddRoute: Plugin_configsAddRoute,
-  ProtosAddRoute: ProtosAddRoute,
-  RoutesAddRoute: RoutesAddRoute,
-  SecretsAddRoute: SecretsAddRoute,
+  Consumer_groupsRouteRoute: Consumer_groupsRouteRouteWithChildren,
+  ConsumersRouteRoute: ConsumersRouteRouteWithChildren,
+  Plugin_configsRouteRoute: Plugin_configsRouteRouteWithChildren,
+  ProtosRouteRoute: ProtosRouteRouteWithChildren,
+  RoutesRouteRoute: RoutesRouteRouteWithChildren,
+  SecretsRouteRoute: SecretsRouteRouteWithChildren,
+  Stream_routesRouteRoute: Stream_routesRouteRouteWithChildren,
+  UpstreamsRouteRoute: UpstreamsRouteRouteWithChildren,
+  Global_rulesMigrateRoute: Global_rulesMigrateRoute,
+  ServicesIdRoute: ServicesIdRouteWithChildren,
   ServicesAddRoute: ServicesAddRoute,
+  SslsIdRoute: SslsIdRoute,
   SslsAddRoute: SslsAddRoute,
-  Stream_routesAddRoute: Stream_routesAddRoute,
-  UpstreamsAddRoute: UpstreamsAddRoute,
-  Consumer_groupsIndexRoute: Consumer_groupsIndexRoute,
-  ConsumersIndexRoute: ConsumersIndexRoute,
   Global_rulesIndexRoute: Global_rulesIndexRoute,
-  Plugin_configsIndexRoute: Plugin_configsIndexRoute,
   Plugin_metadataIndexRoute: Plugin_metadataIndexRoute,
-  ProtosIndexRoute: ProtosIndexRoute,
-  RoutesIndexRoute: RoutesIndexRoute,
-  SecretsIndexRoute: SecretsIndexRoute,
   ServicesIndexRoute: ServicesIndexRoute,
   SslsIndexRoute: SslsIndexRoute,
-  Stream_routesIndexRoute: Stream_routesIndexRoute,
-  UpstreamsIndexRoute: UpstreamsIndexRoute,
-  Consumer_groupsDetailIdRoute: Consumer_groupsDetailIdRoute,
-  ConsumersDetailUsernameRoute: ConsumersDetailUsernameRouteWithChildren,
-  Global_rulesDetailIdRoute: Global_rulesDetailIdRoute,
-  Plugin_configsDetailIdRoute: Plugin_configsDetailIdRoute,
-  ProtosDetailIdRoute: ProtosDetailIdRoute,
-  RoutesDetailIdRoute: RoutesDetailIdRoute,
-  ServicesDetailIdRoute: ServicesDetailIdRouteWithChildren,
-  SslsDetailIdRoute: SslsDetailIdRoute,
-  Stream_routesDetailIdRoute: Stream_routesDetailIdRoute,
-  UpstreamsDetailIdRoute: UpstreamsDetailIdRoute,
-  SecretsDetailManagerIdRoute: SecretsDetailManagerIdRoute,
+  ServicesIdEditRoute: ServicesIdEditRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

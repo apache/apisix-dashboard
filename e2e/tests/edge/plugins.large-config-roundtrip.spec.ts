@@ -20,16 +20,15 @@
 // arbitrary phase / functions structure, allowing us to compose a payload
 // that is provably ~10KB on the wire.
 
+import { uiUpstreamSection } from '@e2e/pom/form';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq } from '@/apis/routes';
@@ -59,32 +58,26 @@ test('10KB plugin config survives a UI round trip', async ({ page }) => {
   await routesPom.isAddPage(page);
 
   await page
-    .getByLabel('Name', { exact: true })
+    .getByRole('textbox', { name: 'Name', exact: true })
     .first()
     .fill(randomId('edge-large-cfg'));
-  await page.getByLabel('URI', { exact: true }).fill('/edge/large-cfg');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await uiFillUri(page, '/edge/large-cfg');
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(
     upstreamSection,
     { nodes, name: randomId('edge-up'), desc: 'edge' }
   );
 
-  await page.getByRole('button', { name: 'Select Plugins' }).click();
-  const selectDialog = page.getByRole('dialog', { name: 'Select Plugins' });
+  await pluginsPom.getSelectBtn(page).click();
+  const selectDialog = pluginsPom.getSelectDialog(page);
   await selectDialog.getByPlaceholder('Search').fill('cors');
-  await selectDialog
-    .getByTestId('plugin-cors')
-    .getByRole('button', { name: 'Add' })
-    .click();
+  await pluginsPom.pick(selectDialog, 'cors');
 
-  const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+  const addPluginDialog = pluginsPom.getAddDialog(page);
   const editor = await uiGetMonacoEditor(page, addPluginDialog, false);
   await uiFillMonacoEditor(page, editor, JSON.stringify(pluginConfig));
   await addPluginDialog
@@ -92,8 +85,7 @@ test('10KB plugin config survives a UI round trip', async ({ page }) => {
     .click();
   await expect(addPluginDialog).toBeHidden({ timeout: 10000 });
 
-  await routesPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+  await routesPom.submitAdd(page);
   await routesPom.isDetailPage(page);
 
   const routeId = page.url().split('/').pop()!;

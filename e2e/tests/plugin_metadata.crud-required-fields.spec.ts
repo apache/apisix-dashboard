@@ -15,13 +15,10 @@
  * limitations under the License.
  */
 import { pluginMetadataPom } from '@e2e/pom/plugin_metadata';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor, uiHasToastMsg } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { API_PLUGIN_METADATA } from '@/config/constant';
@@ -49,7 +46,7 @@ test('should CRUD plugin metadata with required fields only', async ({
 
   await test.step('add plugin metadata with simple configuration', async () => {
     // Click Select Plugins button
-    await pluginMetadataPom.getSelectPluginsBtn(page).click();
+    await pluginMetadataPom.getAddBtn(page).click();
 
     // Select Plugins dialog should appear
     const selectPluginsDialog = page.getByRole('dialog', {
@@ -62,13 +59,10 @@ test('should CRUD plugin metadata with required fields only', async ({
     await searchInput.fill('syslog');
 
     // Click Add button for syslog
-    await selectPluginsDialog
-      .getByTestId('plugin-syslog')
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, 'syslog');
 
     // Add Plugin dialog should appear
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     await expect(addPluginDialog).toBeVisible();
 
     // Fill in minimal required configuration
@@ -76,7 +70,7 @@ test('should CRUD plugin metadata with required fields only', async ({
     await uiFillMonacoEditor(page, pluginEditor, '{"host": "127.0.0.1"}');
 
     // Click Add button
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
 
     // Should show success message
     await uiHasToastMsg(page, {
@@ -99,7 +93,7 @@ test('should CRUD plugin metadata with required fields only', async ({
     await syslogCard.getByRole('button', { name: 'Edit' }).click();
 
     // Edit Plugin dialog should appear
-    const editPluginDialog = page.getByRole('dialog', { name: 'Edit Plugin' });
+    const editPluginDialog = pluginsPom.getEditDialog(page);
     await expect(editPluginDialog).toBeVisible();
 
     // Verify existing configuration is shown
@@ -114,7 +108,7 @@ test('should CRUD plugin metadata with required fields only', async ({
     );
 
     // Click Save button
-    await editPluginDialog.getByRole('button', { name: 'Save' }).click();
+    await pluginsPom.confirmSave(editPluginDialog);
 
     // Should show success message
     await uiHasToastMsg(page, {

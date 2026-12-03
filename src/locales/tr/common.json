@@ -1,7 +1,7 @@
 {
   "apisix": {
     "dashboard": "APISIX Dashboard",
-    "logo": "APISIX Logo"
+    "logo": "APISIX Logosu"
   },
   "consumerGroups": {
     "singular": "Consumer Grubu"
@@ -20,31 +20,31 @@
     "basic": {
       "desc": "Açıklama",
       "labels": {
-        "errorFormat": "Label formatı hatalı, `key:value` şeklinde olmalıdır",
-        "key": "Key",
-        "placeholder": "`key:value` formatında girin ve enter'a basın",
+        "key": "Anahtar",
         "title": "Label'lar",
-        "value": "Value"
+        "value": "Değer",
+        "add": "Etiket ekle",
+        "keyOf": "Etiket anahtarı {{n}}",
+        "valueOf": "Etiket değeri {{n}}",
+        "removeRow": "{{n}} numaralı etiketi kaldır",
+        "errorRequired": "Anahtar ve değer zorunludur",
+        "errorDuplicate": "Bu anahtar iki kez kullanılmış"
       },
       "name": "İsim",
       "status": "Durum",
-      "statusOption": {
-        "0": "Pasif",
-        "1": "Aktif"
-      },
       "title": "Temel Bilgiler"
     },
     "btn": {
       "add": "Ekle",
-      "addARow": "Satır ekle",
       "cancel": "İptal",
+      "confirm": "Onayla",
       "copied": "Kopyalandı",
       "copy": "Kopyala",
       "delete": "Sil",
       "edit": "Düzenle",
       "save": "Kaydet",
-      "upload": "Yükle",
-      "view": "Görüntüle"
+      "skip": "Atla",
+      "upload": "Yükle"
     },
     "consumers": {
       "groupId": "Grup ID",
@@ -55,46 +55,49 @@
       "title": "Genel"
     },
     "info": {
-      "create_time": "Oluşturulma",
       "id": "ID",
-      "title": "Bilgi",
       "update_time": "Güncellenme"
     },
     "json": {
-      "parseError": "JSON formatı geçerli değil"
+      "parseError": "JSON formatı geçerli değil",
+      "format": "Biçimlendir"
+    },
+    "password": {
+      "hide": "Değeri gizle",
+      "hideFor": "{{label}} gizle",
+      "show": "Değeri göster",
+      "showFor": "{{label}} göster"
     },
     "plugins": {
       "addPlugin": "Plugin Ekle",
       "configId": "Plugin Config ID",
       "docsFor": "{{name}} dokümantasyonu",
       "editPlugin": "Plugin Düzenle",
-      "hideSecrets": "Gizli değerleri gizle",
       "label": "Plugin'ler",
       "searchForSelectedPlugins": "Seçili Plugin'lerde Ara",
       "selectPlugins": {
         "title": "Plugin Seç"
       },
-      "showSecrets": "Gizli değerleri göster",
-      "viewPlugin": "Plugin'i Görüntüle"
+      "mergeHint": "Eklenti yapılandırmasındaki eklentilerle birleştirilir. Burada tanımlanan eklenti aynı adlı olanın yerine geçer."
     },
     "protos": {
       "content": "İçerik",
       "contentPlaceholder": "{{fileTypes}} dosyasını yapıştırın veya yükleyin"
     },
     "ref": {
-      "view": "{{name}} görüntüle",
-      "viewNamed": "{{resource}} görüntüle: {{name}}",
-      "missing": "Bu ID'ye sahip {{name}} yok"
+      "create": "{{name}} ekle",
+      "missing": "Bu ID'ye sahip {{name}} yok",
+      "refresh": "Yenile",
+      "refreshNamed": "{{name}} yenile",
+      "select": "Seçin"
     },
     "routes": {
       "enableWebsocket": "WebSocket Aktif",
       "filterFunc": "Filter Fonksiyonu",
-      "host": "Host",
       "hosts": "Host'lar",
       "matchRules": "Eşleşme Kuralları",
       "methods": "HTTP Method'ları",
       "priority": "Öncelik",
-      "remoteAddr": "Remote Adres",
       "remoteAddrs": "Remote Adresler",
       "service": "Service",
       "uri": "URI",
@@ -106,7 +109,7 @@
       "aws": {
         "access_key_id": "Access Key ID",
         "endpoint_url": "Endpoint URL",
-        "region": "Region",
+        "region": "Bölge",
         "secret_access_key": "Secret Access Key",
         "session_token": "Session Token"
       },
@@ -116,18 +119,17 @@
         "auth_file": "Auth Dosyası",
         "client_email": "Client Email",
         "entries_uri": "Entries URI",
-        "private_key": "Private Key",
-        "project_id": "Project ID",
-        "scope": "Scope",
-        "ssl_verify": "SSL Verify",
+        "private_key": "Özel Anahtar",
+        "project_id": "Proje Kimliği",
+        "scope": "Kapsam",
+        "ssl_verify": "SSL Doğrulama",
         "token_uri": "Token URI"
       },
       "manager": "Secret Manager",
       "managerConfig": "Manager Config",
-      "title": "Secret Yapılandırması",
       "vault": {
-        "namespace": "Namespace",
-        "prefix": "Prefix",
+        "namespace": "Ad Alanı",
+        "prefix": "Önek",
         "token": "Token",
         "uri": "URI"
       }
@@ -135,29 +137,36 @@
     "services": {
       "enableWebsocket": "WebSocket Aktif",
       "hosts": "Host'lar",
-      "script": "Script",
-      "settings": "Service Ayarları"
+      "script": "Betik",
+      "settings": "Service Ayarları",
+      "firstRoute": "İlk rotayı ekle",
+      "firstRouteDesc": "Servisle birlikte bir rota oluştur",
+      "firstRouteFailed": "Servis eklendi ancak ilk rotası eklenemedi",
+      "pluginToggle": {
+        "enableText": "Bu servisin {{name}} eklentisi etkinleştirilsin mi?",
+        "disableText": "Bu servisin {{name}} eklentisi devre dışı bırakılsın mı? Yapılandırması korunur."
+      }
     },
     "ssls": {
-      "cert": "Certificate",
+      "cert": "Sertifika",
       "cert_key_list": {
         "add": "Çift ekle",
         "delete": "Çifti sil",
-        "title": "Certificate ve Key Çiftleri"
+        "title": "Sertifika ve Anahtar Çiftleri"
       },
       "client": {
-        "ca": "Client CA Certificate",
-        "depth": "Verification Depth",
+        "ca": "İstemci CA Sertifikası",
+        "depth": "Doğrulama Derinliği",
         "skipMtlsUriRegex": "mTLS URI Regex'i Atla",
-        "title": "Client"
+        "title": "İstemci"
       },
-      "key": "Private Key",
+      "key": "Özel Anahtar",
       "keyHidden": "••••••",
       "keyHint": "Ağ geçidi özel anahtarları asla döndürmez. Değişiklikleri kaydetmek için anahtarı yeniden girin.",
-      "sni": "SNI",
       "snis": "SNI'ler",
       "ssl_protocols": "SSL Protocol'leri",
-      "type": "Certificate Tipi"
+      "type": "Sertifika Tipi",
+      "tls": "TLS"
     },
     "streamRoutes": {
       "protocol": {
@@ -168,13 +177,15 @@
         "title": "Protocol Bilgisi"
       },
       "remoteAddr": "Remote Adres",
-      "server": "Server",
-      "serverAddr": "Server Adresi",
-      "serverPort": "Server Port",
+      "server": "Sunucu",
+      "serverAddr": "Sunucu Adresi",
+      "serverPort": "Sunucu Portu",
       "sni": "SNI"
     },
     "tagsInput": {
-      "placeholder": "Metin girin ve enter'a basın"
+      "placeholder": "Metin girin ve enter'a basın",
+      "remove": "{{tag}} etiketini kaldır",
+      "errorNumber": "Tam sayı girin"
     },
     "upload": {
       "fileOverSize": "Dosya boyutu çok büyük",
@@ -183,69 +194,67 @@
     "upstreams": {
       "checks": {
         "active": {
-          "concurrency": "Concurrency",
+          "concurrency": "Eşzamanlılık",
           "healthy": {
             "http_statuses": "HTTP Status'leri",
-            "interval": "Interval",
+            "interval": "Aralık",
             "successes": "Başarı Sayısı",
-            "title": "Healthy"
+            "title": "Sağlıklı"
           },
           "host": "Host",
-          "http_path": "HTTP Path",
+          "http_path": "HTTP Yolu",
           "http_request_headers": "HTTP Request Header'ları",
-          "https_verify_certificate": "HTTPS Certificate Verify",
+          "https_verify_certificate": "HTTPS Sertifikasını Doğrula",
           "port": "Port",
-          "timeout": "Timeout",
-          "title": "Active",
+          "timeout": "Zaman Aşımı",
+          "title": "Aktif",
           "type": "Tip",
           "unhealthy": {
             "http_failures": "HTTP Failure'ları",
             "http_statuses": "HTTP Status'leri",
-            "interval": "Interval",
+            "interval": "Aralık",
             "tcp_failures": "TCP Failure'ları",
             "timeouts": "Timeout'lar",
-            "title": "Unhealthy"
+            "title": "Sağlıksız"
           }
         },
         "passive": {
           "healthy": {
             "http_statuses": "HTTP Status'leri",
             "successes": "Başarı Sayısı",
-            "title": "Healthy"
+            "title": "Sağlıklı"
           },
-          "title": "Passive",
+          "title": "Pasif",
           "type": "Tip",
           "unhealthy": {
             "http_failures": "HTTP Failure'ları",
             "http_statuses": "HTTP Status'leri",
             "tcp_failures": "TCP Failure'ları",
             "timeouts": "Timeout'lar",
-            "title": "Unhealthy"
+            "title": "Sağlıksız"
           }
         },
         "title": "Health Check'ler"
       },
-      "connectionConfiguration": "Connection Configuration",
+      "connectionConfiguration": "Bağlantı Yapılandırması",
       "discoveryArgs": {
-        "title": "Discovery Args"
+        "title": "Keşif Argümanları"
       },
       "discoveryType": {
-        "title": "Discovery Type"
+        "title": "Keşif Türü"
       },
       "findUpstreamFrom": "Upstream'i Nereden Bul",
-      "hashOn": "Hash On",
+      "hashOn": "Hash Kaynağı",
       "hashOnDesc": "`type` değeri `chash` olduğunda geçerlidir",
-      "identifier": "Upstream Identifier",
-      "inline": "Inline Upstream Config",
       "keepalivePool": {
-        "idleTimeout": "Idle Timeout",
+        "idleTimeout": "Boşta Kalma Zaman Aşımı",
         "requests": "Request Sayısı",
         "size": "Boyut",
-        "title": "Keepalive Pool"
+        "title": "Keepalive Havuzu"
       },
-      "key": "Key",
+      "key": "Anahtar",
       "keyDesc": "`type` değeri `chash` olduğunda geçerlidir",
-      "loadBalancing": "Load Balancing",
+      "loadBalancing": "Yük Dengeleme",
       "nodes": {
         "action": {
           "title": "İşlem"
@@ -258,50 +267,236 @@
           "title": "Port"
         },
         "priority": {
-          "title": "Priority"
+          "title": "Öncelik"
         },
-        "title": "Node'lar",
         "weight": {
-          "title": "Weight"
-        }
+          "title": "Ağırlık"
+        },
+        "edit": "Düğümü düzenle",
+        "search": "Ana makineye göre ara",
+        "priorities": "Öncelikler",
+        "priorityTab": "Öncelik {{priority}}",
+        "repeated": "{{node}} düğümü zaten listede."
       },
-      "passHost": "Pass Host",
+      "passHost": "Host Aktarımı",
       "retries": "Retry Sayısı",
-      "retry": "Retry",
-      "retryTimeout": "Retry Timeout",
-      "scheme": "Scheme",
+      "retry": "Yeniden Deneme",
+      "retryTimeout": "Yeniden Deneme Zaman Aşımı",
+      "scheme": "Şema",
       "serviceDiscovery": {
-        "serviceName": "Service Adı",
-        "title": "Service Discovery"
+        "title": "Servis Keşfi"
       },
       "serviceId": "Service ID",
       "serviceName": {
         "title": "Service Adı"
       },
       "timeout": {
-        "connect": "Connect",
-        "read": "Read",
-        "send": "Send",
-        "title": "Timeout"
+        "connect": "Bağlantı",
+        "read": "Okuma",
+        "send": "Gönderme",
+        "title": "Zaman Aşımı"
       },
       "title": "Upstream",
       "tls": {
-        "clientCert": "Client Cert",
-        "clientCertId": "Client Cert ID",
-        "clientCertKeyPair": "Client Cert Key Pair",
-        "clientKey": "Client Key",
+        "clientCert": "İstemci Sertifikası",
+        "clientCertId": "İstemci Sertifikası ID",
+        "clientCertKeyPair": "İstemci Sertifika ve Anahtar Çifti",
+        "clientKey": "İstemci Anahtarı",
         "title": "TLS",
-        "verify": "Verify"
+        "verify": "Doğrula"
       },
       "type": "Tip",
-      "updateTime": "Güncelleme Zamanı",
       "upstreamHost": "Upstream Host",
       "upstreamHostDesc": "`pass_host` değeri `rewrite` olduğunda ayarlayın",
-      "upstreamId": "Upstream ID"
+      "upstreamId": "Upstream ID",
+      "source": {
+        "title": "Upstream kaynağı",
+        "reference": "Mevcut upstream",
+        "nodes": "Düğümler",
+        "discovery": "Servis keşfi"
+      },
+      "schemeSpecific": "Özel"
+    },
+    "optional": "(İsteğe bağlı)",
+    "advanced": "Gelişmiş ayarlar",
+    "configure": "Yapılandır",
+    "configureNamed": "{{name}} yapılandır",
+    "validation": {
+      "json": "JSON biçimi geçerli değil",
+      "blankName": "Ad yalnızca boşluk karakterlerinden oluşamaz",
+      "eitherOr": "'{{first}}' veya '{{second}}' alanlarından yalnızca biri doldurulmalıdır"
     }
   },
   "globalRules": {
-    "singular": "Global Rule"
+    "singular": "Global Rule",
+    "card": {
+      "rule": "Kural {{id}}",
+      "empty": "Boş kural",
+      "noPlugins": "Bu kuralda eklenti yok"
+    },
+    "issue": {
+      "duplicate": "Birden fazla kuralda",
+      "unavailable": "Kullanılamıyor",
+      "shared": "Birden fazla eklenti",
+      "renamed": "Standart dışı kimlik",
+      "empty": "Boş"
+    },
+    "note": {
+      "unavailable": "Ağ geçidinde bu eklenti yok. Düzenlemek için APISIX yapılandırmasında etkinleştirin.",
+      "drops": "Kaydetmek {{names}} eklentisini bu kuraldan kaldırır, çünkü ağ geçidi onu yazamaz.",
+      "blocked": "{{names}} çözülmeden bu kural kaydedilemez."
+    },
+    "effect": {
+      "notRun": "Ağ geçidi birden fazla kuralda bulunan bir eklentiyi çalıştırmaz.",
+      "runTwice": "Ağ geçidi her kopyayı çalıştırır ve yeni sürümler buna izin vermez.",
+      "unknown": "APISIX 3.15.0 ve sonrasında böyle bir eklenti çalıştırılmaz, eski sürümler her kopyayı çalıştırır."
+    },
+    "alert": {
+      "duplicate": "Bu eklentiler birden fazla kuralda: {{names}}.",
+      "nonStandard": "Bazı genel kurallar, eklentinin adını taşıyan kural başına tek eklenti biçiminde değil. Bu biçime geçmeniz önemle tavsiye edilir.",
+      "unfinished": "Genel kuralların bir geçişi tamamlanmadı."
+    },
+    "duplicate": {
+      "title": "{{name}} birden fazla kuralda",
+      "description": "Saklanacak kopyayı seçin. Diğerleri kaydedilirken kaldırılır.",
+      "keep": "Bu kopyayı sakla",
+      "remove": "Şu kurallardaki kopyalar kaldırılır: {{ids}}."
+    },
+    "deleteShared": {
+      "description": "{{id}} kuralında şu eklentiler var: {{names}}.",
+      "plugin": "Yalnızca bu eklentiyi kaldır",
+      "rule": "Tüm kuralı sil"
+    },
+    "toggle": {
+      "enable": "Etkinleştir",
+      "disable": "Devre dışı bırak",
+      "enableTitle": "{{name}} eklentisini etkinleştir",
+      "disableTitle": "{{name}} eklentisini devre dışı bırak",
+      "enableText": "{{id}} global kuralındaki {{name}} eklentisi etkinleştirilecek ve her istekte çalışacak.",
+      "disableText": "{{id}} global kuralındaki {{name}} eklentisi devre dışı bırakılacak. Yapılandırması korunur."
+    },
+    "deleteRule": "{{id}} kuralı silinir.",
+    "confirmSave": "{{name}} eklentisini kaydet",
+    "dropped": "Şu bilinmeyen eklentiler de kaldırılır: {{names}}.",
+    "clash": "Bu eklentiler hâlâ birden fazla kuralda olurdu, bu yüzden ağ geçidi yazmayı reddeder: {{names}}. Önce bu kurallardan birini silin.",
+    "gone": "{{name}} artık bu kuralda değil.",
+    "exists": "{{name}} zaten bir genel kural.",
+    "idTaken": "{{id}} kimlikli genel kural başka eklentiler içeriyor. Önce o kuralı değiştirin.",
+    "migrate": {
+      "title": "Genel kuralları taşı",
+      "open": "Taşı",
+      "next": "İleri",
+      "previous": "Geri",
+      "steps": {
+        "check": "Denetle",
+        "decide": "Karar ver",
+        "preview": "Önizleme",
+        "backup": "Yedekle",
+        "run": "Taşı",
+        "result": "Sonuç"
+      },
+      "intro": "Standart biçimde her genel kural tek bir eklenti içerir ve onun adını taşır. Aşağıdaki kurallar bu biçime uymuyor. Yedekleme adımında geçişi başlatana kadar hiçbir veri yazılmaz.",
+      "clean": "Tüm genel kurallar standart biçime uyuyor. Geçiş gerekmiyor.",
+      "count": {
+        "rules": "Taşınacak kurallar",
+        "duplicates": "Yinelenen eklentiler",
+        "unknown": "Bilinmeyen eklentili kurallar",
+        "empty": "Boş kurallar"
+      },
+      "columns": {
+        "rule": "Kural kimliği",
+        "plugins": "Eklentiler",
+        "problems": "Sorunlar",
+        "change": "Değişiklik",
+        "decision": "Gereken karar"
+      },
+      "change": {
+        "none": "Yok",
+        "delete": "Sil",
+        "rename": "{{names}} olarak yeniden adlandır",
+        "split": "{{names}} olarak böl",
+        "or": "{{first}} veya {{second}}",
+        "partial": "{{change}} (saklanan kopyalara bağlı)"
+      },
+      "decision": {
+        "none": "Yok",
+        "copy": "{{names}} kopyası",
+        "unknown": "Bilinmeyen eklenti {{names}}",
+        "empty": "Sakla veya sil (varsayılan: sil)"
+      },
+      "unknown": "{{id}} kuralındaki bilinmeyen eklentiler: {{names}}",
+      "leaveRule": "Kuralı değiştirmeden bırak",
+      "dropUnknown": "Bilinmeyen eklentileri kaldır ve kalanları taşı",
+      "duplicateTitle": "Yinelenen eklenti: {{name}}",
+      "duplicateHint": "Birden fazla kuralda bulunan eklenti çalıştırılmaz. Saklanan kopya yeniden etkili olur.",
+      "keepCopy": "{{id}} kuralındaki kopyayı sakla",
+      "removeAll": "Tüm kopyaları kaldır",
+      "deleteEmpty": "Boş {{id}} kuralını sil",
+      "nothingToDecide": "Karar gerektiren bir konu yok.",
+      "before": "Mevcut kurallar",
+      "after": "Geçiş sonrası kurallar",
+      "step": {
+        "delete": "{{id}} kuralını sil (eklentiler: {{names}})",
+        "create": "{{id}} kuralını oluştur (eklentiler: {{names}})",
+        "change": "{{id}} kuralını güncelle (kalan eklentiler: {{names}})"
+      },
+      "impact": {
+        "protective": "Şu eklentiler taşınırken istekleri kısa süreliğine denetlemez: {{names}}. Geçişi trafiğin düşük olduğu bir dönemde çalıştırın.",
+        "same": "Verilen kararlar dışında eklenti yapılandırmaları değiştirilmeden taşınır ve çalışma sırasını korur.",
+        "window": "Şu eklentilerin her biri kaldırılması ile yeniden oluşturulması arasında etkin değildir: {{names}}.",
+        "counters": "Taşınan hız sınırlama eklentilerinin sayaçları sıfırlanır.",
+        "ids": "Kural kimlikleri değişir. Bunlara başvuran betikler ve bildirimsel yapılandırmalar güncellenmelidir.",
+        "remaining": "Şu kurallar standart dışı biçimde kalır: {{names}}."
+      },
+      "backup": {
+        "title": "Genel kuralları yedekle",
+        "file": "global-rules-backup.json (kural sayısı: {{count}})",
+        "secrets": "Yedek dosyası eklenti sırlarını düz metin olarak içerir. Güvenli biçimde saklayın. Geçiş tamamlanana kadar bu tarayıcı aynı verileri saklar.",
+        "writes": "Yapılacak yazma işlemleri: {{count}}",
+        "inactive": "Geçiş sırasında kısa süre etkin olmayan eklentiler: {{names}}",
+        "required": "Geçişi etkinleştirmek için yedeği indirin.",
+        "requiredConfirm": "Geçişi etkinleştirmek için yedeği indirin ve silmeleri onaylayın.",
+        "confirmOnly": "Geçişi etkinleştirmek için silmeleri onaylayın."
+      },
+      "download": "Yedeği indir",
+      "start": "Geçişi başlat",
+      "runningTitle": "Geçiş sürüyor",
+      "running": "Tamamlanan yazma işlemleri: {{done}} / {{total}}. Bu sayfayı açık tutun.",
+      "done": "Tamam",
+      "leave": "Geçiş hâlâ sürüyor. Bu sekme açık kaldığı sürece devam eder, ancak ilerlemesi artık gösterilmez.",
+      "resultTitle": "Geçiş sonucu",
+      "success": "Geçiş başarıyla tamamlandı.",
+      "changed": "{{id}} kuralı geçiş sırasında değişti. Geçiş durduruldu.",
+      "failed": "Geçiş bir hata nedeniyle durdu: {{message}}.",
+      "restored": "Kaldırılan tüm eklentiler özgün kurallarına geri yüklendi.",
+      "notRestored": "Bazı eklentiler geri yüklenemedi. Geçişi sürdürün veya bu sayfadan geri yükleyin.",
+      "again": "Yeniden denetle",
+      "unfinishedTitle": "Tamamlanmamış geçiş",
+      "unfinished": "Geçiş {{total}} yazma işleminden {{done}} tanesinden sonra durdu. Şu anda kurallarından kaldırılmış eklentiler: {{names}}.",
+      "resume": "Geçişi sürdür",
+      "putBack": "Eklentileri geri yükle",
+      "forget": "Kaydı at",
+      "forgetHint": "Bu tarayıcıda saklanan kayıt silinir. Kaldırılan eklentiler geri yüklenmez.",
+      "upgrade": "Geçiş için APISIX 3.15.0 veya üstü gerekir. Önceki sürümler eklentileri kural kural çalıştırır, bu nedenle bölmek çalışma sırasını değiştirir. Önce APISIX'i yükseltin.",
+      "deletes": {
+        "copies": "Şu kurallardaki kopyayı kalıcı olarak siler: {{ids}}",
+        "plugins": "Kalıcı olarak siler: {{names}}"
+      },
+      "deleted": {
+        "title": "Kalıcı olarak silinecek içerik",
+        "plugin": "{{id}} kuralındaki {{plugin}}",
+        "emptyRule": "Boş {{id}} kuralı",
+        "confirm": "Bu içeriğin kalıcı olarak silineceğini anlıyorum."
+      },
+      "rejected": "{{id}} kuralı mevcut haliyle yazılamıyor: {{message}}. Geçiş başlatılmadı ve hiçbir şey kaldırılmadı.",
+      "lost": "Geri yüklenemeyenler: {{names}}. Özgün yapılandırmalar yedekte bulunur.",
+      "resumeBlocked": "Kurallar artık bu kayıtla eşleşmiyor, bu nedenle geçiş sürdürülemez. Eklentileri geri yükleyin veya kaydı silin.",
+      "confirmRecord": "Bu kayıt {{time}} tarihinde saklandı. Kayıttaki eklenti yapılandırmaları, gizli bilgiler dahil, şu anda bağlı olan ağ geçidine yazılır. Yalnızca geçiş bu ağ geçidinde başlatıldıysa devam edin.",
+      "leaveTitle": "Geçiş sırasında ayrıl",
+      "leaveConfirm": "Ayrıl",
+      "stillRunning": "Bu sekmede bir geçiş hâlâ sürüyor. Tamamlandığında sayfa güncellenir.",
+      "rulesChanged": "Kurallar değişti. Kararları gözden geçirin."
+    }
   },
   "help-us-translate": "Çeviri Yapmak İster misiniz?",
   "info": {
@@ -310,7 +505,7 @@
       "title": "{{name}} Ekle"
     },
     "delete": {
-      "content": "{{name}} öğesini silmek istediğinizden emin misiniz?",
+      "content": "{{name}} silinecek. Bu işlem geri alınamaz.",
       "success": "{{name}} başarıyla silindi",
       "title": "{{name}} Sil",
       "confirm": "<0>{{name}}</0> öğesini silmek istediğinizden emin misiniz?"
@@ -329,8 +524,41 @@
       "title": "Kaydedilmemiş Değişiklikler"
     }
   },
-  "mark": {
-    "question": "?"
+  "list": {
+    "addHint": "Eklemek için yukarıdaki düğmeyi kullanın.",
+    "allMethods": "TÜMÜ",
+    "clearFilters": "Filtreleri temizle",
+    "filters": "Filtreler",
+    "methods": "Yöntemler",
+    "noMatch": "Eşleşen sonuç yok",
+    "noMatchHint": "Daha fazlasını görmek için aramayı değiştirin.",
+    "search": {
+      "name": "Ada göre ara",
+      "uri": "URI",
+      "label": "Etiket anahtarı",
+      "serviceId": "Servis ID",
+      "upstreamId": "Upstream ID"
+    },
+    "server": "Sunucu",
+    "bulk": {
+      "select": "{{name}} öğesini seç",
+      "selectAll": "Bu sayfadaki tüm satırları seç",
+      "selected": "Seçili: {{total}}",
+      "delete": "Seçilenleri sil",
+      "title": "Seçili öğeleri sil",
+      "description": "Aşağıdaki öğeler ({{total}}) silinecek. Bu işlem geri alınamaz.",
+      "done": "Silinen öğeler: {{total}}",
+      "failed": "Silinemeyen öğeler: {{total}}. Silinen öğeler: {{done}}.",
+      "dismiss": "Kapat"
+    },
+    "status": {
+      "enable": "Etkinleştir",
+      "disable": "Devre dışı bırak",
+      "enableTitle": "{{name}} etkinleştir",
+      "disableTitle": "{{name}} devre dışı bırak",
+      "enableText": "{{target}} yeniden geçerli olur.",
+      "disableText": "{{target}} yeniden etkinleştirilene kadar geçerli olmaz."
+    }
   },
   "noData": "Veri Yok",
   "or": "VEYA",
@@ -338,16 +566,16 @@
     "singular": "Plugin Config"
   },
   "pluginMetadata": {
-    "search": "Plugin Metadata Ara",
-    "singular": "Plugin Metadata"
+    "singular": "Plugin Metadata",
+    "add": "Eklenti meta verisi ekle",
+    "loadFailed": "Şunların meta verisi yüklenemedi: {{names}}"
   },
   "protos": {
-    "singular": "Proto"
+    "singular": "Protobuf Tanımı"
   },
   "routes": {
     "singular": "Route"
   },
-  "seconds": "Saniye",
   "secrets": {
     "singular": "Secret"
   },
@@ -356,6 +584,8 @@
   },
   "settings": {
     "adminKey": "Admin Key",
+    "adminKeyHint": "Admin API anahtar gerektirmiyorsa boş bırakın.",
+    "adminKeyRejected": "Admin API, Admin Key değerini reddetti.",
     "title": "Ayarlar",
     "ui-commit-sha": "UI Commit SHA"
   },
@@ -366,7 +596,7 @@
     "globalRules": "Global Rule'lar",
     "pluginConfigs": "Plugin Config'ler",
     "pluginMetadata": "Plugin Metadata",
-    "protos": "Proto'lar",
+    "protos": "Protobuf Tanımları",
     "routes": "Route'lar",
     "secrets": "Secret'lar",
     "services": "Service'ler",
@@ -382,29 +612,34 @@
   },
   "table": {
     "actions": "İşlemler",
+    "actionsFor": "{{label}} için eylemler",
     "disabled": "Pasif",
     "enabled": "Aktif"
   },
   "test": {
-    "title": "Test request",
-    "entry": "Test",
-    "gatewayUrl": "Gateway URL",
+    "title": "Test isteği",
+    "entry": "Test Et",
+    "gatewayUrl": "Gateway URL adresi",
     "gatewayUrlPlaceholder": "http://127.0.0.1:9080",
-    "gatewayUrlRequired": "Set the gateway URL first",
-    "method": "Method",
-    "path": "Path",
-    "wildcardHint": "Replace the wildcard/regex with a concrete path",
-    "headers": "Headers",
-    "addHeader": "Add header",
-    "removeHeader": "Remove header",
-    "body": "Body",
+    "gatewayUrlRequired": "Önce gateway URL adresini ayarlayın",
+    "method": "Yöntem",
+    "path": "Yol",
+    "wildcardHint": "Joker karakteri/regex ifadesini somut bir yolla değiştirin",
+    "headers": "Başlıklar",
+    "addHeader": "Başlık ekle",
+    "removeHeader": "Başlığı kaldır",
+    "body": "Gövde",
     "curl": "curl",
-    "copy": "Copy",
-    "copied": "Copied",
-    "send": "Send request",
-    "response": "Response",
-    "responseHeaders": "Headers",
-    "blocked": "The browser couldn't read a response (likely cross-origin or unreachable). Copy the command above and run it in a terminal."
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "send": "İsteği gönder",
+    "response": "Yanıt",
+    "responseHeaders": "Başlıklar",
+    "blocked": "Tarayıcı yanıtı okuyamadı (büyük olasılıkla çapraz kaynak veya erişilemiyor). Yukarıdaki komutu kopyalayıp bir terminalde çalıştırın.",
+    "headerName": "{{index}} numaralı başlığın adı",
+    "headerValue": "{{index}} numaralı başlığın değeri",
+    "headerNamePlaceholder": "Başlık",
+    "headerValuePlaceholder": "Değer"
   },
   "upstreams": {
     "singular": "Upstream"
@@ -415,13 +650,41 @@
     "notFound": {
       "description": "{{name}} bulunamadı. Silinmiş olabilir.",
       "back": "{{name}} listesine dön"
-    }
+    },
+    "status": "Hata durumu: {{status}}",
+    "network": "Ağ Hatası"
   },
   "a11y": {
-    "clearSearch": "Aramayı temizle",
     "close": "Kapat",
-    "openSettings": "Open settings",
-    "selectLanguage": "Select language",
-    "toggleNavigation": "Toggle navigation"
+    "openSettings": "Ayarları aç",
+    "selectLanguage": "Dil seç",
+    "toggleNavigation": "Gezinmeyi aç/kapat"
+  },
+  "header": {
+    "back": "Geri",
+    "backTo": "{{name}} listesine dön",
+    "created": "Oluşturulma",
+    "updated": "Güncellenme",
+    "viewId": "ID değerini göster"
+  },
+  "pluginCards": {
+    "search": "Eklenti adına göre ara",
+    "enable": "{{name}} eklentisini etkinleştir",
+    "noDescription": "Açıklama yok"
+  },
+  "sourceDescriptions": {
+    "routes": "İstemci isteklerini eşleştirip uygulanacak eklentilerle bir upstream'e ileten kurallar.",
+    "services": "Birden fazla Route'un paylaştığı upstream ve eklenti ayarları.",
+    "upstreams": "Yük dengeleme ve sağlık denetimi ayarlarıyla arka uç düğüm grupları.",
+    "streamRoutes": "TCP ve UDP bağlantılarını eşleştirip bir upstream'e ileten kurallar.",
+    "ssls": "APISIX'in TLS bağlantılarında kullandığı sertifika ve anahtarlar.",
+    "consumers": "Kimlik bilgileri ve eklentileriyle API'lerinizin istemcileri.",
+    "credentials": "Bir Consumer'ı tanımlayan kimlik doğrulama anahtarları ve gizli bilgiler.",
+    "consumerGroups": "Birden fazla Consumer'a uygulanan eklenti kümeleri.",
+    "pluginConfigs": "Route'ların başvurduğu yeniden kullanılabilir eklenti kümeleri.",
+    "globalRules": "APISIX'in aldığı her istekte çalışan eklentiler.",
+    "pluginMetadata": "Bir eklentinin kullanıldığı her yerde geçerli olan ayarları.",
+    "secrets": "Yapılandırmaların hassas değerleri okuduğu gizli bilgi yöneticisi bağlantıları.",
+    "protos": "gRPC hizmetlerini ve mesajlarını tanımlayan ve grpc-transcode eklentisinin bunları HTTP üzerinden sunmak için kullandığı Protocol Buffers (.proto) dosyaları."
   }
 }

@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { ActionIcon } from '@mantine/core';
+import { Button } from '@api7/ui-components';
 import { useSetAtom } from 'jotai';
 import { useTranslation } from 'react-i18next';
 
@@ -26,13 +26,13 @@ export const SettingModalBtn = () => {
   const { t } = useTranslation();
 
   return (
-    <ActionIcon
+    <Button
       onClick={() => setIsSettingsOpen(true)}
-      variant="light"
-      size="sm"
+      variant="secondary"
+      size="icon"
       aria-label={t('a11y.openSettings')}
     >
-      <IconSettings />
-    </ActionIcon>
+      <IconSettings aria-hidden focusable="false" className="size-4.5" />
+    </Button>
   );
 };

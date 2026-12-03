@@ -14,7 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Drawer } from '@mantine/core';
+import {
+  Button,
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from '@api7/ui-components';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -23,17 +30,19 @@ import {
   type PluginCardListProps,
   PluginCardListSearch,
 } from './PluginCardList';
-import { type PluginEditorDrawerProps } from './PluginEditorDrawer';
 
-export type SelectPluginsDrawerProps = Pick<PluginCardListProps, 'plugins'> &
-  Pick<PluginEditorDrawerProps, 'schema'> & {
-    onAdd: (name: string) => void;
-    opened: boolean;
-    setOpened: (open: boolean) => void;
-    disabled?: boolean;
-  };
+export type SelectPluginsDrawerProps = Pick<PluginCardListProps, 'plugins'> & {
+  schema?: object;
+} & {
+  onAdd: (name: string) => void;
+  opened: boolean;
+  setOpened: (open: boolean) => void;
+  disabled?: boolean;
+  triggerLabel?: string;
+};
 /**
- * because we need keep the drawer order when using the Drawer.Stack, so we pass disabled to the btn
+ * The button is not rendered when disabled, but the drawer stays mounted, so
+ * that the order of the drawers does not change.
  */
 export const SelectPluginsDrawer = (props: SelectPluginsDrawerProps) => {
   const { plugins, onAdd, opened, setOpened, disabled = false } = props;
@@ -42,34 +51,27 @@ export const SelectPluginsDrawer = (props: SelectPluginsDrawerProps) => {
 
   return (
     <>
-      <Drawer
-        offset={0}
-        radius="md"
-        position="right"
-        size="xl"
-        // this drawer only picks a plugin to add — no unsaved edits to
-        // protect, so Escape should close it like any other dialog (#3417)
-        opened={opened}
-        onClose={() => setOpened(false)}
-        closeButtonProps={{ 'aria-label': t('a11y.close') }}
-        title={t('form.plugins.selectPlugins.title')}
-      >
-        <Drawer.Header p={0} mih="60px">
-          <PluginCardListSearch search={search} setSearch={setSearch} />
-        </Drawer.Header>
-
-        <PluginCardList
-          mode="add"
-          cols={2}
-          h="80vh"
-          search={search}
-          onAdd={onAdd}
-          plugins={plugins}
-        />
+      {/* This drawer only picks a plugin to add: there are no unsaved edits to
+          protect, so Escape closes it like any other dialog. */}
+      <Drawer open={opened} onOpenChange={setOpened}>
+        <DrawerContent size="lg" closeLabel={t('a11y.close')}>
+          <DrawerHeader>
+            <DrawerTitle>{t('form.plugins.selectPlugins.title')}</DrawerTitle>
+            <PluginCardListSearch search={search} setSearch={setSearch} />
+          </DrawerHeader>
+          <DrawerBody>
+            <PluginCardList
+              mode="add"
+              search={search}
+              onAdd={onAdd}
+              plugins={plugins}
+            />
+          </DrawerBody>
+        </DrawerContent>
       </Drawer>
       {!disabled && (
-        <Button ml={8} onClick={() => setOpened(true)}>
-          {t('form.plugins.selectPlugins.title')}
+        <Button onClick={() => setOpened(true)}>
+          {props.triggerLabel ?? t('form.plugins.selectPlugins.title')}
         </Button>
       )}
     </>

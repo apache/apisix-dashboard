@@ -49,10 +49,7 @@ test('should CRUD consumer with required fields', async ({ page }) => {
     await page.getByRole('textbox', { name: 'Username' }).fill(consumerUsername);
 
     // Submit the form
-    await consumersPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Consumer Successfully',
-    });
+    await consumersPom.submitAdd(page);
   });
 
   await test.step('auto navigate to consumer detail page', async () => {
@@ -61,12 +58,11 @@ test('should CRUD consumer with required fields', async ({ page }) => {
     // Verify the consumer username
     const username = page.getByRole('textbox', { name: 'Username' });
     await expect(username).toHaveValue(consumerUsername);
-    await expect(username).toBeDisabled();
   });
 
   await test.step('edit and update consumer in detail page', async () => {
     // Click the Edit button in the detail page
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await consumersPom.startEdit(page);
 
     // Verify username remains readonly in edit mode
     const username = page.getByRole('textbox', { name: 'Username' });
@@ -77,13 +73,7 @@ test('should CRUD consumer with required fields', async ({ page }) => {
     await descriptionField.fill('Updated description for testing');
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
-    await saveBtn.click();
-
-    // Verify the update was successful
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await consumersPom.save(page);
 
     // Verify we're back in detail view mode
     await consumersPom.isDetailPage(page);
@@ -95,23 +85,19 @@ test('should CRUD consumer with required fields', async ({ page }) => {
   });
 
   await test.step('consumer should exist in list page', async () => {
-    await consumersPom.getConsumerNavBtn(page).click();
+    await consumersPom.backToList(page);
     await consumersPom.isIndexPage(page);
-    await expect(page.getByRole('cell', { name: consumerUsername })).toBeVisible();
+    await expect(page.getByRole('link', { name: consumerUsername, exact: true })).toBeVisible();
 
     // Click on the view button to go to the detail page
-    await page
-      .getByRole('row', { name: consumerUsername })
-      .getByRole('button', { name: 'View' })
-      .click();
-    await consumersPom.isDetailPage(page);
+    await consumersPom.openFromList(page, consumerUsername);
   });
 
   await test.step('delete consumer in detail page', async () => {
     // We're already on the detail page from the previous step
 
     // Delete the consumer
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await consumersPom.startDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete Consumer' })
@@ -126,6 +112,6 @@ test('should CRUD consumer with required fields', async ({ page }) => {
     // Navigate to consumers index to verify consumer is gone
     await consumersPom.toIndex(page);
     await consumersPom.isIndexPage(page);
-    await expect(page.getByRole('cell', { name: consumerUsername })).toBeHidden();
+    await expect(page.getByRole('link', { name: consumerUsername, exact: true })).toBeHidden();
   });
 });

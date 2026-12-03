@@ -16,7 +16,10 @@
  */
 
 import { routesPom } from '@e2e/pom/routes';
-import { setupPaginationTests } from '@e2e/utils/pagination-test-helper';
+import {
+  setupPaginationTests,
+  wholeNumbered,
+} from '@e2e/utils/pagination-test-helper';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { expect, type Page } from '@playwright/test';
@@ -27,7 +30,7 @@ import type { APISIXType } from '@/types/schema/apisix';
 
 test('should navigate to routes page', async ({ page }) => {
   await test.step('navigate to routes page', async () => {
-    await routesPom.getRouteNavBtn(page).click();
+    await routesPom.backToList(page);
     await routesPom.isIndexPage(page);
   });
 
@@ -37,7 +40,6 @@ test('should navigate to routes page', async ({ page }) => {
     // list table exists
     const table = page.getByRole('table');
     await expect(table).toBeVisible();
-    await expect(table.getByText('ID', { exact: true })).toBeVisible();
     await expect(table.getByText('Name', { exact: true })).toBeVisible();
     await expect(table.getByText('URI', { exact: true })).toBeVisible();
     await expect(table.getByText('Actions', { exact: true })).toBeVisible();
@@ -80,7 +82,7 @@ test.describe('page and page_size should work correctly', () => {
     // filter the item which not in the current page
     // it should be random, so we need get all items in the table
     const itemsInPage = await page
-      .getByRole('cell', { name: /route_name_/ })
+      .getByRole('link', { name: /route_name_/ })
       .all();
     const names = await Promise.all(itemsInPage.map((v) => v.textContent()));
     return routes.filter((d) => !names.includes(d.name));
@@ -91,6 +93,6 @@ test.describe('page and page_size should work correctly', () => {
     items: routes,
     filterItemsNotInPage,
     getCell: (page, item) =>
-      page.getByRole('cell', { name: item.name }).first(),
+      page.getByRole('cell', { name: wholeNumbered(item.name) }).first(),
   });
 });

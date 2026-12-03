@@ -14,137 +14,131 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { ProColumns } from '@ant-design/pro-components';
-import { ProTable } from '@ant-design/pro-components';
+import { createDataTableColumnHelper } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { getServiceListQueryOptions, useServiceList } from '@/apis/hooks';
-import { CopyableId } from '@/components/page/CopyableId';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
-import { ListEmptyState } from '@/components/page/ListEmptyState';
-import PageHeader from '@/components/page/PageHeader';
-import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
-import { AntdConfigProvider } from '@/config/antdConfigProvider';
+import { getServiceListQueryOptions } from '@/apis/hooks';
+import { ContentCard } from '@/components/page/ContentCard';
+import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
+import { EditRowAction } from '@/components/page/EditRowAction';
+import { IdentityCell, LabelsCell } from '@/components/page/ListCells';
+import { ResourceList } from '@/components/page/ResourceList';
+import { actionsColumn, RowActions } from '@/components/page/RowActions';
+import { TableText, TableTime } from '@/components/page/TableCells';
+import { TableLink } from '@/components/page/TableLink';
+import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
+import { useResourceList } from '@/components/page/useResourceList';
 import { API_SERVICES } from '@/config/constant';
-import { queryClient } from '@/config/global';
+import { useStableColumns } from '@/hooks/useStableColumns';
 import type { APISIXType } from '@/types/schema/apisix';
-import { pageSearchSchema } from '@/types/schema/pageSearch';
+
+type Row = APISIXType['RespServiceItem'];
+const helper = createDataTableColumnHelper<Row>();
+const FIELDS = ['name', 'label'] as const;
+const UPDATED = (row: Row) =>
+  (row.value as { update_time?: number }).update_time;
 
 const ServiceList = () => {
-  const { data, isLoading, refetch, pagination } = useServiceList();
   const { t } = useTranslation();
+  const list = useResourceList({
+    fields: FIELDS,
+    queryOptions: getServiceListQueryOptions,
+  });
 
-  const columns = useMemo<ProColumns<APISIXType['RespServiceItem']>[]>(() => {
-    return [
-      {
-        dataIndex: ['value', 'id'],
-        title: 'ID',
-        key: 'id',
-        valueType: 'text',
-        render: (_, record) => <CopyableId value={record.value.id} />,
-      },
-      {
-        dataIndex: ['value', 'name'],
-        title: t('form.basic.name'),
-        key: 'name',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'desc'],
-        title: t('form.basic.desc'),
-        key: 'desc',
-        valueType: 'text',
-      },
-      {
-        dataIndex: ['value', 'update_time'],
-        title: t('form.info.update_time'),
-        key: 'update_time',
-        valueType: 'dateTime',
-        sorter: true,
-        renderText: (text) => {
-          if (!text) return '-';
-          return new Date(Number(text) * 1000).toISOString();
-        },
-      },
-      {
-        title: t('table.actions'),
-        valueType: 'option',
-        key: 'option',
-        width: 120,
-        render: (_, record) => [
-          <ToDetailPageBtn
-            key="detail"
-            to="/services/detail/$id"
-            params={{ id: record.value.id }}
-          />,
-          <DeleteResourceBtn
-            key="delete"
+  const columns = useStableColumns([
+    helper.display({
+      id: 'identity',
+      header: t('form.basic.name'),
+      cell: ({ row }) => (
+        <IdentityCell
+          id={row.original.value.id}
+          name={row.original.value.name}
+          link={(text) => (
+            <TableLink
+              to="/services/$id"
+              params={{ id: row.original.value.id }}
+              title={text}
+            >
+              {text}
+            </TableLink>
+          )}
+        />
+      ),
+    }),
+    helper.accessor((row) => row.value.desc, {
+      id: 'desc',
+      header: t('form.basic.desc'),
+      enableSorting: false,
+      meta: { className: 'w-64' },
+      cell: ({ getValue }) => <TableText value={getValue()} />,
+    }),
+    helper.display({
+      id: 'labels',
+      header: t('form.basic.labels.title'),
+      meta: { className: 'w-56' },
+      cell: ({ row }) => <LabelsCell labels={row.original.value.labels} />,
+    }),
+    helper.accessor(UPDATED, {
+      id: 'update_time',
+      header: t('form.info.update_time'),
+      enableSorting: false,
+      meta: { className: 'w-36' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
+    }),
+    helper.display({
+      id: 'actions',
+      ...actionsColumn(t),
+      cell: ({ row }) => (
+        <RowActions label={row.original.value.id}>
+          <EditRowAction
+            to="/services/$id/edit"
+            params={{ id: row.original.value.id }}
+          />
+          <DeleteResourceMenuItem
             name={t('services.singular')}
-            target={record.value.id}
-            api={`${API_SERVICES}/${record.value.id}`}
-            onSuccess={refetch}
-          />,
-        ],
-      },
-    ];
-  }, [t, refetch]);
+            target={row.original.value.id}
+            api={`${API_SERVICES}/${row.original.value.id}`}
+            onSuccess={list.afterDelete}
+          />
+        </RowActions>
+      ),
+    }),
+  ]);
 
   return (
-    <AntdConfigProvider>
-      <ProTable
-        locale={{
-          emptyText: <ListEmptyState resource="services" />,
-        }}
-        columns={columns}
-        dataSource={data.list}
-        rowKey="id"
-        loading={isLoading}
-        search={false}
-        options={false}
-        pagination={pagination}
-        cardProps={{ bodyStyle: { padding: 0 } }}
-        toolbar={{
-          menu: {
-            type: 'inline',
-            items: [
-              {
-                key: 'add',
-                label: (
-                  <ToAddPageBtn
-                    key="add"
-                    label={t('info.add.title', {
-                      name: t('services.singular'),
-                    })}
-                    to="/services/add"
-                  />
-                ),
-              },
-            ],
-          },
-        }}
-      />
-    </AntdConfigProvider>
+    <ResourceList
+      className="[&_table]:min-w-[900px]"
+      list={list}
+      columns={columns}
+      getRowId={(row) => row.value.id}
+      deleteTarget={(row) => ({
+        name: (row.value as { name?: string }).name || row.value.id,
+        api: `${API_SERVICES}/${row.value.id}`,
+      })}
+      resource="services"
+      add={
+        <ToAddPageBtn
+          to="/services/add"
+          label={t('info.add.title', { name: t('services.singular') })}
+        />
+      }
+    />
   );
 };
 
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader title={t('sources.services')} />
-      <AntdConfigProvider>
-        <ServiceList />
-      </AntdConfigProvider>
-    </>
+    <ContentCard
+      title={t('sources.services')}
+      description={t('sourceDescriptions.services')}
+    >
+      <ServiceList />
+    </ContentCard>
   );
 }
 
 export const Route = createFileRoute('/services/')({
   component: RouteComponent,
-  validateSearch: pageSearchSchema,
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    queryClient.ensureQueryData(getServiceListQueryOptions(deps)),
 });

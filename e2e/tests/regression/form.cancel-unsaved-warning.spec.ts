@@ -24,7 +24,7 @@ import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
+import { uiExpectUri,uiFillUri } from '@e2e/utils/ui/tags';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -54,31 +54,25 @@ test.afterAll(async () => {
 test('route detail Edit → Cancel with unsaved changes warns the user', async ({
   page,
 }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: seededRouteId });
+  await routesPom.toDetail(page, seededRouteId);
   await routesPom.isDetailPage(page);
 
   await test.step('enter edit mode and modify a tracked field', async () => {
-    await page.getByRole('button', { name: 'Edit' }).click();
-    // URI is part of the route schema and definitely tracked by
-    // react-hook-form — mutate it to a non-empty new value.
-    const uriField = page.getByLabel('URI', { exact: true });
-    await uriField.fill('/regression/edit-cancel-dirty');
-    await expect(uriField).toHaveValue('/regression/edit-cancel-dirty');
+    await routesPom.startEdit(page);
+    // URI is part of the route schema and so a value of the form. Change it
+    // to a new value that is not empty.
+    await uiFillUri(page, '/regression/edit-cancel-dirty');
+    await uiExpectUri(page, '/regression/edit-cancel-dirty');
   });
 
   await test.step('click Cancel — confirmation modal must appear', async () => {
-    await page
-      .getByRole('button', { name: 'Cancel', exact: true })
+    await routesPom.getCancelBtn(page)
       .click();
 
     const modal = page
       .getByRole('dialog')
       .filter({ hasText: /(unsaved|discard|leave|changes)/i });
     await expect(modal).toBeVisible({ timeout: 5000 });
-
-    // Dirty value still showing — the user has not confirmed yet.
-    const uriField = page.getByLabel('URI', { exact: true });
-    await expect(uriField).toHaveValue('/regression/edit-cancel-dirty');
   });
 
   await test.step('confirming discard reverts the form and exits edit mode', async () => {
@@ -89,11 +83,10 @@ test('route detail Edit → Cancel with unsaved changes warns the user', async (
     await modal.getByRole('button', { name: /discard/i }).click();
     await expect(modal).toBeHidden();
 
-    // The form is back in view mode (URI disabled) and reverted to the
-    // seeded value.
-    const uriField = page.getByLabel('URI', { exact: true });
-    await expect(uriField).toBeDisabled();
-    await expect(uriField).toHaveValue('/regression/edit-cancel');
+    // The drawer is gone, and opening it again shows the stored value.
+    await routesPom.isIndexPage(page);
+    await routesPom.toDetail(page, seededRouteId);
+    await uiExpectUri(page, '/regression/edit-cancel');
   });
 });
 
@@ -103,14 +96,12 @@ test('route detail Edit → Cancel modal is dismissable (Cancel in modal stays i
   // The modal is shown only when the form actually holds changes, so make
   // one first. This test pins the dismiss path: backing out of the warning
   // must leave the user in edit mode without touching the form data.
-  await uiGoto(page, '/routes/detail/$id', { id: seededRouteId });
+  await routesPom.toDetail(page, seededRouteId);
   await routesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
-  await page
-    .getByLabel('URI', { exact: true })
-    .fill('/regression/edit-cancel-dismiss');
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await routesPom.startEdit(page);
+  await uiFillUri(page, '/regression/edit-cancel-dismiss');
+  await routesPom.getCancelBtn(page).click();
 
   const modal = page
     .getByRole('dialog')
@@ -121,6 +112,6 @@ test('route detail Edit → Cancel modal is dismissable (Cancel in modal stays i
   await modal.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(modal).toBeHidden();
 
-  // Still in Edit mode (URI field still enabled).
-  await expect(page.getByLabel('URI', { exact: true })).toBeEnabled();
+  // The drawer stays, with the change.
+  await uiExpectUri(page, '/regression/edit-cancel-dismiss');
 });

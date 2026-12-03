@@ -20,12 +20,14 @@
 // route name is a representative free-text field that flows through list,
 // detail, and Match Rules rendering.
 
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq } from '@/apis/routes';
@@ -60,16 +62,13 @@ test('XSS payload in route name is rendered as text, not executed', async ({
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByLabel('Name', { exact: true }).first().fill(routeName);
-  await page.getByLabel('URI', { exact: true }).fill(routeUri);
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+  await uiFillUri(page, routeUri);
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(
     upstreamSection,
     { nodes, name: randomId('edge-up'), desc: 'edge' }
@@ -90,8 +89,8 @@ test('XSS payload in route name is rendered as text, not executed', async ({
   expect(xssFired, 'XSS payload must not execute').toBe(false);
 
   // If saved, the round trip preserves the literal payload text.
-  if (page.url().includes('/routes/detail/')) {
-    const routeId = page.url().split('/').pop()!;
+  if (routesPom.detailPattern().test(new URL(page.url()).pathname)) {
+    const routeId = routesPom.idFromUrl(page);
     const route = (await getRouteReq(e2eReq, routeId)).value;
     expect(route.name).toBe(routeName);
   }

@@ -23,11 +23,11 @@
 //   - apache/apisix-dashboard#3342 no confirmation dialog when deleting a
 //     plugin
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -60,12 +60,12 @@ test.afterAll(async () => {
 test('removing a plugin from a route requires confirmation', async ({
   page,
 }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: routeId });
+  await routesPom.toDetail(page, routeId);
   await routesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await routesPom.startEdit(page);
 
-  const pluginsSection = page.getByRole('group', { name: 'Plugins' });
+  const pluginsSection = pluginsPom.getSection(page);
   const pluginChip = pluginsSection.getByTestId(`plugin-${pluginName}`);
   await expect(pluginChip).toBeVisible();
 
@@ -77,19 +77,19 @@ test('removing a plugin from a route requires confirmation', async ({
   if (await removeBtn.isVisible().catch(() => false)) {
     await removeBtn.click();
   } else {
-    // Fall back to clicking any icon inside the chip — Mantine often uses
-    // ActionIcon without an accessible name.
+    // Fall back to the last button of the chip.
     await pluginChip.locator('button').last().click();
   }
 
   // A confirmation dialog must appear before the plugin is gone.
-  const dialog = page
-    .getByRole('dialog')
-    .filter({ hasText: /(delete|remove|confirm).*(plugin|cors)/i });
+  const dialog = page.getByRole('dialog', {
+    name: `Delete ${pluginName}`,
+    exact: true,
+  });
   await expect(dialog).toBeVisible({ timeout: 5000 });
 
-  // The plugin chip must still be present until confirmation is given.
-  await expect(pluginChip).toBeVisible();
+  // The modal dialog hides the page behind it from the accessibility tree, so
+  // the chip is checked after the dialog is cancelled below.
 
   // Cancel path: dismissing the dialog must NOT delete the plugin. A
   // future bug that wires the Cancel button to the delete handler (or one

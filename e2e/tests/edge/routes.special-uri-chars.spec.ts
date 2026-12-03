@@ -19,12 +19,13 @@
 // space. APISIX accepts trailing-wildcard `/foo/*` and most printable
 // chars except whitespace.
 
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq } from '@/apis/routes';
@@ -52,28 +53,24 @@ test('route URI with trailing wildcard /api/* is accepted', async ({
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByLabel('Name', { exact: true }).first().fill(routeName);
-  await page.getByLabel('URI', { exact: true }).fill(routeUri);
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+  await uiFillUri(page, routeUri);
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(
     upstreamSection,
     { nodes, name: randomId('edge-up'), desc: 'edge' }
   );
 
-  await routesPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+  await routesPom.submitAdd(page);
   await routesPom.isDetailPage(page);
 
   const routeId = page.url().split('/').pop()!;
   const route = (await getRouteReq(e2eReq, routeId)).value;
-  expect(route.uri).toBe(routeUri);
+  expect(route.uris).toEqual([routeUri]);
 });
 
 test('route URI with embedded path-parameter pattern /:id is accepted', async ({
@@ -85,16 +82,13 @@ test('route URI with embedded path-parameter pattern /:id is accepted', async ({
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByLabel('Name', { exact: true }).first().fill(routeName);
-  await page.getByLabel('URI', { exact: true }).fill(routeUri);
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+  await uiFillUri(page, routeUri);
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(
     upstreamSection,
     { nodes, name: randomId('edge-up'), desc: 'edge' }
@@ -104,7 +98,7 @@ test('route URI with embedded path-parameter pattern /:id is accepted', async ({
   // APISIX may or may not honour `:param` syntax; behavior must be either
   // success or a clear error toast, never a silent submit.
   const toast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /(success|fail|error|invalid)/i });
   await expect(toast.first()).toBeVisible({ timeout: 10000 });
 });

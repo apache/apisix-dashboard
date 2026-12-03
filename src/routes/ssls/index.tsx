@@ -14,126 +14,144 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { ProColumns } from '@ant-design/pro-components';
-import { ProTable } from '@ant-design/pro-components';
+import { createDataTableColumnHelper } from '@api7/ui-components/data-table';
 import { createFileRoute } from '@tanstack/react-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { getSSLListQueryOptions, useSSLList } from '@/apis/hooks';
+import { getSSLListQueryOptions } from '@/apis/hooks';
+import { ContentCard } from '@/components/page/ContentCard';
 import { CopyableId } from '@/components/page/CopyableId';
-import { DeleteResourceBtn } from '@/components/page/DeleteResourceBtn';
-import { ListEmptyState } from '@/components/page/ListEmptyState';
-import PageHeader from '@/components/page/PageHeader';
-import { ToAddPageBtn, ToDetailPageBtn } from '@/components/page/ToAddPageBtn';
-import { AntdConfigProvider } from '@/config/antdConfigProvider';
+import { DeleteResourceMenuItem } from '@/components/page/DeleteResourceBtn';
+import { EditRowAction } from '@/components/page/EditRowAction';
+import { ChipList, LabelsCell, StatusCell } from '@/components/page/ListCells';
+import { ResourceList } from '@/components/page/ResourceList';
+import { actionsColumn, RowActions } from '@/components/page/RowActions';
+import { StatusRowAction } from '@/components/page/StatusRowAction';
+import { TableTime } from '@/components/page/TableCells';
+import { TableLink } from '@/components/page/TableLink';
+import { ToAddPageBtn } from '@/components/page/ToAddPageBtn';
+import { useResourceList } from '@/components/page/useResourceList';
 import { API_SSLS } from '@/config/constant';
-import { queryClient } from '@/config/global';
+import { useStableColumns } from '@/hooks/useStableColumns';
 import type { APISIXType } from '@/types/schema/apisix';
-import { pageSearchSchema } from '@/types/schema/pageSearch';
+
+type Row = APISIXType['RespSSLItem'];
+const helper = createDataTableColumnHelper<Row>();
+const FIELDS = ['label'] as const;
+const UPDATED = (row: Row) =>
+  (row.value as { update_time?: number }).update_time;
+
+const SSLList = () => {
+  const { t } = useTranslation();
+  const list = useResourceList({
+    fields: FIELDS,
+    queryOptions: getSSLListQueryOptions,
+  });
+
+  const columns = useStableColumns([
+    helper.display({
+      id: 'id',
+      header: 'ID',
+      cell: ({ row }) => (
+        <CopyableId value={row.original.value.id}>
+          <TableLink
+            to="/ssls/$id"
+            params={{ id: row.original.value.id }}
+            title={row.original.value.id}
+          >
+            {row.original.value.id}
+          </TableLink>
+        </CopyableId>
+      ),
+    }),
+    helper.display({
+      id: 'sni',
+      header: 'SNI',
+      meta: { className: 'w-64' },
+      cell: ({ row }) => {
+        const { sni, snis } = row.original.value;
+        return <ChipList values={sni ? [sni] : (snis ?? [])} />;
+      },
+    }),
+    helper.display({
+      id: 'status',
+      header: t('form.basic.status'),
+      meta: { className: 'w-28' },
+      cell: ({ row }) => <StatusCell status={row.original.value.status} />,
+    }),
+    helper.display({
+      id: 'labels',
+      header: t('form.basic.labels.title'),
+      meta: { className: 'w-56' },
+      cell: ({ row }) => <LabelsCell labels={row.original.value.labels} />,
+    }),
+    helper.accessor(UPDATED, {
+      id: 'update_time',
+      header: t('form.info.update_time'),
+      enableSorting: false,
+      meta: { className: 'w-36' },
+      cell: ({ getValue }) => <TableTime value={getValue()} />,
+    }),
+    helper.display({
+      id: 'actions',
+      ...actionsColumn(t),
+      cell: ({ row }) => (
+        <RowActions label={row.original.value.id}>
+          <EditRowAction
+            to="/ssls/$id"
+            params={{ id: row.original.value.id }}
+          />
+          <StatusRowAction
+            name={t('ssls.singular')}
+            target={row.original.value.id}
+            api={`${API_SSLS}/${row.original.value.id}`}
+            status={row.original.value.status}
+            onSuccess={list.retry}
+          />
+          <DeleteResourceMenuItem
+            name={t('ssls.singular')}
+            target={row.original.value.id}
+            api={`${API_SSLS}/${row.original.value.id}`}
+            onSuccess={list.afterDelete}
+          />
+        </RowActions>
+      ),
+    }),
+  ]);
+
+  return (
+    <ResourceList
+      className="[&_table]:min-w-[940px]"
+      list={list}
+      columns={columns}
+      getRowId={(row) => row.value.id}
+      deleteTarget={(row) => ({
+        name: row.value.id,
+        api: `${API_SSLS}/${row.value.id}`,
+      })}
+      resource="ssls"
+      add={
+        <ToAddPageBtn
+          to="/ssls/add"
+          label={t('info.add.title', { name: t('ssls.singular') })}
+        />
+      }
+    />
+  );
+};
 
 function RouteComponent() {
   const { t } = useTranslation();
-  const { data, isLoading, refetch, pagination } = useSSLList();
-
-  const columns = useMemo<ProColumns<APISIXType['RespSSLItem']>[]>(() => {
-    return [
-      {
-        dataIndex: ['value', 'id'],
-        title: 'ID',
-        key: 'id',
-        valueType: 'text',
-        render: (_, record) => <CopyableId value={record.value.id} />,
-      },
-      {
-        dataIndex: ['value', 'sni'],
-        title: 'SNI',
-        key: 'sni',
-        valueType: 'text',
-        render: (_, record) => {
-          // Show sni if available, otherwise show the first snis entry
-          const sni = record.value.sni;
-          const snis = record.value.snis;
-          if (sni) return sni;
-          if (snis && snis.length > 0) return snis.join(', ');
-          return '-';
-        },
-      },
-      {
-        dataIndex: ['value', 'status'],
-        title: t('form.basic.status'),
-        key: 'status',
-        valueEnum: {
-          1: { text: t('table.enabled'), status: 'Success' },
-          0: { text: t('table.disabled'), status: 'Error' },
-        },
-      },
-      {
-        title: t('table.actions'),
-        valueType: 'option',
-        key: 'option',
-        width: 120,
-        render: (_, record) => [
-          <ToDetailPageBtn
-            key="detail"
-            to="/ssls/detail/$id"
-            params={{ id: record.value.id }}
-          />,
-          <DeleteResourceBtn
-            key="delete"
-            name={t('ssls.singular')}
-            target={record.value.id}
-            api={`${API_SSLS}/${record.value.id}`}
-            onSuccess={refetch}
-          />,
-        ],
-      },
-    ];
-  }, [t, refetch]);
-
   return (
-    <>
-      <PageHeader title={t('sources.ssls')} />
-      <AntdConfigProvider>
-        <ProTable
-          locale={{
-            emptyText: <ListEmptyState resource="ssls" />,
-          }}
-          columns={columns}
-          dataSource={data?.list}
-          rowKey="id"
-          loading={isLoading}
-          search={false}
-          options={false}
-          pagination={pagination}
-          cardProps={{ bodyStyle: { padding: 0 } }}
-          toolbar={{
-            menu: {
-              type: 'inline',
-              items: [
-                {
-                  key: 'add',
-                  label: (
-                    <ToAddPageBtn
-                      key="add"
-                      to="/ssls/add"
-                      label={t('info.add.title', { name: t('ssls.singular') })}
-                    />
-                  ),
-                },
-              ],
-            },
-          }}
-        />
-      </AntdConfigProvider>
-    </>
+    <ContentCard
+      title={t('sources.ssls')}
+      description={t('sourceDescriptions.ssls')}
+    >
+      <SSLList />
+    </ContentCard>
   );
 }
 
 export const Route = createFileRoute('/ssls/')({
   component: RouteComponent,
-  validateSearch: pageSearchSchema,
-  loaderDeps: ({ search }) => search,
-  loader: ({ deps }) =>
-    queryClient.ensureQueryData(getSSLListQueryOptions(deps)),
 });

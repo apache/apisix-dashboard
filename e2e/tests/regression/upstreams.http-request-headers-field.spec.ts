@@ -27,7 +27,6 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams } from '@/apis/upstreams';
@@ -64,17 +63,17 @@ test('active health-check request headers display and round-trip', async ({
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/upstreams/detail/$id', { id });
+  await upstreamsPom.toDetail(page, id);
   await upstreamsPom.isDetailPage(page);
 
   // stored header lines must be visible (unfixed: the field renders empty)
   await expect(page.getByText(headers[0], { exact: true })).toBeVisible();
   await expect(page.getByText(headers[1], { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await upstreamsPom.startEdit(page);
 
   // typed input must survive submit as an array member
-  const field = page.getByRole('textbox', {
+  const field = page.getByRole('combobox', {
     name: 'HTTP Request Headers',
     exact: true,
   });
@@ -85,9 +84,9 @@ test('active health-check request headers display and round-trip', async ({
   await field.press('Enter');
   await expect(page.getByText(commaHeader, { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Save' }).click();
+  await upstreamsPom.getSaveBtn(page).click();
   await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
+    page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
 
   const after = await e2eReq.get<{ value: APISIXType['Upstream'] }>(

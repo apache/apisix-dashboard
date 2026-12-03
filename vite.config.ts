@@ -17,10 +17,9 @@
 /// <reference types="vitest/config" />
 import { readdirSync } from 'node:fs';
 
+import tailwindcss from '@tailwindcss/vite';
 import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react-swc';
-import postcssPresetMantine from 'postcss-preset-mantine';
-import postcssSimpleVars from 'postcss-simple-vars';
 import UnpluginIcons from 'unplugin-icons/vite';
 import UnpluginInfo from 'unplugin-info/vite';
 import { defineConfig } from 'vite';
@@ -40,9 +39,9 @@ if (inDevContainer) {
 export default defineConfig({
   base: BASE_PATH,
   test: {
-    // unit tests live under src/; the Playwright specs in e2e/ must not
-    // be collected even when vitest is invoked without the src filter
-    include: ['src/**/*.test.{ts,tsx}'],
+    // unit tests live under src/ and scripts/; the Playwright specs in e2e/
+    // must not be collected even when vitest is invoked without a filter
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
   },
   server: {
     // as an example, if you want to use the e2e server as the api server,
@@ -72,20 +71,23 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom'],
-          'monaco-editor-vendor': ['monaco-editor', '@monaco-editor/react'],
-          'antd-vendor': [
-            'antd',
-            '@ant-design/pro-components',
-            '@ant-design/v5-patch-for-react-19',
-          ],
+        // A function, not an object of package names: the name of a package
+        // as an entry pulls in its whole main module, and for `monaco-editor`
+        // that is every language and the CSS, HTML and TypeScript workers.
+        manualChunks(id) {
+          if (/node_modules\/(react|react-dom)\//.test(id)) {
+            return 'react-vendor';
+          }
+          if (/node_modules\/(monaco-editor|@monaco-editor)\//.test(id)) {
+            return 'monaco-editor-vendor';
+          }
         },
       },
     },
   },
   plugins: [
     tsconfigPaths(),
+    tailwindcss(),
     UnpluginIcons({
       autoInstall: true,
       compiler: 'jsx',
@@ -98,26 +100,12 @@ export default defineConfig({
       semicolons: false,
     }),
     i18nProgress({
-      langs: readdirSync('./src/locales'),
+      langs: readdirSync('./src/locales', { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name),
       baseLang: 'en',
       getTranslationDir: (lang) => `./src/locales/${lang}`,
     }),
     react(),
   ],
-  css: {
-    postcss: {
-      plugins: [
-        postcssPresetMantine,
-        postcssSimpleVars({
-          variables: {
-            'mantine-breakpoint-xs': '36em',
-            'mantine-breakpoint-sm': '48em',
-            'mantine-breakpoint-md': '62em',
-            'mantine-breakpoint-lg': '75em',
-            'mantine-breakpoint-xl': '88em',
-          },
-        }),
-      ],
-    },
-  },
 });

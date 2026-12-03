@@ -14,18 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Stack, Text } from '@mantine/core';
+import { buttonVariants } from '@api7/ui-components';
 import {
   type ErrorComponentProps,
+  Link,
   type LinkProps,
   useParams,
 } from '@tanstack/react-router';
 import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { RouteLinkBtn } from '@/components/Btn';
 import { PageError } from '@/components/page/PageError';
-import PageHeader from '@/components/page/PageHeader';
+import { StepHeader } from '@/components/page/ResourcePage';
 import type { Resources } from '@/config/i18n';
 import { useResetQueryError } from '@/hooks/useResetQueryError';
 import type { FileRoutesByTo } from '@/routeTree.gen';
@@ -63,18 +63,23 @@ export const DetailNotFound = ({
   useResetQueryError(error);
   return (
     <>
-      {/*
-        No `extra`: Edit and Delete are structurally absent rather than
-        conditionally hidden, so nothing can regress them back into a page
-        whose resource does not exist.
-      */}
-      <PageHeader title={t('info.detail.titleWithId', { name: singular, id })} />
-      <Stack align="flex-start" gap="md">
-        <Text>{t('error.notFound.description', { name: singular })}</Text>
-        <RouteLinkBtn to={to} params={params} size="compact-sm" variant="light">
+      <StepHeader
+        resource={resource}
+        back={{ to, params }}
+        title={t('info.detail.titleWithId', { name: singular, id })}
+      />
+      <div className="mt-4 flex flex-col items-start gap-4">
+        <p className="m-0">
+          {t('error.notFound.description', { name: singular })}
+        </p>
+        <Link
+          to={to}
+          params={params}
+          className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+        >
           {t('error.notFound.back', { name: t(`sources.${resource}`) })}
-        </RouteLinkBtn>
-      </Stack>
+        </Link>
+      </div>
     </>
   );
 };
@@ -115,7 +120,7 @@ export const genDetailErrorComponent = ({
   // component and accepts the hook call below.
   const DetailErrorComponent = (props: ErrorComponentProps) => {
     // `strict: false` avoids threading a per-route `from` literal through
-    // the factory; the same escape hatch `services/detail.$id.tsx` uses.
+    // the factory; the same escape hatch `services/$id.tsx` uses.
     const urlParams = useParams({ strict: false }) as Record<string, string>;
     if (!isNotFoundError(props.error)) {
       return <Fallback {...props} />;

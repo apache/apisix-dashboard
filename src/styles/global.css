@@ -1,6 +1,12 @@
+/* Pages that scroll and pages that do not must be equally wide, or the same
+   grid has other column widths on each. */
+html {
+  scrollbar-gutter: stable;
+}
+
 .monaco-editor,
 .monaco-editor .overflow-guard {
-  border-radius: var(--mantine-radius-sm);
+  border-radius: 0.25rem;
 }
 
 /* This is to fix the suggest widget offset problem */
@@ -14,48 +20,12 @@
 }
 
 .editor-wrapper {
-  border: 1px solid var(--mantine-color-gray-4);
-  border-radius: var(--mantine-radius-sm);
+  border: 1px solid var(--color-input);
+  border-radius: 0.25rem;
   position: relative;
   height: 100%;
 
   &:focus-within {
-    border-color: var(--mantine-color-blue-6);
-  }
-}
-
-.editor-wrapper--disabled {
-  background-color: var(--mantine-color-gray-0);
-  border-color: var(--mantine-color-gray-3);
-  cursor: not-allowed !important;
-
-  &:focus-within {
-    border-color: var(--mantine-color-gray-3);
-  }
-
-  & * {
-    cursor: not-allowed !important;
-    pointer-events: none !important;
-  }
-
-  .monaco-editor,
-  .monaco-editor .monaco-editor-background,
-  .monaco-editor .overflow-guard,
-  .monaco-editor .margin-view-overlays {
-    background-color: var(--mantine-color-gray-0) !important;
-  }
-
-  /* Allow scrolling on disabled Monaco editor */
-  .monaco-scrollable-element,
-  .monaco-scrollable-element > .scrollbar,
-  .monaco-scrollable-element > .scrollbar > .slider {
-    pointer-events: auto !important;
-  }
-
-  /* gray-7 on the gray-0 background clears WCAG AA (~7:1); gray-5 was
-     ~2:1 and unreadable on the primary read path (#3417) */
-  .monaco-editor .view-lines,
-  .monaco-editor .view-line * {
-    color: var(--mantine-color-gray-7) !important;
+    border-color: var(--color-primary);
   }
 }

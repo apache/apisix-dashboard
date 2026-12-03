@@ -23,13 +23,11 @@
 //   - apache/apisix-dashboard#3326 unsaved plugin config silently discarded
 //     on drawer close
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -50,15 +48,12 @@ test('closing Add Plugin drawer with unsaved edits warns the user', async ({
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByRole('button', { name: 'Select Plugins' }).click();
-  const selectDialog = page.getByRole('dialog', { name: 'Select Plugins' });
+  await pluginsPom.getSelectBtn(page).click();
+  const selectDialog = pluginsPom.getSelectDialog(page);
   await selectDialog.getByPlaceholder('Search').fill(pluginName);
-  await selectDialog
-    .getByTestId(`plugin-${pluginName}`)
-    .getByRole('button', { name: 'Add' })
-    .click();
+  await pluginsPom.pick(selectDialog, pluginName);
 
-  const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+  const addPluginDialog = pluginsPom.getAddDialog(page);
   await expect(addPluginDialog).toBeVisible();
 
   // Dirty the editor — non-default JSON is the trigger condition.
@@ -69,8 +64,7 @@ test('closing Add Plugin drawer with unsaved edits warns the user', async ({
     JSON.stringify({ allow_origins: 'https://reg-unsaved.local' })
   );
 
-  // Try the drawer Close affordance — Mantine drawers typically have a
-  // close X button, otherwise click outside / press Escape.
+  // Try the Close button of the drawer, otherwise press Escape.
   const closeBtn = addPluginDialog.getByRole('button', { name: /close/i });
   if (await closeBtn.first().isVisible().catch(() => false)) {
     await closeBtn.first().click();
@@ -84,6 +78,10 @@ test('closing Add Plugin drawer with unsaved edits warns the user', async ({
   const warning = page.getByRole('dialog', { name: /unsaved changes/i });
   await expect(warning).toBeVisible({ timeout: 5000 });
 
-  // The Add Plugin drawer should still be visible until the user confirms.
+  // The Add Plugin drawer should still be there until the user confirms. A
+  // modal dialog hides the page behind it from the accessibility tree, so
+  // check the drawer after the warning is cancelled.
+  await warning.getByRole('button', { name: /cancel/i }).click();
+  await expect(warning).toBeHidden();
   await expect(addPluginDialog).toBeVisible();
 });

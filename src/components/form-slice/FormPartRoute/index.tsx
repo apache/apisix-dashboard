@@ -14,176 +14,168 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Divider, InputWrapper } from '@mantine/core';
-import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemEditor } from '@/components/form/Editor';
-import { FormItemNumberInput } from '@/components/form/NumberInput';
-import { FormItemResourceRef } from '@/components/form/ResourceRef';
-import { FormItemSwitch } from '@/components/form/Switch';
-import { FormItemTagsInput } from '@/components/form/TagInput';
-import { FormItemTextarea } from '@/components/form/Textarea';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import { withFieldGroup } from '@/components/form';
+import { useOptional } from '@/components/form/form-cards';
+import { FORM_BLOCK } from '@/components/form/rows';
 import { APISIX } from '@/types/schema/apisix';
-import { NamePrefixProvider } from '@/utils/useNamePrefix';
-import { zGetDefault } from '@/utils/zod';
 
-import { useFormReadOnlyFields } from '../../../utils/form-context';
-import { FormItemPlugins } from '../FormItemPlugins';
+import { AdvancedSection } from '../AdvancedSection';
 import { FormPartBasic } from '../FormPartBasic';
-import { FormPartUpstream, FormSectionTimeout } from '../FormPartUpstream';
+import { FormSectionTimeout } from '../FormPartUpstream/FormSectionTimeout';
+import type { UpstreamFormValues } from '../FormPartUpstream/schema';
 import { FormSection } from '../FormSection';
-import type { RoutePostType } from './schema';
+import { FormSectionPlugins } from '../FormSectionPlugins';
+import { FormSectionService } from '../FormSectionService';
+import { FormSectionUpstream } from '../FormSectionUpstream';
+import { OnDemandField } from '../OnDemandField';
 
-const FormPartBasicWithPriority = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<RoutePostType>();
-  return (
-    <FormPartBasic showStatus>
-      <FormItemNumberInput
-        control={control}
-        name="priority"
-        label={t('form.routes.priority')}
-        defaultValue={zGetDefault(APISIX.Route).priority!}
-      />
-    </FormPartBasic>
-  );
+type RouteValues = {
+  name?: string;
+  desc?: string;
+  labels?: Record<string, string>;
+  status?: 0 | 1;
+  priority?: number;
+  methods?: string[];
+  enable_websocket?: boolean;
+  uris?: string[];
+  hosts?: string[];
+  remote_addrs?: string[];
+  /** The expressions as JSON text. */
+  vars?: string;
+  filter_func?: string;
+  service_id?: string | number;
+  timeout?: { connect?: number; send?: number; read?: number };
+  upstream_id?: string | number;
+  upstream?: UpstreamFormValues;
+  plugin_config_id?: string | number;
+  plugins?: Record<string, object>;
 };
 
-const FormSectionMatchRules = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<RoutePostType>();
-  return (
-    <FormSection legend={t('form.routes.matchRules')}>
-      <FormItemTagsInput
-        control={control}
-        name="methods"
-        label={t('form.routes.methods')}
-        data={APISIX.HttpMethod.options.map((v) => v.value)}
-        searchValue=""
-      />
-      <InputWrapper label={t('form.routes.enableWebsocket')}>
-        <FormItemSwitch control={control} name="enable_websocket" />
-      </InputWrapper>
-      <FormItemTextInput
-        control={control}
-        name="uri"
-        label={t('form.routes.uri')}
-      />
-      <FormItemTagsInput
-        control={control}
-        name="uris"
-        label={t('form.routes.uris')}
-      />
-      <FormItemTextInput
-        control={control}
-        name="host"
-        label={t('form.routes.host')}
-      />
-      <FormItemTagsInput
-        control={control}
-        name="hosts"
-        label={t('form.routes.hosts')}
-      />
-      <FormItemTextInput
-        control={control}
-        name="remote_addr"
-        label={t('form.routes.remoteAddr')}
-      />
-      <FormItemTagsInput
-        control={control}
-        name="remote_addrs"
-        label={t('form.routes.remoteAddrs')}
-      />
-      <FormItemEditor
-        control={control}
-        name="vars"
-        label={t('form.routes.vars')}
-      />
-      <FormItemTextarea
-        control={control}
-        name="filter_func"
-        label={t('form.routes.filterFunc')}
-      />
-    </FormSection>
-  );
+type RoutePartProps = {
+  /** Leaves the service of a route out, which keeps it as it is. */
+  hideService?: boolean;
 };
 
-export const FormSectionUpstream = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<RoutePostType>();
-  return (
-    <FormSection legend={t('form.upstreams.title')}>
-      <FormSection legend={t('form.upstreams.upstreamId')}>
-        <FormItemResourceRef
-          control={control}
-          name="upstream_id"
-          resource="upstreams"
-        />
-      </FormSection>
-      <Divider my="xs" label={t('or')} />
-      <NamePrefixProvider value="upstream">
-        <FormPartUpstream />
-      </NamePrefixProvider>
-    </FormSection>
-  );
-};
+const methods = APISIX.HttpMethod.options.map((o) => o.value);
 
-export type FormSectionPluginsProps = {
-  /** stream_routes has no plugin_config_id — the Admin API rejects it */
-  showConfigId?: boolean;
-};
-export const FormSectionPlugins = (props: FormSectionPluginsProps) => {
-  const { showConfigId = true } = props;
-  const { t } = useTranslation();
-  const { control } = useFormContext<RoutePostType>();
-  return (
-    <FormSection legend={t('form.plugins.label')}>
-      {showConfigId && (
-        <>
-          <FormItemResourceRef
-            control={control}
-            name="plugin_config_id"
-            label={t('form.plugins.configId')}
-            resource="pluginConfigs"
+/** The fields of a route. */
+export const FormPartRoute = withFieldGroup({
+  defaultValues: {} as RouteValues,
+  props: {} as RoutePartProps,
+  render: function FormPartRouteRender({ group, hideService = false }) {
+    const { t } = useTranslation();
+    const optional = useOptional();
+    const v = group.state.values;
+    return (
+      <>
+        <div className={FORM_BLOCK}>
+          <FormPartBasic
+            form={group}
+            fields={{
+              name: 'name',
+              desc: 'desc',
+              labels: 'labels',
+              status: 'status',
+            }}
+            showStatus
+            after={
+              <group.AppField name="priority">
+                {(f) => (
+                  <f.NumberField
+                    {...optional}
+                    label={t('form.routes.priority')}
+                    integer
+                  />
+                )}
+              </group.AppField>
+            }
           />
-          <Divider my="xs" label={t('or')} />
-        </>
-      )}
-      <FormItemPlugins name="plugins" />
-    </FormSection>
-  );
-};
+          <FormSection legend={t('form.routes.matchRules')}>
+            <group.AppField name="methods">
+              {(f) => (
+                <f.ComboboxField
+                  {...optional}
+                  label={t('form.routes.methods')}
+                  items={methods}
+                  multiple
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="enable_websocket">
+              {(f) => (
+                <f.SwitchField label={t('form.routes.enableWebsocket')} />
+              )}
+            </group.AppField>
+            <group.AppField name="uris">
+              {(f) => <f.TagsField label={t('form.routes.uris')} />}
+            </group.AppField>
+            <group.AppField name="hosts">
+              {(f) => (
+                <f.TagsField {...optional} label={t('form.routes.hosts')} />
+              )}
+            </group.AppField>
+            <AdvancedSection
+              filled={!!(v.remote_addrs?.length || v.vars || v.filter_func)}
+            >
+              <group.AppField name="remote_addrs">
+                {(f) => (
+                  <f.TagsField
+                    {...optional}
+                    label={t('form.routes.remoteAddrs')}
+                  />
+                )}
+              </group.AppField>
+              <group.AppField name="vars">
+                {(f) => (
+                  <OnDemandField
+                    label={t('form.routes.vars')}
+                    filled={!!f.state.value}
+                  >
+                    <f.JsonEditorField label={t('form.routes.vars')} />
+                  </OnDemandField>
+                )}
+              </group.AppField>
+              <group.AppField name="filter_func">
+                {(f) => (
+                  <OnDemandField
+                    label={t('form.routes.filterFunc')}
+                    filled={!!f.state.value}
+                  >
+                    <f.TextareaField
+                      {...optional}
+                      label={t('form.routes.filterFunc')}
+                    />
+                  </OnDemandField>
+                )}
+              </group.AppField>
+            </AdvancedSection>
+          </FormSection>
+          {!hideService && (
+            <FormSectionService
+              form={group}
+              fields={{ service_id: 'service_id' }}
+            />
+          )}
+          <FormSectionTimeout form={group} fields={{ timeout: 'timeout' }} />
+          <FormSectionUpstream
+            form={group}
+            fields={{ upstream_id: 'upstream_id', upstream: 'upstream' }}
 
-export const FormSectionService = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<RoutePostType>();
-  const readOnlyFields = useFormReadOnlyFields();
-  return (
-    <FormSection
-      legend={t('form.routes.service')}
-      disabled={readOnlyFields.includes('service_id')}
-    >
-      <FormItemResourceRef
-        control={control}
-        name="service_id"
-        label={t('form.upstreams.serviceId')}
-        resource="services"
-      />
-    </FormSection>
-  );
-};
+            defaultOn={!v.service_id}
+          />
+        </div>
+        <FormSectionPlugins
+          form={group}
+          fields={{
+            plugin_config_id: 'plugin_config_id',
+            plugins: 'plugins',
+          }}
 
-export const FormPartRoute = () => {
-  return (
-    <>
-      <FormPartBasicWithPriority />
-      <FormSectionMatchRules />
-      <FormSectionService />
-      <FormSectionTimeout />
-      <FormSectionUpstream />
-      <FormSectionPlugins />
-    </>
-  );
-};
+          configId
+        />
+      </>
+    );
+  },
+});

@@ -14,165 +14,80 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  Fieldset,
-  type FieldsetProps,
-  Group,
-  TableOfContents,
-  type TableOfContentsProps,
-} from '@mantine/core';
-import { useShallowEffect } from '@mantine/hooks';
-import { clsx } from 'clsx';
-import { debounce } from 'rambdax';
-import {
-  createContext,
-  type PropsWithChildren,
-  type ReactNode,
-  useContext,
-  useMemo,
-  useRef,
-} from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-import { APPSHELL_HEADER_HEIGHT } from '@/config/constant';
+import { useFormCards } from '@/components/form/form-cards';
+import { FORM_ROWS } from '@/components/form/rows';
 
-import classes from './style.module.css';
+// Every row of the body of a card, which has no legend among them.
+const FORM_ROWS_ALL = '[&>*+*]:mt-4';
 
-const SectionDepthCtx = createContext<number>(0);
-
-const SectionDepthProvider = SectionDepthCtx.Provider;
-
-// `form-section` class is for TableOfContents
-const tocSelector = 'form-section';
-const tocValue = 'data-label';
-const tocDepth = 'data-depth';
-
-const FormTOCCtx = createContext<{
-  refreshTOC: () => void;
-}>({
-  refreshTOC: () => {},
-});
-
-export type FormSectionProps = Omit<FieldsetProps, 'form'> & {
+export type FormSectionProps = Omit<ComponentProps<'fieldset'>, 'form'> & {
+  legend?: ReactNode;
   extra?: ReactNode;
+  /** A line under the title, shown by the card layout. */
+  description?: ReactNode;
 };
 
 const LegendGroup = ({
   legend,
   extra,
-}: {
-  legend: ReactNode;
-  extra?: ReactNode;
+  description,
+  cards,
+}: Pick<FormSectionProps, 'legend' | 'extra' | 'description'> & {
+  cards: boolean;
 }) => {
   if (!legend && !extra) {
     return null;
   }
   return (
-    <Group>
-      {legend}
-      {extra}
-    </Group>
+    <legend
+      className={
+        cards
+          ? 'float-left w-full bg-muted px-4 py-3 text-sm font-semibold'
+          : 'px-2 text-sm font-medium'
+      }
+    >
+      <span className="flex items-center gap-2">
+        {legend}
+        {extra}
+      </span>
+      {cards && description && (
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">
+          {description}
+        </span>
+      )}
+    </legend>
   );
 };
 
 export const FormSection = (props: FormSectionProps) => {
-  const { className, legend, extra, children, ...restProps } = props;
-  const parentDepth = useContext(SectionDepthCtx);
-  const { refreshTOC } = useContext(FormTOCCtx);
-  const depth = useMemo(() => parentDepth + 1, [parentDepth]);
-  const dataAttrs = useMemo(
-    () => ({
-      [tocValue]: legend,
-      [tocDepth]: depth,
-    }),
-    [legend, depth]
-  );
-
-  // refresh TOC when children change, and again on unmount — a section
-  // that disappears must also drop out of the TOC
-  useShallowEffect(() => {
-    refreshTOC();
-    return refreshTOC;
-  }, [children]);
-
+  const { className, legend, extra, description, children, ...restProps } =
+    props;
+  const cards = useFormCards();
   return (
-    <SectionDepthProvider value={depth}>
-      <Fieldset
-        className={clsx(tocSelector, classes.root, className)}
-        legend={<LegendGroup legend={legend} extra={extra} />}
-        {...restProps}
-        {...dataAttrs}
-      >
-        {children}
-      </Fieldset>
-    </SectionDepthProvider>
-  );
-};
-
-const TOC = (props: Pick<TableOfContentsProps, 'reinitializeRef'>) => {
-  return (
-    <TableOfContents
-      variant="light"
-      color="blue"
-      size="sm"
-      radius="sm"
-      style={{
-        flexShrink: 0,
-        position: 'sticky',
-        top: APPSHELL_HEADER_HEIGHT + 20,
-      }}
-      w={200}
-      mt={10}
-      minDepthToOffset={0}
-      depthOffset={20}
-      scrollSpyOptions={{
-        selector: `.${tocSelector}`,
-        getDepth: (el) => Number(el.getAttribute(tocDepth)),
-        getValue: (el) => el.getAttribute(tocValue) || '',
-      }}
-      getControlProps={({ data }) => ({
-        onClick: () => {
-          return data.getNode().scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-            inline: 'end',
-          });
-        },
-        children: data.value,
-      })}
-      {...props}
-    />
-  );
-};
-
-export type FormTOCBoxProps = PropsWithChildren;
-
-export const FormTOCBox = (props: FormTOCBoxProps) => {
-  const { children } = props;
-  const reinitializeRef = useRef(() => {});
-  // one stable debounced function, invoked through the ref so it always
-  // reaches Mantine's latest reinitialize. The previous version built a
-  // debounced wrapper on every call and discarded it — the TOC only kept
-  // refreshing because React treated that discarded return value as an
-  // effect CLEANUP and invoked it on the next change (see #3417).
-  const refreshTOC = useMemo(() => {
-    const run = debounce(() => reinitializeRef.current(), 200);
-    return () => run(undefined);
-  }, []);
-
-  return (
-    <Group
-      preventGrowOverflow={false}
-      wrap="nowrap"
-      align="start"
-      gap={30}
-      style={{ paddingInlineEnd: '10%', position: 'relative' }}
+    <fieldset
+      className={[
+        cards ? 'p-0 overflow-hidden' : `${FORM_ROWS} p-4`,
+        'my-4 min-w-0 scroll-mt-[calc(var(--app-header-height,60px)+20px)] rounded-md border border-border',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      {...restProps}
     >
-      <TOC reinitializeRef={reinitializeRef} />
-      <div style={{ width: '80%' }}>
-        <FormTOCCtx.Provider value={{ refreshTOC }}>
-          {children}
-        </FormTOCCtx.Provider>
-      </div>
-    </Group>
+      <LegendGroup
+        legend={legend}
+        extra={extra}
+        description={description}
+        cards={cards}
+      />
+      {cards
+        ? // A section that is switched off is its title alone.
+          children && (
+            <div className={`clear-both p-4 ${FORM_ROWS_ALL}`}>{children}</div>
+          )
+        : children}
+    </fieldset>
   );
 };

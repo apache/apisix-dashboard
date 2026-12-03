@@ -26,7 +26,6 @@ import { sslsPom } from '@e2e/pom/ssls';
 import { genTLS, randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllSSLs } from '@/apis/ssls';
@@ -58,7 +57,7 @@ test('client skip_mtls_uri_regex displays and round-trips', async ({
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/ssls/detail/$id', { id });
+  await sslsPom.toDetail(page, id);
   await sslsPom.isDetailPage(page);
 
   // stored regexes must be visible (unfixed: a bare "on" Switch, values
@@ -66,17 +65,15 @@ test('client skip_mtls_uri_regex displays and round-trips', async ({
   await expect(page.getByText(regexes[0], { exact: true })).toBeVisible();
   await expect(page.getByText(regexes[1], { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Edit' }).click();
-
-  const field = page.getByRole('textbox', {
+  const field = page.getByRole('combobox', {
     name: 'Skip mTLS URI Regex',
     exact: true,
   });
   // a regex legitimately containing a comma (quantifier {1,3}) must stay
   // ONE tag — the field must not comma-split it (#3435 review)
   const commaRegex = '^/v[0-9]{1,3}$';
-  // type character by character so the comma keystroke would trigger
-  // Mantine's default comma-split (the actual user path)
+  // type character by character, the way a user does, so that the comma
+  // is a keystroke that could split the tag
   await field.pressSequentially(commaRegex);
   await field.press('Enter');
   await expect(page.getByText(commaRegex, { exact: true })).toBeVisible();
@@ -87,7 +84,7 @@ test('client skip_mtls_uri_regex displays and round-trips', async ({
 
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
+    page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
 
   const after = await e2eReq.get<{ value: APISIXType['SSL'] }>(`/ssls/${id}`);

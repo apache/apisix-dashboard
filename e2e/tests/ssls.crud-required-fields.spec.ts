@@ -20,6 +20,7 @@ import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
 import { uiFillSSLRequiredFields } from '@e2e/utils/ui/ssls';
+import { uiAddTag,uiExpectTag } from '@e2e/utils/ui/tags';
 import { expect } from '@playwright/test';
 
 import { deleteAllSSLs } from '@/apis/ssls';
@@ -51,12 +52,10 @@ test('should CRUD SSL with required fields', async ({ page }) => {
     await uiFillSSLRequiredFields(page, sslData);
 
     // Submit the form
-    await sslsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add SSL Successfully',
-    });
+    await sslsPom.submitAdd(page);
 
     // After creation, navigate back to list
+    await sslsPom.toIndex(page);
     await sslsPom.isIndexPage(page);
   });
 
@@ -66,68 +65,52 @@ test('should CRUD SSL with required fields', async ({ page }) => {
     await expect(page.getByRole('cell', { name: firstSni })).toBeVisible();
 
     // Click on the View button to go to the detail page
-    await page
-      .getByRole('row', { name: firstSni })
-      .getByRole('button', { name: 'View' })
-      .click();
-    await sslsPom.isDetailPage(page);
+    await sslsPom.openFromList(page, firstSni);
+  await sslsPom.isDetailPage(page);
   });
 
   await test.step('verify SSL details', async () => {
 
     // Verify the SSL details
     // Verify ID exists
-    const ID = page.getByRole('textbox', { name: 'ID', exact: true });
-    await expect(ID).toBeVisible();
-    await expect(ID).toBeDisabled();
+    await sslsPom.expectId(page, sslsPom.idFromUrl(page));
 
     // Verify SNIs are displayed
     for (const sniValue of snis) {
-      await expect(page.getByText(sniValue, { exact: true })).toBeVisible();
+      await uiExpectTag(page, 'SNIs', sniValue);
     }
 
     // Verify certificate and key fields are displayed (key might be empty for security)
     const certField = page.getByRole('textbox', { name: 'Certificate 1' });
     await expect(certField).toBeVisible();
-    await expect(certField).toBeDisabled();
 
     const keyField = page.getByRole('textbox', { name: 'Private Key 1' });
     await expect(keyField).toBeVisible();
-    await expect(keyField).toBeDisabled();
   });
 
   await test.step('edit and update SSL in detail page', async () => {
     // Click the Edit button in the detail page
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await sslsPom.startEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
     const certField = page.getByRole('textbox', { name: 'Certificate 1' });
     await expect(certField).toBeEnabled();
 
     // Update SNIs - add a new one
-    const snisField = page.getByRole('textbox', { name: 'SNIs' });
-    await snisField.click();
-    await snisField.fill('updated.example.com');
-    await snisField.press('Enter');
-    await expect(snisField).toHaveValue('');
+    await uiAddTag(page, 'SNIs', 'updated.example.com');
 
     // Verify the new SNI is displayed
-    await expect(page.getByText('updated.example.com', { exact: true })).toBeVisible();
+    await uiExpectTag(page, 'SNIs', 'updated.example.com');
 
     // Click Cancel instead of Save to avoid validation issues with empty key.
-    // The Edit→Cancel guard now confirms before discarding (see
-    // src/hooks/useEditCancelGuard.tsx), so dismiss the modal too.
-    await page.getByRole('button', { name: 'Cancel' }).click();
+    // Leaving with changes asks first.
+    await sslsPom.cancel(page);
     await page
       .getByRole('dialog')
       .getByRole('button', { name: 'Discard Changes' })
       .click();
 
-    // Verify we're back in detail view mode
-    await sslsPom.isDetailPage(page);
-
-    // Return to list page and verify the SSL exists
-    await sslsPom.getSSLNavBtn(page).click();
+    // Back on the list, where the SSL still is
     await sslsPom.isIndexPage(page);
 
     // Find the row with our SSL (by first SNI)
@@ -137,18 +120,14 @@ test('should CRUD SSL with required fields', async ({ page }) => {
   });
 
   await test.step('delete SSL from list page', async () => {
-    await sslsPom.getSSLNavBtn(page).click();
     await sslsPom.isIndexPage(page);
 
     // Click on the View button to go to the detail page
-    await page
-      .getByRole('row', { name: snis[0] })
-      .getByRole('button', { name: 'View' })
-      .click();
-    await sslsPom.isDetailPage(page);
+    await sslsPom.openFromList(page, snis[0]);
+  await sslsPom.isDetailPage(page);
 
     // Delete the SSL
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await sslsPom.startDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete SSL' })

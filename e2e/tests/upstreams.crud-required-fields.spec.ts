@@ -19,10 +19,9 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiCannotSubmitEmptyForm, uiHasToastMsg } from '@e2e/utils/ui';
-import {
-  uiCheckUpstreamRequiredFields,
-  uiFillUpstreamRequiredFields,
-} from '@e2e/utils/ui/upstreams';
+import { uiCheckLabels,uiFillLabels } from '@e2e/utils/ui/labels';
+import { uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
+import { uiCheckUpstreamRequiredFields, uiEditNode, uiFillUpstreamRequiredFields, uiNodeRow } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -57,18 +56,13 @@ test('should CRUD upstream with required fields', async ({ page }) => {
       name: upstreamName,
       nodes,
     });
-    await upstreamsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Upstream Successfully',
-    });
+    await upstreamsPom.submitAdd(page);
   });
 
   await test.step('auto navigate to upstream detail page', async () => {
     await upstreamsPom.isDetailPage(page);
     // Verify ID exists
-    const ID = page.getByRole('textbox', { name: 'ID', exact: true });
-    await expect(ID).toBeVisible();
-    await expect(ID).toBeDisabled();
+    await expect(upstreamsPom.getViewIdBtn(page)).toBeVisible();
     await uiCheckUpstreamRequiredFields(page, {
       name: upstreamName,
       nodes,
@@ -76,63 +70,42 @@ test('should CRUD upstream with required fields', async ({ page }) => {
   });
 
   await test.step('can see upstream in list page', async () => {
-    await upstreamsPom.getUpstreamNavBtn(page).click();
-    await expect(page.getByRole('cell', { name: upstreamName })).toBeVisible();
+    await upstreamsPom.backToList(page);
+    await expect(page.getByRole('link', { name: upstreamName })).toBeVisible();
   });
 
   await test.step('navigate to upstream detail page', async () => {
     // Click on the upstream name to go to the detail page
-    await page
-      .getByRole('row', { name: upstreamName })
-      .getByRole('button', { name: 'View' })
-      .click();
+    await upstreamsPom.openFromList(page, upstreamName);
     await upstreamsPom.isDetailPage(page);
-    const name = page.getByLabel('Name', { exact: true });
+    const name = page.getByRole('textbox', { name: 'Name', exact: true });
     await expect(name).toHaveValue(upstreamName);
   });
 
   await test.step('edit and update upstream in detail page', async () => {
     // Click the Edit button in the detail page
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await upstreamsPom.startEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
-    const nameField = page.getByLabel('Name', { exact: true });
+    const nameField = page.getByRole('textbox', { name: 'Name', exact: true });
     await expect(nameField).toBeEnabled();
 
     // Update the description field
     const descriptionField = page.getByLabel('Description');
     await descriptionField.fill('Updated description for testing');
 
-    // Add a simple label (key:value format)
-    const labelsField = page.getByRole('textbox', { name: 'Labels' });
-    await expect(labelsField).toBeEnabled();
-
     // Add a single label in key:value format
-    await labelsField.click();
-    await labelsField.fill('version:v1');
-    await labelsField.press('Enter');
+    await uiFillLabels(page, { 'version': 'v1' });
+
 
     // Verify the label was added by checking if the input is cleared
     // This indicates the tag was successfully created
-    await expect(labelsField).toHaveValue('');
 
-    // Update a node - change the host of the first node
-    const nodesSection = page.getByRole('group', { name: 'Nodes' });
-    const rows = nodesSection.locator('tr.ant-table-row');
-    const firstRowHost = rows.nth(0).getByRole('textbox').first();
-    await firstRowHost.fill('updated-test.com');
-    await expect(firstRowHost).toHaveValue('updated-test.com');
-    // Click outside nodes table to trigger useClickOutside → MobX → RHF sync
-    await page.getByLabel('Description').click();
+    // Change the host of a node
+    await uiEditNode(page, nodes[1].host, { host: 'updated-test.com' });
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
-    await saveBtn.click();
-
-    // Verify the update was successful
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await upstreamsPom.save(page);
 
     // Verify we're back in detail view mode
     await upstreamsPom.isDetailPage(page);
@@ -142,36 +115,31 @@ test('should CRUD upstream with required fields', async ({ page }) => {
       'Updated description for testing'
     );
 
-    // Check if the updated node host text is visible somewhere in the nodes section
-    await expect(nodesSection).toBeVisible();
-    await expect(nodesSection.getByText('updated-test.com')).toBeVisible();
+    await expect(uiNodeRow(page, 'updated-test.com')).toBeVisible();
 
     // check labels
-    await expect(page.getByText('version:v1')).toBeVisible();
+    await uiCheckLabels(page, { version: 'v1' });
 
     // Return to list page and verify the upstream exists
-    await upstreamsPom.getUpstreamNavBtn(page).click();
+    await upstreamsPom.backToList(page);
     await upstreamsPom.isIndexPage(page);
 
     // Find the row with our upstream
-    const row = page.getByRole('row', { name: upstreamName });
+    const row = upstreamsPom.getRow(page, upstreamName);
     await expect(row).toBeVisible();
   });
 
   await test.step('delete upstream in detail page', async () => {
     // Delete the upstream
-    await page.getByRole('button', { name: 'Delete', exact: true }).first().click();
+    await uiRowMenuDelete(page, upstreamsPom.getRow(page, upstreamName));
 
-    await page
-      .getByRole('dialog', { name: 'Delete Upstream' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await upstreamsPom.confirmDelete(page);
 
     // will redirect to upstreams page
     await upstreamsPom.isIndexPage(page);
     await uiHasToastMsg(page, {
       hasText: 'Delete Upstream Successfully',
     });
-    await expect(page.getByRole('cell', { name: upstreamName })).toBeHidden();
+    await expect(page.getByRole('link', { name: upstreamName })).toBeHidden();
   });
 });

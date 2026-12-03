@@ -14,12 +14,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { servicesPom } from '@e2e/pom/services';
+import { uiEnableSection,uiUpstreamSection } from '@e2e/pom/form';
+import { routesPom } from '@e2e/pom/routes';
+import { serviceRoutesPom, servicesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiExpectUri,uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -64,14 +67,11 @@ test('should CRUD route under service with required fields', async ({
   await servicesPom.isIndexPage(page);
 
   // Click on the service to go to detail page
-  await page
-    .getByRole('row', { name: serviceName })
-    .getByRole('button', { name: 'View' })
-    .click();
+  await servicesPom.openFromList(page, serviceName);
   await servicesPom.isDetailPage(page);
 
   // Navigate to Routes tab
-  await servicesPom.getServiceRoutesTab(page).click();
+  await servicesPom.openRoutesTab(page);
   await servicesPom.isServiceRoutesPage(page);
 
   await servicesPom.getAddRouteBtn(page).click();
@@ -87,23 +87,17 @@ test('should CRUD route under service with required fields', async ({
 
   await test.step('submit with required fields', async () => {
     // Fill in the Name field
-    await page.getByLabel('Name', { exact: true }).first().fill(routeName);
-    await page.getByLabel('URI', { exact: true }).fill(routeUri);
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+    await uiFillUri(page, routeUri);
 
     // Select HTTP method
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: 'GET' }).click();
-
-    // Verify service_id is pre-filled and disabled (since it's read-only in service context)
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toHaveValue(testServiceId);
-    await expect(serviceIdField).toBeDisabled();
+    await page.keyboard.press('Escape');
 
     // Add upstream nodes
-    const upstreamSection = page.getByRole('group', {
-      name: 'Upstream',
-      exact: true,
-    });
+    await uiEnableSection(page, 'Upstream');
+    const upstreamSection = uiUpstreamSection(page);
     await uiFillUpstreamRequiredFields(upstreamSection, {
       nodes,
       name: 'test-upstream',
@@ -111,10 +105,7 @@ test('should CRUD route under service with required fields', async ({
     });
 
     // Submit the form
-    await servicesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Route Successfully',
-    });
+    await serviceRoutesPom.submitAdd(page);
   });
 
   await test.step('auto navigate to route detail page', async () => {
@@ -122,54 +113,33 @@ test('should CRUD route under service with required fields', async ({
 
     // Verify the route details
     // Verify ID exists
-    const ID = page.getByRole('textbox', { name: 'ID', exact: true });
-    await expect(ID).toBeVisible();
-    await expect(ID).toBeDisabled();
+    await expect(serviceRoutesPom.getViewIdBtn(page)).toBeVisible();
 
     // Verify the route name
-    const name = page.getByLabel('Name', { exact: true }).first();
+    const name = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(name).toHaveValue(routeName);
-    await expect(name).toBeDisabled();
 
     // Verify the route URI
-    const uri = page.getByLabel('URI', { exact: true });
-    await expect(uri).toHaveValue(routeUri);
-    await expect(uri).toBeDisabled();
-
-    // Verify service_id is still pre-filled and disabled
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toHaveValue(testServiceId);
-    await expect(serviceIdField).toBeDisabled();
+    await uiExpectUri(page, routeUri);
   });
 
   await test.step('edit and update route in detail page', async () => {
     // Click the Edit button in the detail page
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await serviceRoutesPom.startEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
-    const nameField = page.getByLabel('Name', { exact: true }).first();
+    const nameField = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(nameField).toBeEnabled();
-
-    // Service ID should still be disabled even in edit mode
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toBeDisabled();
 
     // Update the description field
     const descriptionField = page.getByLabel('Description').first();
     await descriptionField.fill('Updated description for testing');
 
     // Update URI
-    const uriField = page.getByLabel('URI', { exact: true });
-    await uriField.fill(`${routeUri}-updated`);
+    await uiFillUri(page, `${routeUri}-updated`);
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
-    await saveBtn.click();
-
-    // Verify the update was successful
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await serviceRoutesPom.save(page);
 
     // Verify we're back in detail view mode
     await servicesPom.isServiceRouteDetailPage(page);
@@ -181,9 +151,7 @@ test('should CRUD route under service with required fields', async ({
     );
 
     // Check if the updated URI is visible
-    await expect(page.getByLabel('URI', { exact: true })).toHaveValue(
-      `${routeUri}-updated`
-    );
+    await uiExpectUri(page, `${routeUri}-updated`);
   });
 
   await test.step('route should exist in service routes list', async () => {
@@ -191,13 +159,10 @@ test('should CRUD route under service with required fields', async ({
     await servicesPom.toServiceRoutes(page, testServiceId);
     await servicesPom.isServiceRoutesPage(page);
 
-    await expect(page.getByRole('cell', { name: routeName })).toBeVisible();
+    await expect(page.getByRole('link', { name: routeName })).toBeVisible();
 
     // Click on the route name to go to the detail page
-    await page
-      .getByRole('row', { name: routeName })
-      .getByRole('button', { name: 'View' })
-      .click();
+    await serviceRoutesPom.openFromList(page, routeName);
     await servicesPom.isServiceRouteDetailPage(page);
   });
 
@@ -205,18 +170,15 @@ test('should CRUD route under service with required fields', async ({
     // We're already on the detail page from the previous step
 
     // Delete the route
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await serviceRoutesPom.startDelete(page);
 
-    await page
-      .getByRole('dialog', { name: 'Delete Route' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await routesPom.confirmDelete(page);
 
     // Will redirect to service routes page
     await servicesPom.isServiceRoutesPage(page);
     await uiHasToastMsg(page, {
       hasText: 'Delete Route Successfully',
     });
-    await expect(page.getByRole('cell', { name: routeName })).toBeHidden();
+    await expect(page.getByRole('link', { name: routeName })).toBeHidden();
   });
 });

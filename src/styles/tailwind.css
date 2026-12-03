@@ -1,0 +1,14 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '@api7/ui-components';
+
+@theme {
+  /* The outer shape, shadow and inset that the cards of a page share. */
+  --radius-container: 6px;
+  --shadow-card: 0 4px 16px 0 rgba(149, 157, 165, 0.05);
+  --spacing-workspace: 12px;
+  /* The page canvas behind the cards. */
+  --color-page: #f6f7f9;
+}

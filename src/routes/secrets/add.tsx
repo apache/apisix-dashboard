@@ -14,23 +14,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
-import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { toast } from '@api7/ui-components';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { putSecretReq } from '@/apis/secrets';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
+import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
 import { FormPartSecret } from '@/components/form-slice/FormPartSecret';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
-import PageHeader from '@/components/page/PageHeader';
-import { queryClient } from '@/config/global';
+import {
+  defaultManager,
+  type SecretFormValues,
+} from '@/components/form-slice/secret-form';
+import { AddDrawer } from '@/components/page/ResourceDrawer';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
@@ -38,18 +39,16 @@ import { pipeProduce } from '@/utils/producer';
 
 const SecretAddForm = () => {
   const { t } = useTranslation();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [id] = useState(() => nanoid());
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.Secret),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    defaultValues: {
-      id,
-      manager: APISIX.Secret.options[0].shape.manager.value,
+  const form = useAppForm({
+    defaultValues: { id, manager: defaultManager } as SecretFormValues,
+    validators: { onChange: APISIX.Secret },
+    onSubmit: async ({ value }) => {
+      await putSecret.mutateAsync(APISIX.Secret.parse(value));
     },
-    mode: 'all',
   });
   const { bypass } = useUnsavedChangesGuard(form);
 
@@ -57,44 +56,39 @@ const SecretAddForm = () => {
     mutationFn: (d: APISIXType['Secret']) =>
       putSecretReq(req, pipeProduce()(d)),
     async onSuccess() {
-      notifications.show({
-        message: t('info.add.success', { name: t('secrets.singular') }),
-        color: 'green',
-      });
-      // Invalidate secrets list query to refetch fresh data
-      await queryClient.invalidateQueries({ queryKey: ['secrets'] });
+      toast.success(t('info.add.success', { name: t('secrets.singular') }));
       bypass();
-      await router.navigate({
-        to: '/secrets',
-      });
+      await queryClient.invalidateQueries({ queryKey: ['secrets'] });
+      await navigate({ to: '/secrets', search: true });
     },
   });
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => putSecret.mutateAsync(d))}>
-        <FormSectionGeneral />
-        <FormPartSecret />
-        <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <SaveError error={putSecret.error} />
+        <FormSectionGeneral form={form} fields={{ id: 'id' }} />
+        <FormPartSecret form={form} />
+        <FormActions>
           <FormCancelBtn to="/secrets" />
-        </Group>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
+        </FormActions>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   return (
-    <>
-      <PageHeader
-        title={t('info.add.title', { name: t('secrets.singular') })}
-      />
-      <FormTOCBox>
-        <SecretAddForm />
-      </FormTOCBox>
-    </>
+    <AddDrawer resource="secrets" list={{ to: '/secrets' }}>
+      <SecretAddForm />
+    </AddDrawer>
   );
 }
 

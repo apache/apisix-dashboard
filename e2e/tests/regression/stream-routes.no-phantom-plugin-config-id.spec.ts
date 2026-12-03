@@ -22,12 +22,12 @@
 // dashboard's zod resolver strips it before the request): anything the
 // user typed there was silently discarded on a "successful" save.
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { streamRoutesPom } from '@e2e/pom/stream_routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllStreamRoutes } from '@/apis/stream_routes';
@@ -47,9 +47,7 @@ test('stream route forms do not offer the unsupported Plugin Config ID', async (
   await streamRoutesPom.toAdd(page);
   await streamRoutesPom.isAddPage(page);
   // the plugins section itself must stay
-  await expect(
-    page.getByRole('button', { name: 'Select Plugins' })
-  ).toBeVisible();
+  await expect(pluginsPom.getSelectBtn(page)).toBeVisible();
   await expect(page.getByLabel('Plugin Config ID')).toHaveCount(0);
 
   const name = randomId('reg-no-pcid');
@@ -60,7 +58,7 @@ test('stream route forms do not offer the unsupported Plugin Config ID', async (
       upstream: { type: 'roundrobin', nodes: { 'no-pcid.local:80': 1 } },
     }
   );
-  await uiGoto(page, '/stream_routes/detail/$id', { id: res.data.value.id });
+  await streamRoutesPom.toDetail(page, res.data.value.id);
   await streamRoutesPom.isDetailPage(page);
   await expect(page.getByLabel('Plugin Config ID')).toHaveCount(0);
 });
@@ -81,15 +79,15 @@ test('a stream route keeps its name across a no-op edit-save', async ({
     }
   );
 
-  await uiGoto(page, '/stream_routes/detail/$id', { id: res.data.value.id });
+  await streamRoutesPom.toDetail(page, res.data.value.id);
   await streamRoutesPom.isDetailPage(page);
   // the name must render (form now shows it) and survive edit-save
   await expect(page.locator('input[name="name"]')).toHaveValue(name);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await streamRoutesPom.startEdit(page);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
+    page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
 
   const after = await e2eReq.get<{ value: APISIXType['StreamRoute'] }>(

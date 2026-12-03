@@ -26,7 +26,6 @@
 import { consumersPom } from '@e2e/pom/consumers';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
 
@@ -58,8 +57,7 @@ test('should allow consumer username containing hyphens (APISIX 3.13+)', async (
     await usernameInput.fill(consumerUsername);
     await expect(usernameInput).toHaveValue(consumerUsername);
 
-    await consumersPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add Consumer Successfully' });
+    await consumersPom.submitAdd(page);
   });
 
   await test.step('detail page shows the hyphenated username', async () => {

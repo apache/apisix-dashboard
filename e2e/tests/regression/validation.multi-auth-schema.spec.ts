@@ -21,16 +21,15 @@
 // Related issue:
 //   - apache/apisix-dashboard#3289 multi-auth schema validation wrong
 
+import { uiUpstreamSection } from '@e2e/pom/form';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq } from '@/apis/routes';
@@ -61,46 +60,39 @@ test('Route accepts multi-auth plugin with valid config', async ({ page }) => {
   await routesPom.isAddPage(page);
 
   await page
-    .getByLabel('Name', { exact: true })
+    .getByRole('textbox', { name: 'Name', exact: true })
     .first()
     .fill(randomId('reg-multiauth'));
-  await page.getByLabel('URI', { exact: true }).fill('/regression/multi-auth');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await uiFillUri(page, '/regression/multi-auth');
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(
     upstreamSection,
     { nodes, name: randomId('reg-up'), desc: 'reg' }
   );
 
   await test.step('add multi-auth plugin with a valid 2-plugin config', async () => {
-    await page.getByRole('button', { name: 'Select Plugins' }).click();
-    const selectDialog = page.getByRole('dialog', { name: 'Select Plugins' });
+    await pluginsPom.getSelectBtn(page).click();
+    const selectDialog = pluginsPom.getSelectDialog(page);
     await selectDialog.getByPlaceholder('Search').fill('multi-auth');
-    await selectDialog
-      .getByTestId('plugin-multi-auth')
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectDialog, 'multi-auth');
 
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const editor = await uiGetMonacoEditor(page, addPluginDialog, false);
     await uiFillMonacoEditor(
       page,
       editor,
       JSON.stringify(validMultiAuthConfig)
     );
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden({ timeout: 10000 });
   });
 
   await test.step('submit route — schema must accept the valid config', async () => {
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+    await routesPom.submitAdd(page);
     await routesPom.isDetailPage(page);
   });
 

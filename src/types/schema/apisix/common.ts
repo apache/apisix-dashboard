@@ -14,9 +14,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { t } from 'i18next';
 import { z } from 'zod';
 
-const Labels = z.record(z.string());
+// The Admin API refuses an empty key or value.
+const Labels = z.record(z.string().min(1), z.string().min(1));
 
 const Expr = z.array(z.unknown());
 
@@ -26,11 +28,10 @@ const Status = z.union([z.literal(0), z.literal(1)]);
 // types whitespace into the Name field expects either visible feedback or
 // the value to be discarded. Accepting `"   "` produces resources that show
 // up blank in list columns and are essentially impossible to identify.
-const NonBlankName = z
-  .string()
-  .refine((s) => s.length === 0 || s.trim().length > 0, {
-    message: 'Name cannot be only whitespace',
-  });
+const NonBlankName = z.string().refine(
+  (s) => s.length === 0 || s.trim().length > 0,
+  () => ({ message: t('form.validation.blankName') })
+);
 
 const Basic = z
   .object({

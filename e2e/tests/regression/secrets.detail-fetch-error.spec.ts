@@ -27,6 +27,7 @@
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailActions } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
 
@@ -74,7 +75,7 @@ test('secret detail shows the error page, not a blank editable form, when its fe
     }
   );
 
-  await uiGoto(page, '/secrets/detail/$manager/$id', {
+  await uiGoto(page, '/secrets/$manager/$id', {
     manager: 'vault',
     id: secretId,
   });
@@ -87,7 +88,7 @@ test('secret detail shows the error page, not a blank editable form, when its fe
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
 
   // The lying blank form must be unreachable: no Edit path, no fields.
-  await expect(page.getByRole('button', { name: 'Edit' })).toBeHidden();
+  await expect(uiDetailActions(page)).toBeHidden();
   await expect(page.getByLabel('URI')).toBeHidden();
 
   // The button must recover, not merely render. Task 3 moved which boundary

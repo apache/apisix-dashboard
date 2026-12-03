@@ -52,13 +52,15 @@ export const test = baseTest.extend<object, { workerStorageState: string }>({
       const settingsModal = page.getByRole('dialog', { name: 'Settings' });
       await expect(settingsModal).toBeVisible();
       // PasswordInput renders with a label, use getByLabel instead
-      const adminKeyInput = page.getByLabel('Admin Key');
+      const adminKeyInput = page.getByLabel('Admin Key', { exact: true });
       await adminKeyInput.clear();
       await adminKeyInput.fill(adminKey);
       await page
         .getByRole('dialog', { name: 'Settings' })
-        .getByRole('button')
+        .getByRole('button', { name: 'Confirm' })
         .click();
+      // the key is stored only after the Admin API accepted it
+      await expect(settingsModal).toBeHidden();
 
       await page.context().storageState({ path: fileName });
       await page.close();

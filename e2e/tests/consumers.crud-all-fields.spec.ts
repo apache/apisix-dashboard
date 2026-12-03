@@ -18,6 +18,7 @@ import { consumersPom } from '@e2e/pom/consumers';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiFillLabels, uiRemoveLabels } from '@e2e/utils/ui/labels';
 import { expect } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
 
@@ -48,20 +49,14 @@ test('should CRUD consumer with all fields', async ({ page }) => {
     // Fill description (optional)
     await page.getByRole('textbox', { name: 'Description' }).fill(description);
 
-    // Add labels using tags input
-    const labelsInput = page.getByPlaceholder('Input text like `key:value`, then enter or blur');
-    await labelsInput.fill('version:v1');
-    await labelsInput.press('Enter');
-    await labelsInput.fill('env:test');
-    await labelsInput.press('Enter');
-    await labelsInput.fill('team:engineering');
-    await labelsInput.press('Enter');
+    await uiFillLabels(page, {
+      version: 'v1',
+      env: 'test',
+      team: 'engineering',
+    });
 
     // Submit the form
-    await consumersPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Consumer Successfully',
-    });
+    await consumersPom.submitAdd(page);
   });
 
   await test.step('auto navigate to consumer detail page', async () => {
@@ -74,7 +69,7 @@ test('should CRUD consumer with all fields', async ({ page }) => {
 
   await test.step('edit and update all fields', async () => {
     // Enter edit mode
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await consumersPom.startEdit(page);
 
     // Verify username remains readonly in edit mode
     await expect(page.getByRole('textbox', { name: 'Username' })).toHaveAttribute('readonly');
@@ -82,29 +77,16 @@ test('should CRUD consumer with all fields', async ({ page }) => {
     // Update description
     await page.getByRole('textbox', { name: 'Description' }).fill('Updated: ' + description);
 
-    // Update labels - remove old ones and add new ones
-    // First, remove existing labels by clicking the X button
-    const labelsSection = page.getByRole('group', { name: 'Basic Infomation' });
-    const removeButtons = labelsSection.locator('button[aria-label^="Remove"]');
-    const count = await removeButtons.count();
-    for (let i = 0; i < count; i++) {
-      await removeButtons.first().click();
-    }
-    
-    // Add new labels
-    const labelsInput = page.getByPlaceholder('Input text like `key:value`, then enter or blur');
-    await labelsInput.fill('version:v2');
-    await labelsInput.press('Enter');
-    await labelsInput.fill('env:production');
-    await labelsInput.press('Enter');
-    await labelsInput.fill('team:platform');
-    await labelsInput.press('Enter');
+    // Replace the labels
+    await uiRemoveLabels(page);
+    await uiFillLabels(page, {
+      version: 'v2',
+      env: 'production',
+      team: 'platform',
+    });
 
     // Save changes
-    await page.getByRole('button', { name: 'Save' }).click();
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await consumersPom.save(page);
 
     // Verify updates
     await expect(page.getByRole('textbox', { name: 'Description' }))
@@ -112,7 +94,7 @@ test('should CRUD consumer with all fields', async ({ page }) => {
   });
 
   await test.step('verify consumer in list page', async () => {
-    await consumersPom.getConsumerNavBtn(page).click();
+    await consumersPom.backToList(page);
     await consumersPom.isIndexPage(page);
 
     // Find the consumer in the list
@@ -121,15 +103,10 @@ test('should CRUD consumer with all fields', async ({ page }) => {
   });
 
   await test.step('delete consumer', async () => {
-    // Navigate to detail page
-    await page
-      .getByRole('row', { name: consumerUsername })
-      .getByRole('button', { name: 'View' })
-      .click();
-    await consumersPom.isDetailPage(page);
+    await consumersPom.openFromList(page, consumerUsername);
 
     // Delete
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await consumersPom.startDelete(page);
     await page
       .getByRole('dialog', { name: 'Delete Consumer' })
       .getByRole('button', { name: 'Delete' })
@@ -143,6 +120,6 @@ test('should CRUD consumer with all fields', async ({ page }) => {
     // Navigate to consumers list to verify consumer is gone
     await consumersPom.toIndex(page);
     await consumersPom.isIndexPage(page);
-    await expect(page.getByRole('cell', { name: consumerUsername })).toBeHidden();
+    await expect(page.getByRole('link', { name: consumerUsername, exact: true })).toBeHidden();
   });
 });

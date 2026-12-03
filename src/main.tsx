@@ -14,21 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import '@mantine/core/styles.css';
-import '@mantine/notifications/styles.css';
+import '@fontsource-variable/inter';
+import './styles/tailwind.css';
 import './styles/global.css';
 
-import { createTheme, MantineProvider } from '@mantine/core';
-import { ModalsProvider } from '@mantine/modals';
-import { Notifications } from '@mantine/notifications';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 
+import { AdminKeyGate } from './components/AdminKeyGate';
+import { UIProvider } from './components/UIProvider';
 import { queryClient, router } from './config/global';
-
-const theme = createTheme({});
 
 // Render the app
 const rootElement = document.getElementById('root')!;
@@ -36,14 +33,13 @@ if (!rootElement.innerHTML) {
   const root = ReactDOM.createRoot(rootElement);
   root.render(
     <StrictMode>
-      <MantineProvider theme={theme}>
-        <Notifications position="top-right" autoClose={5000} limit={5} />
+      <UIProvider>
         <QueryClientProvider client={queryClient}>
-          <ModalsProvider>
+          <AdminKeyGate>
             <RouterProvider router={router} />
-          </ModalsProvider>
+          </AdminKeyGate>
         </QueryClientProvider>
-      </MantineProvider>
+      </UIProvider>
     </StrictMode>
   );
 }

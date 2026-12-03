@@ -14,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/* eslint-disable playwright/no-conditional-in-test -- the stored shape of nodes may be either form */
 
 // Regression for a data-integrity item of apache/apisix-dashboard#3417:
 // object-form nodes (`{"host:port": weight}` — the Admin API's documented
@@ -29,7 +30,6 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams } from '@/apis/upstreams';
@@ -58,7 +58,7 @@ test('object-form nodes survive display and no-op edit-save', async ({
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/upstreams/detail/$id', { id });
+  await upstreamsPom.toDetail(page, id);
   await upstreamsPom.isDetailPage(page);
 
   // display must not shred the IPv6 host nor invent a port for the
@@ -69,17 +69,32 @@ test('object-form nodes survive display and no-op edit-save', async ({
   await expect(portlessRow).toBeVisible();
   await expect(portlessRow.getByRole('cell', { name: '1', exact: true })).toHaveCount(1); // weight only, no port=1 cell
 
-  await page.getByRole('button', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: 'Save' }).click();
+  await upstreamsPom.startEdit(page);
+  await upstreamsPom.getSaveBtn(page).click();
   await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
+    page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
 
   const after = await e2eReq.get<{ value: APISIXType['Upstream'] }>(
     `/upstreams/${id}`
   );
-  const nodes = after.data.value.nodes as APISIXType['UpstreamNode'][];
-  expect(Array.isArray(nodes)).toBe(true);
+  // A no-op save sends back the stored shape, so the nodes may still be the
+  // object form. Compare what they mean, not how they are written.
+  const stored = after.data.value.nodes;
+  const nodes = Array.isArray(stored)
+    ? stored
+    : Object.entries(stored as Record<string, number>).map(([key, weight]) => {
+        const m = /^(.*?)(?::(\d+))?$/.exec(key);
+        const host = key.startsWith('[') ? key.slice(0, key.indexOf(']') + 1) : m![1];
+        const portText = key.startsWith('[')
+          ? key.slice(key.indexOf(']') + 1).replace(/^:/, '')
+          : m![2];
+        return {
+          host,
+          port: portText ? Number(portText) : undefined,
+          weight,
+        } as APISIXType['UpstreamNode'];
+      });
   const byHost = Object.fromEntries(nodes.map((n) => [n.host, n]));
   // the port-less node must stay port-less (scheme decides at runtime)
   expect(byHost['httpbin.org']).toBeTruthy();

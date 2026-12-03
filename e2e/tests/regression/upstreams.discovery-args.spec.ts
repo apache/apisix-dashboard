@@ -24,12 +24,12 @@
 // (discovery_type + service_name + discovery_args), all three fields are
 // preserved through save and visible from the Admin API.
 
+import { uiChooseUpstreamSource } from '@e2e/pom/form';
 import { upstreamsPom } from '@e2e/pom/upstreams';
 import { safeClean } from '@e2e/utils/clean';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -60,7 +60,9 @@ test('should persist discovery_type, service_name and discovery_args', async ({
   await upstreamsPom.isAddPage(page);
 
   await test.step('fill name and service discovery fields', async () => {
-    await page.getByLabel('Name', { exact: true }).fill(upstreamName);
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill(upstreamName);
+
+    await uiChooseUpstreamSource(page, 'discovery');
 
     // The Service Discovery section exposes three free-text fields:
     // Service Name, Discovery Type, Discovery Args (key:value tag input).
@@ -75,23 +77,20 @@ test('should persist discovery_type, service_name and discovery_args', async ({
       .getByRole('textbox', { name: 'Discovery Type' })
       .fill(discoveryType);
 
-    // Discovery Args is a Mantine JsonInput (textarea with monospace), not
-    // a tag input — write the full JSON value in one go.
-    const discoveryArgsField = discoverySection.locator(
-      'textarea[name="discovery_args"]'
-    );
+    // Discovery Args is a JSON text box, not a tag input. Write the full
+    // JSON value in one go.
+    const discoveryArgsField = discoverySection.getByLabel('Discovery Args');
     await discoveryArgsField.fill(JSON.stringify(discoveryArgs));
     await discoveryArgsField.blur();
   });
 
   await test.step('submit', async () => {
-    await upstreamsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add Upstream Successfully' });
+    await upstreamsPom.submitAdd(page);
     await upstreamsPom.isDetailPage(page);
   });
 
   await test.step('Admin API has all three discovery fields', async () => {
-    const upstreamId = page.url().split('/').pop()!;
+    const upstreamId = upstreamsPom.idFromUrl(page);
     const resp = await getUpstreamReq(e2eReq, upstreamId);
     const upstream = resp.value as APISIXType['Upstream'];
 

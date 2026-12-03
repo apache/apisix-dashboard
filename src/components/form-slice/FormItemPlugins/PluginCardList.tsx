@@ -14,128 +14,119 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {
-  CloseButton,
-  ScrollArea,
-  SimpleGrid,
-  Text,
-  TextInput,
-  type TextInputProps,
-} from '@mantine/core';
+import { Input } from '@api7/ui-components';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { PluginCard, type PluginCardProps } from './PluginCard';
+import { confirm } from '@/components/confirm/store';
+import { matchesPlugin } from '@/components/plugin-cards/assets';
+import {
+  PluginTile,
+  type TileAction,
+} from '@/components/plugin-cards/PluginTile';
 
-type PluginCardListSearchProps = Pick<TextInputProps, 'placeholder'> & {
+type PluginCardListSearchProps = {
+  placeholder?: string;
   search: string;
   setSearch: (search: string) => void;
+  className?: string;
 };
 export const PluginCardListSearch = (props: PluginCardListSearchProps) => {
-  const { placeholder, search, setSearch } = props;
+  const { placeholder, search, setSearch, className = 'grow' } = props;
   const { t } = useTranslation();
   return (
-    <TextInput
+    <Input
+      type="search"
       placeholder={placeholder || t('form.search')}
+      aria-label={placeholder || t('form.search')}
       value={search}
-      style={{ flexGrow: 1, position: 'sticky', top: 0 }}
-      onChange={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        setSearch(event.currentTarget.value);
-      }}
-      rightSectionPointerEvents="all"
-      rightSection={
-        <CloseButton
-          aria-label={t('a11y.clearSearch')}
-          onClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            setSearch('');
-          }}
-        />
-      }
+      onValueChange={(value) => setSearch(value)}
+      className={className}
     />
   );
 };
 
-type PluginListItemProps = Pick<
-  PluginCardProps,
-  'onAdd' | 'onEdit' | 'onDelete' | 'onView' | 'mode'
-> & {
-  name: string;
-};
-const PluginListItem = (props: PluginListItemProps) => {
-  const { mode, name, onAdd, onEdit, onDelete, onView } = props;
-  return (
-    <li>
-      <PluginCard
-        mode={mode}
-        name={name}
-        onAdd={() => onAdd?.(name)}
-        onEdit={() => onEdit?.(name)}
-        onDelete={() => onDelete?.(name)}
-        onView={() => onView?.(name)}
-      />
-    </li>
-  );
+/** What can be done with the plugins of a list. */
+export type PluginMode = 'add' | 'edit';
+
+type Handlers = {
+  mode: PluginMode;
+  onAdd?: (name: string) => void;
+  onEdit?: (name: string) => void;
+  onDelete?: (name: string) => void;
+  /** With these, a card has a switch for its plugin. */
+  isOn?: (name: string) => boolean;
+  onToggle?: (name: string) => void;
 };
 
-const PluginListItems = (props: { list: PluginListItemProps[] }) => {
-  const { list } = props;
-  return (
-    <>
-      {list.map((option) => (
-        <PluginListItem key={option.name} {...option} />
-      ))}
-    </>
-  );
+export type PluginCardListProps = Handlers & {
+  placeholder?: string;
+  h?: number | string;
+  mah?: number | string;
+  search: string;
+  plugins: string[];
 };
-
-export type PluginCardListProps = Omit<PluginListItemProps, 'name'> &
-  Pick<TextInputProps, 'placeholder'> & {
-    cols?: number;
-    h?: number | string;
-    mah?: number | string;
-    search: string;
-    plugins: string[];
-  };
 
 export const PluginCardList = (props: PluginCardListProps) => {
-  const { search = '', cols = 3, h, mah, plugins } = props;
-  const { mode, onAdd, onEdit, onDelete, onView } = props;
+  const { search = '', h, mah, plugins } = props;
+  const { mode, onAdd, onEdit, onDelete, isOn, onToggle } = props;
   const { t } = useTranslation();
 
-  const list = useMemo(() => {
-    const query = search.toLowerCase().trim();
-    const matched = !query
-      ? plugins
-      : plugins.filter((d) => d.toLowerCase().includes(query));
-    return matched.map((name) => ({
-      name,
-      mode,
-      onAdd,
-      onEdit,
-      onDelete,
-      onView,
-    }));
-  }, [search, plugins, mode, onAdd, onEdit, onDelete, onView]);
+  const list = useMemo(
+    () => plugins.filter((name) => matchesPlugin(name, search)),
+    [search, plugins]
+  );
+
+  const askDelete = async (name: string) => {
+    const ok = await confirm({
+      title: t('info.delete.title', { name }),
+      description: t('info.delete.content', { name }),
+      confirmLabel: t('form.btn.delete'),
+      cancelLabel: t('form.btn.cancel'),
+      destructive: true,
+    });
+    if (ok) onDelete?.(name);
+  };
+
+  const actions = (name: string): TileAction[] => {
+    if (mode === 'add') {
+      return [{ label: t('form.btn.add'), onClick: () => onAdd?.(name) }];
+    }
+    return [
+      { label: t('form.btn.edit'), onClick: () => onEdit?.(name) },
+      {
+        label: t('form.btn.delete'),
+        destructive: true,
+        onClick: () => void askDelete(name),
+      },
+    ];
+  };
 
   return (
-    <ScrollArea.Autosize mt="1em" h={h} mah={mah} type="scroll">
+    <div className="mt-4 overflow-y-auto" style={{ height: h, maxHeight: mah }}>
       {!list.length ? (
-        <Text c="dimmed" ta="center" py="sm">
+        <p className="m-0 py-2 text-center text-muted-foreground">
           {t('noData')}
-        </Text>
+        </p>
       ) : (
-        <SimpleGrid
-          component="ul"
-          cols={cols}
-          style={{ listStyle: 'none', margin: 0, padding: 0 }}
-        >
-          <PluginListItems list={list} />
-        </SimpleGrid>
+        <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0">
+          {list.map((name) => (
+            <PluginTile
+              key={name}
+              plugin={name}
+              toggle={
+                onToggle
+                  ? {
+                      checked: isOn?.(name) ?? true,
+                      onToggle: () => onToggle(name),
+                    }
+                  : undefined
+              }
+              actions={actions(name)}
+            />
+          ))}
+        </ul>
       )}
-    </ScrollArea.Autosize>
+    </div>
   );
 };

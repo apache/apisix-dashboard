@@ -17,10 +17,12 @@
 import { current, isDraft, produce } from 'immer';
 import { equals, isNotEmpty } from 'rambdax';
 
+import type {
+  FormPartUpstreamType,
+  UpstreamFormValues,
+} from '@/components/form-slice/FormPartUpstream/schema';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { deepCleanEmptyKeys, rmDoubleUnderscoreKeys } from '@/utils/producer';
-
-import type { FormPartUpstreamType } from './schema';
 
 export const produceToUpstreamForm = (
   upstream: Partial<APISIXType['Upstream']>,
@@ -35,19 +37,16 @@ export const produceToUpstreamForm = (
 export const produceToNestedUpstreamForm = produce((draft: Record<string, unknown>) => {
   const d = draft as Record<string, unknown> & { 
     upstream?: Record<string, unknown>;
-    checks?: { passive?: unknown };
+    checks?: { passive?: unknown } & Record<string, unknown>;
     __checksEnabled?: boolean;
     __checksPassiveEnabled?: boolean;
   };
   if (d.upstream && typeof d.upstream === 'object' && !Array.isArray(d.upstream)) {
     const upstream = d.upstream as Partial<APISIXType['Upstream']>;
     d.upstream = produceToUpstreamForm(upstream, upstream) as Record<string, unknown>;
-    // The health-check switches live at the form ROOT: FormSectionChecks
-    // registers `__checksEnabled` unprefixed and reads it from the root.
-    // They must be derived from the nested upstream's checks — otherwise a
-    // reset with this producer leaves them undefined, the checks section
-    // renders "disabled", its inputs unmount, and `shouldUnregister: true`
-    // silently drops `upstream.checks` from the next PUT (#3414).
+    // The health check switches are also derived at the root of the values,
+    // from the checks of the nested upstream. A switch that is left unset
+    // shows the checks as disabled, and saving then drops them (#3414).
     d.__checksEnabled = !!upstream.checks && isNotEmpty(upstream.checks);
     d.__checksPassiveEnabled =
       !!upstream.checks?.passive && isNotEmpty(upstream.checks.passive);
@@ -88,7 +87,7 @@ const INLINE_UPSTREAM_MOUNT_DEFAULTS: Record<string, unknown> = {
  * registered on mount (#3395).
  *
  * The route / service / stream-route forms always render the inline upstream
- * section, so react-hook-form submits `upstream: { scheme: 'http', type:
+ * section, so the form submits `upstream: { scheme: 'http', type:
  * 'roundrobin', hash_on: 'vars', pass_host: 'pass', tls: { verify: false } }`
  * for a section the user never opened. The Admin API rejects that — an
  * upstream needs nodes or discovery — so a plugins-only route (public-api)
@@ -177,3 +176,80 @@ export const produceRmEmptyUpstreamFields = produce(
     }
   }
 );
+
+/**
+ * The values that a new upstream starts with, for the fields that always have
+ * a value: the first option of each select and a TLS verification that is off.
+ * They are the gateway defaults. A stored upstream is not given them, because
+ * saving it without a change must send back what was stored.
+ */
+export const withUpstreamDefaults = <
+  T extends Partial<APISIXType['Upstream']> & {
+    __checksEnabled?: boolean;
+    __checksPassiveEnabled?: boolean;
+  },
+>(
+  upstream: T
+): T => ({
+  ...upstream,
+  scheme: upstream.scheme ?? APISIX.UpstreamSchemeL7.options[0].value,
+  type: upstream.type ?? APISIX.UpstreamBalancer.options[0].value,
+  hash_on: upstream.hash_on ?? APISIX.UpstreamHashOn.options[0].value,
+  pass_host: upstream.pass_host ?? APISIX.UpstreamPassHost.options[0].value,
+  tls: { verify: false, ...upstream.tls },
+});
+
+/**
+ * Drops the health checks that the switches turn off. The fields of a
+ * disabled section stay in the form, so the switches decide what is sent.
+ */
+export const produceRmDisabledChecks = <
+  T extends {
+    checks?: { passive?: unknown } & Record<string, unknown>;
+    __checksEnabled?: boolean;
+    __checksPassiveEnabled?: boolean;
+  },
+>(
+  base: T
+): T =>
+  produce(base, (draft: T) => {
+    if (!draft.__checksEnabled) delete draft.checks;
+    else if (!draft.__checksPassiveEnabled && draft.checks) {
+      delete draft.checks.passive;
+    }
+  });
+
+type WithInlineUpstream = {
+  upstream?: Parameters<typeof withUpstreamDefaults>[0];
+};
+
+/**
+ * Loads a resource that has an inline `upstream` into the form: the upstream
+ * gets the health check switches, also when the resource has no upstream,
+ * because the form always shows the section. It gets no defaults, so that
+ * saving a stored resource without a change sends back what was stored.
+ */
+export const toNestedUpstreamForm = <
+  T extends WithInlineUpstream & Record<string, unknown>,
+>(
+  data: T
+): Omit<T, 'upstream'> & { upstream: UpstreamFormValues } => ({
+  ...data,
+  upstream: produceToUpstreamForm(data.upstream ?? {}) as UpstreamFormValues,
+});
+
+/**
+ * Applies `produceRmDisabledChecks` to the inline `upstream` of the values.
+ * Run it on the raw values, before the schema parses them, because the schema
+ * drops the switches.
+ */
+export const produceRmDisabledChecksOfNested = <
+  T extends Record<string, unknown> & {
+    upstream?: Parameters<typeof produceRmDisabledChecks>[0];
+  },
+>(
+  value: T
+): T =>
+  value.upstream
+    ? { ...value, upstream: produceRmDisabledChecks(value.upstream) }
+    : value;

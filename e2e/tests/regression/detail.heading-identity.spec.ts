@@ -14,10 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { routesPom } from '@e2e/pom/routes';
 import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, putRouteReq } from '@/apis/routes';
@@ -50,22 +50,13 @@ test.beforeAll(async () => {
 
 test.afterAll(clean);
 
-test('the detail heading names the resource, and edit mode is unchanged', async ({
+test('the drawer of a resource names it and says that it is edited', async ({
   page,
 }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: ROUTE_ID });
+  await routesPom.toDetail(page, ROUTE_ID);
 
-  // Scoped to the page body: Mantine renders a modal's title as an `h2` too
-  // (the settings modal lets itself in uninvited — hence
-  // `uiEnsureSettingsClosed`), and an unscoped level-2 lookup would then
-  // resolve two elements and die on strict mode instead of on the assertion
-  // below.
-  const heading = page.getByRole('main').getByRole('heading', { level: 2 });
-  await expect(heading).toHaveText(`Route · ${ROUTE_ID}`);
-
-  // The identity belongs to the read-only heading only. Edit mode has its
-  // own string (`info.edit.title`); wiring the new key into that branch by
-  // mistake would leave the user with no "you are editing" signal.
-  await page.getByRole('button', { name: 'Edit', exact: true }).click();
-  await expect(heading).toHaveText('Edit Route');
+  await routesPom.isDetailPage(page);
+  const drawer = page.getByRole('dialog', { name: 'Edit Route' });
+  await expect(drawer).toContainText(ROUTE_NAME);
+  await routesPom.expectId(page, ROUTE_ID);
 });

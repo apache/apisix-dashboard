@@ -16,25 +16,16 @@
  */
 
 // Regression for a silent data-loss bug found while fixing the
-// skip_mtls_uri_regex widget (#3417 follow-up): the SSL detail page
-// created its form WITHOUT `defaultValues` and populated it only through
-// a later `form.reset(...)`. Under `shouldUnregister: true`, a
-// controlled field that mounts AFTER that reset (the whole client
-// section, gated on `__clientEnabled`) has its entry in `_defaultValues`
-// overwritten from `_options.defaultValues` — i.e. with undefined — by
-// react-hook-form's useController mount effect. The unmount/remount
-// around toggling Edit then drops the value with nothing to re-seed
-// from, wiping the whole `client.*` subtree: an edit-save silently
-// DELETED the mTLS client block (PUT succeeded, verification gone).
-// Passing the producer output as `defaultValues` at creation (the same
-// pattern routes/services/stream_routes detail pages already use) keeps
-// the re-seed source populated.
+// skip_mtls_uri_regex field (#3417 follow-up): the client section of the
+// SSL detail page, which is only rendered when mTLS is on, lost its values
+// around toggling Edit, so saving without a change DELETED the mTLS client
+// block (the PUT succeeded and the verification was gone). The stored
+// values must be the default values of the form.
 
 import { sslsPom } from '@e2e/pom/ssls';
 import { genTLS, randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllSSLs } from '@/apis/ssls';
@@ -66,16 +57,14 @@ test('no-op edit-save preserves the mTLS client block', async ({ page }) => {
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/ssls/detail/$id', { id });
+  await sslsPom.toDetail(page, id);
   await sslsPom.isDetailPage(page);
-
-  await page.getByRole('button', { name: 'Edit' }).click();
   // the API never returns the private key, so a save always needs it
   // re-entered — everything else must survive untouched
   await page.getByRole('textbox', { name: 'Key 1' }).fill(key);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
+    page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
 
   const after = await e2eReq.get<{ value: APISIXType['SSL'] }>(`/ssls/${id}`);

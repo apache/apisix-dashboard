@@ -14,47 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { uiGoto } from '@e2e/utils/ui';
-import { expect, type Page } from '@playwright/test';
+import { resourcePom } from './resource';
 
-const locator = {
-  getProtoNavBtn: (page: Page) =>
-    page.getByRole('link', { name: 'Protos' }),
-  getAddProtoBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add Proto' }),
-  getAddBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add', exact: true }),
-};
-
-const assert = {
-  isIndexPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) => url.pathname.endsWith('/protos'));
-    const title = page.getByRole('heading', { name: 'Protos' });
-    await expect(title).toBeVisible();
-  },
-  isAddPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith('/protos/add')
-    );
-    const title = page.getByRole('heading', { name: 'Add Proto' });
-    await expect(title).toBeVisible();
-  },
-  isDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.includes('/protos/detail')
-    );
-    const title = page.getByRole('heading', { name: /^Proto · /u });
-    await expect(title).toBeVisible();
-  },
-};
-
-const goto = {
-  toIndex: (page: Page) => uiGoto(page, '/protos'),
-  toAdd: (page: Page) => uiGoto(page, '/protos/add'),
-};
+const pom = resourcePom({
+  singular: 'Protobuf Definition',
+  plural: 'Protobuf Definitions',
+  list: '/protos',
+  add: '/protos/add',
+  detail: '/protos/$id',
+});
 
 export const protosPom = {
-  ...locator,
-  ...assert,
-  ...goto,
+  ...pom,
+  getProtoNavBtn: pom.getNavBtn,
+  getAddProtoBtn: pom.getAddEntryBtn,
 };

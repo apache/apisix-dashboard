@@ -17,10 +17,14 @@
 import { atom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 
-// Admin key with persistent storage
-export const adminKeyAtom = atomWithStorage<string>(
+/**
+ * The Admin Key, kept in local storage. `null` means that none was ever set,
+ * which differs from an empty key: an Admin API without key authentication is
+ * used with an empty one.
+ */
+export const adminKeyAtom = atomWithStorage<string | null>(
   'settings:adminKey',
-  '',
+  null,
   undefined,
   {
     getOnInit: true,
@@ -29,3 +33,6 @@ export const adminKeyAtom = atomWithStorage<string>(
 
 // Settings modal visibility state
 export const isSettingsOpenAtom = atom<boolean>(false);
+
+// Set when the Admin API answered 401, so that the settings dialog can say why it opened
+export const isAdminKeyRejectedAtom = atom<boolean>(false);

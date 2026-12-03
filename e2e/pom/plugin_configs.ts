@@ -14,49 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { uiGoto } from '@e2e/utils/ui';
-import { expect, type Page } from '@playwright/test';
+import { resourcePom } from './resource';
 
-const locator = {
-  getPluginConfigNavBtn: (page: Page) =>
-    page.getByRole('link', { name: 'Plugin Configs', exact: true }),
-  getAddPluginConfigBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add Plugin Config', exact: true }),
-  getAddBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add', exact: true }),
-};
-
-const assert = {
-  isIndexPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith('/plugin_configs')
-    );
-    const title = page.getByRole('heading', { name: 'Plugin Configs' });
-    await expect(title).toBeVisible();
-  },
-  isAddPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith('/plugin_configs/add')
-    );
-    const title = page.getByRole('heading', { name: 'Add Plugin Config' });
-    await expect(title).toBeVisible();
-  },
-  isDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.includes('/plugin_configs/detail')
-    );
-    const title = page.getByRole('heading', { name: /^Plugin Config · /u });
-    await expect(title).toBeVisible();
-  },
-};
-
-const goto = {
-  toIndex: (page: Page) => uiGoto(page, '/plugin_configs'),
-  toAdd: (page: Page) => uiGoto(page, '/plugin_configs/add'),
-};
+const pom = resourcePom({
+  singular: 'Plugin Config',
+  plural: 'Plugin Configs',
+  list: '/plugin_configs',
+  add: '/plugin_configs/add',
+  detail: '/plugin_configs/$id',
+});
 
 export const pluginConfigsPom = {
-  ...locator,
-  ...assert,
-  ...goto,
+  ...pom,
+  getPluginConfigNavBtn: pom.getNavBtn,
+  getAddPluginConfigBtn: pom.getAddEntryBtn,
 };

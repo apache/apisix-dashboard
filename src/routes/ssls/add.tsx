@@ -14,76 +14,93 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
-import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { FormProvider, useForm } from 'react-hook-form';
+import { toast } from '@api7/ui-components';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { postSSLReq } from '@/apis/ssls';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
+import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
 import { FormPartSSL } from '@/components/form-slice/FormPartSSL';
+import { sslFields } from '@/components/form-slice/FormPartSSL/fields';
 import {
   SSLPostSchema,
   type SSLPostType,
 } from '@/components/form-slice/FormPartSSL/schema';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
-import PageHeader from '@/components/page/PageHeader';
-import { queryClient } from '@/config/global';
+import {
+  produceRmDisabledClient,
+  type SSLFormValues,
+} from '@/components/form-slice/FormPartSSL/util';
+import { FormPage } from '@/components/page/FormPage';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { pipeProduce } from '@/utils/producer';
 
 const SSLAddForm = () => {
   const { t } = useTranslation();
-  const router = useRouter();
-  const form = useForm({
-    resolver: zodResolver(SSLPostSchema),
-    shouldUnregister: true,
-    mode: 'all',
-  });
-  const { bypass } = useUnsavedChangesGuard(form);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const postSSL = useMutation({
     mutationFn: (d: SSLPostType) => postSSLReq(req, pipeProduce()(d)),
     async onSuccess() {
-      notifications.show({
-        message: t('info.add.success', { name: t('ssls.singular') }),
-        color: 'green',
-      });
-      // Invalidate SSLs list query to refetch fresh data
-      await queryClient.invalidateQueries({ queryKey: ['ssls'] });
+      toast.success(t('info.add.success', { name: t('ssls.singular') }));
       bypass();
-      await router.navigate({
-        to: '/ssls',
-      });
+      await queryClient.invalidateQueries({ queryKey: ['ssls'] });
+      await navigate({ to: '/ssls', search: true });
     },
   });
 
+  const form = useAppForm({
+    defaultValues: {
+      status: 1,
+      type: 'server',
+      certs: [],
+      keys: [],
+    } as SSLFormValues,
+    // The lists of the form are always arrays, which the schema does not
+    // require, so its input type is wider than the values of the form.
+    validators: { onChange: SSLPostSchema as never },
+    onSubmit: async ({ value }) => {
+      await postSSL.mutateAsync(
+        SSLPostSchema.parse(produceRmDisabledClient(value))
+      );
+    },
+  });
+  const { bypass } = useUnsavedChangesGuard(form);
+
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((d) => postSSL.mutateAsync(d))}>
-        <FormPartSSL />
-        <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+    <form.AppForm>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <SaveError error={postSSL.error} />
+        <FormPartSSL form={form} fields={sslFields} />
+        <FormActions>
           <FormCancelBtn to="/ssls" />
-        </Group>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
+        </FormActions>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
 function RouteComponent() {
   const { t } = useTranslation();
   return (
-    <>
-      <PageHeader title={t('info.add.title', { name: t('ssls.singular') })} />
-      <FormTOCBox>
-        <SSLAddForm />
-      </FormTOCBox>
-    </>
+    <FormPage
+      resource="ssls"
+      title={t('info.add.title', { name: t('ssls.singular') })}
+      back={{ to: '/ssls' }}
+    >
+      <SSLAddForm />
+    </FormPage>
   );
 }
 

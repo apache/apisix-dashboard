@@ -46,28 +46,48 @@ export type RouteTitleParts = {
 
 /**
  * Classify the DEEPEST matched route by its pattern (e.g.
- * `/services/detail/$id/routes/add`).
+ * `/services/$id/routes/add`).
  *
  * All TRAILING params are stripped first, so routes with more than one
- * (`/secrets/detail/$manager/$id`) are recognised as detail pages too
+ * (`/secrets/$manager/$id`) are recognised as detail pages too
  * (#3441 review). The action then comes from the tail of what remains, so
- * a `detail/$id` in the MIDDLE (navigation context) never wins: a nested
+ * an id in the MIDDLE (navigation context) never wins: a nested
  * `…/routes/add` is "Add Route", not "Service Detail".
  */
 export const classifyRouteId = (routeId: string): RouteTitleParts | null => {
   const segs = routeId.split('/').filter(Boolean);
-  while (segs.length > 0 && isParam(segs[segs.length - 1])) segs.pop();
+  let params = 0;
+  while (segs.length > 0 && isParam(segs[segs.length - 1])) {
+    segs.pop();
+    params++;
+  }
   if (segs.length === 0) return null;
 
   const last = segs[segs.length - 1];
   const action: RouteTitleParts['action'] =
-    last === 'add' ? 'add' : last === 'detail' ? 'detail' : 'list';
-  // for add/detail the resource is the segment before the action keyword;
-  // for a list page the leaf segment IS the resource
-  const resource = action === 'list' ? last : segs[segs.length - 2];
+    last === 'add'
+      ? 'add'
+      : // an address that ends in an id, or in what is done with one
+        last === 'edit' || params > 0
+        ? 'detail'
+        : 'list';
+  // the resource is the leaf of a list, and otherwise the segment before the
+  // action keyword, ids left out
+  const names = segs.filter((seg) => !isParam(seg));
+  const resource =
+    action === 'list' || !['add', 'edit'].includes(last)
+      ? last
+      : names[names.length - 2];
 
-  const label = resource ? segmentToLabel[resource] : undefined;
-  return label ? { label, action } : null;
+  const label = resource
+    ? segmentToLabel[resource.replace(/_$/, '')]
+    : undefined;
+  if (label) return { label, action };
+  // a tab that is no resource of its own, such as the plugins of a service,
+  // shows the resource above it
+  const owner =
+    names.length > 1 ? segmentToLabel[names[names.length - 2]] : undefined;
+  return owner ? { label: owner, action: 'detail' } : null;
 };
 
 /**

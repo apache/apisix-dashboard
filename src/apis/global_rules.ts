@@ -15,30 +15,19 @@
  * limitations under the License.
  */
 
-import type { AxiosInstance } from 'axios';
+import type { AxiosInstance, AxiosRequestConfig } from 'axios';
 
 import { API_GLOBAL_RULES } from '@/config/constant';
 import type { APISIXType } from '@/types/schema/apisix';
 
-export const getGlobalRuleListReq = (req: AxiosInstance) =>
-  req
-    .get<unknown, APISIXType['RespGlobalRuleList']>(API_GLOBAL_RULES)
-    .then((v) => v.data);
-
-export const getGlobalRuleReq = (req: AxiosInstance, id: string) =>
-  req
-    .get<unknown, APISIXType['RespGlobalRuleDetail']>(
-      `${API_GLOBAL_RULES}/${id}`
-    )
-    .then((v) => v.data);
-
 export const putGlobalRuleReq = (
   req: AxiosInstance,
-  data: APISIXType['GlobalRulePut']
+  data: APISIXType['GlobalRulePut'],
+  config?: AxiosRequestConfig
 ) => {
   const { id, ...rest } = data;
   return req.put<
     APISIXType['GlobalRulePut'],
     APISIXType['RespGlobalRuleDetail']
-  >(`${API_GLOBAL_RULES}/${id}`, rest);
+  >(`${API_GLOBAL_RULES}/${id}`, rest, config);
 };

@@ -15,9 +15,9 @@
  * limitations under the License.
  */
 
+import { credentialsPom } from '@e2e/pom/credentials';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumers, putConsumerReq } from '@/apis/consumers';
@@ -44,7 +44,7 @@ test.afterAll(async () => {
 test('the credentials empty state names the resource on a nested list', async ({
   page,
 }) => {
-  await uiGoto(page, `/consumers/detail/${USERNAME}/credentials`);
+  await credentialsPom.toIndex(page, USERNAME);
 
   await expect(page.getByText('No Credentials yet')).toBeVisible();
 });

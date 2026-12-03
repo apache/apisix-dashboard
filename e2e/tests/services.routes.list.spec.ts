@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 import { routesPom } from '@e2e/pom/routes';
-import { servicesPom } from '@e2e/pom/services';
+import { serviceRoutesPom,servicesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
@@ -117,26 +117,23 @@ test('should only show routes with current service_id', async ({ page }) => {
     await servicesPom.toIndex(page);
     await servicesPom.isIndexPage(page);
 
-    await page
-      .getByRole('row', { name: serviceName })
-      .getByRole('button', { name: 'View' })
-      .click();
+    await servicesPom.openFromList(page, serviceName);
     await servicesPom.isDetailPage(page);
 
-    await servicesPom.getServiceRoutesTab(page).click();
+    await servicesPom.openRoutesTab(page);
     await servicesPom.isServiceRoutesPage(page);
 
     // Routes from another service should not be visible
     await expect(
-      page.getByRole('cell', { name: anotherServiceRoute.name })
+      page.getByRole('link', { name: anotherServiceRoute.name })
     ).toBeHidden();
     // Upstream route (without service_id) should not be visible
     await expect(
-      page.getByRole('cell', { name: upstreamRoute.name })
+      page.getByRole('link', { name: upstreamRoute.name })
     ).toBeHidden();
     // Only routes belonging to current service should be visible
     for (const route of routes) {
-      await expect(page.getByRole('cell', { name: route.name })).toBeVisible();
+      await expect(page.getByRole('link', { name: route.name })).toBeVisible();
     }
   });
 
@@ -146,13 +143,13 @@ test('should only show routes with current service_id', async ({ page }) => {
 
     // All routes should be visible in the global routes list
     await expect(
-      page.getByRole('cell', { name: upstreamRoute.name })
+      page.getByRole('link', { name: upstreamRoute.name })
     ).toBeVisible();
     await expect(
-      page.getByRole('cell', { name: anotherServiceRoute.name })
+      page.getByRole('link', { name: anotherServiceRoute.name })
     ).toBeVisible();
     for (const route of routes) {
-      await expect(page.getByRole('cell', { name: route.name })).toBeVisible();
+      await expect(page.getByRole('link', { name: route.name })).toBeVisible();
     }
   });
 });
@@ -163,26 +160,22 @@ test('should display routes list under service', async ({ page }) => {
   await servicesPom.isIndexPage(page);
 
   // Click on the service to go to detail page
-  await page
-    .getByRole('row', { name: serviceName })
-    .getByRole('button', { name: 'View' })
-    .click();
+  await servicesPom.openFromList(page, serviceName);
   await servicesPom.isDetailPage(page);
 
   // Navigate to Routes tab
-  await servicesPom.getServiceRoutesTab(page).click();
+  await servicesPom.openRoutesTab(page);
   await servicesPom.isServiceRoutesPage(page);
 
   await test.step('should display all routes under service', async () => {
     // Verify all created routes are displayed
     for (const route of routes) {
-      await expect(page.getByRole('cell', { name: route.name })).toBeVisible();
+      await expect(page.getByRole('link', { name: route.name })).toBeVisible();
       await expect(page.getByRole('cell', { name: route.uri })).toBeVisible();
     }
   });
 
   await test.step('should have correct table headers', async () => {
-    await expect(page.getByRole('columnheader', { name: 'ID' })).toBeVisible();
     await expect(
       page.getByRole('columnheader', { name: 'Name' })
     ).toBeVisible();
@@ -194,20 +187,13 @@ test('should display routes list under service', async ({ page }) => {
 
   await test.step('should be able to navigate to route detail', async () => {
     // Click on the first route's View button
-    await page
-      .getByRole('row', { name: routes[0].name })
-      .getByRole('button', { name: 'View' })
-      .click();
+    await serviceRoutesPom.openFromList(page, routes[0].name!);
 
     await servicesPom.isServiceRouteDetailPage(page);
 
     // Verify we're on the correct route detail page
-    const nameField = page.getByLabel('Name', { exact: true }).first();
+    const nameField = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(nameField).toHaveValue(routes[0].name);
-
-    // Verify service_id is correct
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toHaveValue(testServiceId);
   });
 
   await test.step('should have Add Route button', async () => {
@@ -221,11 +207,6 @@ test('should display routes list under service', async ({ page }) => {
 
     await addRouteBtn.click();
     await servicesPom.isServiceRouteAddPage(page);
-
-    // Verify service_id is pre-filled
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toHaveValue(testServiceId);
-    await expect(serviceIdField).toBeDisabled();
   });
 
   await test.step('should show correct route count', async () => {

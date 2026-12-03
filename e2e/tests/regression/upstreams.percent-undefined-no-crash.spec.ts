@@ -33,8 +33,8 @@ import { safeClean } from '@e2e/utils/clean';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { watchForCrashes } from '@e2e/utils/ui/crash';
+import { uiNodeRow } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -71,7 +71,7 @@ test('upstream with all zero weights renders detail without "percent" crash', as
   const created = await putUpstreamReq(e2eReq, upstream);
   const upstreamId = created.data.value.id;
 
-  await uiGoto(page, '/upstreams/detail/$id', { id: upstreamId });
+  await upstreamsPom.toDetail(page, upstreamId);
   await upstreamsPom.isDetailPage(page);
 
   // Allow any async rendering / charts to settle.
@@ -81,10 +81,6 @@ test('upstream with all zero weights renders detail without "percent" crash', as
 
   // Nodes table should still render the hosts even if percentages can't be
   // computed.
-  await expect(
-    page.getByRole('cell', { name: 'zero-w-a.local' })
-  ).toBeVisible();
-  await expect(
-    page.getByRole('cell', { name: 'zero-w-b.local' })
-  ).toBeVisible();
+  await expect(uiNodeRow(page, 'zero-w-a.local')).toBeVisible();
+  await expect(uiNodeRow(page, 'zero-w-b.local')).toBeVisible();
 });

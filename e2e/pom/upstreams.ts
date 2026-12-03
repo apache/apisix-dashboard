@@ -14,47 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { uiGoto } from '@e2e/utils/ui';
-import { expect, type Page } from '@playwright/test';
+import { resourcePom } from './resource';
 
-const locator = {
-  getUpstreamNavBtn: (page: Page) =>
-    page.getByRole('link', { name: 'Upstreams' }),
-  getAddUpstreamBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add Upstream' }),
-  getAddBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add', exact: true }),
-};
-
-const assert = {
-  isIndexPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) => url.pathname.endsWith('/upstreams'));
-    const title = page.getByRole('heading', { name: 'Upstreams' });
-    await expect(title).toBeVisible();
-  },
-  isAddPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith('/upstreams/add')
-    );
-    const title = page.getByRole('heading', { name: 'Add Upstream' });
-    await expect(title).toBeVisible();
-  },
-  isDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.includes('/upstreams/detail')
-    );
-    const title = page.getByRole('heading', { name: /^Upstream · /u });
-    await expect(title).toBeVisible();
-  },
-};
-
-const goto = {
-  toIndex: (page: Page) => uiGoto(page, '/upstreams'),
-  toAdd: (page: Page) => uiGoto(page, '/upstreams/add'),
-};
+const pom = resourcePom({
+  singular: 'Upstream',
+  plural: 'Upstreams',
+  list: '/upstreams',
+  add: '/upstreams/add',
+  detail: '/upstreams/$id',
+});
 
 export const upstreamsPom = {
-  ...locator,
-  ...assert,
-  ...goto,
+  ...pom,
+  getUpstreamNavBtn: pom.getNavBtn,
+  getAddUpstreamBtn: pom.getAddEntryBtn,
 };

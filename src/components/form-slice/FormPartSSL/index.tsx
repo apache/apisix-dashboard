@@ -14,98 +14,201 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Text } from '@mantine/core';
-import { useFormContext, useWatch } from 'react-hook-form';
+import { Button, SelectItem } from '@api7/ui-components';
+import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemNumberInput } from '@/components/form/NumberInput';
-import { FormItemSelect } from '@/components/form/Select';
-import { FormItemSwitch } from '@/components/form/Switch';
-import { FormItemTagsInput } from '@/components/form/TagInput';
-import { FormItemTextarea } from '@/components/form/Textarea';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import { withFieldGroup } from '@/components/form';
+import { FORM_BLOCK } from '@/components/form/rows';
 import { APISIX } from '@/types/schema/apisix';
 
+import { FormDisabledHint } from '../FormDisabledHint';
 import { FormPartBasic } from '../FormPartBasic';
 import { FormSection } from '../FormSection';
-import { FormItemCertKeyList } from './FormItemCertKeyList';
-import type { SSLPostType } from './schema';
 
-const FormSectionClient = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<SSLPostType>();
-  const clientEnabled = useWatch({ control, name: '__clientEnabled' });
-  return (
-    <FormSection
-      legend={t('form.ssls.client.title')}
-      extra={<FormItemSwitch control={control} name="__clientEnabled" />}
-    >
-      {clientEnabled ? (
-        <>
-          <FormItemTextarea
-            control={control}
-            label={t('form.ssls.client.ca')}
-            name="client.ca"
-          />
-          <FormItemNumberInput
-            control={control}
-            label={t('form.ssls.client.depth')}
-            name="client.depth"
-            defaultValue={1}
-            min={0}
-          />
-          {/* array<string> of URI regexes — a TagsInput, not a Switch:
-              the boolean broke this field both ways (#3417). splitChars={[]}
-              because a regex can contain a comma (e.g. the quantifier
-              `{1,3}`) and must stay one entry (#3435 review). */}
-          <FormItemTagsInput
-            control={control}
-            name="client.skip_mtls_uri_regex"
-            label={t('form.ssls.client.skipMtlsUriRegex')}
-            splitChars={[]}
-          />
-        </>
-      ) : (
-        <Text c="gray.6" size="sm">
-          {t('form.disabled')}
-        </Text>
-      )}
-    </FormSection>
-  );
+type SSLValues = {
+  name?: string;
+  desc?: string;
+  labels?: Record<string, string>;
+  status?: 0 | 1;
+  type?: 'server' | 'client';
+  ssl_protocols?: ('TLSv1.1' | 'TLSv1.2' | 'TLSv1.3')[];
+  snis?: string[];
+  cert?: string;
+  key?: string;
+  // Not optional, so that the pairs can be added and removed. A stored SSL
+  // without them holds undefined at run time, which the code accepts.
+  certs: string[];
+  keys: string[];
+  __clientEnabled?: boolean;
+  client?: { ca?: string; depth?: number; skip_mtls_uri_regex?: string[] };
 };
-export const FormPartSSL = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<SSLPostType>();
-  return (
-    <>
-      <FormPartBasic showName={false} showDesc={false} showStatus />
-      <FormItemSelect
-        control={control}
-        name="type"
-        label={t('form.ssls.type')}
-        data={APISIX.SSLType.options.map((v) => v.value.toString())}
-        defaultValue={APISIX.SSLType.options[0].value.toString()}
-      />
-      <FormItemTagsInput
-        control={control}
-        name="ssl_protocols"
-        label={t('form.ssls.ssl_protocols')}
-        data={APISIX.SSLProtocols.options.map((v) => v.value.toString())}
-      />
-      <FormItemTextInput
-        control={control}
-        label={t('form.ssls.sni')}
-        name="sni"
-        placeholder="domain1.com"
-      />
-      <FormItemTagsInput
-        control={control}
-        label={t('form.ssls.snis')}
-        name="snis"
-        placeholder="domain1.com, domain2.com"
-      />
-      <FormItemCertKeyList />
-      <FormSectionClient />
-    </>
-  );
-};
+
+const sslTypes = APISIX.SSLType.options.map((o) => o.value);
+const protocols = APISIX.SSLProtocols.options.map((o) => o.value);
+
+/** The fields of an SSL. */
+export const FormPartSSL = withFieldGroup({
+  defaultValues: {} as SSLValues,
+  render: function FormPartSSLRender({ group }) {
+    const { t } = useTranslation();
+    const pre = 'form.ssls';
+    const keyProps = {
+      placeholder: t(`${pre}.keyHidden`),
+      description: t(`${pre}.keyHint`),
+    };
+    return (
+      <div className={FORM_BLOCK}>
+        <FormPartBasic
+          form={group}
+          fields={{
+            name: 'name',
+            desc: 'desc',
+            labels: 'labels',
+            status: 'status',
+          }}
+          showName={false}
+          showDesc={false}
+          showStatus
+        />
+        <FormSection legend={t(`${pre}.tls`)}>
+          <group.AppField name="type">
+            {(f) => (
+              <f.SelectField
+                label={t(`${pre}.type`)}
+                placeholder={sslTypes[0]}
+                items={sslTypes.map((v) => ({ value: v, label: v }))}
+              >
+                {sslTypes.map((v) => (
+                  <SelectItem key={v} value={v}>
+                    {v}
+                  </SelectItem>
+                ))}
+              </f.SelectField>
+            )}
+          </group.AppField>
+          <group.AppField name="ssl_protocols">
+            {(f) => (
+              <f.ComboboxField
+                label={t(`${pre}.ssl_protocols`)}
+                items={protocols}
+                multiple
+              />
+            )}
+          </group.AppField>
+          <group.AppField name="snis">
+            {(f) => (
+              <f.TagsField
+                label={t(`${pre}.snis`)}
+                placeholder="domain1.com, domain2.com"
+              />
+            )}
+          </group.AppField>
+        </FormSection>
+        <FormSection legend={t(`${pre}.cert_key_list.title`)}>
+          <FormSection>
+            <group.AppField name="cert">
+              {(f) => <f.TextareaUploadField label={`${t(`${pre}.cert`)} 1`} />}
+            </group.AppField>
+            <group.AppField name="key">
+              {(f) => (
+                <f.TextareaUploadField
+                  label={`${t(`${pre}.key`)} 1`}
+                  {...keyProps}
+                />
+              )}
+            </group.AppField>
+          </FormSection>
+          <group.AppField name="certs" mode="array">
+            {(certs) =>
+              (certs.state.value ?? []).map((_, idx) => (
+                <FormSection
+                  key={idx}
+                  legend={
+                    <Button
+                      variant="destructive"
+                      onClick={() => {
+                        void group.removeFieldValue('certs', idx);
+                        void group.removeFieldValue('keys', idx);
+                      }}
+                    >
+                      <Trash2 aria-hidden />
+                      {t(`${pre}.cert_key_list.delete`)}
+                    </Button>
+                  }
+                >
+                  <group.AppField name={`certs[${idx}]`}>
+                    {(f) => (
+                      <f.TextareaUploadField
+                        label={`${t(`${pre}.cert`)} ${idx + 2}`}
+                      />
+                    )}
+                  </group.AppField>
+                  <group.AppField name={`keys[${idx}]`}>
+                    {(f) => (
+                      <f.TextareaUploadField
+                        label={`${t(`${pre}.key`)} ${idx + 2}`}
+                        {...keyProps}
+                      />
+                    )}
+                  </group.AppField>
+                </FormSection>
+              ))
+            }
+          </group.AppField>
+          <Button
+            className="mt-4 w-full"
+            variant="outline"
+            onClick={() => {
+              group.pushFieldValue('certs', '');
+              group.pushFieldValue('keys', '');
+            }}
+          >
+            {t(`${pre}.cert_key_list.add`)}
+          </Button>
+        </FormSection>
+        <FormSection
+          legend={t(`${pre}.client.title`)}
+          extra={
+            <group.AppField name="__clientEnabled">
+              {(f) => <f.SwitchField aria-label={t(`${pre}.client.title`)} />}
+            </group.AppField>
+          }
+        >
+          <group.Subscribe selector={(s) => s.values.__clientEnabled}>
+            {(enabled) =>
+              enabled ? (
+                <>
+                  <group.AppField name="client.ca">
+                    {(f) => <f.TextareaField label={t(`${pre}.client.ca`)} />}
+                  </group.AppField>
+                  <group.AppField name="client.depth">
+                    {(f) => (
+                      <f.NumberField
+                        label={t(`${pre}.client.depth`)}
+                        min={0}
+                        integer
+                      />
+                    )}
+                  </group.AppField>
+                  {/* A list of URI regexes. A regex can contain a comma, for
+                      example the quantifier {1,3}, so the field does not split
+                      on it. */}
+                  <group.AppField name="client.skip_mtls_uri_regex">
+                    {(f) => (
+                      <f.TagsField
+                        label={t(`${pre}.client.skipMtlsUriRegex`)}
+                      />
+                    )}
+                  </group.AppField>
+                </>
+              ) : (
+                <FormDisabledHint />
+              )
+            }
+          </group.Subscribe>
+        </FormSection>
+      </div>
+    );
+  },
+});

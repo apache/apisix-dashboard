@@ -15,22 +15,28 @@
  * limitations under the License.
  */
 import {
-  ActionIcon,
   Alert,
   Badge,
+  type BadgeProps,
   Button,
-  Code,
-  Collapse,
-  CopyButton,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Drawer,
-  Group,
-  ScrollArea,
+  DrawerBody,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  Input,
+  LabeledField,
   Select,
-  Stack,
-  Text,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Textarea,
-  TextInput,
-} from '@mantine/core';
+} from '@api7/ui-components';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -50,7 +56,7 @@ import {
 
 const GATEWAY_URL_KEY = 'test-request:gatewayUrl';
 
-const statusColor = (status: number) => {
+const statusColor = (status: number): BadgeProps['color'] => {
   if (status < 300) return 'green';
   if (status < 500) return 'yellow';
   return 'red';
@@ -79,6 +85,7 @@ export const RouteTestDrawer = (props: Props) => {
   const [result, setResult] = useState<LiveResult | null>(null);
   const [sending, setSending] = useState(false);
   const [headersOpen, setHeadersOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const sendTokenRef = useRef(0);
 
   // Re-derive prefill whenever the drawer opens for a (freshly loaded) route.
@@ -138,177 +145,190 @@ export const RouteTestDrawer = (props: Props) => {
     setSending(false);
   };
 
+  const preClass =
+    'm-0 overflow-auto whitespace-pre rounded-md bg-muted p-3 text-sm';
+
   return (
-    <Drawer
-      offset={0}
-      radius="md"
-      position="right"
-      size="lg"
-      opened={opened}
-      onClose={onClose}
-      closeButtonProps={{ 'aria-label': t('form.btn.cancel') }}
-      title={t('test.title')}
-      styles={{ body: { paddingTop: '12px' } }}
-    >
-      {req && (
-        <Stack gap="sm">
-          <TextInput
-            label={t('test.gatewayUrl')}
-            placeholder={t('test.gatewayUrlPlaceholder')}
-            value={gatewayUrl}
-            onChange={(e) => setGatewayUrl(e.currentTarget.value)}
-          />
+    <Drawer open={opened} onOpenChange={(open) => !open && onClose()}>
+      <DrawerContent size="lg" closeLabel={t('form.btn.cancel')}>
+        <DrawerHeader>
+          <DrawerTitle>{t('test.title')}</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody>
+          {req && (
+            <div className="flex flex-col gap-3">
+              <LabeledField label={t('test.gatewayUrl')}>
+                <Input
+                  placeholder={t('test.gatewayUrlPlaceholder')}
+                  value={gatewayUrl}
+                  onValueChange={(value) => setGatewayUrl(value)}
+                />
+              </LabeledField>
 
-          <Group grow align="flex-start">
-            <Select
-              label={t('test.method')}
-              data={methodOptions}
-              value={req.method}
-              onChange={(v) => v && patch({ method: v })}
-              allowDeselect={false}
-            />
-            <TextInput
-              label={t('test.path')}
-              value={req.path}
-              onChange={(e) => patch({ path: e.currentTarget.value })}
-              {...(showWildcardHint && { description: t('test.wildcardHint') })}
-            />
-          </Group>
+              <div className="grid grid-cols-2 items-start gap-3">
+                <LabeledField label={t('test.method')}>
+                  <Select
+                    value={req.method}
+                    onValueChange={(v) => v && patch({ method: v as string })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {methodOptions.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>
+                          {o.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </LabeledField>
+                <LabeledField
+                  label={t('test.path')}
+                  {...(showWildcardHint && {
+                    description: t('test.wildcardHint'),
+                  })}
+                >
+                  <Input
+                    value={req.path}
+                    onValueChange={(value) => patch({ path: value })}
+                  />
+                </LabeledField>
+              </div>
 
-          <div>
-            <Group justify="space-between" mb={4}>
-              <Text size="sm" fw={500}>
-                {t('test.headers')}
-              </Text>
-              <Button
-                size="compact-xs"
-                variant="light"
-                onClick={() =>
-                  patch({ headers: [...req.headers, { name: '', value: '' }] })
-                }
-              >
-                {t('test.addHeader')}
-              </Button>
-            </Group>
-            <Stack gap={6}>
-              {req.headers.map((h, i) => (
-                <Group key={i} gap={6} wrap="nowrap">
-                  <TextInput
-                    aria-label={`${t('test.headers')} ${i} name`}
-                    placeholder="Header"
-                    value={h.name}
-                    onChange={(e) => setHeader(i, { name: e.currentTarget.value })}
-                    style={{ flex: 1 }}
-                  />
-                  <TextInput
-                    aria-label={`${t('test.headers')} ${i} value`}
-                    placeholder="Value"
-                    value={h.value}
-                    onChange={(e) => setHeader(i, { value: e.currentTarget.value })}
-                    style={{ flex: 1 }}
-                  />
-                  <ActionIcon
-                    variant="subtle"
-                    color="gray"
-                    aria-label={t('test.removeHeader')}
+              <div>
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-sm font-medium">{t('test.headers')}</span>
+                  <Button
+                    variant="secondary"
                     onClick={() =>
-                      patch({ headers: req.headers.filter((_, idx) => idx !== i) })
+                      patch({
+                        headers: [...req.headers, { name: '', value: '' }],
+                      })
                     }
                   >
-                    <IconClose />
-                  </ActionIcon>
-                </Group>
-              ))}
-            </Stack>
-          </div>
+                    {t('test.addHeader')}
+                  </Button>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  {req.headers.map((h, i) => (
+                    <div key={i} className="flex items-center gap-1.5">
+                      <Input
+                        aria-label={t('test.headerName', { index: i })}
+                        placeholder={t('test.headerNamePlaceholder')}
+                        value={h.name}
+                        onValueChange={(value) => setHeader(i, { name: value })}
+                      />
+                      <Input
+                        aria-label={t('test.headerValue', { index: i })}
+                        placeholder={t('test.headerValuePlaceholder')}
+                        value={h.value}
+                        onValueChange={(value) =>
+                          setHeader(i, { value: value })
+                        }
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t('test.removeHeader')}
+                        onClick={() =>
+                          patch({
+                            headers: req.headers.filter((_, idx) => idx !== i),
+                          })
+                        }
+                      >
+                        <IconClose aria-hidden focusable="false" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-          {showBody && (
-            <Textarea
-              label={t('test.body')}
-              autosize
-              minRows={3}
-              value={req.body}
-              onChange={(e) => patch({ body: e.currentTarget.value })}
-            />
-          )}
+              {showBody && (
+                <LabeledField label={t('test.body')}>
+                  <Textarea
+                    rows={3}
+                    value={req.body}
+                    onValueChange={(value) => patch({ body: value })}
+                  />
+                </LabeledField>
+              )}
 
-          <div>
-            <Group justify="space-between" mb={4}>
-              <Text size="sm" fw={500}>
-                {t('test.curl')}
-              </Text>
-              <CopyButton value={curl}>
-                {({ copied, copy }) => (
-                  <Button size="compact-xs" variant="light" onClick={copy}>
+              <div>
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-sm font-medium">{t('test.curl')}</span>
+                  <Button
+                    variant="secondary"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(curl);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                    }}
+                  >
                     {copied ? t('test.copied') : t('test.copy')}
                   </Button>
-                )}
-              </CopyButton>
-            </Group>
-            <Code block style={{ whiteSpace: 'pre' }}>
-              {curl}
-            </Code>
-          </div>
+                </div>
+                <pre className={preClass}>{curl}</pre>
+              </div>
 
-          <Group justify="flex-end">
-            <Button
-              onClick={onSend}
-              loading={sending}
-              disabled={!canSend}
-              {...(!canSend && { title: t('test.gatewayUrlRequired') })}
-            >
-              {t('test.send')}
-            </Button>
-          </Group>
-
-          {result && (
-            <div>
-              <Text size="sm" fw={500} mb={4}>
-                {t('test.response')}
-              </Text>
-              {result.ok ? (
-                <Stack gap={6}>
-                  <Group gap="xs">
-                    <Badge color={statusColor(result.status)}>
-                      {result.status} {result.statusText}
-                    </Badge>
-                    <Text size="sm" c="dimmed">
-                      {/* eslint-disable-next-line i18next/no-literal-string -- "ms" is a universal unit symbol, not translatable copy */}
-                      {result.durationMs} ms
-                    </Text>
-                  </Group>
-                  {result.headers.length > 0 && (
-                    <div>
-                      <Button
-                        size="compact-xs"
-                        variant="subtle"
-                        color="gray"
-                        onClick={() => setHeadersOpen((o) => !o)}
-                      >
-                        {t('test.responseHeaders')}
-                      </Button>
-                      <Collapse in={headersOpen}>
-                        <Code block style={{ whiteSpace: 'pre' }}>
-                          {result.headers
-                            .map(([k, v]) => `${k}: ${v}`)
-                            .join('\n')}
-                        </Code>
-                      </Collapse>
+              {result && (
+                <div>
+                  <p className="m-0 mb-1 text-sm font-medium">
+                    {t('test.response')}
+                  </p>
+                  {result.ok ? (
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex items-center gap-2">
+                        <Badge color={statusColor(result.status)}>
+                          {result.status} {result.statusText}
+                        </Badge>
+                        <span className="text-sm text-muted-foreground">
+                          {/* eslint-disable-next-line i18next/no-literal-string -- "ms" is a universal unit symbol, not translatable copy */}
+                          {result.durationMs} ms
+                        </span>
+                      </div>
+                      {result.headers.length > 0 && (
+                        <Collapsible
+                          open={headersOpen}
+                          onOpenChange={setHeadersOpen}
+                        >
+                          <CollapsibleTrigger
+                            render={<Button variant="ghost" />}
+                          >
+                            {t('test.responseHeaders')}
+                          </CollapsibleTrigger>
+                          <CollapsibleContent>
+                            <pre className={preClass}>
+                              {result.headers
+                                .map(([k, v]) => `${k}: ${v}`)
+                                .join('\n')}
+                            </pre>
+                          </CollapsibleContent>
+                        </Collapsible>
+                      )}
+                      <pre className={`${preClass} max-h-[300px]`}>
+                        {prettyBody(result.body)}
+                      </pre>
                     </div>
+                  ) : (
+                    <Alert variant="warning">{t('test.blocked')}</Alert>
                   )}
-                  <ScrollArea.Autosize mah={300}>
-                    <Code block style={{ whiteSpace: 'pre' }}>
-                      {prettyBody(result.body)}
-                    </Code>
-                  </ScrollArea.Autosize>
-                </Stack>
-              ) : (
-                <Alert color="yellow">{t('test.blocked')}</Alert>
+                </div>
               )}
             </div>
           )}
-        </Stack>
-      )}
+        </DrawerBody>
+        <DrawerFooter>
+          <Button
+            onClick={onSend}
+            disabled={!canSend || sending}
+            {...(!canSend && { title: t('test.gatewayUrlRequired') })}
+          >
+            {t('test.send')}
+          </Button>
+        </DrawerFooter>
+      </DrawerContent>
     </Drawer>
   );
 };

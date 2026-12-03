@@ -24,12 +24,14 @@ import { safeClean } from '@e2e/utils/clean';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
+import { uiChooseRef } from '@e2e/utils/ui/ref';
+import { uiFillUri } from '@e2e/utils/ui/tags';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
 import { deleteAllServices } from '@/apis/services';
 
-const FAKE_SERVICE_ID = 'nonexistent-service-id-edge-001';
+const GONE_SERVICE_ID = 'nonexistent-service-id-edge-001';
 
 test.beforeAll(async () => {
   await safeClean(
@@ -49,22 +51,24 @@ test('route with non-existent service_id is rejected with a visible error', asyn
   await routesPom.isAddPage(page);
 
   await page
-    .getByLabel('Name', { exact: true })
+    .getByRole('textbox', { name: 'Name', exact: true })
     .first()
     .fill(randomId('edge-bad-sid'));
-  await page.getByLabel('URI', { exact: true }).fill('/edge/bad-service-id');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await uiFillUri(page, '/edge/bad-service-id');
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const serviceSection = page.getByRole('group', { name: 'Service' });
-  await serviceSection.locator('input[name="service_id"]').fill(FAKE_SERVICE_ID);
+  // a service can only be chosen from the list, so it goes away afterwards
+  await e2eReq.put(`/services/${GONE_SERVICE_ID}`, {});
+  await uiChooseRef(page, 'Service ID', GONE_SERVICE_ID);
+  await e2eReq.delete(`/services/${GONE_SERVICE_ID}`);
 
   await routesPom.getAddBtn(page).click();
 
   // Must NOT show success
   const successToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: 'Add Route Successfully' });
   const accepted = await successToast
     .first()
@@ -81,7 +85,7 @@ test('route with non-existent service_id is rejected with a visible error', asyn
   const stillOnAdd = page.url().includes('/routes/add');
   if (!stillOnAdd) {
     const errorToast = page
-      .getByRole('alert')
+      .getByTestId('toast')
       .filter({ hasText: /(fail|error|invalid|not found|404)/i });
     await expect(errorToast.first()).toBeVisible({ timeout: 5000 });
   }

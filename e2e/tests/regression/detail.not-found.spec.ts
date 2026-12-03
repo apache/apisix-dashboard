@@ -15,10 +15,12 @@
  * limitations under the License.
  */
 import { routesPom } from '@e2e/pom/routes';
+import { serviceRoutesPom, servicesPom } from '@e2e/pom/services';
 import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto } from '@e2e/utils/ui';
+import { uiDetailActions } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumers } from '@/apis/consumers';
@@ -76,7 +78,7 @@ test('a missing route is requested once, states its absence, and offers a way ba
     }
   });
 
-  await uiGoto(page, '/routes/detail/$id', { id: MISSING_ROUTE_ID });
+  await routesPom.toDetail(page, MISSING_ROUTE_ID);
 
   // Waiting for the settled state is what makes the request count
   // deterministic — no sleeps.
@@ -90,33 +92,20 @@ test('a missing route is requested once, states its absence, and offers a way ba
   expect(requests).toHaveLength(1);
 
   // etcd's raw "Key not found" must not appear alongside the panel.
-  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByTestId('toast')).toHaveCount(0);
 
   // The heading identifies the resource even though it was never fetched.
-  // Scoped to the page body: a Mantine modal title is an `h2` as well, so an
-  // unscoped level-2 lookup would resolve two elements and die on strict
-  // mode rather than on this assertion.
+  // Scoped to the page body, so that a heading of a dialog cannot make the
+  // lookup resolve two elements.
   await expect(
-    page.getByRole('main').getByRole('heading', { level: 2 })
-  ).toHaveText(`Route · ${MISSING_ROUTE_ID}`);
-
-  // Edit and Delete must be absent, not merely disabled: acting on a
-  // resource that is not there cannot succeed.
-  await expect(
-    page.getByRole('button', { name: 'Edit', exact: true })
-  ).toHaveCount(0);
-  await expect(
-    page.getByRole('button', { name: 'Delete', exact: true })
-  ).toHaveCount(0);
-
-  // The nav must survive — the old behaviour replaced the whole app shell.
-  // `exact` because an accessible-name substring also matches the
-  // "Stream Routes" nav item.
-  await expect(
-    page.getByRole('link', { name: 'Routes', exact: true })
+    page.getByRole('heading', { name: `Route · ${MISSING_ROUTE_ID}` })
   ).toBeVisible();
 
-  await page.getByRole('button', { name: 'Back to Routes' }).click();
+  // The actions must be absent, not merely disabled: acting on a
+  // resource that is not there cannot succeed.
+  await expect(routesPom.getActionsBtn(page)).toHaveCount(0);
+
+  await routesPom.getBackBtn(page).last().click();
   await expect(page.getByRole('table')).toBeVisible();
 });
 
@@ -136,7 +125,7 @@ test('the not-found state does not outlive the resource being re-created', async
   // Every navigation below stays INSIDE the SPA on purpose. `uiGoto` is a
   // full page load, which builds a fresh QueryClient with an empty cache and
   // would make this test pass against the very bug it exists to catch.
-  await uiGoto(page, '/routes/detail/$id', { id: RECREATED_ROUTE_ID });
+  await routesPom.toDetail(page, RECREATED_ROUTE_ID);
   const notFound = page.getByText(
     'This Route does not exist. It may have been deleted.'
   );
@@ -157,29 +146,34 @@ test('the not-found state does not outlive the resource being re-created', async
     upstream: { type: 'roundrobin', nodes: { 'recreated.local:80': 1 } },
   } as APISIXType['Route']);
 
-  await page.getByRole('button', { name: 'Back to Routes' }).click();
+  await routesPom.getBackBtn(page).last().click();
+  await routesPom.isIndexPage(page);
+  // the list was loaded under the drawer, so it is left and entered again
+  await servicesPom.getServiceNavBtn(page).click();
+  await servicesPom.isIndexPage(page);
+  await routesPom.getRouteNavBtn(page).click();
   await routesPom.isIndexPage(page);
   const row = page.locator('tr').filter({ hasText: RECREATED_ROUTE_ID });
   await expect(row).toBeVisible();
 
   // Reached by clicking, not by URL: same session, same query cache.
-  await row.getByRole('button', { name: 'View' }).click();
+  await row.getByRole('link').click();
 
   await routesPom.isDetailPage(page);
   await expect(notFound).toHaveCount(0);
   // The form rendered, with the re-created resource's data in it.
-  await expect(page.getByLabel('Name', { exact: true }).first()).toHaveValue(
+  await expect(page.getByRole('textbox', { name: 'Name', exact: true }).first()).toHaveValue(
     RECREATED_ROUTE_NAME
   );
   await expect(
-    page.getByRole('button', { name: 'Edit', exact: true })
+    routesPom.getActionsBtn(page)
   ).toBeVisible();
 });
 
 test('a missing consumer is keyed by username, not id', async ({ page }) => {
   // A second param shape proves the wiring is not route-specific. The
   // consumer is deliberately never created — that is the point.
-  await uiGoto(page, '/consumers/detail/$username', {
+  await uiGoto(page, '/consumers/$username', {
     username: MISSING_USERNAME,
   });
 
@@ -187,9 +181,12 @@ test('a missing consumer is keyed by username, not id', async ({ page }) => {
     page.getByText('This Consumer does not exist. It may have been deleted.')
   ).toBeVisible();
   await expect(
-    page.getByRole('main').getByRole('heading', { level: 2 })
+    page.getByRole('main').getByRole('heading', { level: 1 })
   ).toHaveText(`Consumer · ${MISSING_USERNAME}`);
-  await page.getByRole('button', { name: 'Back to Consumers' }).click();
+  // nothing of a consumer that is not there frames the panel
+  await expect(page.getByRole('tab')).toHaveCount(0);
+  await expect(uiDetailActions(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Back to Consumers' }).first().click();
   await expect(page.getByRole('table')).toBeVisible();
 });
 
@@ -198,18 +195,13 @@ test('a missing route under a service links back to that service', async ({
 }) => {
   // The nested case is the only one whose back link needs a parent param,
   // so it is the only one that exercises the params passthrough.
-  await uiGoto(page, '/services/detail/$id/routes/detail/$routeId', {
-    id: SERVICE_ID,
-    routeId: MISSING_NESTED_ROUTE_ID,
-  });
+  await serviceRoutesPom.toDetail(page, SERVICE_ID, MISSING_NESTED_ROUTE_ID);
 
   await expect(
     page.getByText('This Route does not exist. It may have been deleted.')
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Back to Routes' }).click();
+  await routesPom.getBackBtn(page).last().click();
   // The path must be the service's routes tab, not `/routes` and not
   // `/services`; the list adds its own pagination search params.
-  await expect(page).toHaveURL(
-    new RegExp(`/services/detail/${SERVICE_ID}/routes(\\?|$)`)
-  );
+  await serviceRoutesPom.expectListUrl(page, SERVICE_ID);
 });

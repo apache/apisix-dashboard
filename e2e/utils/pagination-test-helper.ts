@@ -19,6 +19,12 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { test as realTest } from './test';
 
+/**
+ * Matches a numbered identifier but not a longer one that starts the same, as
+ * `item_1` does `item_10`. A cell can hold more than the identifier.
+ */
+export const wholeNumbered = (value: string) => new RegExp(`${value}(?!\\d)`);
+
 export interface PaginationTestConfig<T> {
   pom: {
     toIndex: (page: Page) => Promise<unknown>;
@@ -40,9 +46,8 @@ export function setupPaginationTests<T>(
 
   const getPageSizeSelection = (page: Page, size: number) => {
     return page
-      .locator('.ant-select-selection-item')
-      .filter({ hasText: new RegExp(`${size} / page`) })
-      .first();
+      .getByRole('combobox', { name: 'Rows per page' })
+      .filter({ hasText: new RegExp(`${size} / page`) });
   };
 
   const getPageSizeOption = (page: Page, size: number) => {
@@ -50,7 +55,7 @@ export function setupPaginationTests<T>(
   };
 
   const getPageNum = (page: Page, num: number) => {
-    return page.getByRole('listitem', { name: `${num}` });
+    return page.getByRole('button', { name: `Page ${num}`, exact: true });
   };
 
   const itemIsVisible = async (page: Page, item: T) => {
@@ -71,18 +76,14 @@ export function setupPaginationTests<T>(
     });
 
     await test.step('default page info should exists', async () => {
-      // page_size should exist in url
+      // a default is not written to the url
       await expect(page).toHaveURL(
         (url) =>
-          url.searchParams.get('page_size') === defaultPageSize.toString()
+          !url.searchParams.has('page') && !url.searchParams.has('page_size')
       );
       // page_size should exist in table
       await expect(getPageSizeSelection(page, defaultPageSize)).toBeVisible();
 
-      // pageNum should exist in url
-      await expect(page).toHaveURL(
-        (url) => url.searchParams.get('page') === defaultPageNum.toString()
-      );
       // pageNum should exist in table
       await expect(getPageNum(page, defaultPageNum)).toBeVisible();
 
@@ -107,10 +108,8 @@ export function setupPaginationTests<T>(
       await expect(page).toHaveURL(
         (url) => url.searchParams.get('page_size') === newPageSize.toString()
       );
-      // pageNum should exist in url
-      await expect(page).toHaveURL(
-        (url) => url.searchParams.get('page') === defaultPageNum.toString()
-      );
+      // the first page is not written to the url
+      await expect(page).toHaveURL((url) => !url.searchParams.has('page'));
 
       // all items should be visible
       for (const item of items) {
@@ -153,18 +152,14 @@ export function setupPaginationTests<T>(
     });
 
     await test.step('default page info should exists', async () => {
-      // page_size should exist in url
+      // a default is not written to the url
       await expect(page).toHaveURL(
         (url) =>
-          url.searchParams.get('page_size') === defaultPageSize.toString()
+          !url.searchParams.has('page') && !url.searchParams.has('page_size')
       );
       // page_size should exist in table
       await expect(getPageSizeSelection(page, defaultPageSize)).toBeVisible();
 
-      // pageNum should exist in url
-      await expect(page).toHaveURL(
-        (url) => url.searchParams.get('page') === defaultPageNum.toString()
-      );
       // pageNum should exist in table
       await expect(getPageNum(page, defaultPageNum)).toBeVisible();
 
@@ -189,7 +184,7 @@ export function setupPaginationTests<T>(
       await expect(page).toHaveURL((url) => {
         return (
           url.searchParams.get('page_size') === newPageSize.toString() &&
-          url.searchParams.get('page') === defaultPageNum.toString()
+          !url.searchParams.has('page')
         );
       });
 

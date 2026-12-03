@@ -26,6 +26,7 @@
 // screen readers about a listbox the user could not operate as one.
 
 import { AxeBuilder } from '@axe-core/playwright';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { test } from '@e2e/utils/test';
 import { expect } from '@playwright/test';
@@ -33,8 +34,8 @@ import { expect } from '@playwright/test';
 const openSelectPluginsDrawer = async (page: Parameters<typeof routesPom.toAdd>[0]) => {
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
-  await page.getByRole('button', { name: 'Select Plugins' }).click();
-  const drawer = page.getByRole('dialog', { name: 'Select Plugins' });
+  await pluginsPom.getSelectBtn(page).click();
+  const drawer = pluginsPom.getSelectDialog(page);
   await expect(drawer).toBeVisible();
   await expect(drawer.getByTestId(/^plugin-/).first()).toBeVisible();
   return drawer;
@@ -82,11 +83,11 @@ test('the card action buttons are reachable and operable by keyboard', async ({
   await expect(firstAdd).toBeFocused();
 });
 
-test('the search clear button and the drawer close button have names', async ({
+test('the search box and the drawer close button have names', async ({
   page,
 }) => {
   const drawer = await openSelectPluginsDrawer(page);
 
-  await expect(drawer.getByRole('button', { name: 'Clear search' })).toBeVisible();
+  await expect(drawer.getByRole('searchbox', { name: 'Search' })).toBeVisible();
   await expect(drawer.getByRole('button', { name: 'Close' })).toBeVisible();
 });

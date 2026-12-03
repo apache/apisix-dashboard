@@ -14,28 +14,32 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Drawer, Group, Text, Title } from '@mantine/core';
-import { modals } from '@mantine/modals';
+import {
+  Button,
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from '@api7/ui-components';
 import { isAxiosError } from 'axios';
 import { isEmpty, isNil } from 'rambdax';
 import { useEffect, useMemo, useState } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import type { PluginConfig } from '@/apis/plugins';
-import { FormSubmitBtn } from '@/components/form/Btn';
-import { FormItemEditor } from '@/components/form/Editor';
+import { confirm } from '@/components/confirm/store';
+import { JsonEditor } from '@/components/form/JsonEditor';
 
 import type { PluginCardListProps } from './PluginCardList';
 import { PluginDocsLink } from './PluginDocsLink';
-import { redactByPaths } from './redact';
 
-// PluginConfig is defined in the API layer (apis/plugins) and re-exported
-// here so existing importers keep their path.
 export type { PluginConfig };
 export type PluginEditorDrawerProps = Pick<PluginCardListProps, 'mode'> & {
   opened: boolean;
   onClose: () => void;
+  /** Resolves `false` to keep the drawer open with the edits. */
   onSave: (props: PluginConfig) => void | Promise<unknown>;
   plugin: PluginConfig;
   schema?: object;
@@ -44,130 +48,140 @@ export type PluginEditorDrawerProps = Pick<PluginCardListProps, 'mode'> & {
 const toConfigStr = (p: object): string => {
   return !isEmpty(p) && !isNil(p) ? JSON.stringify(p, null, 2) : '{}';
 };
+
+/**
+ * Edits the JSON config of one plugin. The text lives in the drawer until it
+ * is saved, so closing the drawer drops it, after a confirmation when there
+ * are edits.
+ */
 export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
   const { opened, onSave, onClose, plugin, mode, schema } = props;
   const { name, config } = plugin;
   const { t } = useTranslation();
-  // The gateway tells us which fields are secret — `encrypt_fields` rides
-  // along inside the schema object the drawer already receives, so there is
-  // no list to maintain here and nothing extra to fetch.
-  const encryptFields = useMemo(
-    () => (schema as { encrypt_fields?: string[] })?.encrypt_fields ?? [],
-    [schema]
-  );
-  const [revealed, setRevealed] = useState(false);
-  const redacted = useMemo(
-    () => redactByPaths(config, encryptFields),
-    [config, encryptFields]
-  );
-  // Only offer the toggle when redaction actually changed something: a
-  // control that promises to reveal secrets on a plugin that has none is a
-  // lie about the data.
-  const hasSecrets = toConfigStr(redacted as object) !== toConfigStr(config);
-  const displayConfig =
-    mode === 'view' && hasSecrets && !revealed ? (redacted as object) : config;
-  const methods = useForm<{ config: string }>({
-    criteriaMode: 'all',
-    disabled: mode === 'view',
-    defaultValues: { config: toConfigStr(displayConfig) },
-  });
+  const [text, setText] = useState(() => toConfigStr(config));
+  const [markerError, setMarkerError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  // Text that is not JSON is reported while it is typed, so that the user sees
+  // it before the save. The other errors come with the save.
+  const parseError = useMemo(() => {
+    try {
+      JSON.parse(text);
+      return null;
+    } catch {
+      return t('form.json.parseError');
+    }
+  }, [text, t]);
+  const shownError = submitError ?? parseError;
+
+  useEffect(() => {
+    setText(toConfigStr(config));
+    setSubmitError(null);
+  }, [config]);
+
+  useEffect(() => {
+    if (!opened) setMarkerError(null);
+  }, [opened]);
+
+  const close = () => {
+    onClose();
+    setText(toConfigStr(config));
+    setSubmitError(null);
+    setMarkerError(null);
+  };
+
   const handleClose = () => {
-    if (mode !== 'view' && methods.getValues('config') !== toConfigStr(config)) {
-      modals.openConfirmModal({
-        centered: true,
+    if (text !== toConfigStr(config)) {
+      void confirm({
         title: t('info.unsaved.title'),
-        children: <Text size="sm">{t('info.unsaved.content')}</Text>,
-        labels: { confirm: t('info.unsaved.confirm'), cancel: t('form.btn.cancel') },
-        onConfirm: () => {
-          onClose();
-          methods.reset();
-        },
+        description: t('info.unsaved.content'),
+        confirmLabel: t('info.unsaved.confirm'),
+        cancelLabel: t('form.btn.cancel'),
+      }).then((ok) => {
+        if (ok) close();
       });
     } else {
-      onClose();
-      methods.reset();
+      close();
     }
   };
 
-  useEffect(() => {
-    methods.setValue('config', toConfigStr(displayConfig));
-  }, [displayConfig, methods]);
+  const handleSave = async () => {
+    let parsed: object;
+    try {
+      parsed = JSON.parse(text) as object;
+    } catch {
+      setSubmitError(t('form.json.parseError'));
+      return;
+    }
+    if (markerError) {
+      setSubmitError(markerError);
+      return;
+    }
+    try {
+      if ((await onSave({ name, config: parsed })) === false) return;
+    } catch (e) {
+      // The axios interceptor owns the error toast. Keep the drawer open with
+      // the edits intact so the save can be retried, and rethrow other errors
+      // because they are real bugs.
+      if (!isAxiosError(e)) throw e;
+      return;
+    }
+    close();
+  };
 
-  // A reopened drawer must start redacted; otherwise one reveal leaks into
-  // every later view.
-  useEffect(() => {
-    if (!opened) setRevealed(false);
-  }, [opened]);
+  const title =
+    mode === 'add' ? t('form.plugins.addPlugin') : t('form.plugins.editPlugin');
 
   return (
     <Drawer
-      offset={0}
-      radius="md"
-      position="right"
-      size="md"
-      closeOnEscape={false}
-      opened={opened}
-      onClose={handleClose}
-      closeButtonProps={{ 'aria-label': t('a11y.close') }}
-      styles={{ body: { paddingTop: '18px' } }}
-      {...(mode === 'add' && { title: t('form.plugins.addPlugin') })}
-      {...(mode === 'edit' && { title: t('form.plugins.editPlugin') })}
-      {...(mode === 'view' && { title: t('form.plugins.viewPlugin') })}
+      open={opened}
+      onOpenChange={(open, details) => {
+        if (open) return;
+        // Escape belongs to the editor (Monaco closes its own popups with
+        // it), so it must not drop the edits. Everything else closes the
+        // drawer, after a confirmation when there are edits.
+        if (details.reason === 'escape-key') {
+          details.cancel();
+          return;
+        }
+        handleClose();
+      }}
     >
-      <Group gap="xs" mb={10} align="center">
-        <Title order={3}>{name}</Title>
-        <PluginDocsLink name={name} withLabel />
-      </Group>
-      <FormProvider {...methods}>
-        {mode === 'view' && hasSecrets && (
-          <Button
-            mb={10}
-            size="compact-xs"
-            variant="light"
-            aria-pressed={revealed}
-            onClick={() => setRevealed((v) => !v)}
-          >
-            {revealed
-              ? t('form.plugins.hideSecrets')
-              : t('form.plugins.showSecrets')}
-          </Button>
-        )}
-        <form>
-          <FormItemEditor
-            name="config"
-            h={500}
-            customSchema={schema}
-            isLoading={!schema}
-            required
-            disabled={mode === 'view'}
+      <DrawerContent size="md" closeLabel={t('a11y.close')}>
+        <DrawerHeader>
+          <DrawerTitle>{title}</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody className="flex flex-col">
+          <div className="mb-2.5 flex items-center gap-2">
+            <h3 className="m-0 text-lg font-bold">{name}</h3>
+            <PluginDocsLink name={name} withLabel />
+          </div>
+          <JsonEditor
+            value={text}
+            onChange={(v) => {
+              setText(v);
+              setSubmitError(null);
+            }}
+            onValidate={setMarkerError}
+            schema={schema}
+            loading={!schema}
+            fill
           />
-        </form>
-
-        {mode !== 'view' && (
-          <Group justify="flex-end" mt={8}>
-            <FormSubmitBtn
-              size="xs"
-              variant="light"
-              onClick={methods.handleSubmit(async ({ config }) => {
-                try {
-                  await onSave({ name, config: JSON.parse(config) });
-                } catch (e) {
-                  // the axios interceptor owns the error toast; keep the
-                  // drawer open with the edits intact so the save can be
-                  // retried, and rethrow non-axios errors (real bugs)
-                  if (!isAxiosError(e)) throw e;
-                  return;
-                }
-                onClose();
-                methods.reset();
-              })}
+          {shownError && (
+            <p
+              role="alert"
+              data-testid="plugin-config-error"
+              className="m-0 mt-1 text-sm text-destructive-text"
             >
-              {mode === 'add' && t('form.btn.add')}
-              {mode === 'edit' && t('form.btn.save')}
-            </FormSubmitBtn>
-          </Group>
-        )}
-      </FormProvider>
+              {shownError}
+            </p>
+          )}
+        </DrawerBody>
+        <DrawerFooter>
+          <Button variant="secondary" onClick={handleSave}>
+            {mode === 'add' ? t('form.btn.add') : t('form.btn.save')}
+          </Button>
+        </DrawerFooter>
+      </DrawerContent>
     </Drawer>
   );
 };

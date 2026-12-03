@@ -28,13 +28,14 @@
 //
 // Related issue: apache/apisix-dashboard#3296.
 
+import { uiChooseUpstreamSource,uiUpstreamSection } from '@e2e/pom/form';
 import { servicesPom } from '@e2e/pom/services';
 import { safeClean } from '@e2e/utils/clean';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiChooseRef } from '@e2e/utils/ui/ref';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllServices, getServiceReq } from '@/apis/services';
@@ -69,11 +70,15 @@ test.afterAll(async () => {
 const submitAndRead = async (
   page: import('@playwright/test').Page
 ): Promise<APISIXType['Service']> => {
-  await servicesPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'success' });
+  await servicesPom.submitAdd(page);
   await servicesPom.isDetailPage(page);
-  const serviceId = page.url().split('/').pop()!;
+  const serviceId = servicesPom.idFromUrl(page);
   return (await getServiceReq(e2eReq, serviceId)).value;
+};
+
+const chooseUpstream = async (page: import('@playwright/test').Page) => {
+  await uiChooseUpstreamSource(page, 'reference');
+  await uiChooseRef(page, 'Upstream ID', seededUpstreamId);
 };
 
 test('alt 1 — inline upstream only: stored as inline, no upstream_id', async ({
@@ -81,12 +86,9 @@ test('alt 1 — inline upstream only: stored as inline, no upstream_id', async (
 }) => {
   await servicesPom.toAdd(page);
   await servicesPom.isAddPage(page);
-  await page.getByLabel('Name', { exact: true }).first().fill(randomId('reg-alt1'));
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(randomId('reg-alt1'));
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(upstreamSection, {
     nodes,
     name: randomId('reg-up'),
@@ -102,9 +104,9 @@ test('alt 2 — upstream_id only: stored as reference, no inline upstream', asyn
 }) => {
   await servicesPom.toAdd(page);
   await servicesPom.isAddPage(page);
-  await page.getByLabel('Name', { exact: true }).first().fill(randomId('reg-alt2'));
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(randomId('reg-alt2'));
 
-  await page.locator('input[name="upstream_id"]').fill(seededUpstreamId);
+  await chooseUpstream(page);
 
   const svc = await submitAndRead(page);
   expect(svc.upstream_id).toBe(seededUpstreamId);
@@ -116,17 +118,14 @@ test('both — upstream_id wins, inline upstream is dropped by the pipeline', as
 }) => {
   await servicesPom.toAdd(page);
   await servicesPom.isAddPage(page);
-  await page.getByLabel('Name', { exact: true }).first().fill(randomId('reg-both'));
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(randomId('reg-both'));
 
-  await page.locator('input[name="upstream_id"]').fill(seededUpstreamId);
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(upstreamSection, {
     nodes,
     name: randomId('reg-up'),
   });
+  await chooseUpstream(page);
 
   const svc = await submitAndRead(page);
   expect(svc.upstream_id).toBe(seededUpstreamId);
@@ -139,7 +138,7 @@ test('neither — a service with no upstream at all still saves', async ({
   await servicesPom.toAdd(page);
   await servicesPom.isAddPage(page);
   await page
-    .getByLabel('Name', { exact: true })
+    .getByRole('textbox', { name: 'Name', exact: true })
     .first()
     .fill(randomId('reg-neither'));
 

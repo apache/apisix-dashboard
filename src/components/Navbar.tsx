@@ -14,44 +14,34 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { AppShellNavbar, NavLink, type NavLinkProps } from '@mantine/core';
-import { createLink } from '@tanstack/react-router';
-import type { FC } from 'react';
-import * as React from 'react';
+import { Sidebar, SidebarItem } from '@api7/ui-components';
+import { Link, useMatchRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { UICommitSha } from '@/components/UICommitSha';
 import { navRoutes } from '@/config/navRoutes';
-
-const MantineLinkComponent = React.forwardRef<HTMLAnchorElement, NavLinkProps>(
-  (props, ref) => {
-    return <NavLink ref={ref} {...props} />;
-  }
-);
-MantineLinkComponent.displayName = 'MantineLinkComponent';
-
-const CreatedLinkComponent = createLink(MantineLinkComponent);
-
-interface NavbarLinkProps extends NavLinkProps {
-  to: string;
-}
-
-export const NavbarLink: FC<NavbarLinkProps> = (props) => {
-  return <CreatedLinkComponent key={props.to} href={props.to} {...props} />;
-};
 
 export const Navbar = () => {
   const { t } = useTranslation();
+  const matchRoute = useMatchRoute();
   return (
-    <AppShellNavbar>
-      {navRoutes.map(({ icon: Icon, ...route }) => (
-        <NavbarLink
-          {...route}
-          key={route.to}
-          label={t(`sources.${route.label}`)}
-          // decorative: the link's accessible name must stay the label alone
-          leftSection={<Icon aria-hidden focusable="false" />}
-        />
-      ))}
-    </AppShellNavbar>
+    <div className="flex min-h-full flex-col">
+      <Sidebar className="w-full flex-1">
+        {navRoutes.map(({ icon: Icon, to, label }) => (
+          <SidebarItem
+            key={to}
+            render={<Link to={to} />}
+            active={!!matchRoute({ to, fuzzy: true })}
+            // decorative: the link's accessible name must stay the label alone
+            icon={<Icon aria-hidden focusable="false" />}
+          >
+            {t(`sources.${label}`)}
+          </SidebarItem>
+        ))}
+      </Sidebar>
+      <div className="flex px-2 pb-2">
+        <UICommitSha />
+      </div>
+    </div>
   );
 };

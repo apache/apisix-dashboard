@@ -14,47 +14,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { uiGoto } from '@e2e/utils/ui';
-import { expect, type Page } from '@playwright/test';
+import { resourcePom } from './resource';
 
-const locator = {
-  getSecretNavBtn: (page: Page) =>
-    page.getByRole('link', { name: 'Secrets' }),
-  getAddSecretBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add Secret' }),
-  getAddBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add', exact: true }),
-};
-
-const assert = {
-  isIndexPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) => url.pathname.endsWith('/secrets'));
-    const title = page.getByRole('heading', { name: 'Secrets' });
-    await expect(title).toBeVisible();
-  },
-  isAddPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith('/secrets/add')
-    );
-    const title = page.getByRole('heading', { name: 'Add Secret' });
-    await expect(title).toBeVisible();
-  },
-  isDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.includes('/secrets/detail')
-    );
-    const title = page.getByRole('heading', { name: /^Secret · /u });
-    await expect(title).toBeVisible();
-  },
-};
-
-const goto = {
-  toIndex: (page: Page) => uiGoto(page, '/secrets'),
-  toAdd: (page: Page) => uiGoto(page, '/secrets/add'),
-};
+const pom = resourcePom({
+  singular: 'Secret',
+  plural: 'Secrets',
+  list: '/secrets',
+  add: '/secrets/add',
+  detail: '/secrets/$manager/$id',
+  // the manager and the id, which end the address that the form is sent to
+  addedIds: (_value, url) =>
+    new URL(url).pathname.split('/').slice(-2).map(decodeURIComponent),
+});
 
 export const secretsPom = {
-  ...locator,
-  ...assert,
-  ...goto,
+  ...pom,
+  getSecretNavBtn: pom.getNavBtn,
+  getAddSecretBtn: pom.getAddEntryBtn,
 };

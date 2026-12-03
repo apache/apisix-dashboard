@@ -14,59 +14,96 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { InputWrapper } from '@mantine/core';
-import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemSwitch } from '@/components/form/Switch';
-import { FormItemTagsInput } from '@/components/form/TagInput';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import { withFieldGroup } from '@/components/form';
+import { useOptional } from '@/components/form/form-cards';
+import { FORM_BLOCK } from '@/components/form/rows';
 
-import { FormItemPlugins } from '../FormItemPlugins';
+import { AdvancedSection } from '../AdvancedSection';
 import { FormPartBasic } from '../FormPartBasic';
-import { FormSectionUpstream } from '../FormPartRoute';
+import type { UpstreamFormValues } from '../FormPartUpstream/schema';
 import { FormSection } from '../FormSection';
-import type { ServicePostType } from './schema';
+import { FormSectionPlugins } from '../FormSectionPlugins';
+import { FormSectionUpstream } from '../FormSectionUpstream';
 
-
-const FormSectionPlugins = () => {
-  const { t } = useTranslation();
-  return (
-    <FormSection legend={t('form.plugins.label')}>
-      <FormItemPlugins name="plugins" />
-    </FormSection>
-  );
+type ServiceValues = {
+  name?: string;
+  desc?: string;
+  labels?: Record<string, string>;
+  enable_websocket?: boolean;
+  script?: string;
+  hosts?: string[];
+  upstream_id?: string | number;
+  upstream?: UpstreamFormValues;
+  plugins?: Record<string, object>;
 };
 
-const FormSectionSettings = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<ServicePostType>();
-  return (
-    <FormSection legend={t('form.services.settings')}>
-      <InputWrapper label={t('form.services.enableWebsocket')}>
-        <FormItemSwitch control={control} name="enable_websocket" />
-      </InputWrapper>
-      <FormItemTextInput
-        control={control}
-        name="script"
-        label={t('form.services.script')}
-      />
-      <FormItemTagsInput
-        control={control}
-        name="hosts"
-        label={t('form.services.hosts')}
-      />
-    </FormSection>
-  );
-};
+export type ServiceSection = 'basic' | 'upstream' | 'plugins';
 
-export const FormPartService = () => {
-  return (
-    <>
-      <FormPartBasic />
-      <FormSectionSettings />
-      <FormSectionUpstream />
-      <FormSectionPlugins />
-    </>
-  );
-};
+const ALL_SECTIONS: readonly ServiceSection[] = [
+  'basic',
+  'upstream',
+  'plugins',
+];
+
+/** The fields of a service. */
+export const FormPartService = withFieldGroup({
+  defaultValues: {} as ServiceValues,
+  props: {} as {
+    /** The sections to show. The others keep their values in the form. */
+    sections?: readonly ServiceSection[];
+  },
+  render: function FormPartServiceRender({ group, sections = ALL_SECTIONS }) {
+    const { t } = useTranslation();
+    const optional = useOptional();
+    return (
+      <>
+        <div className={FORM_BLOCK}>
+          {sections.includes('basic') && (
+            <>
+              <FormPartBasic
+                form={group}
+                fields={{ name: 'name', desc: 'desc', labels: 'labels' }}
+              />
+              <FormSection legend={t('form.services.settings')}>
+                <group.AppField name="enable_websocket">
+                  {(f) => (
+                    <f.SwitchField label={t('form.services.enableWebsocket')} />
+                  )}
+                </group.AppField>
+                <group.AppField name="hosts">
+                  {(f) => (
+                    <f.TagsField
+                      {...optional}
+                      label={t('form.services.hosts')}
+                    />
+                  )}
+                </group.AppField>
+                <AdvancedSection filled={!!group.state.values.script}>
+                  <group.AppField name="script">
+                    {(f) => (
+                      <f.TextField
+                        {...optional}
+                        label={t('form.services.script')}
+                      />
+                    )}
+                  </group.AppField>
+                </AdvancedSection>
+              </FormSection>
+            </>
+          )}
+          {sections.includes('upstream') && (
+            <FormSectionUpstream
+              form={group}
+              fields={{ upstream_id: 'upstream_id', upstream: 'upstream' }}
+            />
+          )}
+        </div>
+        {sections.includes('plugins') && (
+          <FormSectionPlugins form={group} fields={{ plugins: 'plugins' }} />
+        )}
+      </>
+    );
+  },
+});

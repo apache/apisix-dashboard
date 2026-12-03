@@ -29,7 +29,6 @@ import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -67,16 +66,16 @@ test('edit-save succeeds for a route whose plugin config contains null', async (
       putCount += 1;
   });
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: 'Save' }).click();
+  await routesPom.startEdit(page);
+  await routesPom.getSaveBtn(page).click();
 
   // unfixed, the submit pipeline throws before the request is built:
   // no PUT fires and no feedback of any kind appears
   await expect(
-    page.getByRole('alert').filter({ hasText: /success/i })
+    page.getByTestId('toast').filter({ hasText: /success/i })
   ).toBeVisible();
   expect(putCount).toBeGreaterThan(0);
 

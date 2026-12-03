@@ -16,7 +16,7 @@
  */
 
 // Positive regression: the global Axios interceptor in src/config/req.ts
-// shows a red Mantine notification whenever a mutation returns a 4xx/5xx
+// shows an error toast whenever a mutation returns a 4xx/5xx
 // with a response body. This test pins that contract so a future refactor
 // of the interceptor doesn't silently break user feedback on failures.
 //
@@ -25,12 +25,13 @@
 //     failed silently. The interceptor was already in place; this test
 //     guards it.
 
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -71,18 +72,15 @@ test('route create surface a visible error when the Admin API replies 500', asyn
   await routesPom.isAddPage(page);
 
   await page
-    .getByLabel('Name', { exact: true })
+    .getByRole('textbox', { name: 'Name', exact: true })
     .first()
     .fill(randomId('reg-mut-fail'));
-  await page.getByLabel('URI', { exact: true }).fill('/regression/mut-fail');
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await uiFillUri(page, '/regression/mut-fail');
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(
     upstreamSection,
     { nodes, name: randomId('reg-up'), desc: 'reg' }
@@ -93,7 +91,7 @@ test('route create surface a visible error when the Admin API replies 500', asyn
   // The toast can contain the server-supplied message OR a generic failure
   // string — either way it must appear as an alert role.
   const errorToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /forced 500|fail|error/i });
   await expect(errorToast.first()).toBeVisible({ timeout: 10000 });
 });
@@ -126,15 +124,15 @@ test('route edit-save surfaces a visible error when the Admin API replies 500', 
     }
   });
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
 
   // A no-op edit still issues the PUT — enough to exercise the failure path.
-  await page.getByRole('button', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await routesPom.startEdit(page);
+  await routesPom.getSaveBtn(page).click();
 
   const errorToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /forced 500|fail|error/i });
   await expect(errorToast.first()).toBeVisible({ timeout: 10000 });
 });
@@ -157,14 +155,14 @@ test('route delete surfaces a visible error when the Admin API replies 500', asy
     }
   });
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Delete' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await routesPom.startDelete(page);
+  await routesPom.confirmDelete(page);
 
   const errorToast = page
-    .getByRole('alert')
+    .getByTestId('toast')
     .filter({ hasText: /forced 500|fail|error/i });
   await expect(errorToast.first()).toBeVisible({ timeout: 10000 });
 });

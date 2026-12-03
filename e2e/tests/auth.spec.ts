@@ -17,87 +17,126 @@
 
 import { getAPISIXConf } from '@e2e/utils/common';
 import { test } from '@e2e/utils/test';
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 // use empty storage state to avoid auth
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test('can auth with admin key', { tag: '@auth' }, async ({ page }) => {
-  const settingsModal = page.getByRole('dialog', { name: 'Settings' });
-  const adminKeyInput = page.getByLabel('Admin Key');
-  const failedMsg = page.getByText('failed to check token');
-
-  const checkSettingsModal = async () => {
-    await expect(failedMsg).toBeVisible();
-    await expect(settingsModal).toBeVisible();
-    await expect(page.getByText('UI Commit SHA')).toBeVisible();
+const locate = (page: Page) => {
+  const dialog = page.getByRole('dialog', { name: 'Settings' });
+  return {
+    dialog,
+    input: page.getByLabel('Admin Key', { exact: true }),
+    confirm: dialog.getByRole('button', { name: 'Confirm' }),
+    cancel: dialog.getByRole('button', { name: 'Cancel' }),
+    skip: dialog.getByRole('button', { name: 'Skip' }),
+    rejected: dialog.getByText('The Admin API rejected the Admin Key.'),
   };
+};
 
-  await test.step('fill wrong admin key, settings modal always be visible', async () => {
-    await checkSettingsModal();
+const storedKey = (page: Page) =>
+  page.evaluate(() => localStorage.getItem('settings:adminKey'));
 
-    await expect(adminKeyInput).toBeEmpty();
-    await adminKeyInput.fill('wrong-admin-key');
-    await page
-      .getByRole('dialog', { name: 'Settings' })
-      .getByRole('button')
-      .click();
-
-    await page.reload();
-    await expect(failedMsg).toBeVisible();
-    await expect(settingsModal).toBeVisible();
+const collectAdminRequests = (page: Page) => {
+  const urls: string[] = [];
+  page.on('request', (req) => {
+    if (req.url().includes('/apisix/admin/')) urls.push(req.url());
   });
+  return urls;
+};
 
-  await test.step('fill correct admin key, settings modal can be hidden', async () => {
-    await page.reload();
-    await checkSettingsModal();
+test(
+  'asks for the admin key before any request is sent',
+  { tag: '@auth' },
+  async ({ page }) => {
+    const requests = collectAdminRequests(page);
+    await page.goto('./routes');
+    const { dialog, input } = locate(page);
+
+    await expect(dialog).toBeVisible();
+    await expect(input).toBeFocused();
+    // neither a click outside nor a close button gets rid of the dialog
+    await page.mouse.click(5, 5);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCount(0);
+    await input.pressSequentially('typed-key');
+    expect(requests).toEqual([]);
+    await expect(page.getByTestId('toast')).toHaveCount(0);
+  }
+);
+
+test(
+  'keeps the dialog open on a refused key and loads the page on an accepted one',
+  { tag: '@auth' },
+  async ({ page }) => {
+    await page.goto('./routes');
+    const { dialog, input, confirm, rejected } = locate(page);
+
+    await input.fill('wrong-admin-key');
+    await confirm.click();
+    await expect(rejected).toBeVisible();
+    await expect(dialog).toBeVisible();
+    expect(await storedKey(page)).toBeNull();
 
     const { adminKey } = await getAPISIXConf();
-    await adminKeyInput.clear();
-    await adminKeyInput.fill(adminKey);
-    await page
-      .getByRole('dialog', { name: 'Settings' })
-      .getByRole('button')
-      .click();
+    await input.fill(adminKey);
+    await expect(rejected).toBeHidden();
+    await input.press('Enter');
 
-    await page.reload();
-    await expect(failedMsg).toBeHidden();
-  });
-});
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/routes/);
+    await expect(page.getByRole('table')).toBeVisible();
+  }
+);
+
+test(
+  'skipping the first dialog proceeds with an empty key, and confirming a key clears the error page',
+  { tag: '@auth' },
+  async ({ page }) => {
+    await page.goto('./routes');
+    const { dialog, input, confirm, cancel, skip, rejected } = locate(page);
+
+    await skip.click();
+    expect(await storedKey(page)).toBe('""');
+    // this Admin API requires a key, so the empty one is refused
+    await expect(page.getByText('Something went wrong')).toBeVisible();
+    await expect(rejected.first()).toBeVisible();
+
+    await test.step('cancel drops the draft', async () => {
+      await input.fill('draft-only');
+      await cancel.click();
+      await expect(dialog).toBeHidden();
+      expect(await storedKey(page)).toBe('""');
+    });
+
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: 'Open settings' })
+      .click();
+    await expect(input).toBeEmpty();
+    const { adminKey } = await getAPISIXConf();
+    await input.fill(adminKey);
+    await confirm.click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText('Something went wrong')).toBeHidden();
+    await expect(page.getByRole('table')).toBeVisible();
+  }
+);
 
 test('password input can toggle visibility', { tag: '@auth' }, async ({ page }) => {
-  const settingsModal = page.getByRole('dialog', { name: 'Settings' });
-  const adminKeyInput = page.getByLabel('Admin Key');
+  const { dialog, input } = locate(page);
   const testPassword = 'test-admin-key-12345';
 
-  await expect(settingsModal).toBeVisible();
+  await expect(dialog).toBeVisible();
+  await input.fill(testPassword);
+  await expect(input).toHaveAttribute('type', 'password');
 
-  await test.step('verify password input is initially masked', async () => {
-    await adminKeyInput.fill(testPassword);
+  await dialog.getByRole('button', { name: /show/i }).click();
+  await expect(input).toHaveAttribute('type', 'text');
+  await expect(input).toHaveValue(testPassword);
 
-    await expect(adminKeyInput).toHaveAttribute('type', 'password');
-  });
-
-  await test.step('reveal password by clicking visibility toggle', async () => {
-    // Mantine PasswordInput has a button with class mantine-PasswordInput-visibilityToggle
-    const toggleButton = settingsModal.locator(
-      '.mantine-PasswordInput-visibilityToggle'
-    );
-
-    await toggleButton.click();
-
-    await expect(adminKeyInput).toHaveAttribute('type', 'text');
-    await expect(adminKeyInput).toHaveValue(testPassword);
-  });
-
-  await test.step('hide password by clicking visibility toggle again', async () => {
-    const toggleButton = settingsModal.locator(
-      '.mantine-PasswordInput-visibilityToggle'
-    );
-
-    await toggleButton.click();
-
-    await expect(adminKeyInput).toHaveAttribute('type', 'password');
-    await expect(adminKeyInput).toHaveValue(testPassword);
-  });
+  await dialog.getByRole('button', { name: /hide/i }).click();
+  await expect(input).toHaveAttribute('type', 'password');
+  await expect(input).toHaveValue(testPassword);
 });

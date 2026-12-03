@@ -14,43 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { uiGoto } from '@e2e/utils/ui';
-import { expect, type Page } from '@playwright/test';
+import { resourcePom } from './resource';
 
-const locator = {
-  getSSLNavBtn: (page: Page) => page.getByRole('link', { name: 'SSLs' }),
-  getAddSSLBtn: (page: Page) => page.getByRole('button', { name: 'Add SSL' }),
-  getAddBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add', exact: true }),
-};
-
-const assert = {
-  isIndexPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) => url.pathname.endsWith('/ssls'));
-    const title = page.getByRole('heading', { name: 'SSLs' });
-    await expect(title).toBeVisible();
-  },
-  isAddPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) => url.pathname.endsWith('/ssls/add'));
-    const title = page.getByRole('heading', { name: 'Add SSL' });
-    await expect(title).toBeVisible();
-  },
-  isDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.includes('/ssls/detail')
-    );
-    const title = page.getByRole('heading', { name: /^SSL · /u });
-    await expect(title).toBeVisible();
-  },
-};
-
-const goto = {
-  toIndex: (page: Page) => uiGoto(page, '/ssls'),
-  toAdd: (page: Page) => uiGoto(page, '/ssls/add'),
-};
+const pom = resourcePom({
+  singular: 'SSL',
+  plural: 'SSLs',
+  list: '/ssls',
+  add: '/ssls/add',
+  detail: '/ssls/$id',
+});
 
 export const sslsPom = {
-  ...locator,
-  ...assert,
-  ...goto,
+  ...pom,
+  getSSLNavBtn: pom.getNavBtn,
+  getAddSSLBtn: pom.getAddEntryBtn,
 };

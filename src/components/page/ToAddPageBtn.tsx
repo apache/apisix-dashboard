@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import type { LinkProps } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
 
 import { RouteLinkBtn } from '@/components/Btn';
 import type { FileRoutesByTo } from '@/routeTree.gen';
@@ -29,29 +28,14 @@ export type ToAddPageBtnProps = {
 export const ToAddPageBtn = ({ to, params, label }: ToAddPageBtnProps) => {
   return (
     <RouteLinkBtn
-      leftSection={<IconPlus />}
-      size="compact-sm"
-      variant="gradient"
+      variant="primary"
       to={to}
       params={params}
+      // The list stays as it is under the drawer that adds.
+      search={true}
     >
+      <IconPlus aria-hidden focusable="false" />
       {label}
-    </RouteLinkBtn>
-  );
-};
-
-export type ToDetailPageBtnProps = {
-  to:
-    | keyof FilterKeys<FileRoutesByTo, '$id'>
-    | keyof FilterKeys<FileRoutesByTo, '$routeId'>
-    | keyof FilterKeys<FileRoutesByTo, '$username'>;
-} & Pick<LinkProps, 'params'>;
-export const ToDetailPageBtn = (props: ToDetailPageBtnProps) => {
-  const { params, to } = props;
-  const { t } = useTranslation();
-  return (
-    <RouteLinkBtn size="compact-xs" variant="light" to={to} params={params}>
-      {t('form.btn.view')}
     </RouteLinkBtn>
   );
 };

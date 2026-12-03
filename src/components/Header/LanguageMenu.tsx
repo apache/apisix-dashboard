@@ -14,7 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Anchor, Button, Menu } from '@mantine/core';
+import {
+  buttonVariants,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@api7/ui-components';
 import { useTranslation } from 'react-i18next';
 import i18nProgress from 'virtual:i18n-progress';
 
@@ -32,15 +39,7 @@ const LangMap: Record<keyof Resources, string> = {
 const TranslationProgress = ({ lang }: { lang: string }) => {
   const percent = i18nProgress[lang as keyof typeof i18nProgress]?.percent;
   if (typeof percent === 'number' && percent < 100) {
-    return (
-      <span
-        style={{
-          color: 'var(--mantine-color-gray-6)',
-        }}
-      >
-        ({percent}%)
-      </span>
-    );
+    return <span className="text-muted-foreground">({percent}%)</span>;
   }
   return null;
 };
@@ -52,52 +51,46 @@ export const LanguageMenu = () => {
   // Fall back to the raw code so an unmapped locale still shows something.
   const currentLabel = LangMap[current] ?? current;
   return (
-    <Menu shadow="md" width={200}>
-      <Menu.Target>
-        {/* Pairing the icon with the active language name makes the current
-            state readable at a glance instead of hidden behind a click. The
-            accessible name keeps the `a11y.selectLanguage` prefix — it states
-            the control's purpose and contains the visible text, so it
-            satisfies WCAG 2.5.3 (Label in Name). */}
-        <Button
-          variant="light"
-          size="compact-sm"
-          leftSection={<IconLanguage aria-hidden focusable="false" />}
-          aria-label={`${t('a11y.selectLanguage')}: ${currentLabel}`}
-        >
-          {currentLabel}
-        </Button>
-      </Menu.Target>
-      <Menu.Dropdown>
+    <Menu>
+      {/* Pairing the icon with the active language name makes the current
+          state readable at a glance instead of hidden behind a click. The
+          accessible name keeps the `a11y.selectLanguage` prefix. It states
+          the purpose of the control and contains the visible text, so it
+          satisfies WCAG 2.5.3 (Label in Name). */}
+      <MenuTrigger
+        className={buttonVariants({ variant: 'secondary' })}
+        aria-label={`${t('a11y.selectLanguage')}: ${currentLabel}`}
+      >
+        <IconLanguage aria-hidden focusable="false" className="size-4.5" />
+        {currentLabel}
+      </MenuTrigger>
+      <MenuContent align="end">
         {Object.keys(LangMap).map((lang) => (
-          <Menu.Item
+          <MenuItem
             key={lang}
-            {...(lang === i18n.language && {
-              disabled: true,
-              style: {
-                backgroundColor:
-                  'var(--menu-item-hover, var(--mantine-color-gray-1))',
-              },
-            })}
+            disabled={lang === i18n.language}
             onClick={async () => {
               await i18n.changeLanguage(lang);
             }}
           >
             {LangMap[lang as keyof Resources]}
             <TranslationProgress lang={lang} />
-          </Menu.Item>
+          </MenuItem>
         ))}
-        <Menu.Divider />
-        <Menu.Label>
-          <Anchor
-            href="https://github.com/apache/apisix-dashboard/issues/1407"
-            target="_blank"
-            size="xs"
-          >
-            {t('help-us-translate')}
-          </Anchor>
-        </Menu.Label>
-      </Menu.Dropdown>
+        <MenuSeparator />
+        <MenuItem
+          render={
+            <a
+              href="https://github.com/apache/apisix-dashboard/issues/1407"
+              target="_blank"
+              rel="noopener noreferrer"
+            />
+          }
+          className="text-xs"
+        >
+          {t('help-us-translate')}
+        </MenuItem>
+      </MenuContent>
     </Menu>
   );
 };

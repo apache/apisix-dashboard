@@ -18,18 +18,19 @@
 // Regression for the dirty-form navigation guard: leaving a form with
 // unsaved edits — by sidebar link or the Cancel button — must confirm
 // before discarding. Conversely a form the user has not actually changed
-// must never interrogate them, which is the failure mode the raw
-// react-hook-form `isDirty` flag produces on add pages whose widgets
-// normalize `undefined` to empty values on mount.
+// must never interrogate them, which is the failure mode of comparing raw
+// values on add pages whose fields turn `undefined` into empty values.
 
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { secretsPom } from '@e2e/pom/secrets';
+import { servicesPom } from '@e2e/pom/services';
 import { sslsPom } from '@e2e/pom/ssls';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect, type Page } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -46,14 +47,19 @@ test.afterAll(async () => {
   await deleteAllRoutes(e2eReq);
 });
 
+// Drawers cover the navigation, so the cases that leave through the sidebar use
+// forms that have a page of their own.
+const certificate = (page: Page) =>
+  page.getByRole('textbox', { name: 'Certificate 1' });
+
 test('leaving a dirty add form via the sidebar warns, and backing out keeps the input', async ({
   page,
 }) => {
   const name = randomId('reg-guard');
-  await routesPom.toAdd(page);
-  await routesPom.isAddPage(page);
+  await sslsPom.toAdd(page);
+  await sslsPom.isAddPage(page);
 
-  await page.locator('input[name="name"]').fill(name);
+  await certificate(page).fill(name);
 
   await page.getByRole('link', { name: 'Services', exact: true }).click();
 
@@ -63,17 +69,17 @@ test('leaving a dirty add form via the sidebar warns, and backing out keeps the 
   await modal.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(modal).toBeHidden();
 
-  await routesPom.isAddPage(page);
-  await expect(page.locator('input[name="name"]')).toHaveValue(name);
+  await sslsPom.isAddPage(page);
+  await expect(certificate(page)).toHaveValue(name);
 });
 
 test('confirming the warning discards the edits and completes the navigation', async ({
   page,
 }) => {
-  await routesPom.toAdd(page);
-  await routesPom.isAddPage(page);
+  await sslsPom.toAdd(page);
+  await sslsPom.isAddPage(page);
 
-  await page.locator('input[name="name"]').fill(randomId('reg-guard'));
+  await certificate(page).fill(randomId('reg-guard'));
   await page.getByRole('link', { name: 'Services', exact: true }).click();
 
   const modal = unsavedModal(page);
@@ -92,12 +98,9 @@ test('a successful submit navigates without a warning', async ({ page }) => {
   await routesPom.isAddPage(page);
 
   await page.locator('input[name="name"]').fill(name);
-  await page.getByLabel('URI', { exact: true }).fill(`/reg-guard/${name}`);
+  await uiFillUri(page, `/reg-guard/${name}`);
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(upstreamSection, {
     name: `${name}-upstream`,
     nodes: [
@@ -106,8 +109,7 @@ test('a successful submit navigates without a warning', async ({ page }) => {
     ],
   });
 
-  await routesPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+  await routesPom.submitAdd(page);
 
   await expect(unsavedModal(page)).toBeHidden();
   await routesPom.isDetailPage(page);
@@ -116,9 +118,8 @@ test('a successful submit navigates without a warning', async ({ page }) => {
 test('a pristine add page navigates away without interrogating the user', async ({
   page,
 }) => {
-  // ssls/add is one of five add pages whose widgets normalize `undefined`
-  // to empty values on mount (certs: [], keys: []), so react-hook-form
-  // reports it dirty with zero user input. The guard must not.
+  // ssls/add has empty lists as values (certs, keys) with no user input.
+  // The guard must not count them as changes.
   await sslsPom.toAdd(page);
   await sslsPom.isAddPage(page);
 
@@ -134,13 +135,14 @@ test('a pristine nanoid add page (secrets) navigates away without interrogating 
   // secrets/add seeds defaultValues.id with nanoid(); the id must be stable
   // across renders or the pristine form reads dirty and the guard wrongly
   // interrogates the user.
-  await secretsPom.toAdd(page);
+  await secretsPom.toIndex(page);
+  await secretsPom.getAddSecretBtn(page).click();
   await secretsPom.isAddPage(page);
 
-  await page.getByRole('link', { name: 'Services', exact: true }).click();
+  await page.goBack();
 
   await expect(unsavedModal(page)).toBeHidden();
-  await expect(page).toHaveURL((url) => url.pathname.endsWith('/services'));
+  await secretsPom.isIndexPage(page);
 });
 
 test('Cancel on a pristine add page returns to the list without a warning', async ({
@@ -149,7 +151,7 @@ test('Cancel on a pristine add page returns to the list without a warning', asyn
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await routesPom.getCancelBtn(page).click();
 
   await expect(unsavedModal(page)).toBeHidden();
   await routesPom.isIndexPage(page);
@@ -160,7 +162,7 @@ test('Cancel on a dirty add page warns first', async ({ page }) => {
   await routesPom.isAddPage(page);
 
   await page.locator('input[name="name"]').fill(randomId('reg-guard-cancel'));
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await routesPom.getCancelBtn(page).click();
 
   const modal = unsavedModal(page);
   await expect(modal).toBeVisible({ timeout: 5000 });
@@ -183,34 +185,22 @@ test('Edit then Cancel with nothing changed does not interrogate the user', asyn
   );
   const id = res.data.value.id;
 
-  await uiGoto(page, '/routes/detail/$id', { id });
+  await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await routesPom.startEdit(page);
+  await routesPom.getCancelBtn(page).click();
 
   await expect(unsavedModal(page)).toBeHidden();
-  await expect(page.getByLabel('URI', { exact: true })).toBeDisabled();
 });
 
 test('leaving a dirty detail form via the sidebar warns', async ({ page }) => {
   const name = randomId('reg-guard-dirty');
-  const res = await e2eReq.put<{ value: APISIXType['Route'] }>(
-    `/routes/${name}`,
-    {
-      name,
-      uri: `/reg-guard-dirty/${name}`,
-      upstream: { type: 'roundrobin', nodes: { 'guard.local:80': 1 } },
-    }
-  );
-  const id = res.data.value.id;
+  await e2eReq.put(`/services/${name}`, { name });
 
-  await uiGoto(page, '/routes/detail/$id', { id });
-  await routesPom.isDetailPage(page);
+  await servicesPom.toDetail(page, name);
+  await servicesPom.isDetailPage(page);
 
-  await page.getByRole('button', { name: 'Edit' }).click();
-  // The route detail page renders two "Description" fields (the route's own
-  // and the nested upstream's), so target the route-level one by name.
   await page.locator('textarea[name="desc"]').fill('changed by the guard spec');
 
   await page.getByRole('link', { name: 'Services', exact: true }).click();

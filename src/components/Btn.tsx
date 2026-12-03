@@ -14,15 +14,29 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, type ButtonProps } from '@mantine/core';
+import { buttonVariants } from '@api7/ui-components';
 import { createLink } from '@tanstack/react-router';
-import { forwardRef } from 'react';
+import { type ComponentProps, forwardRef } from 'react';
 
-const MantineBtnLinkComponent = forwardRef<HTMLButtonElement, ButtonProps>(
-  (props, ref) => {
-    return <Button ref={ref} {...props} />;
-  }
+type BtnStyle = NonNullable<Parameters<typeof buttonVariants>[0]>;
+type RouteLinkBtnProps = ComponentProps<'a'> & {
+  variant?: BtnStyle['variant'];
+  size?: BtnStyle['size'];
+};
+
+/**
+ * A router link that looks like a button. It stays an anchor for the
+ * accessibility tree, so locate it with the `link` role.
+ */
+const BtnLinkComponent = forwardRef<HTMLAnchorElement, RouteLinkBtnProps>(
+  ({ variant, size, className, ...props }, ref) => (
+    <a
+      ref={ref}
+      className={buttonVariants({ variant, size, className })}
+      {...props}
+    />
+  )
 );
-MantineBtnLinkComponent.displayName = 'RouteLinkBtn';
+BtnLinkComponent.displayName = 'RouteLinkBtn';
 
-export const RouteLinkBtn = createLink(MantineBtnLinkComponent);
+export const RouteLinkBtn = createLink(BtnLinkComponent);

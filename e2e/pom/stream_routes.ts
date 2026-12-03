@@ -14,50 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { uiGoto } from '@e2e/utils/ui';
-import { expect, type Page } from '@playwright/test';
+import { resourcePom } from './resource';
 
-const locator = {
-  getAddBtn: (page: Page) =>
-    page.getByRole('link', { name: 'Add Stream Route' }),
-};
-
-const assert = {
-  isIndexPage: async (page: Page) => {
-    await expect(page).toHaveURL(
-      (url) => url.pathname.endsWith('/stream_routes'),
-      { timeout: 15000 }
-    );
-    const title = page.getByRole('heading', { name: 'Stream Routes' });
-    await expect(title).toBeVisible({ timeout: 15000 });
-  },
-  isAddPage: async (page: Page) => {
-    await expect(
-      page,
-      { timeout: 15000 }
-    ).toHaveURL((url) => url.pathname.endsWith('/stream_routes/add'));
-    const title = page.getByRole('heading', { name: 'Add Stream Route' });
-    await expect(title).toBeVisible({ timeout: 15000 });
-  },
-  isDetailPage: async (page: Page) => {
-    await expect(
-      page,
-      { timeout: 20000 }
-    ).toHaveURL((url) => url.pathname.includes('/stream_routes/detail'));
-    const title = page.getByRole('heading', {
-      name: /^Stream Route · /u,
-    });
-    await expect(title).toBeVisible({ timeout: 30000 });
-  },
-};
-
-const goto = {
-  toIndex: (page: Page) => uiGoto(page, '/stream_routes'),
-  toAdd: (page: Page) => uiGoto(page, '/stream_routes/add'),
-};
+const pom = resourcePom({
+  singular: 'Stream Route',
+  plural: 'Stream Routes',
+  list: '/stream_routes',
+  add: '/stream_routes/add',
+  detail: '/stream_routes/$id',
+});
 
 export const streamRoutesPom = {
-  ...locator,
-  ...assert,
-  ...goto,
+  ...pom,
+  getStreamRouteNavBtn: pom.getNavBtn,
+  getAddStreamRouteBtn: pom.getAddEntryBtn,
 };

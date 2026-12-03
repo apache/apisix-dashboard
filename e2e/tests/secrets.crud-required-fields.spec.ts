@@ -45,12 +45,12 @@ test.describe('CRUD secret with required fields only (Vault)', () => {
       await secretsPom.getAddSecretBtn(page).click();
       await secretsPom.isAddPage(page);
 
-      await page.getByLabel('ID').fill(createdSecretId);
+      await page.getByRole('textbox', { name: 'ID', exact: true }).fill(createdSecretId);
 
       // Vault is default
-      await page.getByLabel('URI').fill('http://vault.example.com:8200');
-      await page.getByLabel('Prefix').fill('/secret/test');
-      await page.getByLabel('Token').fill('test-vault-token-123');
+      await page.getByLabel('URI', { exact: true }).fill('http://vault.example.com:8200');
+      await page.getByLabel('Prefix', { exact: true }).fill('/secret/test');
+      await page.getByLabel('Token', { exact: true }).fill('test-vault-token-123');
 
       await secretsPom.getAddBtn(page).click();
     });
@@ -69,13 +69,13 @@ test.describe('CRUD secret with required fields only (Vault)', () => {
 
       // Find and click the View button for the created secret
       const row = page.locator('tr').filter({ hasText: createdSecretId });
-      await row.getByRole('button', { name: 'View' }).click();
+      await row.getByRole('link').click();
       await secretsPom.isDetailPage(page);
 
       // Assert Vault field values using input selectors
-      await expect(page.getByLabel('URI')).toHaveValue('http://vault.example.com:8200');
-      await expect(page.getByLabel('Prefix')).toHaveValue('/secret/test');
-      await expect(page.getByLabel('Token')).toHaveValue('test-vault-token-123');
+      await expect(page.getByLabel('URI', { exact: true })).toHaveValue('http://vault.example.com:8200');
+      await expect(page.getByLabel('Prefix', { exact: true })).toHaveValue('/secret/test');
+      await expect(page.getByLabel('Token', { exact: true })).toHaveValue('test-vault-token-123');
     });
   });
 
@@ -91,28 +91,28 @@ test.describe('CRUD secret with required fields only (Vault)', () => {
       await secretsPom.isIndexPage(page);
 
       const row = page.locator('tr').filter({ hasText: createdSecretId });
-      await row.getByRole('button', { name: 'View' }).click();
+      await row.getByRole('link').click();
       await secretsPom.isDetailPage(page);
     });
 
     await test.step('enter edit mode and update fields', async () => {
-      await page.getByRole('button', { name: 'Edit' }).click();
+      await secretsPom.startEdit(page);
 
       // Update Vault fields
       for (const [label, value] of Object.entries(updatedFields)) {
-        await page.getByLabel(label).clear();
-        await page.getByLabel(label).fill(value);
+        await page.getByLabel(label, { exact: true }).clear();
+        await page.getByLabel(label, { exact: true }).fill(value);
       }
     });
 
     await test.step('save the changes', async () => {
-      await page.getByRole('button', { name: 'Save' }).click();
+      await secretsPom.save(page);
       await secretsPom.isDetailPage(page);
     });
 
     await test.step('verify secret was updated via UI', async () => {
       for (const [label, value] of Object.entries(updatedFields)) {
-        await expect(page.getByLabel(label)).toHaveValue(value);
+        await expect(page.getByLabel(label, { exact: true })).toHaveValue(value);
       }
     });
   });
@@ -123,10 +123,10 @@ test.describe('CRUD secret with required fields only (Vault)', () => {
       await secretsPom.isIndexPage(page);
 
       const row = page.locator('tr').filter({ hasText: createdSecretId });
-      await row.getByRole('button', { name: 'View' }).click();
+      await row.getByRole('link').click();
       await secretsPom.isDetailPage(page);
 
-      await page.getByRole('button', { name: 'Delete' }).click();
+      await secretsPom.startDelete(page);
 
       const deleteDialog = page.getByRole('dialog', { name: 'Delete Secret' });
       await expect(deleteDialog).toBeVisible();
@@ -135,7 +135,7 @@ test.describe('CRUD secret with required fields only (Vault)', () => {
 
     await test.step('verify deletion and redirect', async () => {
       await secretsPom.isIndexPage(page);
-      await expect(page.getByRole('cell', { name: createdSecretId })).toBeHidden();
+      await expect(page.getByRole('link', { name: createdSecretId, exact: true })).toBeHidden();
     });
 
     await test.step('verify secret was deleted via API', async () => {

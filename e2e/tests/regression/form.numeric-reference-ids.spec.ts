@@ -21,7 +21,7 @@ import { streamRoutesPom } from '@e2e/pom/stream_routes';
 import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
+import { uiExpectRef } from '@e2e/utils/ui/ref';
 import { expect, type Page } from '@playwright/test';
 
 import {
@@ -92,11 +92,8 @@ test.beforeAll(async () => {
 
 test.afterAll(clean);
 
-const refInput = (page: Page, name: string) =>
-  page.locator(`input[name="${name}"]`);
-
 const saveUntouched = async (page: Page, resource: string) => {
-  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await routesPom.startEdit(page);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText(`Edit ${resource} Successfully`)).toBeVisible();
   await expect(page.getByText('Expected string, received number')).toHaveCount(
@@ -107,20 +104,11 @@ const saveUntouched = async (page: Page, resource: string) => {
 test('a route whose id and references are numbers renders, resolves and saves', async ({
   page,
 }) => {
-  await uiGoto(page, '/routes/detail/$id', { id: String(ROUTE_ID) });
+  await routesPom.toDetail(page, String(ROUTE_ID));
   await routesPom.isDetailPage(page);
 
-  await expect(refInput(page, 'upstream_id')).toHaveValue(
-    String(UPSTREAM_ID)
-  );
-  await expect(
-    page.getByRole('link', { name: `View Upstream: ${UPSTREAM_NAME}` })
-  ).toBeVisible();
-  await expect(
-    page.getByRole('link', {
-      name: `View Plugin Config: ${PLUGIN_CONFIG_NAME}`,
-    })
-  ).toBeVisible();
+  await uiExpectRef(page, 'Upstream ID', UPSTREAM_NAME);
+  await uiExpectRef(page, 'Plugin Config ID', PLUGIN_CONFIG_NAME);
 
   await saveUntouched(page, 'Route');
 
@@ -133,15 +121,10 @@ test('a route whose id and references are numbers renders, resolves and saves', 
 test('a stream route whose upstream_id is a number renders, resolves and saves', async ({
   page,
 }) => {
-  await uiGoto(page, '/stream_routes/detail/$id', { id: STREAM_ROUTE_ID });
+  await streamRoutesPom.toDetail(page, STREAM_ROUTE_ID);
   await streamRoutesPom.isDetailPage(page);
 
-  await expect(refInput(page, 'upstream_id')).toHaveValue(
-    String(UPSTREAM_ID)
-  );
-  await expect(
-    page.getByRole('link', { name: `View Upstream: ${UPSTREAM_NAME}` })
-  ).toBeVisible();
+  await uiExpectRef(page, 'Upstream ID', UPSTREAM_NAME);
 
   await saveUntouched(page, 'Stream Route');
 
@@ -152,36 +135,24 @@ test('a stream route whose upstream_id is a number renders, resolves and saves',
 test('a service whose upstream_id is a number renders, resolves and saves', async ({
   page,
 }) => {
-  await uiGoto(page, '/services/detail/$id', { id: SERVICE_ID });
-  await servicesPom.isDetailPage(page);
+  await servicesPom.toUpstreamTab(page, SERVICE_ID);
 
-  await expect(refInput(page, 'upstream_id')).toHaveValue(
-    String(UPSTREAM_ID)
-  );
-  await expect(
-    page.getByRole('link', { name: `View Upstream: ${UPSTREAM_NAME}` })
-  ).toBeVisible();
+  await uiExpectRef(page, 'Upstream ID', UPSTREAM_NAME);
 
   await saveUntouched(page, 'Service');
 
   const { data } = await e2eReq.get(`${API_SERVICES}/${SERVICE_ID}`);
-  expect(data.value.upstream_id).toBe(String(UPSTREAM_ID));
+  // nothing changed, so nothing is sent and the stored number stays
+  expect(String(data.value.upstream_id)).toBe(String(UPSTREAM_ID));
 });
 
 test('a consumer whose group_id is a number renders, resolves and saves', async ({
   page,
 }) => {
-  await uiGoto(page, '/consumers/detail/$username', {
-    username: CONSUMER_NAME,
-  });
+  await consumersPom.toDetail(page, CONSUMER_NAME);
   await consumersPom.isDetailPage(page);
 
-  await expect(refInput(page, 'group_id')).toHaveValue(
-    String(GROUP_ID)
-  );
-  await expect(
-    page.getByRole('link', { name: 'View Consumer Group' })
-  ).toBeVisible();
+  await uiExpectRef(page, 'Group ID', String(GROUP_ID));
 
   await saveUntouched(page, 'Consumer');
 

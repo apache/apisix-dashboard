@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/* eslint-disable playwright/no-wait-for-timeout -- regression test stabilization */
 
 // Edge: upstream node port boundaries. APISIX accepts 1..65535 (TCP/UDP).
 // Out-of-range and non-positive ports must be rejected with clear feedback.
@@ -24,7 +23,7 @@ import { safeClean } from '@e2e/utils/clean';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiAddNode, uiTryAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -50,33 +49,17 @@ const fillSingleNode = async (
 ) => {
   await upstreamsPom.toAdd(page);
   await upstreamsPom.isAddPage(page);
-  await page.getByLabel('Name', { exact: true }).fill(name);
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
 
-  const nodesSection = page.getByRole('group', { name: 'Nodes' });
-  await page.getByRole('button', { name: 'Add a Node' }).click();
-  const rows = nodesSection.locator('tr.ant-table-row');
-  const hostInput = rows.first().locator('input').first();
-  const portInput = rows.first().locator('input').nth(1);
-  const weightInput = rows.first().locator('input').nth(2);
-
-  await hostInput.click();
-  await hostInput.fill(host);
-  await portInput.click();
-  await portInput.fill(port);
   // Weight must be a positive integer for APISIX to accept the upstream.
-  await weightInput.click();
-  await weightInput.fill('1');
-  await weightInput.blur();
-  // Allow useClickOutside / form-state debounce to settle before submit.
-  await page.waitForTimeout(500);
+  await uiAddNode(page, { host, port: Number(port), weight: 1 });
 };
 
 test('port 65535 is accepted', async ({ page }) => {
   const name = randomId('edge-port-max');
   await fillSingleNode(page, name, 'max-port.local', '65535');
 
-  await upstreamsPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Upstream Successfully' });
+  await upstreamsPom.submitAdd(page);
   await upstreamsPom.isDetailPage(page);
 
   const upstreamId = page.url().split('/').pop()!;
@@ -85,33 +68,35 @@ test('port 65535 is accepted', async ({ page }) => {
 });
 
 test('port 0 is rejected', async ({ page }) => {
-  const name = randomId('edge-port-zero');
-  await fillSingleNode(page, name, 'zero-port.local', '0');
-  await upstreamsPom.getAddBtn(page).click();
+  await upstreamsPom.toAdd(page);
+  await upstreamsPom.isAddPage(page);
+  await page
+    .getByRole('textbox', { name: 'Name', exact: true })
+    .fill(randomId('edge-port-zero'));
 
-  const success = page
-    .getByRole('alert')
-    .filter({ hasText: 'Add Upstream Successfully' });
-  const accepted = await success
-    .first()
-    .waitFor({ state: 'visible', timeout: 5000 })
-    .then(() => true)
-    .catch(() => false);
-  expect(accepted, 'port 0 must NOT be silently accepted').toBe(false);
+  const dialog = await uiTryAddNode(page, {
+    host: 'zero-port.local',
+    port: 0,
+    weight: 1,
+  });
+  // The dialog says why and keeps the node out of the form.
+  await expect(dialog.getByText(/(greater|less) than or equal to/)).toBeVisible();
+  await expect(dialog).toBeVisible();
 });
 
 test('port 65536 (out of range) is rejected', async ({ page }) => {
-  const name = randomId('edge-port-overflow');
-  await fillSingleNode(page, name, 'over-port.local', '65536');
-  await upstreamsPom.getAddBtn(page).click();
+  await upstreamsPom.toAdd(page);
+  await upstreamsPom.isAddPage(page);
+  await page
+    .getByRole('textbox', { name: 'Name', exact: true })
+    .fill(randomId('edge-port-overflow'));
 
-  const success = page
-    .getByRole('alert')
-    .filter({ hasText: 'Add Upstream Successfully' });
-  const accepted = await success
-    .first()
-    .waitFor({ state: 'visible', timeout: 5000 })
-    .then(() => true)
-    .catch(() => false);
-  expect(accepted, 'port 65536 must NOT be silently accepted').toBe(false);
+  const dialog = await uiTryAddNode(page, {
+    host: 'over-port.local',
+    port: 65536,
+    weight: 1,
+  });
+  // The dialog says why and keeps the node out of the form.
+  await expect(dialog.getByText(/(greater|less) than or equal to/)).toBeVisible();
+  await expect(dialog).toBeVisible();
 });

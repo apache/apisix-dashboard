@@ -18,7 +18,6 @@
 import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { putRouteReq } from '@/apis/routes';
@@ -61,12 +60,12 @@ test('route with vars created via Admin API', async ({ page }) => {
 
   await test.step('view route detail without error', async () => {
     // Navigate directly to the route detail page to avoid flaky table lookups
-    await uiGoto(page, '/routes/detail/$id', { id: routeId });
+    await routesPom.toDetail(page, routeId);
 
     // Verify the detail page loaded successfully
     await routesPom.isDetailPage(page);
 
-    const name = page.getByLabel('Name', { exact: true }).first();
+    const name = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(name).toHaveValue(routeId);
   });
 });

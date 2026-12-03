@@ -25,8 +25,10 @@ import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import {
+  uiFillUpstreamRequiredFields,
+  uiSelectOption,
+} from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams, getUpstreamReq } from '@/apis/upstreams';
@@ -56,17 +58,15 @@ test('an upstream with scheme "kafka" can be created via the form', async ({
   });
 
   // Pick the kafka scheme from the (newly added) "Specific" group.
-  await page.getByRole('textbox', { name: 'Scheme' }).click();
-  await page.getByRole('option', { name: 'kafka', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: 'Scheme' })).toHaveValue(
-    'kafka'
-  );
+  await uiSelectOption(page, 'Scheme', 'kafka');
+  await expect(
+    page.getByRole('combobox', { name: 'Scheme', exact: true })
+  ).toContainText('kafka');
 
-  await upstreamsPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: /success/i });
+  await upstreamsPom.submitAdd(page);
   await upstreamsPom.isDetailPage(page);
 
-  const id = page.url().split('/').pop()!;
+  const id = upstreamsPom.idFromUrl(page);
   const stored = (await getUpstreamReq(e2eReq, id))
     .value as APISIXType['Upstream'];
   expect(stored.scheme).toBe('kafka');

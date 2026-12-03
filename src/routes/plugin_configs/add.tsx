@@ -14,39 +14,42 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
-import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { toast } from '@api7/ui-components';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { type z } from 'zod';
 
 import { putPluginConfigReq } from '@/apis/plugin_configs';
-import { FormCancelBtn, FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartPluginConfig } from '@/components/form-slice/FormPartPluginConfig';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
+import { FormPartBasic } from '@/components/form-slice/FormPartBasic';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
-import PageHeader from '@/components/page/PageHeader';
+import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
+import { AddDrawer } from '@/components/page/ResourceDrawer';
 import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
 
+type PluginConfigFormValues = z.input<typeof APISIX.PluginConfigPut>;
+
 const PluginConfigAddForm = () => {
   const { t } = useTranslation();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [id] = useState(() => nanoid());
 
-  const form = useForm({
-    resolver: zodResolver(APISIX.PluginConfigPut),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-    defaultValues: {
-      id,
+  const form = useAppForm({
+    defaultValues: { id } as PluginConfigFormValues,
+    validators: { onChange: APISIX.PluginConfigPut },
+    onSubmit: async ({ value }) => {
+      await putPluginConfig.mutateAsync(
+        pipeProduce()(APISIX.PluginConfigPut.parse(value))
+      );
     },
   });
   const { bypass } = useUnsavedChangesGuard(form);
@@ -54,48 +57,46 @@ const PluginConfigAddForm = () => {
   const putPluginConfig = useMutation({
     mutationFn: (d: APISIXType['PluginConfigPut']) =>
       putPluginConfigReq(req, d),
-    async onSuccess(response) {
-      notifications.show({
-        message: t('info.add.success', { name: t('pluginConfigs.singular') }),
-        color: 'green',
-      });
+    async onSuccess() {
+      toast.success(
+        t('info.add.success', { name: t('pluginConfigs.singular') })
+      );
       bypass();
-      await router.navigate({
-        to: '/plugin_configs/detail/$id',
-        params: { id: response.data.value.id },
-      });
+      await queryClient.invalidateQueries({ queryKey: ['plugin_configs'] });
+      await navigate({ to: '/plugin_configs', search: true });
     },
   });
 
   return (
-    <FormProvider {...form}>
+    <form.AppForm>
       <form
-        onSubmit={form.handleSubmit((d) =>
-          putPluginConfig.mutateAsync(pipeProduce()(d))
-        )}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
       >
-        <FormSectionGeneral />
-        <FormPartPluginConfig />
-        <Group>
-          <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+        <SaveError error={putPluginConfig.error} />
+        <FormSectionGeneral form={form} fields={{ id: 'id' }} />
+        <FormPartBasic
+          form={form}
+          fields={{ name: 'name', desc: 'desc', labels: 'labels' }}
+        />
+        <FormSectionPlugins form={form} fields={{ plugins: 'plugins' }} />
+        <FormActions>
           <FormCancelBtn to="/plugin_configs" />
-        </Group>
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
+        </FormActions>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   return (
-    <>
-      <PageHeader
-        title={t('info.add.title', { name: t('pluginConfigs.singular') })}
-      />
-      <FormTOCBox>
-        <PluginConfigAddForm />
-      </FormTOCBox>
-    </>
+    <AddDrawer resource="pluginConfigs" list={{ to: '/plugin_configs' }}>
+      <PluginConfigAddForm />
+    </AddDrawer>
   );
 }
 

@@ -14,9 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useListState, useMap } from '@mantine/hooks';
 import { useQueries, useSuspenseQuery } from '@tanstack/react-query';
 import { HttpStatusCode, isAxiosError } from 'axios';
+import { useState } from 'react';
 import { useDeepCompareEffect } from 'react-use';
 
 import {
@@ -57,16 +57,19 @@ export const usePluginMetadataList = () => {
         }))
       : [],
   });
-  const [hasConfigNames, hasConfigNamesOp] = useListState<string>();
-  const pluginInfoMap = useMap<string, PluginInfo>();
+  const [hasConfigNames, setHasConfigNames] = useState<string[]>([]);
+  const [pluginInfoMap, setPluginInfoMap] = useState<Map<string, PluginInfo>>(
+    () => new Map()
+  );
   const isLoading =
     pluginsListQuery.isPending ||
     metadataQueries.some((query) => query.isPending);
 
   useDeepCompareEffect(() => {
     if (isLoading) return;
-    // clear the list first
-    hasConfigNamesOp.setState([]);
+    // rebuilt from scratch on every change of the queries
+    const nextNames: string[] = [];
+    const nextMap = new Map<string, PluginInfo>();
     for (const [index, pluginName] of names.entries()) {
       const req = metadataQueries[index];
       // 404 means "not configured yet" — offer an empty config.
@@ -82,11 +85,13 @@ export const usePluginMetadataList = () => {
         config: req.isSuccess ? req.data?.value : {},
         schema: originObj[pluginName].metadata_schema as object,
       };
-      pluginInfoMap.set(pluginName, info);
+      nextMap.set(pluginName, info);
       if (req.isSuccess) {
-        hasConfigNamesOp.append(pluginName);
+        nextNames.push(pluginName);
       }
     }
+    setHasConfigNames(nextNames);
+    setPluginInfoMap(nextMap);
   }, [metadataQueries, names]);
 
   // plugins whose metadata fetch failed with something other than 404;

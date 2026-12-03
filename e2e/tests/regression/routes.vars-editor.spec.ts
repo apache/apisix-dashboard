@@ -25,12 +25,13 @@
 //   (2) A route created with vars via the Admin API renders the vars on the
 //       detail page after a UI navigation.
 
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq, putRouteReq } from '@/apis/routes';
@@ -61,23 +62,19 @@ test.describe('routes vars editor', () => {
     await routesPom.toAdd(page);
     await routesPom.isAddPage(page);
 
-    await page.getByLabel('Name', { exact: true }).first().fill(routeName);
-    await page.getByLabel('URI', { exact: true }).fill(routeUri);
-    await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+    await uiFillUri(page, routeUri);
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
     await page.getByRole('option', { name: 'GET' }).click();
     await page.keyboard.press('Escape');
 
-    const upstreamSection = page.getByRole('group', {
-      name: 'Upstream',
-      exact: true,
-    });
+    const upstreamSection = uiUpstreamSection(page);
     await uiFillUpstreamRequiredFields(
       upstreamSection,
       { nodes, name: randomId('reg-up'), desc: 'reg' }
     );
 
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+    await routesPom.submitAdd(page);
     await routesPom.isDetailPage(page);
 
     const routeId = page.url().split('/').pop()!;
@@ -104,7 +101,7 @@ test.describe('routes vars editor', () => {
     } as unknown as APISIXType['Route']);
     const routeId = created.data.value.id;
 
-    await uiGoto(page, '/routes/detail/$id', { id: routeId });
+    await routesPom.toDetail(page, routeId);
     await routesPom.isDetailPage(page);
 
     // The Match Rules section must render the vars region; both the variable

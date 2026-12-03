@@ -20,10 +20,12 @@ import { expect, type Page } from '@playwright/test';
 const locator = {
   getGlobalRuleNavBtn: (page: Page) =>
     page.getByRole('link', { name: 'Global Rules', exact: true }),
-  getAddGlobalRuleBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add Global Rule', exact: true }),
-  getAddBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add', exact: true }),
+  getAddPluginBtn: (page: Page) =>
+    page.getByRole('button', { name: 'Add Plugin', exact: true }),
+  getSearchBox: (page: Page) =>
+    page.getByRole('searchbox', { name: 'Search by plugin name' }),
+  getCard: (page: Page, plugin: string, ruleId = plugin) =>
+    page.locator(`[data-testid="plugin-${plugin}"][data-rule="${ruleId}"]`),
 };
 
 const assert = {
@@ -34,25 +36,10 @@ const assert = {
     const title = page.getByRole('heading', { name: 'Global Rules' });
     await expect(title).toBeVisible();
   },
-  isAddPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith('/global_rules/add')
-    );
-    const title = page.getByRole('heading', { name: 'Add Global Rule' });
-    await expect(title).toBeVisible();
-  },
-  isDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.includes('/global_rules/detail')
-    );
-    const title = page.getByRole('heading', { name: /^Global Rule · /u });
-    await expect(title).toBeVisible();
-  },
 };
 
 const goto = {
   toIndex: (page: Page) => uiGoto(page, '/global_rules'),
-  toAdd: (page: Page) => uiGoto(page, '/global_rules/add'),
 };
 
 export const globalRulePom = {

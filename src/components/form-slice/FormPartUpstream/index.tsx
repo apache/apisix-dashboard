@@ -14,243 +14,368 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Divider } from '@mantine/core';
-import { useFormContext } from 'react-hook-form';
+import { SelectGroup, SelectGroupLabel, SelectItem } from '@api7/ui-components';
 import { useTranslation } from 'react-i18next';
 
-import { FormItemNumberInput } from '@/components/form/NumberInput';
-import { FormItemSelect } from '@/components/form/Select';
-import { FormItemSwitch } from '@/components/form/Switch';
-import { FormItemTextareaWithUpload } from '@/components/form/TextareaWithUpload';
-import { FormItemTextInput } from '@/components/form/TextInput';
+import { withFieldGroup } from '@/components/form';
+import { useFormCards, useOptional } from '@/components/form/form-cards';
+import { FORM_BLOCK } from '@/components/form/rows';
 import { APISIX } from '@/types/schema/apisix';
-import { useNamePrefix } from '@/utils/useNamePrefix';
 
+import { FormOrDivider } from '../FormOrDivider';
 import { FormPartBasic } from '../FormPartBasic';
 import { FormSection } from '../FormSection';
-import { FormItemNodes } from './FormItemNodes';
+import { ToggleSection } from '../ToggleSection';
+import { UpstreamSource } from '../UpstreamSource';
 import { FormSectionChecks } from './FormSectionChecks';
-import { FormSectionDiscovery } from './FormSectionDiscovery';
-import type { FormPartUpstreamType } from './schema';
+import { FormSectionTimeout } from './FormSectionTimeout';
+import type { UpstreamFormValues } from './schema';
 
-export const FormSectionTLS = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<FormPartUpstreamType>();
-  const np = useNamePrefix();
+const hasValue = (values: object | undefined) =>
+  Object.values(values ?? {}).some((v) => v !== undefined && v !== '');
 
-  return (
-    <FormSection legend={t('form.upstreams.tls.title')}>
-      <FormItemSwitch
-        control={control}
-        name={np('tls.verify')}
-        label={t('form.upstreams.tls.verify')}
-      />
-      <FormSection legend={t('form.upstreams.tls.clientCertKeyPair')}>
-        <FormItemTextareaWithUpload
-          control={control}
-          name={np('tls.client_cert')}
-          label={t('form.upstreams.tls.clientCert')}
-        />
-        <FormItemTextareaWithUpload
-          control={control}
-          name={np('tls.client_key')}
-          label={t('form.upstreams.tls.clientKey')}
-        />
-        <Divider my="xs" label={t('or')} />
-        <FormItemTextInput
-          control={control}
-          name={np('tls.client_cert_id')}
-          label={t('form.upstreams.tls.clientCertId')}
-        />
+const options = (opts: readonly { value: string }[]) =>
+  opts.map((o) => ({ label: o.value, value: o.value }));
+
+const schemeGroups = [
+  { label: 'L7', values: APISIX.UpstreamSchemeL7.options.map((o) => o.value) },
+  { label: 'L4', values: APISIX.UpstreamSchemeL4.options.map((o) => o.value) },
+  {
+    label: 'form.upstreams.schemeSpecific',
+    values: [APISIX.UpstreamSchemeSpecific.value],
+  },
+] as const;
+
+type UpstreamPartProps = {
+  /** Left out where the part that holds the upstream chooses its source. */
+  source?: 'own' | 'nodes' | 'discovery';
+};
+
+/**
+ * The fields of an upstream. Bind it with `fields="<name of the object>"`,
+ * or with a prefix such as `upstream` for the inline upstream of a route. The
+ * health check switches `__checksEnabled` and `__checksPassiveEnabled` are
+ * part of the values: start from `withUpstreamDefaults` and
+ * `produceToUpstreamForm`, and send with `produceRmDisabledChecks`.
+ */
+export const FormPartUpstream = withFieldGroup({
+  defaultValues: {} as UpstreamFormValues,
+  props: {} as UpstreamPartProps,
+  render: function FormPartUpstreamRender({
+    group,
+    source = 'own',
+  }) {
+    const { t } = useTranslation();
+    const pre = 'form.upstreams';
+    const balancers = APISIX.UpstreamBalancer.options;
+    const hashOns = APISIX.UpstreamHashOn.options;
+    const passHosts = APISIX.UpstreamPassHost.options;
+    const cards = useFormCards();
+    const optional = useOptional();
+    // In the card layout a field explains itself behind an icon.
+    const explain = (text: string) =>
+      cards ? { labelTooltip: text } : { description: text };
+
+    const nodes = (
+      <group.AppField name="nodes">
+        {(f) => <f.NodesField />}
+      </group.AppField>
+    );
+    const discovery = (
+      <FormSection legend={t(`${pre}.serviceDiscovery.title`)}>
+        <group.AppField name="service_name">
+          {(f) => <f.TextField label={t(`${pre}.serviceName.title`)} />}
+        </group.AppField>
+        <group.AppField name="discovery_type">
+          {(f) => <f.TextField label={t(`${pre}.discoveryType.title`)} />}
+        </group.AppField>
+        <group.AppField name="discovery_args">
+          {(f) => (
+            <f.JsonObjectField label={t(`${pre}.discoveryArgs.title`)} />
+          )}
+        </group.AppField>
       </FormSection>
-    </FormSection>
-  );
-};
+    );
 
-export const FormItemScheme = () => {
-  const { control } = useFormContext<FormPartUpstreamType>();
-  const { t } = useTranslation();
-  const np = useNamePrefix();
-  return (
-    <FormItemSelect
-      control={control}
-      name={np('scheme')}
-      label={t('form.upstreams.scheme')}
-      defaultValue={APISIX.UpstreamSchemeL7.options[0].value}
-      data={[
-        {
-          group: 'L7',
-          items: APISIX.UpstreamSchemeL7.options.map((v) => v.value),
-        },
-        {
-          group: 'L4',
-          items: APISIX.UpstreamSchemeL4.options.map((v) => v.value),
-        },
-        {
-          group: 'Specific',
-          items: [APISIX.UpstreamSchemeSpecific.value],
-        },
-      ]}
-    />
-  );
-};
+    const keepalive = (
+      <>
+        <group.AppField name="keepalive_pool.size">
+          {(f) => (
+            <f.NumberField {...optional} label={t(`${pre}.keepalivePool.size`)} />
+          )}
+        </group.AppField>
+        <group.AppField name="keepalive_pool.idle_timeout">
+          {(f) => (
+            <f.NumberField
+              {...optional}
+              label={t(`${pre}.keepalivePool.idleTimeout`)}
+              unit="s"
+            />
+          )}
+        </group.AppField>
+        <group.AppField name="keepalive_pool.requests">
+          {(f) => (
+            <f.NumberField
+              {...optional}
+              label={t(`${pre}.keepalivePool.requests`)}
+              integer
+            />
+          )}
+        </group.AppField>
+      </>
+    );
+    const clientTls = (
+      <>
+        <group.AppField name="tls.client_cert">
+          {(f) => <f.TextareaUploadField label={t(`${pre}.tls.clientCert`)} />}
+        </group.AppField>
+        <group.AppField name="tls.client_key">
+          {(f) => <f.TextareaUploadField label={t(`${pre}.tls.clientKey`)} />}
+        </group.AppField>
+        <FormOrDivider />
+        <group.AppField name="tls.client_cert_id">
+          {(f) => (
+            <f.ResourceRefField
+              resource="ssls"
+              label={t(`${pre}.tls.clientCertId`)}
+            />
+          )}
+        </group.AppField>
+      </>
+    );
 
-export const FormSectionLoadbalancing = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<FormPartUpstreamType>();
-  const np = useNamePrefix();
-  return (
-    <FormSection legend={t('form.upstreams.loadBalancing')}>
-      <FormItemSelect
-        control={control}
-        name={np('type')}
-        label={t('form.upstreams.type')}
-        defaultValue={APISIX.UpstreamBalancer.options[0].value}
-        data={APISIX.UpstreamBalancer.options.map((v) => v.value)}
-      />
-      <FormItemSelect
-        control={control}
-        name={np('hash_on')}
-        label={t('form.upstreams.hashOn')}
-        defaultValue={APISIX.UpstreamHashOn.options[0].value}
-        data={APISIX.UpstreamHashOn.options.map((v) => v.value)}
-        description={t('form.upstreams.hashOnDesc')}
-      />
-      <FormItemTextInput
-        control={control}
-        name={np('key')}
-        label={t('form.upstreams.key')}
-        description={t('form.upstreams.keyDesc')}
-      />
-    </FormSection>
-  );
-};
-
-export const FormSectionPassHost = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<FormPartUpstreamType>();
-  const np = useNamePrefix();
-  return (
-    <FormSection legend={t('form.upstreams.passHost')}>
-      <FormItemSelect
-        control={control}
-        name={np('pass_host')}
-        label={t('form.upstreams.passHost')}
-        defaultValue={APISIX.UpstreamPassHost.options[0].value}
-        data={APISIX.UpstreamPassHost.options.map((v) => v.value)}
-      />
-      <FormItemTextInput
-        control={control}
-        name={np('upstream_host')}
-        label={t('form.upstreams.upstreamHost')}
-        description={t('form.upstreams.upstreamHostDesc')}
-      />
-    </FormSection>
-  );
-};
-
-export const FormSectionRetry = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<FormPartUpstreamType>();
-  const np = useNamePrefix();
-  return (
-    <FormSection legend={t('form.upstreams.retry')}>
-      <FormItemNumberInput
-        control={control}
-        name={np('retries')}
-        label={t('form.upstreams.retries')}
-        allowDecimal={false}
-      />
-      <FormItemNumberInput
-        control={control}
-        name={np('retry_timeout')}
-        label={t('form.upstreams.retryTimeout')}
-        suffix="s"
-        allowDecimal={false}
-      />
-    </FormSection>
-  );
-};
-
-export const FormSectionTimeout = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<FormPartUpstreamType>();
-  const np = useNamePrefix();
-  return (
-    <FormSection legend={t('form.upstreams.timeout.title')}>
-      <FormItemNumberInput
-        control={control}
-        name={np('timeout.connect')}
-        label={t('form.upstreams.timeout.connect')}
-        suffix="s"
-      />
-      <FormItemNumberInput
-        control={control}
-        name={np('timeout.send')}
-        label={t('form.upstreams.timeout.send')}
-        suffix="s"
-      />
-      <FormItemNumberInput
-        control={control}
-        name={np('timeout.read')}
-        label={t('form.upstreams.timeout.read')}
-        suffix="s"
-      />
-    </FormSection>
-  );
-};
-
-export const FormSectionKeepAlive = () => {
-  const { t } = useTranslation();
-  const { control } = useFormContext<FormPartUpstreamType>();
-  const np = useNamePrefix();
-  return (
-    <FormSection legend={t('form.upstreams.keepalivePool.title')}>
-      <FormItemNumberInput
-        control={control}
-        name={np('keepalive_pool.size')}
-        label={t('form.upstreams.keepalivePool.size')}
-      />
-      <FormItemNumberInput
-        control={control}
-        name={np('keepalive_pool.idle_timeout')}
-        label={t('form.upstreams.keepalivePool.idleTimeout')}
-        suffix="s"
-      />
-      <FormItemNumberInput
-        control={control}
-        name={np('keepalive_pool.requests')}
-        label={t('form.upstreams.keepalivePool.requests')}
-        allowDecimal={false}
-      />
-    </FormSection>
-  );
-};
-
-export const FormPartUpstream = () => {
-  const { t } = useTranslation();
-  const np = useNamePrefix();
-  return (
-    <>
-      <FormPartBasic />
-      <FormSection legend={t('form.upstreams.findUpstreamFrom')}>
-        <FormSection legend={t('form.upstreams.nodes.title')}>
-          <FormItemNodes name={np('nodes')} required />
+    return (
+      <div className={FORM_BLOCK}>
+        <FormPartBasic
+          form={group}
+          fields={{ name: 'name', desc: 'desc', labels: 'labels' }}
+        />
+        {source === 'nodes' && nodes}
+        {source === 'discovery' && discovery}
+        {source === 'own' &&
+          (cards ? (
+            <UpstreamSource
+              form={group}
+              fields={{
+                nodes: 'nodes',
+                service_name: 'service_name',
+                discovery_type: 'discovery_type',
+                discovery_args: 'discovery_args',
+              }}
+              nodes={nodes}
+              discovery={discovery}
+            />
+          ) : (
+            <FormSection legend={t(`${pre}.findUpstreamFrom`)}>
+              {nodes}
+              <FormOrDivider />
+              {discovery}
+            </FormSection>
+          ))}
+        <FormSection legend={t(`${pre}.connectionConfiguration`)}>
+          <group.AppField name="scheme">
+            {(f) => (
+              <f.SelectField
+                label={t(`${pre}.scheme`)}
+                placeholder={APISIX.UpstreamSchemeL7.options[0].value}
+                items={schemeGroups.flatMap((g) =>
+                  g.values.map((v) => ({ label: v, value: v }))
+                )}
+              >
+                {schemeGroups.map((g) => (
+                  <SelectGroup key={g.label}>
+                    <SelectGroupLabel>
+                      {g.label === 'L7' || g.label === 'L4'
+                        ? g.label
+                        : t(g.label)}
+                    </SelectGroupLabel>
+                    {g.values.map((v) => (
+                      <SelectItem key={v} value={v}>
+                        {v}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </f.SelectField>
+            )}
+          </group.AppField>
+          <FormSection legend={t(`${pre}.loadBalancing`)}>
+            <group.AppField name="type">
+              {(f) => (
+                <f.SelectField
+                  label={t(`${pre}.type`)}
+                  placeholder={balancers[0].value}
+                  items={options(balancers)}
+                >
+                  {balancers.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.value}
+                    </SelectItem>
+                  ))}
+                </f.SelectField>
+              )}
+            </group.AppField>
+            <group.AppField name="hash_on">
+              {(f) => (
+                <f.SelectField
+                  label={t(`${pre}.hashOn`)}
+                  placeholder={hashOns[0].value}
+                  {...explain(t(`${pre}.hashOnDesc`))}
+                  items={options(hashOns)}
+                >
+                  {hashOns.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.value}
+                    </SelectItem>
+                  ))}
+                </f.SelectField>
+              )}
+            </group.AppField>
+            <group.AppField name="key">
+              {(f) => (
+                <f.TextField
+                  label={t(`${pre}.key`)}
+                  {...optional}
+                  {...explain(t(`${pre}.keyDesc`))}
+                />
+              )}
+            </group.AppField>
+          </FormSection>
+          <FormSection legend={t(`${pre}.passHost`)}>
+            <group.AppField name="pass_host">
+              {(f) => (
+                <f.SelectField
+                  label={t(`${pre}.passHost`)}
+                  placeholder={passHosts[0].value}
+                  items={options(passHosts)}
+                >
+                  {passHosts.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.value}
+                    </SelectItem>
+                  ))}
+                </f.SelectField>
+              )}
+            </group.AppField>
+            <group.AppField name="upstream_host">
+              {(f) => (
+                <f.TextField
+                  label={t(`${pre}.upstreamHost`)}
+                  {...optional}
+                  {...explain(t(`${pre}.upstreamHostDesc`))}
+                />
+              )}
+            </group.AppField>
+          </FormSection>
+          <FormSection legend={t(`${pre}.retry`)}>
+            <group.AppField name="retries">
+              {(f) => (
+                <f.NumberField
+                  {...optional}
+                  label={t(`${pre}.retries`)}
+                  integer
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="retry_timeout">
+              {(f) => (
+                <f.NumberField
+                  {...optional}
+                  label={t(`${pre}.retryTimeout`)}
+                  unit="s"
+                  integer
+                />
+              )}
+            </group.AppField>
+          </FormSection>
+          <FormSectionTimeout form={group} fields={{ timeout: 'timeout' }} />
+          {cards ? (
+            <group.Subscribe
+              selector={(s) => hasValue(s.values.keepalive_pool)}
+            >
+              {(filled) => (
+                <ToggleSection
+                  title={t(`${pre}.keepalivePool.title`)}
+                  filled={filled}
+                  take={() => {
+                    const taken = group.state.values.keepalive_pool;
+                    group.setFieldValue('keepalive_pool', undefined);
+                    return taken;
+                  }}
+                  restore={(v) => group.setFieldValue('keepalive_pool', v)}
+                >
+                  {keepalive}
+                </ToggleSection>
+              )}
+            </group.Subscribe>
+          ) : (
+            <FormSection legend={t(`${pre}.keepalivePool.title`)}>
+              {keepalive}
+            </FormSection>
+          )}
+          <FormSection legend={t(`${pre}.tls.title`)}>
+            <group.AppField name="tls.verify">
+              {(f) => (
+                <f.SwitchField
+                  label={t(`${pre}.tls.verify`)}
+                />
+              )}
+            </group.AppField>
+            {cards ? (
+              <group.Subscribe
+                selector={(s) =>
+                  hasValue([
+                    s.values.tls?.client_cert,
+                    s.values.tls?.client_key,
+                    s.values.tls?.client_cert_id,
+                  ])
+                }
+              >
+                {(filled) => (
+                  <ToggleSection
+                    title={t(`${pre}.tls.clientCertKeyPair`)}
+                    filled={filled}
+                    take={() => {
+                      const tls = group.state.values.tls;
+                      const taken = {
+                        client_cert: tls?.client_cert,
+                        client_key: tls?.client_key,
+                        client_cert_id: tls?.client_cert_id,
+                      };
+                      group.setFieldValue('tls.client_cert', undefined);
+                      group.setFieldValue('tls.client_key', undefined);
+                      group.setFieldValue('tls.client_cert_id', undefined);
+                      return taken;
+                    }}
+                    restore={(v) => {
+                      group.setFieldValue('tls.client_cert', v.client_cert);
+                      group.setFieldValue('tls.client_key', v.client_key);
+                      group.setFieldValue(
+                        'tls.client_cert_id',
+                        v.client_cert_id
+                      );
+                    }}
+                  >
+                    {clientTls}
+                  </ToggleSection>
+                )}
+              </group.Subscribe>
+            ) : (
+              <FormSection legend={t(`${pre}.tls.clientCertKeyPair`)}>
+                {clientTls}
+              </FormSection>
+            )}
+          </FormSection>
         </FormSection>
-        <Divider my="xs" label={t('or')} />
-        <FormSectionDiscovery />
-      </FormSection>
-      <FormSection legend={t('form.upstreams.connectionConfiguration')}>
-        <FormItemScheme />
-        <FormSectionLoadbalancing />
-        <FormSectionPassHost />
-        <FormSectionRetry />
-        <FormSectionTimeout />
-        <FormSectionKeepAlive />
-        <FormSectionTLS />
-      </FormSection>
-
-      <FormSectionChecks />
-    </>
-  );
-};
+        <FormSectionChecks
+          form={group}
+          fields={{
+            checks: 'checks',
+            __checksEnabled: '__checksEnabled',
+            __checksPassiveEnabled: '__checksPassiveEnabled',
+          }}
+        />
+      </div>
+    );
+  },
+});

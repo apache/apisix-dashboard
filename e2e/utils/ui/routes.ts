@@ -21,11 +21,7 @@ import { uiHasToastMsg } from '.';
 
 export async function uiDeleteRoute(page: Page) {
   // Delete the route for cleanup
-  await page.getByRole('button', { name: 'Delete' }).click();
-  await page
-    .getByRole('dialog', { name: 'Delete Route' })
-    .getByRole('button', { name: 'Delete' })
-    .click();
+  await routesPom.deleteFromDetail(page);
   await uiHasToastMsg(page, {
     hasText: 'Delete Route Successfully',
   });

@@ -14,45 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { uiGoto } from '@e2e/utils/ui';
-import { expect, type Page } from '@playwright/test';
+import { resourcePom } from './resource';
 
-const locator = {
-  getRouteNavBtn: (page: Page) =>
-    page.getByRole('link', { name: 'Routes', exact: true }),
-  getAddRouteBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add Route', exact: true }),
-  getAddBtn: (page: Page) =>
-    page.getByRole('button', { name: 'Add', exact: true }),
-};
-
-const assert = {
-  isIndexPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) => url.pathname.endsWith('/routes'));
-    const title = page.getByRole('heading', { name: 'Routes' });
-    await expect(title).toBeVisible();
-  },
-  isAddPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) => url.pathname.endsWith('/routes/add'));
-    const title = page.getByRole('heading', { name: 'Add Route' });
-    await expect(title).toBeVisible();
-  },
-  isDetailPage: async (page: Page) => {
-    await expect(page).toHaveURL((url) =>
-      url.pathname.includes('/routes/detail')
-    );
-    const title = page.getByRole('heading', { name: /^Route · /u });
-    await expect(title).toBeVisible();
-  },
-};
-
-const goto = {
-  toIndex: (page: Page) => uiGoto(page, '/routes'),
-  toAdd: (page: Page) => uiGoto(page, '/routes/add'),
-};
+const pom = resourcePom({
+  singular: 'Route',
+  plural: 'Routes',
+  list: '/routes',
+  add: '/routes/add',
+  detail: '/routes/$id',
+});
 
 export const routesPom = {
-  ...locator,
-  ...assert,
-  ...goto,
+  ...pom,
+  getRouteNavBtn: pom.getNavBtn,
+  getAddRouteBtn: pom.getAddEntryBtn,
 };

@@ -20,13 +20,11 @@
 // either prevent submission or surface a visible error — never round-trip a
 // broken config to the Admin API.
 
+import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -46,19 +44,16 @@ test('invalid JSON in plugin editor cannot be saved', async ({ page }) => {
   await routesPom.toAdd(page);
   await routesPom.isAddPage(page);
 
-  await page.getByRole('button', { name: 'Select Plugins' }).click();
-  const selectDialog = page.getByRole('dialog', { name: 'Select Plugins' });
+  await pluginsPom.getSelectBtn(page).click();
+  const selectDialog = pluginsPom.getSelectDialog(page);
   await selectDialog.getByPlaceholder('Search').fill(pluginName);
-  await selectDialog
-    .getByTestId(`plugin-${pluginName}`)
-    .getByRole('button', { name: 'Add' })
-    .click();
+  await pluginsPom.pick(selectDialog, pluginName);
 
-  const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+  const addPluginDialog = pluginsPom.getAddDialog(page);
   const editor = await uiGetMonacoEditor(page, addPluginDialog, false);
   await uiFillMonacoEditor(page, editor, invalidJson);
 
-  await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+  await pluginsPom.confirmAdd(addPluginDialog);
 
   // The dialog must remain open OR an error must surface — what we forbid
   // is silently accepting invalid JSON and closing the dialog as if it
