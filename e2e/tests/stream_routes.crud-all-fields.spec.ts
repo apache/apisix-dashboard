@@ -24,6 +24,7 @@ import {
   uiCheckStreamRouteRequiredFields,
   uiFillStreamRouteRequiredFields,
 } from '@e2e/utils/ui/stream_routes';
+import { uiAddTag } from '@e2e/utils/ui/tags';
 import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -47,7 +48,8 @@ test('CRUD stream route with all fields', async ({ page }) => {
     server_addr: `127.0.0.${uniqueIpSuffix}`,
     server_port: 9100 + uniquePortOffset, // Unique port
     remote_addr: '192.168.10.0/24',
-    sni: `edge-${uniqueId}.example.com`,
+    snis: [`edge-${uniqueId}.example.com`] as string[],
+    tls_passthrough: true,
     desc: `Stream route with optional fields - ${uniqueId}`,
     labels: {
       env: 'production',
@@ -80,7 +82,11 @@ test('CRUD stream route with all fields', async ({ page }) => {
     server_addr: `127.0.0.${updatedIpSuffix}`,
     server_port: 9200 + uniquePortOffset, // Unique port
     remote_addr: '10.10.0.0/16',
-    sni: `edge-updated-${uniqueId}.example.com`,
+    snis: [
+      `edge-${uniqueId}.example.com`,
+      `edge-updated-${uniqueId}.example.com`,
+    ] as string[],
+    tls_passthrough: false,
     desc: `Updated stream route with optional fields - ${uniqueId}`,
     labels: {
       ...streamRouteData.labels,
@@ -95,7 +101,8 @@ test('CRUD stream route with all fields', async ({ page }) => {
     .getByLabel('Server Port', { exact: true })
     .fill(updatedData.server_port.toString());
   await page.getByRole('textbox', { name: 'Remote Address', exact: true }).fill(updatedData.remote_addr);
-  await page.getByLabel('SNI').fill(updatedData.sni);
+  await uiAddTag(page, 'SNIs', updatedData.snis[1]);
+  await page.getByRole('switch', { name: 'TLS Passthrough' }).click();
   await page.getByLabel('Description').first().fill(updatedData.desc);
   await uiFillLabels(page, { 'updated': 'true' });
 

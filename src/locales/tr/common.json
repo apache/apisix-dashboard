@@ -180,7 +180,9 @@
       "server": "Sunucu",
       "serverAddr": "Sunucu Adresi",
       "serverPort": "Sunucu Portu",
-      "sni": "SNI"
+      "snis": "SNI'ler",
+      "tlsPassthrough": "TLS Geçişi",
+      "tlsPassthroughHint": "TLS akışını sonlandırmadan upstream’e iletir. Yalnızca hem tls hem de tls_passthrough etkin olan bir dinleme portunda geçerlidir."
     },
     "tagsInput": {
       "placeholder": "Metin girin ve enter'a basın",

@@ -180,7 +180,9 @@
       "server": "Server",
       "serverAddr": "Server-Adresse",
       "serverPort": "Server-Port",
-      "sni": "SNI"
+      "snis": "SNIs",
+      "tlsPassthrough": "TLS-Durchleitung",
+      "tlsPassthroughHint": "Leitet den TLS-Datenstrom an das Upstream weiter, ohne ihn zu terminieren. Wirkt nur auf einem Listen-Port, auf dem tls und tls_passthrough aktiviert sind."
     },
     "tagsInput": {
       "placeholder": "Text eingeben, dann mit Enter oder Fokus verlassen",

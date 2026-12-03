@@ -180,7 +180,9 @@
       "server": "Servidor",
       "serverAddr": "Dirección del Servidor",
       "serverPort": "Puerto del Servidor",
-      "sni": "SNI"
+      "snis": "SNIs",
+      "tlsPassthrough": "Paso directo de TLS",
+      "tlsPassthroughHint": "Reenvía el flujo TLS al upstream sin terminarlo. Solo tiene efecto en un puerto de escucha con tls y tls_passthrough habilitados."
     },
     "tagsInput": {
       "placeholder": "Introduce texto, luego presiona Enter o fuera de foco",
