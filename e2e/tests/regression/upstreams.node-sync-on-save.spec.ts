@@ -29,7 +29,6 @@ import { safeClean } from '@e2e/utils/clean';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
 import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -60,7 +59,7 @@ test(
   await upstreamsPom.toAdd(page);
   await upstreamsPom.isAddPage(page);
 
-  await page.getByLabel('Name', { exact: true }).fill(upstreamName);
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(upstreamName);
 
   // Add a node and fill its host + port + weight, then submit IMMEDIATELY.
   // No blur. No waitForTimeout. The form must still receive the values.
@@ -74,8 +73,7 @@ test(
   // Click Save immediately — DO NOT blur the weight cell first. The fix
   // (debounced syncToForm on every onValuesChange) ensures the typed
   // values reach the form before the submit handler runs.
-  await upstreamsPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Upstream Successfully' });
+  await upstreamsPom.submitAdd(page);
   await upstreamsPom.isDetailPage(page);
 
   const upstreamId = page.url().split('/').pop()!;

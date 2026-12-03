@@ -50,20 +50,13 @@ test.beforeAll(async () => {
 
 test.afterAll(clean);
 
-test('the detail heading names the resource, and edit mode says so', async ({
+test('the drawer of a resource names it and says that it is edited', async ({
   page,
 }) => {
   await routesPom.toDetail(page, ROUTE_ID);
 
-  // Scoped to the page body, so that a heading of a dialog (the settings
-  // dialog can open by itself) cannot make the lookup resolve two elements.
-  const heading = page.getByRole('main').getByRole('heading', { level: 1 });
-  await expect(heading).toHaveText(ROUTE_NAME);
+  await routesPom.isDetailPage(page);
+  const drawer = page.getByRole('dialog', { name: 'Edit Route' });
+  await expect(drawer).toContainText(ROUTE_NAME);
   await routesPom.expectId(page, ROUTE_ID);
-
-  // Edit mode has its own string (`info.edit.title`), or the user is left
-  // with no "you are editing" signal.
-  await routesPom.startEdit(page);
-  await expect(heading).toHaveText('Edit Route');
-  await expect(page.getByRole('main')).toContainText(`(${ROUTE_NAME})`);
 });

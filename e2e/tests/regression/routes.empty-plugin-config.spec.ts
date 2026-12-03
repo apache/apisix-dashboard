@@ -32,7 +32,6 @@ import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq, putRouteReq } from '@/apis/routes';
@@ -82,11 +81,10 @@ test('Dashboard must preserve plugin entry with {} config on no-op save', async 
     await routesPom.startEdit(page);
 
     // Confirm we are in edit mode (Name becomes enabled).
-    const nameField = page.getByLabel('Name', { exact: true }).first();
+    const nameField = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(nameField).toBeEnabled();
 
-    await routesPom.getSaveBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'success' });
+    await routesPom.save(page);
     await routesPom.isDetailPage(page);
   });
 

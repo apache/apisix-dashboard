@@ -73,7 +73,7 @@ test('active health-check request headers display and round-trip', async ({
   await upstreamsPom.startEdit(page);
 
   // typed input must survive submit as an array member
-  const field = page.getByRole('textbox', {
+  const field = page.getByRole('combobox', {
     name: 'HTTP Request Headers',
     exact: true,
   });

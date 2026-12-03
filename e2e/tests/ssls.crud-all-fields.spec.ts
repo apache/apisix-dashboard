@@ -19,9 +19,9 @@ import { genTLS } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
 import { uiCheckLabels } from '@e2e/utils/ui/labels';
 import { uiFillSSLRequiredFields } from '@e2e/utils/ui/ssls';
+import { uiExpectTag } from '@e2e/utils/ui/tags';
 import { expect } from '@playwright/test';
 
 import { deleteAllSSLs } from '@/apis/ssls';
@@ -66,14 +66,10 @@ test('should CRUD SSL with all fields', async ({ page }) => {
     // Fill in required fields
     await uiFillSSLRequiredFields(page, sslDataAllFields);
 
-    // Set Status to Enabled
-    const statusField = page.getByRole('combobox', {
-      name: 'Status',
-      exact: true,
-    });
-    await statusField.click();
-    await page.getByRole('option', { name: 'Enabled' }).click();
-    await expect(statusField).toContainText('Enabled');
+    // A new SSL is enabled
+    await expect(
+      page.getByRole('switch', { name: 'Status', exact: true })
+    ).toBeChecked();
 
     // Add SSL Protocols
     const sslProtocolsField = page.getByRole('combobox', {
@@ -90,43 +86,35 @@ test('should CRUD SSL with all fields', async ({ page }) => {
     await expect(protocolsContainer).toContainText('TLSv1.3');
 
     // Submit the form
-    await sslsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add SSL Successfully',
-    });
+    await sslsPom.submitAdd(page);
 
     // Navigate back to list
+    await sslsPom.toIndex(page);
     await sslsPom.isIndexPage(page);
   });
 
   await test.step('navigate to detail and verify all fields', async () => {
     // Click View to go to detail page
     const firstSni = snis[0];
-    await page
-      .getByRole('row', { name: firstSni })
-      .getByRole('link')
-      .click();
-    await sslsPom.isDetailPage(page);
+    await sslsPom.openFromList(page, firstSni);
+  await sslsPom.isDetailPage(page);
 
     // Verify ID exists
-    await expect(uiViewIdBtn(page)).toBeVisible();
+    await sslsPom.expectId(page, sslsPom.idFromUrl(page));
 
     // Verify SNIs
     for (const sniValue of snis) {
-      await expect(page.getByText(sniValue, { exact: true })).toBeVisible();
+      await uiExpectTag(page, 'SNIs', sniValue);
     }
 
     // Verify certificate
     const cert1Field = page.getByRole('textbox', { name: 'Certificate 1' });
     await expect(cert1Field).toBeVisible();
-    await expect(cert1Field).toBeDisabled();
 
     // Verify Status
-    const statusField = page.getByRole('combobox', {
-      name: 'Status',
-      exact: true,
-    });
-    await expect(statusField).toContainText('Enabled');
+    await expect(
+      page.getByRole('switch', { name: 'Status', exact: true })
+    ).toBeChecked();
 
     // Verify SSL Protocols
     const protocolsField = page.getByRole('combobox', {
@@ -142,33 +130,25 @@ test('should CRUD SSL with all fields', async ({ page }) => {
 
   await test.step('verify can enter edit mode', async () => {
     // Click the Edit button
-    await uiDetailEdit(page);
+    await sslsPom.startEdit(page);
 
     // Verify we're in edit mode
     const cert1Field = page.getByRole('textbox', { name: 'Certificate 1' });
     await expect(cert1Field).toBeEnabled();
 
-    // Cancel without making changes. The Edit→Cancel guard only warns when
-    // the form actually holds unsaved edits (see src/hooks/useEditCancelGuard.tsx),
-    // so a pristine Cancel returns straight to view mode without a modal.
-    await page.getByRole('button', { name: 'Cancel' }).click();
-
-    // Return to list page
-    await sslsPom.getSSLNavBtn(page).click();
+    // Cancel without making changes, which asks nothing and leaves the page
+    await sslsPom.cancel(page);
     await sslsPom.isIndexPage(page);
   });
 
   await test.step('delete SSL in detail page', async () => {
     // Navigate to detail page
     const firstSni = snis[0];
-    await page
-      .getByRole('row', { name: firstSni })
-      .getByRole('link')
-      .click();
-    await sslsPom.isDetailPage(page);
+    await sslsPom.openFromList(page, firstSni);
+  await sslsPom.isDetailPage(page);
 
     // Delete the SSL
-    await uiDetailDelete(page);
+    await sslsPom.startDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete SSL' })

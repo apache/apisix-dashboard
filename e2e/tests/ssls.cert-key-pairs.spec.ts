@@ -23,7 +23,7 @@ import { sslsPom } from '@e2e/pom/ssls';
 import { genTLS, randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiAddTag } from '@e2e/utils/ui/tags';
 import { expect } from '@playwright/test';
 
 import { deleteAllSSLs, getSSLListReq } from '@/apis/ssls';
@@ -49,9 +49,7 @@ test('removing a pair keeps certificates and keys aligned', async ({
 
   await page.getByRole('textbox', { name: 'Certificate 1' }).fill(main.cert);
   await page.getByRole('textbox', { name: 'Private Key 1' }).fill(main.key);
-  const snis = page.getByRole('textbox', { name: 'SNIs' });
-  await snis.fill(sni);
-  await snis.press('Enter');
+  await uiAddTag(page, 'SNIs', sni);
 
   // Two extra pairs, then the first of them is removed again.
   await page.getByRole('button', { name: 'Add a pair' }).click();
@@ -71,9 +69,9 @@ test('removing a pair keeps certificates and keys aligned', async ({
     third.key
   );
 
-  await sslsPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add SSL Successfully' });
-  await sslsPom.isIndexPage(page);
+  await sslsPom.submitAdd(page);
+  await sslsPom.toIndex(page);
+    await sslsPom.isIndexPage(page);
 
   const list = await getSSLListReq(e2eReq, { page: 1, page_size: 10 });
   const stored = list.list[0].value;

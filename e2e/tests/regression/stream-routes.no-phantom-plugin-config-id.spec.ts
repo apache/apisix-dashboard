@@ -28,8 +28,6 @@ import { streamRoutesPom } from '@e2e/pom/stream_routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { deleteAllStreamRoutes } from '@/apis/stream_routes';
@@ -60,7 +58,7 @@ test('stream route forms do not offer the unsupported Plugin Config ID', async (
       upstream: { type: 'roundrobin', nodes: { 'no-pcid.local:80': 1 } },
     }
   );
-  await uiGoto(page, '/stream_routes/detail/$id', { id: res.data.value.id });
+  await streamRoutesPom.toDetail(page, res.data.value.id);
   await streamRoutesPom.isDetailPage(page);
   await expect(page.getByLabel('Plugin Config ID')).toHaveCount(0);
 });
@@ -81,12 +79,12 @@ test('a stream route keeps its name across a no-op edit-save', async ({
     }
   );
 
-  await uiGoto(page, '/stream_routes/detail/$id', { id: res.data.value.id });
+  await streamRoutesPom.toDetail(page, res.data.value.id);
   await streamRoutesPom.isDetailPage(page);
   // the name must render (form now shows it) and survive edit-save
   await expect(page.locator('input[name="name"]')).toHaveValue(name);
 
-  await uiDetailEdit(page);
+  await streamRoutesPom.startEdit(page);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(
     page.getByTestId('toast').filter({ hasText: /success/i })

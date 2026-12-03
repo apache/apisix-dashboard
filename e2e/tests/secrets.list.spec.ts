@@ -29,7 +29,7 @@ import type { APISIXType } from '@/types/schema/apisix';
 
 test('should navigate to secrets page', async ({ page }) => {
   await test.step('navigate to secrets page', async () => {
-    await secretsPom.getSecretNavBtn(page).click();
+    await secretsPom.backToList(page);
     await secretsPom.isIndexPage(page);
   });
 

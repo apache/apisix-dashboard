@@ -101,7 +101,7 @@ test('a plugin of two rules is named, and saving one copy removes the other', as
   ]);
 });
 
-test('an unknown plugin can only be viewed and deleted, and saving a neighbour drops it', async ({
+test('an unknown plugin can only be deleted, and saving a neighbour drops it', async ({
   page,
 }) => {
   const writes = await serve(page, {
@@ -111,7 +111,6 @@ test('an unknown plugin can only be viewed and deleted, and saving a neighbour d
   await expect(unknown.getByText('Unavailable')).toBeVisible();
   await expect(unknown.getByRole('switch')).toBeDisabled();
   await expect(unknown.getByRole('button', { name: 'Edit' })).toBeHidden();
-  await expect(unknown.getByRole('button', { name: 'View' })).toBeVisible();
 
   const card = pom.getCard(page, 'request-id', 'mixed');
   await card.getByRole('button', { name: /Multiple plugins/ }).hover();

@@ -14,12 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiFillMonacoEditor, uiGetMonacoEditor, uiGetMonacoEditorValue, uiHasToastMsg } from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor, uiGetMonacoEditorValue } from '@e2e/utils/ui';
+import { uiFillUri } from '@e2e/utils/ui/tags';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -43,8 +45,8 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
     await routesPom.isAddPage(page);
 
     // Fill in required fields
-    await page.getByLabel('Name', { exact: true }).first().fill(routeNameWithEmptyPlugin);
-    await page.getByLabel('URI', { exact: true }).fill(routeUri);
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeNameWithEmptyPlugin);
+    await uiFillUri(page, routeUri);
 
     // Select HTTP method
     await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
@@ -52,14 +54,11 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
     await page.keyboard.press('Escape');
 
     // Add upstream nodes
-    const upstreamSection = page.getByRole('group', {
-      name: 'Upstream',
-      exact: true,
-    });
+    const upstreamSection = uiUpstreamSection(page);
     await uiFillUpstreamRequiredFields(upstreamSection, {
       nodes: [
         { host: 'httpbin.org', port: 80, weight: 1 },
-        { host: 'httpbin.org', port: 80, weight: 1 },
+        { host: 'mock.api7.ai', port: 80, weight: 1 },
       ],
       name: 'test-upstream-empty-plugin',
     });
@@ -90,10 +89,7 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
     await expect(pluginsSection.getByTestId('plugin-key-auth')).toBeVisible();
 
     // Submit the form
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Route Successfully',
-    });
+    await routesPom.submitAdd(page);
   });
 
   await test.step('verify key-auth plugin is visible in detail page', async () => {
@@ -103,7 +99,7 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
     await expect(page.getByTestId('plugin-key-auth')).toBeVisible();
 
     // Verify the route name
-    const name = page.getByLabel('Name', { exact: true }).first();
+    const name = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(name).toHaveValue(routeNameWithEmptyPlugin);
   });
 
@@ -112,7 +108,7 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
     await routesPom.startEdit(page);
 
     // Verify we're in edit mode
-    const nameField = page.getByLabel('Name', { exact: true }).first();
+    const nameField = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(nameField).toBeEnabled();
 
     // Verify the key-auth plugin is visible in edit mode
@@ -142,13 +138,7 @@ test('should preserve plugin with empty configuration (key-auth) after edit', as
     await descriptionField.fill('Updated description after emptying key-auth config');
 
     // Click the Save button to save changes
-    const saveBtn = routesPom.getSaveBtn(page);
-    await saveBtn.click();
-
-    // Verify the update was successful
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await routesPom.save(page);
 
     // Verify we're back in detail view mode
     await routesPom.isDetailPage(page);
@@ -172,8 +162,8 @@ test('should preserve plugin with empty configuration (key-auth) during creation
     await routesPom.isAddPage(page);
 
     // Fill in required fields
-    await page.getByLabel('Name', { exact: true }).first().fill(routeNameWithInitialEmptyPlugin);
-    await page.getByLabel('URI', { exact: true }).fill(routeUriCreate);
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeNameWithInitialEmptyPlugin);
+    await uiFillUri(page, routeUriCreate);
 
     // Select HTTP method
     await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
@@ -181,14 +171,11 @@ test('should preserve plugin with empty configuration (key-auth) during creation
     await page.keyboard.press('Escape');
 
     // Add upstream nodes
-    const upstreamSection = page.getByRole('group', {
-      name: 'Upstream',
-      exact: true,
-    });
+    const upstreamSection = uiUpstreamSection(page);
     await uiFillUpstreamRequiredFields(upstreamSection, {
       nodes: [
         { host: 'httpbin.org', port: 80, weight: 1 },
-        { host: 'httpbin.org', port: 80, weight: 1 },
+        { host: 'mock.api7.ai', port: 80, weight: 1 },
       ],
       name: 'test-upstream-create-empty-plugin',
     });
@@ -219,10 +206,7 @@ test('should preserve plugin with empty configuration (key-auth) during creation
     await expect(pluginsSection.getByTestId('plugin-key-auth')).toBeVisible();
 
     // Submit the form
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Route Successfully',
-    });
+    await routesPom.submitAdd(page);
   });
 
   await test.step('verify key-auth plugin is visible in detail page after creation', async () => {
@@ -232,15 +216,15 @@ test('should preserve plugin with empty configuration (key-auth) during creation
     await expect(page.getByTestId('plugin-key-auth')).toBeVisible();
 
     // Verify the route name
-    const name = page.getByLabel('Name', { exact: true }).first();
+    const name = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(name).toHaveValue(routeNameWithInitialEmptyPlugin);
 
-    // Open the plugin in view mode and verify its config is the empty object {}
+    // Open the plugin and verify its config is the empty object {}
     const pluginCard = page.getByTestId('plugin-key-auth');
-    await pluginCard.getByRole('button', { name: 'View' }).click();
-    const viewPluginDialog = page.getByRole('dialog', { name: 'View Plugin' });
-    await uiGetMonacoEditor(page, viewPluginDialog, false);
-    const viewContent = await uiGetMonacoEditorValue(page, viewPluginDialog);
-    expect(viewContent.replace(/\s/g, '')).toBe('{}');
+    await pluginCard.getByRole('button', { name: 'Edit' }).click();
+    const editPluginDialog = pluginsPom.getEditDialog(page);
+    await uiGetMonacoEditor(page, editPluginDialog, false);
+    const content = await uiGetMonacoEditorValue(page, editPluginDialog);
+    expect(content.replace(/\s/g, '')).toBe('{}');
   });
 });

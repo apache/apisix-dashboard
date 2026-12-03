@@ -33,17 +33,17 @@
 // legitimately cannot reproduce them. The SSL client-block case is covered by
 // ssls.noop-edit-preserves-client.spec.ts, which re-enters the key.
 
+import { consumerGroupsPom } from '@e2e/pom/consumer_groups';
+import { consumersPom } from '@e2e/pom/consumers';
 import { routesPom } from '@e2e/pom/routes';
 import { servicesPom } from '@e2e/pom/services';
 import { upstreamsPom } from '@e2e/pom/upstreams';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailEdit } from '@e2e/utils/ui/detail';
+import { uiHasToastMsg } from '@e2e/utils/ui';
 import { expect, type Page } from '@playwright/test';
 
-import type { FileRouteTypes } from '@/routeTree.gen';
 
 const canonicalize = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(canonicalize);
@@ -58,6 +58,9 @@ const canonicalize = (value: unknown): unknown => {
             n.weight,
           ])
         );
+      } else if (k === 'uri') {
+        // the form only has the list, and a single value is saved as one
+        out.uris = [v];
       } else {
         out[k] = canonicalize(v);
       }
@@ -67,25 +70,19 @@ const canonicalize = (value: unknown): unknown => {
   return value;
 };
 
+// pressed directly: an unchanged service sends nothing that could be awaited
+const pressSave = (page: Page) =>
+  page.getByRole('button', { name: 'Save', exact: true }).click();
+
 /** How the spec reaches a stored resource and saves it again. */
 type Screens = Pick<RoundTripCase, 'open' | 'startEdit' | 'save'>;
 
 const ofPom = (
-  pom: Pick<typeof routesPom, 'toDetail' | 'startEdit' | 'save'>
+  pom: Pick<typeof routesPom, 'toDetail' | 'startEdit'>
 ): Screens => ({
   open: pom.toDetail,
   startEdit: pom.startEdit,
-  save: pom.save,
-});
-
-// resources that have no page object of the whole kind yet
-const ofPath = (
-  path: FileRouteTypes['to'],
-  params: (id: string) => Record<string, string>
-): Screens => ({
-  open: (page, id) => uiGoto(page, path, params(id) as never),
-  startEdit: uiDetailEdit,
-  save: (page) => page.getByRole('button', { name: 'Save' }).click(),
+  save: pressSave,
 });
 
 type RoundTripCase = {
@@ -198,7 +195,7 @@ const cases: RoundTripCase[] = [
       });
       return { id: username, stored };
     },
-    ...ofPath('/consumers/detail/$username', (username) => ({ username })),
+    ...ofPom(consumersPom),
     read: (username) => get(`/consumers/${username}`),
     cleanup: (username) => del(`/consumers/${username}`),
   },
@@ -213,7 +210,7 @@ const cases: RoundTripCase[] = [
       });
       return { id, stored };
     },
-    ...ofPath('/consumer_groups/detail/$id', (id) => ({ id })),
+    ...ofPom(consumerGroupsPom),
     read: (id) => get(`/consumer_groups/${id}`),
     cleanup: (id) => del(`/consumer_groups/${id}`),
   },

@@ -21,6 +21,7 @@ import type { APISIXType } from '@/types/schema/apisix';
 
 import { genTLS } from '../common';
 import { uiCheckLabels, uiFillLabels } from './labels';
+import { uiAddTag, uiExpectTag } from './tags';
 
 export async function uiFillSSLRequiredFields(
   ctx: Page | Locator,
@@ -31,17 +32,9 @@ export async function uiFillSSLRequiredFields(
 
   await ctx.getByRole('textbox', { name: 'Certificate 1' }).fill(tls.cert);
   await ctx.getByRole('textbox', { name: 'Private Key 1' }).fill(tls.key);
-  if (ssl.sni) {
-    await ctx.getByLabel('SNI', { exact: true }).fill(ssl.sni);
-  }
+  if (ssl.sni) await uiAddTag(ctx, 'SNIs', ssl.sni);
   if (ssl.snis && ssl.snis.length > 0) {
-    const snisField = ctx.getByRole('textbox', { name: 'SNIs' });
-    for (const sni of ssl.snis) {
-      await snisField.click();
-      await snisField.fill(sni);
-      await snisField.press('Enter');
-      await expect(snisField).toHaveValue('');
-    }
+    for (const sni of ssl.snis) await uiAddTag(ctx, 'SNIs', sni);
   }
   if (ssl.labels) {
     await uiFillLabels(ctx, ssl.labels);
@@ -64,11 +57,7 @@ export async function uiCheckSSLRequiredFields(
     await expect(keyField).toHaveValue(ssl.key);
   }
 
-  if (ssl.sni) {
-    const sniField = ctx.getByLabel('SNI', { exact: true });
-    await expect(sniField).toHaveValue(ssl.sni);
-    await expect(sniField).toBeDisabled();
-  }
+  if (ssl.sni) await uiExpectTag(ctx, 'SNIs', ssl.sni);
 
   if (ssl.snis && ssl.snis.length > 0) {
     for (const sni of ssl.snis) {

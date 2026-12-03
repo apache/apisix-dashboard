@@ -55,21 +55,18 @@ test('a list read just before a write shows the write', async ({ page }) => {
 
   await upstreamsPom.getAddUpstreamBtn(page).click();
   await upstreamsPom.isAddPage(page);
-  await page.getByLabel('Name', { exact: true }).fill(NAME);
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(NAME);
   await uiAddNode(page, { host: 'list.local', port: 80, weight: 1 });
+  // the drawer goes back to the list that is still cached
   await upstreamsPom.getAddBtn(page).click();
-  await upstreamsPom.isDetailPage(page);
-
-  await upstreamsPom.getUpstreamNavBtn(page).click();
+  await upstreamsPom.isIndexPage(page);
   await expect(link(NAME)).toBeVisible();
 
   await link(NAME).click();
   await upstreamsPom.isDetailPage(page);
-  await upstreamsPom.startEdit(page);
-  await page.getByLabel('Name', { exact: true }).fill(RENAMED);
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(RENAMED);
   await upstreamsPom.getSaveBtn(page).click();
-  await upstreamsPom.isDetailPage(page);
+  await upstreamsPom.isIndexPage(page);
 
-  await upstreamsPom.getUpstreamNavBtn(page).click();
   await expect(link(RENAMED)).toBeVisible();
 });

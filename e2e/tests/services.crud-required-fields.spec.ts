@@ -19,6 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiCheckLabels,uiFillLabels } from '@e2e/utils/ui/labels';
 import {
   uiCheckServiceRequiredFields,
   uiFillServiceRequiredFields,
@@ -56,31 +57,20 @@ test('should CRUD service with required fields', async ({ page }) => {
     const nameField = page.getByRole('textbox', { name: 'Name' }).first();
     await expect(nameField).toHaveValue(serviceName);
 
-    await servicesPom.getAddBtn(page).click();
-
-    // Wait for either success or error toast (longer timeout for CI)
-    const alertMsg = page.getByTestId('toast');
-    await expect(alertMsg).toBeVisible({ timeout: 30000 });
-
-    // Check if it's a success message
-    await expect(alertMsg).toContainText('Add Service Successfully', { timeout: 5000 });
-
-    // Close the toast
-    await alertMsg.getByLabel('Close').click();
-    await expect(alertMsg).toBeHidden();
+    await servicesPom.submitAdd(page);
   });
 
   await test.step('auto navigate to service detail page', async () => {
     await servicesPom.isDetailPage(page);
     // Verify ID exists
-    await expect(servicesPom.getViewIdBtn(page)).toBeVisible();
+    await servicesPom.expectId(page, servicesPom.idFromUrl(page));
     await uiCheckServiceRequiredFields(page, {
       name: serviceName,
     });
   });
 
   await test.step('can see service in list page', async () => {
-    await servicesPom.getServiceNavBtn(page).click();
+    await servicesPom.backToList(page);
     await expect(page.getByRole('link', { name: serviceName })).toBeVisible();
   });
 
@@ -105,27 +95,16 @@ test('should CRUD service with required fields', async ({ page }) => {
     await descriptionField.fill('Updated description for testing');
 
     // Add a simple label (key:value format)
-    // Use first() to get service labels field, not upstream labels
-    const labelsField = page.getByPlaceholder('Input text like `key:value`,').first();
-    await expect(labelsField).toBeEnabled();
 
     // Add a single label in key:value format
-    await labelsField.click();
-    await labelsField.fill('version:v1');
-    await labelsField.press('Enter');
+    await uiFillLabels(page, { 'version': 'v1' });
+
 
     // Verify the label was added by checking if the input is cleared
     // This indicates the tag was successfully created
-    await expect(labelsField).toHaveValue('');
 
     // Click the Save button to save changes
-    const saveBtn = servicesPom.getSaveBtn(page);
-    await saveBtn.click();
-
-    // Verify the update was successful
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await servicesPom.save(page);
 
     // Verify we're back in detail view mode
     await servicesPom.isDetailPage(page);
@@ -136,10 +115,10 @@ test('should CRUD service with required fields', async ({ page }) => {
     );
 
     // check labels
-    await expect(page.getByText('version:v1')).toBeVisible();
+    await uiCheckLabels(page, { version: 'v1' });
 
     // Return to list page and verify the service exists
-    await servicesPom.getServiceNavBtn(page).click();
+    await servicesPom.backToList(page);
     await servicesPom.isIndexPage(page);
 
     // Find the row with our service

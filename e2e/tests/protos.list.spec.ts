@@ -30,7 +30,7 @@ import type { APISIXType } from '@/types/schema/apisix';
 
 test('should navigate to protos page', async ({ page }) => {
   await test.step('navigate to protos page', async () => {
-    await protosPom.getProtoNavBtn(page).click();
+    await protosPom.backToList(page);
     await protosPom.isIndexPage(page);
   });
 

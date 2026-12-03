@@ -17,8 +17,6 @@
 import { protosPom } from '@e2e/pom/protos';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiGoto } from '@e2e/utils/ui';
-import { uiDetailActions, uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { API_PROTOS } from '@/config/constant';
@@ -26,16 +24,15 @@ import { API_PROTOS } from '@/config/constant';
 const original = 'syntax = "proto3";\npackage edit_cancel;';
 let protoId: string;
 
-test.describe('cancelling the edit mode of a proto', () => {
+test.describe('cancelling the edit of a proto', () => {
   test.beforeAll(async () => {
     protoId = `edit-cancel-${Date.now()}`;
     await e2eReq.put(`${API_PROTOS}/${protoId}`, { content: original });
   });
 
   test.beforeEach(async ({ page }) => {
-    await uiGoto(page, '/protos/detail/$id', { id: protoId });
+    await protosPom.toDetail(page, protoId);
     await protosPom.isDetailPage(page);
-    await uiDetailEdit(page);
   });
 
   test.afterAll(async () => {
@@ -45,11 +42,9 @@ test.describe('cancelling the edit mode of a proto', () => {
   });
 
   test('asks nothing when nothing was changed', async ({ page }) => {
-    await page.getByRole('button', { name: 'Cancel' }).click();
-    await expect(
-      page.getByRole('dialog', { name: 'Unsaved Changes' })
-    ).toBeHidden();
-    await expect(uiDetailActions(page)).toBeVisible();
+    await protosPom.cancel(page);
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await protosPom.isIndexPage(page);
   });
 
   test('keeps the edit and the changes when the discard is declined', async ({
@@ -57,7 +52,7 @@ test.describe('cancelling the edit mode of a proto', () => {
   }) => {
     const content = page.getByLabel('Content', { exact: true });
     await content.fill('changed');
-    await page.getByRole('button', { name: 'Cancel' }).click();
+    await protosPom.cancel(page);
 
     const confirmDialog = page.getByRole('dialog', { name: 'Unsaved Changes' });
     await expect(confirmDialog).toBeVisible();
@@ -65,25 +60,20 @@ test.describe('cancelling the edit mode of a proto', () => {
 
     await expect(confirmDialog).toBeHidden();
     await expect(content).toHaveValue('changed');
-    await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+    await expect(protosPom.getSaveBtn(page)).toBeVisible();
   });
 
-  test('restores the saved content when the discard is confirmed', async ({
-    page,
-  }) => {
+  test('writes nothing when the discard is confirmed', async ({ page }) => {
     const writes: string[] = [];
     page.on('request', (r) => {
       if (r.method() !== 'GET') writes.push(`${r.method()} ${r.url()}`);
     });
-    const content = page.getByLabel('Content', { exact: true });
-    await content.fill('changed');
-    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByLabel('Content', { exact: true }).fill('changed');
+    await protosPom.cancel(page);
 
     const confirmDialog = page.getByRole('dialog', { name: 'Unsaved Changes' });
     await confirmDialog.getByRole('button', { name: 'Discard Changes' }).click();
-
-    await expect(uiDetailActions(page)).toBeVisible();
-    await expect(content).toHaveValue(original);
+    await protosPom.isIndexPage(page);
 
     // Nothing was written, and the stored content is untouched.
     expect(writes).toStrictEqual([]);

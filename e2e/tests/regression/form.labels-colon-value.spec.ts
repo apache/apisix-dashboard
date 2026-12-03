@@ -27,6 +27,7 @@ import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
+import { uiCheckLabels, uiFillLabels } from '@e2e/utils/ui/labels';
 import { expect } from '@playwright/test';
 
 import { deleteAllRoutes } from '@/apis/routes';
@@ -40,7 +41,7 @@ test.afterAll(async () => {
   await deleteAllRoutes(e2eReq);
 });
 
-test('tag set stays editable when a stored label value contains a colon', async ({
+test('labels stay editable when a stored label value contains a colon', async ({
   page,
 }) => {
   const name = randomId('reg-colon-label');
@@ -57,23 +58,12 @@ test('tag set stays editable when a stored label value contains a colon', async 
 
   await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
-  // the stored labels display as joined tags
-  await expect(page.getByText('registry:docker.io:5000')).toBeVisible();
+  await uiCheckLabels(page, { registry: 'docker.io:5000', env: 'prod' });
 
-  await routesPom.startEdit(page);
+  // adding a row must keep the value that has a colon as it is
+  await uiFillLabels(page, { team: 'gateway' });
 
-  // adding a tag re-parses the whole set: unfixed, the colon-value
-  // survivor fails the exactly-one-colon check, an error shows, and the
-  // addition is discarded
-  const labelsInput = page.getByLabel('Labels', { exact: true }).first();
-  await labelsInput.fill('team:gateway');
-  await labelsInput.press('Enter');
-  await expect(page.getByText('team:gateway')).toBeVisible();
-
-  await routesPom.getSaveBtn(page).click();
-  await expect(
-    page.getByTestId('toast').filter({ hasText: /success/i })
-  ).toBeVisible();
+  await routesPom.save(page);
 
   const after = await e2eReq.get<{ value: APISIXType['Route'] }>(
     `/routes/${id}`
@@ -101,17 +91,9 @@ test('a new label whose value contains a colon can be typed in', async ({
 
   await routesPom.toDetail(page, id);
   await routesPom.isDetailPage(page);
-  await routesPom.startEdit(page);
+  await uiFillLabels(page, { mirror: 'registry.local:5443' });
 
-  const labelsInput = page.getByLabel('Labels', { exact: true }).first();
-  await labelsInput.fill('mirror:registry.local:5443');
-  await labelsInput.press('Enter');
-  await expect(page.getByText('mirror:registry.local:5443')).toBeVisible();
-
-  await routesPom.getSaveBtn(page).click();
-  await expect(
-    page.getByTestId('toast').filter({ hasText: /success/i })
-  ).toBeVisible();
+  await routesPom.save(page);
 
   const after = await e2eReq.get<{ value: APISIXType['Route'] }>(
     `/routes/${id}`

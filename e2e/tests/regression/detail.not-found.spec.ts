@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 import { routesPom } from '@e2e/pom/routes';
-import { serviceRoutesPom } from '@e2e/pom/services';
+import { serviceRoutesPom, servicesPom } from '@e2e/pom/services';
 import { safeClean } from '@e2e/utils/clean';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
@@ -98,19 +98,12 @@ test('a missing route is requested once, states its absence, and offers a way ba
   // Scoped to the page body, so that a heading of a dialog cannot make the
   // lookup resolve two elements.
   await expect(
-    page.getByRole('main').getByRole('heading', { level: 1 })
-  ).toHaveText(`Route · ${MISSING_ROUTE_ID}`);
+    page.getByRole('heading', { name: `Route · ${MISSING_ROUTE_ID}` })
+  ).toBeVisible();
 
   // The actions must be absent, not merely disabled: acting on a
   // resource that is not there cannot succeed.
   await expect(routesPom.getActionsBtn(page)).toHaveCount(0);
-
-  // The nav must survive — the old behaviour replaced the whole app shell.
-  // `exact` because an accessible-name substring also matches the
-  // "Stream Routes" nav item.
-  await expect(
-    page.getByRole('link', { name: 'Routes', exact: true })
-  ).toBeVisible();
 
   await routesPom.getBackBtn(page).last().click();
   await expect(page.getByRole('table')).toBeVisible();
@@ -155,6 +148,11 @@ test('the not-found state does not outlive the resource being re-created', async
 
   await routesPom.getBackBtn(page).last().click();
   await routesPom.isIndexPage(page);
+  // the list was loaded under the drawer, so it is left and entered again
+  await servicesPom.getServiceNavBtn(page).click();
+  await servicesPom.isIndexPage(page);
+  await routesPom.getRouteNavBtn(page).click();
+  await routesPom.isIndexPage(page);
   const row = page.locator('tr').filter({ hasText: RECREATED_ROUTE_ID });
   await expect(row).toBeVisible();
 
@@ -164,7 +162,7 @@ test('the not-found state does not outlive the resource being re-created', async
   await routesPom.isDetailPage(page);
   await expect(notFound).toHaveCount(0);
   // The form rendered, with the re-created resource's data in it.
-  await expect(page.getByLabel('Name', { exact: true }).first()).toHaveValue(
+  await expect(page.getByRole('textbox', { name: 'Name', exact: true }).first()).toHaveValue(
     RECREATED_ROUTE_NAME
   );
   await expect(
@@ -175,7 +173,7 @@ test('the not-found state does not outlive the resource being re-created', async
 test('a missing consumer is keyed by username, not id', async ({ page }) => {
   // A second param shape proves the wiring is not route-specific. The
   // consumer is deliberately never created — that is the point.
-  await uiGoto(page, '/consumers/detail/$username', {
+  await uiGoto(page, '/consumers/$username', {
     username: MISSING_USERNAME,
   });
 

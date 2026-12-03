@@ -19,8 +19,7 @@ import { randomInt } from 'node:crypto';
 import { streamRoutesPom } from '@e2e/pom/stream_routes';
 import { randomId } from '@e2e/utils/common';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit } from '@e2e/utils/ui/detail';
+import { uiFillLabels } from '@e2e/utils/ui/labels';
 import {
   uiCheckStreamRouteRequiredFields,
   uiFillStreamRouteRequiredFields,
@@ -63,12 +62,7 @@ test('CRUD stream route with all fields', async ({ page }) => {
   await uiAddNode(page, { host: '127.0.0.11', port: 8081, weight: 100 });
 
   // Submit and land on detail page
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
-
-  // Wait for success toast before checking detail page
-  await uiHasToastMsg(page, {
-    hasText: 'Add Stream Route Successfully',
-  });
+  await streamRoutesPom.submitAdd(page);
 
   await streamRoutesPom.isDetailPage(page);
 
@@ -76,7 +70,7 @@ test('CRUD stream route with all fields', async ({ page }) => {
   await uiCheckStreamRouteRequiredFields(page, streamRouteData);
 
   // Enter edit mode from detail page
-  await uiDetailEdit(page);
+  await streamRoutesPom.startEdit(page);
   await expect(page.getByRole('heading', { name: 'Edit Stream Route' })).toBeVisible();
   await uiCheckStreamRouteRequiredFields(page, streamRouteData);
 
@@ -95,21 +89,18 @@ test('CRUD stream route with all fields', async ({ page }) => {
   } as const;
 
   await page
-    .getByLabel('Server Address', { exact: true })
+    .getByRole('textbox', { name: 'Server Address', exact: true })
     .fill(updatedData.server_addr);
   await page
     .getByLabel('Server Port', { exact: true })
     .fill(updatedData.server_port.toString());
-  await page.getByLabel('Remote Address').fill(updatedData.remote_addr);
+  await page.getByRole('textbox', { name: 'Remote Address', exact: true }).fill(updatedData.remote_addr);
   await page.getByLabel('SNI').fill(updatedData.sni);
   await page.getByLabel('Description').first().fill(updatedData.desc);
+  await uiFillLabels(page, { 'updated': 'true' });
 
-  const labelsField = page.getByPlaceholder('Input text like `key:value`,').first();
-  await labelsField.fill('updated:true');
-  await labelsField.press('Enter');
 
-  // Submit edit and return to detail page
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await streamRoutesPom.save(page);
   await streamRoutesPom.isDetailPage(page);
 
   // Verify updated values from detail view
@@ -128,7 +119,7 @@ test('CRUD stream route with all fields', async ({ page }) => {
   await uiCheckStreamRouteRequiredFields(page, updatedData);
 
   // Delete from detail page
-  await uiDetailDelete(page);
+  await streamRoutesPom.startDelete(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await page.waitForURL((url) => url.pathname.endsWith('/stream_routes'));
 

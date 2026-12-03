@@ -19,7 +19,7 @@ import { servicesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiFillMonacoEditor, uiGetMonacoEditor, uiHasToastMsg } from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
 import { expect, type Request } from '@playwright/test';
 
 import {
@@ -65,8 +65,7 @@ test('a service with only a plugin is created without an upstream', async ({
   await pluginsPom.confirmAdd(addDialog);
   await expect(addDialog).toBeHidden();
 
-  await servicesPom.getAddBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Add Service Successfully' });
+  await servicesPom.submitAdd(page);
   await servicesPom.isDetailPage(page);
 
   expect(bodies).toHaveLength(1);
@@ -92,8 +91,7 @@ test('a service without an upstream stays without one after an edit', async ({
   await servicesPom.isDetailPage(page);
   await servicesPom.startEdit(page);
   await page.getByLabel('Description').first().fill('edited');
-  await servicesPom.getSaveBtn(page).click();
-  await uiHasToastMsg(page, { hasText: 'Edit Service Successfully' });
+  await servicesPom.save(page);
 
   const stored = (await getServiceReq(e2eReq, id)).value;
   expect(stored.desc).toBe('edited');

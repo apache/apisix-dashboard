@@ -27,11 +27,7 @@ import { pluginMetadataPom } from '@e2e/pom/plugin_metadata';
 import { pluginsPom } from '@e2e/pom/plugins';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor, uiHasToastMsg } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { API_PLUGIN_METADATA } from '@/config/constant';

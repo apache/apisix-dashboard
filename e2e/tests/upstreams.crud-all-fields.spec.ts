@@ -52,13 +52,7 @@ test('should CRUD upstream with all fields', async ({ page }) => {
   });
 
   // Submit the form
-  const addBtn = upstreamsPom.getAddBtn(page);
-  await addBtn.click();
-
-  // Wait for success message
-  await uiHasToastMsg(page, {
-    hasText: 'Add Upstream Successfully',
-  });
+  await upstreamsPom.submitAdd(page);
 
   // Verify automatic redirection to detail page
   await upstreamsPom.isDetailPage(page);
@@ -72,7 +66,7 @@ test('should CRUD upstream with all fields', async ({ page }) => {
 
   await test.step('return to list page and verify', async () => {
     // Return to the upstream list page
-    await upstreamsPom.getUpstreamNavBtn(page).click();
+    await upstreamsPom.backToList(page);
     await upstreamsPom.isIndexPage(page);
 
     // Verify the created upstream is visible in the list - using a more reliable method

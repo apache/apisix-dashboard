@@ -28,7 +28,7 @@ import type { APISIXType } from '@/types/schema/apisix';
 
 test('should navigate to SSLs page', async ({ page }) => {
   await test.step('navigate to SSLs page', async () => {
-    await sslsPom.getSSLNavBtn(page).click();
+    await sslsPom.backToList(page);
     await sslsPom.isIndexPage(page);
   });
 

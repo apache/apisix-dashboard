@@ -17,7 +17,6 @@
 import { secretsPom } from '@e2e/pom/secrets';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiDetailDelete, uiDetailEdit } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { API_SECRETS } from '@/config/constant';
@@ -46,7 +45,7 @@ test.describe('CRUD secret with required fields only (Vault)', () => {
       await secretsPom.getAddSecretBtn(page).click();
       await secretsPom.isAddPage(page);
 
-      await page.getByLabel('ID', { exact: true }).fill(createdSecretId);
+      await page.getByRole('textbox', { name: 'ID', exact: true }).fill(createdSecretId);
 
       // Vault is default
       await page.getByLabel('URI', { exact: true }).fill('http://vault.example.com:8200');
@@ -97,7 +96,7 @@ test.describe('CRUD secret with required fields only (Vault)', () => {
     });
 
     await test.step('enter edit mode and update fields', async () => {
-      await uiDetailEdit(page);
+      await secretsPom.startEdit(page);
 
       // Update Vault fields
       for (const [label, value] of Object.entries(updatedFields)) {
@@ -107,7 +106,7 @@ test.describe('CRUD secret with required fields only (Vault)', () => {
     });
 
     await test.step('save the changes', async () => {
-      await page.getByRole('button', { name: 'Save' }).click();
+      await secretsPom.save(page);
       await secretsPom.isDetailPage(page);
     });
 
@@ -127,7 +126,7 @@ test.describe('CRUD secret with required fields only (Vault)', () => {
       await row.getByRole('link').click();
       await secretsPom.isDetailPage(page);
 
-      await uiDetailDelete(page);
+      await secretsPom.startDelete(page);
 
       const deleteDialog = page.getByRole('dialog', { name: 'Delete Secret' });
       await expect(deleteDialog).toBeVisible();

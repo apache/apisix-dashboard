@@ -82,9 +82,10 @@ test('removing a plugin from a route requires confirmation', async ({
   }
 
   // A confirmation dialog must appear before the plugin is gone.
-  const dialog = page
-    .getByRole('dialog')
-    .filter({ hasText: /(delete|remove|confirm).*(plugin|cors)/i });
+  const dialog = page.getByRole('dialog', {
+    name: `Delete ${pluginName}`,
+    exact: true,
+  });
   await expect(dialog).toBeVisible({ timeout: 5000 });
 
   // The modal dialog hides the page behind it from the accessibility tree, so

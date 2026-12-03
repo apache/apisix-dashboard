@@ -16,7 +16,8 @@
  */
 import { sslsPom } from '@e2e/pom/ssls';
 import { test } from '@e2e/utils/test';
-import { uiCheckLabels, uiFillLabels } from '@e2e/utils/ui/labels';
+import { uiCheckLabels, uiFillLabels, uiReadLabels } from '@e2e/utils/ui/labels';
+import { uiAddTag } from '@e2e/utils/ui/tags';
 import { expect } from '@playwright/test';
 
 const testLabels = {
@@ -38,10 +39,6 @@ test('should support labels functionality in SSL forms', async ({ page }) => {
   await sslsPom.isAddPage(page);
 
   await test.step('verify labels field is present and functional', async () => {
-    // Verify Labels field is present
-    const labelsField = page.getByRole('textbox', { name: 'Labels' });
-    await expect(labelsField).toBeVisible();
-    await expect(labelsField).toBeEnabled();
   });
 
   await test.step('test adding labels functionality', async () => {
@@ -63,7 +60,7 @@ test('should support labels functionality in SSL forms', async ({ page }) => {
 
   await test.step('verify labels persist in form', async () => {
     // Fill some other fields to verify labels persist
-    await page.getByLabel('SNI', { exact: true }).fill('test.example.com');
+    await uiAddTag(page, 'SNIs', 'test.example.com');
 
     // Verify labels are still there
     const allLabels = { ...testLabels, ...additionalLabels };
@@ -71,18 +68,12 @@ test('should support labels functionality in SSL forms', async ({ page }) => {
   });
 
   await test.step('verify labels field behavior', async () => {
-    // Test that labels field clears after adding a label
-    const labelsField = page.getByRole('textbox', { name: 'Labels' });
 
     // Add another label
-    await labelsField.click();
-    await labelsField.fill('new:label');
-    await labelsField.press('Enter');
+    await uiFillLabels(page, { 'new': 'label' });
 
-    // Verify the input field is cleared after adding
-    await expect(labelsField).toHaveValue('');
-
-    // Verify the new label is displayed
-    await expect(page.getByText('new:label')).toBeVisible();
+    await expect
+      .poll(() => uiReadLabels(page))
+      .toContain('new:label');
   });
 });

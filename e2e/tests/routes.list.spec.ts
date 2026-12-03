@@ -30,7 +30,7 @@ import type { APISIXType } from '@/types/schema/apisix';
 
 test('should navigate to routes page', async ({ page }) => {
   await test.step('navigate to routes page', async () => {
-    await routesPom.getRouteNavBtn(page).click();
+    await routesPom.backToList(page);
     await routesPom.isIndexPage(page);
   });
 

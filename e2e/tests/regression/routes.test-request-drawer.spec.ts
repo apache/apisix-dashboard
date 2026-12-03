@@ -54,7 +54,8 @@ test('route test-request drawer prefills curl, updates live, and falls back when
 }) => {
   await routesPom.toDetail(page, ROUTE_ID);
 
-  await page.getByRole('button', { name: 'Test', exact: true }).click();
+  await routesPom.getActionsBtn(page).click();
+  await page.getByRole('menuitem', { name: 'Test', exact: true }).click();
 
   // Set a gateway base so curl is concrete.
   await page.getByLabel('Gateway URL').fill('http://127.0.0.1:9080');

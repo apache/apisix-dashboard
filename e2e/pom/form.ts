@@ -53,3 +53,17 @@ export const uiOpenAdvanced = async (ctx: Context) => {
     await heading.first().click();
   }
 };
+
+/** The section of a form that holds the upstream of a route or a service. */
+export const uiUpstreamSection = (ctx: Context) =>
+  ctx.getByRole('group', { name: /^Upstream( Upstream)?$/ }).first();
+
+/** Opens an editor that is only a button while it has no value. */
+export const uiOpenOnDemand = async (ctx: Context, label: string) => {
+  await uiOpenAdvanced(ctx);
+  const open = ctx.getByRole('button', {
+    name: `Configure ${label}`,
+    exact: true,
+  });
+  if ((await open.count()) > 0) await open.click();
+};

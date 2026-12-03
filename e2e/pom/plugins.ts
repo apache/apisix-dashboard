@@ -23,11 +23,11 @@ export const pluginsPom = {
   getSelectBtn: (page: Page) =>
     page.getByRole('button', { name: 'Select Plugins' }),
   getSelectDialog: (page: Page) =>
-    page.getByRole('dialog', { name: 'Select Plugins' }),
+    page.getByRole('dialog', { name: 'Select Plugins', exact: true }),
   getAddDialog: (page: Page) =>
-    page.getByRole('dialog', { name: 'Add Plugin' }),
+    page.getByRole('dialog', { name: 'Add Plugin', exact: true }),
   getEditDialog: (page: Page) =>
-    page.getByRole('dialog', { name: 'Edit Plugin' }),
+    page.getByRole('dialog', { name: 'Edit Plugin', exact: true }),
   /** Chooses a plugin of the picker, which opens its editor. */
   pick: (picker: Locator, plugin: string) =>
     picker

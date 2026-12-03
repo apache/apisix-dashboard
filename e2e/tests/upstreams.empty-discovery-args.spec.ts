@@ -17,7 +17,6 @@
 import { upstreamsPom } from '@e2e/pom/upstreams';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams, putUpstreamReq } from '@/apis/upstreams';
@@ -75,7 +74,7 @@ test('should preserve empty discovery_args after editing upstream', async ({
     await upstreamsPom.startEdit(page);
 
     // Verify we're in edit mode
-    const nameField = page.getByLabel('Name', { exact: true }).first();
+    const nameField = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(nameField).toBeEnabled();
 
     // Verify discovery fields are visible
@@ -91,13 +90,7 @@ test('should preserve empty discovery_args after editing upstream', async ({
     );
 
     // Save the changes
-    const saveBtn = upstreamsPom.getSaveBtn(page);
-    await saveBtn.click();
-
-    // Verify the update was successful
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await upstreamsPom.save(page);
 
     // Verify we're back in detail view mode
     await upstreamsPom.isDetailPage(page);

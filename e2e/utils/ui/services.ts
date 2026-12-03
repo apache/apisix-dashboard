@@ -20,7 +20,8 @@ import { expect } from '@playwright/test';
 import type { APISIXType } from '@/types/schema/apisix';
 
 import type { Test } from '../test';
-import { uiAddNode } from './upstreams-form';
+import { uiCheckLabels, uiFillLabels } from './labels';
+import { uiAddNode, uiNodeRow } from './upstreams-form';
 
 /**
  * Fill the service form with required fields
@@ -57,15 +58,8 @@ export async function uiFillServiceAllFields(
     // 2. Description - use first() to get service description, not upstream description
     await ctx.getByLabel('Description').first().fill(service.desc);
 
-    // 3. Labels - use placeholder to get service labels field, not upstream labels
-    const labelsField = (ctx as Page).getByPlaceholder('Input text like `key:value`,').first();
-    await expect(labelsField).toBeEnabled();
-    await labelsField.click();
-    await labelsField.fill('env:production');
-    await labelsField.press('Enter');
-    await labelsField.fill('version:v1');
-    await labelsField.press('Enter');
-    await expect(labelsField).toHaveValue('');
+    // 3. Labels of the service, which come before those of its upstream
+    await uiFillLabels(ctx, { env: 'production', version: 'v1' });
   });
 
   await test.step('fill in upstream configuration', async () => {
@@ -90,7 +84,7 @@ export async function uiFillServiceAllFields(
     await expect(websocketSwitch).toBeChecked();
 
     // 6. Hosts
-    const hostsField = ctx.getByRole('textbox', { name: 'Hosts' });
+    const hostsField = ctx.getByRole('combobox', { name: 'Hosts' });
     await expect(hostsField).toBeEnabled();
     await hostsField.click();
     await hostsField.fill('api.example.com');
@@ -112,33 +106,7 @@ export async function uiCheckServiceAllFields(
   const descriptionField = ctx.getByLabel('Description').first();
   await expect(descriptionField).toHaveValue(service.desc);
 
-  // Verify labels
-  await expect(ctx.getByText('env:production')).toBeVisible();
-  await expect(ctx.getByText('version:v1')).toBeVisible();
-
-  // Verify upstream nodes
-  const upstreamSection = ctx
-    .getByRole('group', { name: 'Upstream' })
-    .first();
-  await expect(
-    upstreamSection.getByRole('cell', { name: 'service-node1.example.com' })
-  ).toBeVisible();
-  await expect(
-    upstreamSection.getByRole('cell', { name: '8080' })
-  ).toBeVisible();
-  await expect(
-    upstreamSection.getByRole('cell', { name: '100', exact: true })
-  ).toBeVisible();
-
-  await expect(
-    upstreamSection.getByRole('cell', { name: 'service-node2.example.com' })
-  ).toBeVisible();
-  await expect(
-    upstreamSection.getByRole('cell', { name: '8081' })
-  ).toBeVisible();
-  await expect(
-    upstreamSection.getByRole('cell', { name: '50', exact: true })
-  ).toBeVisible();
+  await uiCheckLabels(ctx, { env: 'production', version: 'v1' });
 
   // Verify WebSocket is enabled
   const websocketSwitch = ctx.getByRole('switch', {
@@ -149,4 +117,18 @@ export async function uiCheckServiceAllFields(
   // Verify hosts
   await expect(ctx.getByText('api.example.com')).toBeVisible();
   await expect(ctx.getByText('www.example.com')).toBeVisible();
+}
+
+/** The nodes of `uiFillServiceAllFields`, on the upstream tab of a service. */
+export async function uiCheckServiceNodes(ctx: Page | Locator) {
+  // Verify upstream nodes
+  const upstreamSection = ctx.getByRole('group', { name: 'Upstream' }).first();
+  for (const [host, port, weight] of [
+    ['service-node1.example.com', '8080', '100'],
+    ['service-node2.example.com', '8081', '50'],
+  ]) {
+    const row = uiNodeRow(upstreamSection, host);
+    await expect(row.getByRole('cell').nth(1)).toHaveText(port);
+    await expect(row.getByRole('cell').nth(2)).toHaveText(weight);
+  }
 }

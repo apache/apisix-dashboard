@@ -19,7 +19,9 @@ import { expect } from '@playwright/test';
 
 import type { APISIXType } from '@/types/schema/apisix';
 
-import { uiAddNode } from './upstreams-form';
+import { uiCheckLabels, uiFillLabels } from './labels';
+import { uiChooseRef } from './ref';
+import { uiAddNode, uiNodeRow } from './upstreams-form';
 
 export const uiFillStreamRouteRequiredFields = async (
   page: Page,
@@ -27,7 +29,7 @@ export const uiFillStreamRouteRequiredFields = async (
 ) => {
   if (data.server_addr) {
     await page
-      .getByLabel('Server Address', { exact: true })
+      .getByRole('textbox', { name: 'Server Address', exact: true })
       .fill(data.server_addr);
   }
 
@@ -38,7 +40,7 @@ export const uiFillStreamRouteRequiredFields = async (
   }
 
   if (data.remote_addr) {
-    await page.getByLabel('Remote Address').fill(data.remote_addr);
+    await page.getByRole('textbox', { name: 'Remote Address', exact: true }).fill(data.remote_addr);
   }
 
   if (data.sni) {
@@ -49,13 +51,7 @@ export const uiFillStreamRouteRequiredFields = async (
     await page.getByLabel('Description').first().fill(data.desc);
   }
 
-  if (data.labels) {
-    const labelsField = page.getByPlaceholder('Input text like `key:value`,').first();
-    for (const [key, value] of Object.entries(data.labels)) {
-      await labelsField.fill(`${key}:${value}`);
-      await labelsField.press('Enter');
-    }
-  }
+  if (data.labels) await uiFillLabels(page, data.labels);
 };
 
 export const uiCheckStreamRouteRequiredFields = async (
@@ -63,7 +59,7 @@ export const uiCheckStreamRouteRequiredFields = async (
   data: Partial<APISIXType['StreamRoute']>
 ) => {
   if (data.server_addr) {
-    await expect(page.getByLabel('Server Address', { exact: true })).toHaveValue(
+    await expect(page.getByRole('textbox', { name: 'Server Address', exact: true })).toHaveValue(
       data.server_addr
     );
   }
@@ -75,7 +71,7 @@ export const uiCheckStreamRouteRequiredFields = async (
   }
 
   if (data.remote_addr) {
-    await expect(page.getByLabel('Remote Address')).toHaveValue(
+    await expect(page.getByRole('textbox', { name: 'Remote Address', exact: true })).toHaveValue(
       data.remote_addr
     );
   }
@@ -88,13 +84,7 @@ export const uiCheckStreamRouteRequiredFields = async (
     await expect(page.getByLabel('Description').first()).toHaveValue(data.desc);
   }
 
-  if (data.labels) {
-    // Labels are displayed as tags, check if the tags exist
-    for (const [key, value] of Object.entries(data.labels)) {
-      const labelTag = page.getByText(`${key}:${value}`, { exact: true });
-      await expect(labelTag).toBeVisible();
-    }
-  }
+  if (data.labels) await uiCheckLabels(page, data.labels);
 };
 
 export const uiFillStreamRouteAllFields = async (
@@ -147,7 +137,7 @@ export const uiFillStreamRouteAllFields = async (
   }
 
   if (data.protocol?.superior_id) {
-    await page.getByLabel('Superior ID').fill(data.protocol.superior_id);
+    await uiChooseRef(page, 'Superior ID', data.protocol.superior_id);
   }
 };
 
@@ -167,9 +157,8 @@ export const uiCheckStreamRouteAllFields = async (
   });
 
   // Check upstream nodes
-  const nodesSection = upstreamSection.getByRole('group', { name: 'Nodes' });
   for (const node of data.upstream?.nodes ?? []) {
-    await expect(nodesSection.getByRole('cell', { name: node.host })).toBeVisible();
+    await expect(uiNodeRow(upstreamSection, node.host)).toBeVisible();
   }
 
   // Check upstream retries
@@ -206,8 +195,8 @@ export const uiCheckStreamRouteAllFields = async (
   }
 
   if (data.protocol?.superior_id) {
-    await expect(page.getByLabel('Superior ID')).toHaveValue(
-      data.protocol.superior_id
-    );
+    await expect(
+      page.getByRole('combobox', { name: 'Superior ID' })
+    ).toContainText(data.protocol.superior_id);
   }
 };

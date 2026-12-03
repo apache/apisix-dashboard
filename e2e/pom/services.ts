@@ -14,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
 import { expect, type Page } from '@playwright/test';
 
 import { resourcePom } from './resource';
@@ -24,6 +25,7 @@ const pom = resourcePom({
   list: '/services',
   add: '/services/add',
   detail: '/services/$id/edit',
+  home: '/services/$id',
 });
 
 /** The pages of one kind of route below a service. The first id is its. */
@@ -62,8 +64,29 @@ export const serviceStreamRoutesPom = belowService(
   'stream_routes'
 );
 
+/** The upstream and the plugins of a service are saved on tabs of its page. */
+const tabs = {
+  toUpstreamTab: (page: Page, id: string) =>
+    uiGoto(page, '/services/$id/upstream', { id }),
+  toPluginsTab: (page: Page, id: string) =>
+    uiGoto(page, '/services/$id/plugins', { id }),
+  openRoutesTab: async (page: Page) => {
+    await pom.showHome(page);
+    await serviceRoutesPom.getTab(page).click();
+  },
+  openStreamRoutesTab: async (page: Page) => {
+    await pom.showHome(page);
+    await serviceStreamRoutesPom.getTab(page).click();
+  },
+  saveTab: async (page: Page) => {
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await uiHasToastMsg(page, { hasText: 'Edit Service Successfully' });
+  },
+};
+
 export const servicesPom = {
   ...pom,
+  ...tabs,
   getServiceNavBtn: pom.getNavBtn,
   getAddServiceBtn: pom.getAddEntryBtn,
   getServiceRoutesTab: serviceRoutesPom.getTab,

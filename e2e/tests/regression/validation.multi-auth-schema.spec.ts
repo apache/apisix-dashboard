@@ -21,16 +21,14 @@
 // Related issue:
 //   - apache/apisix-dashboard#3289 multi-auth schema validation wrong
 
+import { uiUpstreamSection } from '@e2e/pom/form';
 import { pluginsPom } from '@e2e/pom/plugins';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
+import { uiFillUri } from '@e2e/utils/ui/tags';
 import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
@@ -62,18 +60,15 @@ test('Route accepts multi-auth plugin with valid config', async ({ page }) => {
   await routesPom.isAddPage(page);
 
   await page
-    .getByLabel('Name', { exact: true })
+    .getByRole('textbox', { name: 'Name', exact: true })
     .first()
     .fill(randomId('reg-multiauth'));
-  await page.getByLabel('URI', { exact: true }).fill('/regression/multi-auth');
+  await uiFillUri(page, '/regression/multi-auth');
   await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: 'GET' }).click();
   await page.keyboard.press('Escape');
 
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
   await uiFillUpstreamRequiredFields(
     upstreamSection,
     { nodes, name: randomId('reg-up'), desc: 'reg' }
@@ -97,8 +92,7 @@ test('Route accepts multi-auth plugin with valid config', async ({ page }) => {
   });
 
   await test.step('submit route — schema must accept the valid config', async () => {
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+    await routesPom.submitAdd(page);
     await routesPom.isDetailPage(page);
   });
 

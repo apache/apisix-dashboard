@@ -18,12 +18,7 @@ import { consumerGroupsPom } from '@e2e/pom/consumer_groups';
 import { pluginsPom } from '@e2e/pom/plugins';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit, uiExpectDetailId } from '@e2e/utils/ui/detail';
+import { uiFillMonacoEditor, uiGetMonacoEditor, uiHasToastMsg } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumerGroups } from '@/apis/consumer_groups';
@@ -82,10 +77,7 @@ test('should CRUD Consumer Group with all fields', async ({ page }) => {
     await expect(addPluginDialog).toBeHidden();
 
     // Submit the form
-    await consumerGroupsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Consumer Group Successfully',
-    });
+    await consumerGroupsPom.submitAdd(page);
 
     // Should navigate to detail page
     await consumerGroupsPom.isDetailPage(page);
@@ -93,12 +85,11 @@ test('should CRUD Consumer Group with all fields', async ({ page }) => {
 
   await test.step('verify all fields in detail page', async () => {
     // Verify ID
-    await uiExpectDetailId(page, testId);
+    await consumerGroupsPom.expectId(page, testId);
 
     // Verify description
     const descField = page.getByRole('textbox', { name: 'Description' });
     await expect(descField).toHaveValue(testDesc);
-    await expect(descField).toBeDisabled();
 
     // Verify plugin is added
     await expect(page.getByTestId('plugin-basic-auth')).toBeVisible();
@@ -106,7 +97,7 @@ test('should CRUD Consumer Group with all fields', async ({ page }) => {
 
   await test.step('edit and update consumer group', async () => {
     // Click Edit button
-    await uiDetailEdit(page);
+    await consumerGroupsPom.startEdit(page);
 
     // Verify we're in edit mode
     const descField = page.getByRole('textbox', { name: 'Description' });
@@ -117,22 +108,18 @@ test('should CRUD Consumer Group with all fields', async ({ page }) => {
     await descField.fill('Updated description with all fields');
 
     // Save changes
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await consumerGroupsPom.save(page);
 
     // Verify we're back in detail view
     await consumerGroupsPom.isDetailPage(page);
 
     // Verify updated description
     await expect(descField).toHaveValue('Updated description with all fields');
-    await expect(descField).toBeDisabled();
   });
 
   await test.step('verify consumer group exists in list', async () => {
     // Navigate to list page
-    await consumerGroupsPom.getConsumerGroupNavBtn(page).click();
+    await consumerGroupsPom.backToList(page);
     await consumerGroupsPom.isIndexPage(page);
 
     // Verify consumer group exists
@@ -149,14 +136,11 @@ test('should CRUD Consumer Group with all fields', async ({ page }) => {
 
   await test.step('delete consumer group', async () => {
     // Click View to go to detail page
-    await page
-      .getByRole('row', { name: new RegExp(testId) })
-      .getByRole('link')
-      .click();
+    await consumerGroupsPom.openFromList(page, new RegExp(testId));
     await consumerGroupsPom.isDetailPage(page);
 
     // Delete consumer group
-    await uiDetailDelete(page);
+    await consumerGroupsPom.startDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete Consumer Group' })

@@ -150,17 +150,12 @@ test('no-op edit-save preserves service inline upstream health checks', async ({
       serviceGets += 1;
   });
 
-  await servicesPom.toDetail(page, id);
-  await servicesPom.isDetailPage(page);
+  await servicesPom.toUpstreamTab(page, id);
   await waitForDetailQueriesToSettle(() => serviceGets);
   // deterministic discriminator (see the route variant above)
-  await expect(page.getByRole('switch', { name: 'Health Check' })).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Health Checks' })).toBeChecked();
 
-  await servicesPom.startEdit(page);
-  await servicesPom.getSaveBtn(page).click();
-  await expect(
-    page.getByTestId('toast').filter({ hasText: /success/i })
-  ).toBeVisible();
+  await servicesPom.saveTab(page);
 
   const after = await e2eReq.get<{ value: APISIXType['Service'] }>(
     `/services/${id}`

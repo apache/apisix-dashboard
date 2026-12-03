@@ -34,11 +34,8 @@ import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
+import { uiFillUri } from '@e2e/utils/ui/tags';
 import { expect, type Page, type Request } from '@playwright/test';
 
 import { deleteAllRoutes, getRouteReq, putRouteReq } from '@/apis/routes';
@@ -79,8 +76,8 @@ test('add page: a route with only uri + public-api and no upstream is accepted',
   await routesPom.isAddPage(page);
 
   await test.step('fill name, uri and the public-api plugin only', async () => {
-    await page.getByLabel('Name', { exact: true }).first().fill(routeName);
-    await page.getByLabel('URI', { exact: true }).fill(routeUri);
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+    await uiFillUri(page, routeUri);
 
     await pluginsPom.getSelectBtn(page).click();
     const selectPluginsDialog = page.getByRole('dialog', {
@@ -100,8 +97,7 @@ test('add page: a route with only uri + public-api and no upstream is accepted',
   });
 
   await test.step('submit succeeds and lands on the detail page', async () => {
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'Add Route Successfully' });
+    await routesPom.submitAdd(page);
     await routesPom.isDetailPage(page);
   });
 
@@ -113,10 +109,10 @@ test('add page: a route with only uri + public-api and no upstream is accepted',
   });
 
   await test.step('Admin API stored a plugins-only route', async () => {
-    const routeId = page.url().split('/').pop()!;
+    const routeId = routesPom.idFromUrl(page);
     const route = (await getRouteReq(e2eReq, routeId))
       .value as APISIXType['Route'];
-    expect(route.uri).toBe(routeUri);
+    expect(route.uris).toEqual([routeUri]);
     expect(route.plugins).toHaveProperty(pluginName);
     expect(route.upstream).toBeUndefined();
     expect(route.upstream_id).toBeUndefined();
@@ -144,10 +140,9 @@ test('edit page: a no-op save keeps an API-created plugins-only route upstream-f
   await test.step('enter edit mode and save without changes', async () => {
     await routesPom.startEdit(page);
     await expect(
-      page.getByLabel('Name', { exact: true }).first()
+      page.getByRole('textbox', { name: 'Name', exact: true }).first()
     ).toBeEnabled();
-    await routesPom.getSaveBtn(page).click();
-    await uiHasToastMsg(page, { hasText: 'success' });
+    await routesPom.save(page);
     await routesPom.isDetailPage(page);
   });
 
@@ -160,7 +155,7 @@ test('edit page: a no-op save keeps an API-created plugins-only route upstream-f
   await test.step('Admin API route is still plugins-only', async () => {
     const route = (await getRouteReq(e2eReq, routeId))
       .value as APISIXType['Route'];
-    expect(route.uri).toBe(routeUri);
+    expect(route.uris).toEqual([routeUri]);
     expect(route.plugins).toHaveProperty(pluginName);
     expect(route.upstream).toBeUndefined();
   });

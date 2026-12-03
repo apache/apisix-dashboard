@@ -37,7 +37,7 @@ const deleteAllPluginConfigs = async (req: typeof e2eReq) => {
 
 test('should navigate to plugin configs page', async ({ page }) => {
   await test.step('navigate to plugin configs page', async () => {
-    await pluginConfigsPom.getPluginConfigNavBtn(page).click();
+    await pluginConfigsPom.backToList(page);
     await pluginConfigsPom.isIndexPage(page);
   });
 

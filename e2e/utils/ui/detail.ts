@@ -42,12 +42,9 @@ export const uiIsReadOnlyDetail = async (page: Page, timeout?: number) => {
 
 export const uiExpectDetailId = async (page: Page, id: string) => {
   await uiViewIdBtn(page).click();
-  const popover = page.getByRole('dialog');
-  await expect(popover.getByText(id, { exact: true })).toBeVisible();
+  // a drawer that edits the resource is a dialog too
+  const popover = page.locator('[role="dialog"]:has(> code)');
+  await expect(popover.locator('code')).toHaveText(id);
   await page.keyboard.press('Escape');
   await expect(popover).toBeHidden();
 };
-
-/** The id of the resource of a detail page, which ends its address. */
-export const uiDetailIdFromUrl = (page: Page) =>
-  decodeURIComponent(new URL(page.url()).pathname.split('/').pop() ?? '');

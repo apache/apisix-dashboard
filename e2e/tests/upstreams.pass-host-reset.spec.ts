@@ -19,7 +19,7 @@ import { randomId } from '@e2e/utils/common';
 import { test } from '@e2e/utils/test';
 import { uiHasToastMsg } from '@e2e/utils/ui';
 import { uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
-import { uiAddNode, uiSelectOption } from '@e2e/utils/ui/upstreams-form';
+import { uiAddNode, uiEditNode, uiSelectOption } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 /**
@@ -40,7 +40,7 @@ test('should preserve pass_host value when editing upstream nodes', async ({
 
   await test.step('create upstream with pass_host=node via UI', async () => {
     // Fill in the Name field
-    await page.getByLabel('Name', { exact: true }).fill(upstreamName);
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill(upstreamName);
 
     await uiAddNode(page, { host: 'my-service.my-namespace.svc' });
 
@@ -48,10 +48,7 @@ test('should preserve pass_host value when editing upstream nodes', async ({
     await uiSelectOption(page, 'Pass Host', 'node');
 
     // Submit the form
-    await upstreamsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Upstream Successfully',
-    });
+    await upstreamsPom.submitAdd(page);
   });
 
   await test.step('verify auto navigate to detail page', async () => {
@@ -88,12 +85,7 @@ test('should preserve pass_host value when editing upstream nodes', async ({
   });
 
   await test.step('save and verify pass_host is preserved', async () => {
-    const saveBtn = upstreamsPom.getSaveBtn(page);
-    await saveBtn.click();
-
-    await uiHasToastMsg(page, {
-      hasText: 'Edit Upstream Successfully',
-    });
+    await upstreamsPom.save(page);
 
     // Verify we're back in detail view mode
     await upstreamsPom.isDetailPage(page);
@@ -121,7 +113,7 @@ test('should preserve pass_host value when editing upstream nodes', async ({
 
   await test.step('delete upstream via UI', async () => {
     // Navigate to list page first to avoid ambiguity with node delete buttons
-    await upstreamsPom.getUpstreamNavBtn(page).click();
+    await upstreamsPom.backToList(page);
     await upstreamsPom.isIndexPage(page);
 
     const row = upstreamsPom.getRow(page, upstreamName);
@@ -152,7 +144,7 @@ test('should preserve pass_host value "rewrite" when editing upstream nodes', as
 
   await test.step('create upstream with pass_host=rewrite via UI', async () => {
     // Fill in the Name field
-    await page.getByLabel('Name', { exact: true }).fill(upstreamName);
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill(upstreamName);
 
     await uiAddNode(page, { host: 'my-service.svc' });
 
@@ -163,10 +155,7 @@ test('should preserve pass_host value "rewrite" when editing upstream nodes', as
     await page.getByLabel('Upstream Host').fill('custom.host.example.com');
 
     // Submit the form
-    await upstreamsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Upstream Successfully',
-    });
+    await upstreamsPom.submitAdd(page);
   });
 
   await test.step('verify auto navigate to detail page', async () => {
@@ -188,11 +177,8 @@ test('should preserve pass_host value "rewrite" when editing upstream nodes', as
   await test.step('edit and modify nodes', async () => {
     await upstreamsPom.startEdit(page);
 
-    const nodesSection = page.getByRole('group', { name: 'Nodes' });
-    const firstRow = nodesSection.getByRole('row').nth(1);
-
     // Modify the existing node's weight
-    await firstRow.getByLabel('Weight', { exact: true }).fill('10');
+    await uiEditNode(page, 'my-service.svc', { weight: 10 });
   });
 
   await test.step('verify values before saving', async () => {
@@ -208,12 +194,7 @@ test('should preserve pass_host value "rewrite" when editing upstream nodes', as
   });
 
   await test.step('save and verify values are preserved', async () => {
-    const saveBtn = upstreamsPom.getSaveBtn(page);
-    await saveBtn.click();
-
-    await uiHasToastMsg(page, {
-      hasText: 'Edit Upstream Successfully',
-    });
+    await upstreamsPom.save(page);
 
     const passHostSection = page.getByRole('group', { name: 'Pass Host' });
     const passHostField = passHostSection.getByRole('combobox', {
@@ -224,7 +205,7 @@ test('should preserve pass_host value "rewrite" when editing upstream nodes', as
   });
 
   await test.step('delete upstream via UI', async () => {
-    await upstreamsPom.getUpstreamNavBtn(page).click();
+    await upstreamsPom.backToList(page);
     await upstreamsPom.isIndexPage(page);
 
     const row = upstreamsPom.getRow(page, upstreamName);

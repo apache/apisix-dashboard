@@ -231,7 +231,7 @@ test('deletes the credentials of a consumer', async ({ page }) => {
     });
   }
   try {
-    await page.goto(`./consumers/detail/${username}/credentials`);
+    await page.goto(`./consumers/${username}/credentials`);
     await selectAll(page).click();
     await deleteSelected(page).click();
     await confirmDelete(page);

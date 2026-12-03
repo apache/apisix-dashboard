@@ -65,7 +65,7 @@ test('route with vars created via Admin API', async ({ page }) => {
     // Verify the detail page loaded successfully
     await routesPom.isDetailPage(page);
 
-    const name = page.getByLabel('Name', { exact: true }).first();
+    const name = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(name).toHaveValue(routeId);
   });
 });

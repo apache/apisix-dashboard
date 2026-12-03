@@ -36,7 +36,6 @@ import { routesPom } from '@e2e/pom/routes';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { uiGoto, uiHasToastMsg } from '@e2e/utils/ui';
-import { uiDetailDelete } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
 
@@ -125,10 +124,10 @@ test('consumer delete (raw req.delete) shows an error toast when the request get
     }
   );
 
-  await uiGoto(page, '/consumers/detail/$username', {
+  await uiGoto(page, '/consumers/$username', {
     username: deleteTargetUsername,
   });
-  await uiDetailDelete(page);
+  await routesPom.startDelete(page);
   await page
     .getByRole('dialog', { name: 'Delete Consumer' })
     .getByRole('button', { name: 'Delete' })

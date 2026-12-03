@@ -18,12 +18,7 @@ import { consumerGroupsPom } from '@e2e/pom/consumer_groups';
 import { pluginsPom } from '@e2e/pom/plugins';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit, uiExpectDetailId } from '@e2e/utils/ui/detail';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumerGroups } from '@/apis/consumer_groups';
@@ -70,10 +65,7 @@ test('should CRUD Consumer Group with required fields', async ({ page }) => {
     await expect(addPluginDialog).toBeHidden();
 
     // Submit the form
-    await consumerGroupsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Consumer Group Successfully',
-    });
+    await consumerGroupsPom.submitAdd(page);
 
     // Should navigate to detail page
     await consumerGroupsPom.isDetailPage(page);
@@ -81,12 +73,12 @@ test('should CRUD Consumer Group with required fields', async ({ page }) => {
 
   await test.step('verify consumer group in detail page', async () => {
     // Verify the ID
-    await uiExpectDetailId(page, testId);
+    await consumerGroupsPom.expectId(page, testId);
   });
 
   await test.step('verify consumer group exists in list', async () => {
     // Navigate to list page
-    await consumerGroupsPom.getConsumerGroupNavBtn(page).click();
+    await consumerGroupsPom.backToList(page);
     await consumerGroupsPom.isIndexPage(page);
 
     // Verify consumer group exists in list
@@ -100,32 +92,25 @@ test('should CRUD Consumer Group with required fields', async ({ page }) => {
 
   await test.step('navigate to detail and verify can edit', async () => {
     // Click View button to go to detail page
-    await page
-      .getByRole('row', { name: new RegExp(testId) })
-      .getByRole('link')
-      .click();
+    await consumerGroupsPom.openFromList(page, new RegExp(testId));
     await consumerGroupsPom.isDetailPage(page);
 
     // Click Edit button
-    await uiDetailEdit(page);
+    await consumerGroupsPom.startEdit(page);
 
     // Verify we're in edit mode
     const descField = page.getByRole('textbox', { name: 'Description' });
     await expect(descField).toBeEnabled();
 
-    // Cancel without making changes. The Edit→Cancel guard only warns when
-    // the form actually holds unsaved edits (see src/hooks/useEditCancelGuard.tsx),
-    // so a pristine Cancel returns straight to view mode without a modal.
-    await page.getByRole('button', { name: 'Cancel' }).click();
-
-    // Verify we're back in detail view
-    await consumerGroupsPom.isDetailPage(page);
-    await expect(descField).toBeDisabled();
+    // A form without changes closes without a question
+    await consumerGroupsPom.cancel(page);
+    await consumerGroupsPom.isIndexPage(page);
+    await consumerGroupsPom.openFromList(page, new RegExp(testId));
   });
 
   await test.step('delete consumer group', async () => {
     // Click Delete button
-    await uiDetailDelete(page);
+    await consumerGroupsPom.startDelete(page);
 
     // Confirm deletion in dialog
     await page

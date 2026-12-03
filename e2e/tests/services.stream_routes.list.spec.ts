@@ -120,7 +120,7 @@ test('should only show stream routes with current service_id', async ({
     await servicesPom.openFromList(page, serviceName);
     await servicesPom.isDetailPage(page);
 
-    await servicesPom.getServiceStreamRoutesTab(page).click();
+    await servicesPom.openStreamRoutesTab(page);
     await servicesPom.isServiceStreamRoutesPage(page);
 
     // Stream routes from another service should not be visible
@@ -175,7 +175,7 @@ test('should display stream routes list under service', async ({ page }) => {
   await servicesPom.isDetailPage(page);
 
   // Navigate to Stream Routes tab
-  await servicesPom.getServiceStreamRoutesTab(page).click();
+  await servicesPom.openStreamRoutesTab(page);
   await servicesPom.isServiceStreamRoutesPage(page);
 
   await test.step('should display all stream routes under service', async () => {
@@ -209,12 +209,8 @@ test('should display stream routes list under service', async ({ page }) => {
     await servicesPom.isServiceStreamRouteDetailPage(page);
 
     // Verify we're on the correct stream route detail page
-    const serverAddrField = page.getByLabel('Server Address', { exact: true });
+    const serverAddrField = page.getByRole('textbox', { name: 'Server Address', exact: true });
     await expect(serverAddrField).toHaveValue(streamRoutes[0].server_addr);
-
-    // Verify service_id is correct
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toHaveValue(testServiceId);
   });
 
   await test.step('should have Add Stream Route button', async () => {
@@ -228,11 +224,6 @@ test('should display stream routes list under service', async ({ page }) => {
 
     await addStreamRouteBtn.click();
     await servicesPom.isServiceStreamRouteAddPage(page);
-
-    // Verify service_id is pre-filled
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toHaveValue(testServiceId);
-    await expect(serviceIdField).toBeDisabled();
   });
 
   await test.step('should show correct stream route count', async () => {

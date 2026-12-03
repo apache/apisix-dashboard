@@ -49,9 +49,8 @@ test('a row has one link to its detail and a menu named after it', async ({
 
   await uiOpenRowMenu(row);
   const items = page.getByRole('menuitem');
-  await expect(items).toHaveCount(1);
   // what destroys comes last
-  await expect(items.last()).toHaveText('Delete');
+  await expect(items).toHaveText(['Edit', 'Test', 'Disable', 'Delete']);
   await page.keyboard.press('Escape');
 
   await row.getByRole('link').click();

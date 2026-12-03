@@ -19,12 +19,8 @@ import { pluginsPom } from '@e2e/pom/plugins';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
-import { uiDetailDelete, uiDetailEdit, uiViewIdBtn } from '@e2e/utils/ui/detail';
+import { uiFillMonacoEditor, uiGetMonacoEditor, uiHasToastMsg } from '@e2e/utils/ui';
+import { uiViewIdBtn } from '@e2e/utils/ui/detail';
 import { expect } from '@playwright/test';
 
 import { API_PLUGIN_CONFIGS } from '@/config/constant';
@@ -66,7 +62,7 @@ test('should CRUD plugin config with required fields', async ({ page }) => {
   await test.step('submit with required fields', async () => {
     // Fill in the Name field
     await page
-      .getByLabel('Name', { exact: true })
+      .getByRole('textbox', { name: 'Name', exact: true })
       .first()
       .fill(pluginConfigName);
 
@@ -93,10 +89,7 @@ test('should CRUD plugin config with required fields', async ({ page }) => {
     await expect(addPluginDialog).toBeHidden();
 
     // Submit the form
-    await pluginConfigsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Plugin Config Successfully',
-    });
+    await pluginConfigsPom.submitAdd(page);
   });
 
   await test.step('auto navigate to plugin config detail page', async () => {
@@ -107,9 +100,8 @@ test('should CRUD plugin config with required fields', async ({ page }) => {
     await expect(uiViewIdBtn(page)).toBeVisible();
 
     // Verify the plugin config name
-    const name = page.getByLabel('Name', { exact: true }).first();
+    const name = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(name).toHaveValue(pluginConfigName);
-    await expect(name).toBeDisabled();
 
     // Verify the plugin exists
     await expect(page.getByTestId('plugin-response-rewrite')).toBeVisible();
@@ -117,10 +109,10 @@ test('should CRUD plugin config with required fields', async ({ page }) => {
 
   await test.step('edit and update plugin config in detail page', async () => {
     // Click the Edit button in the detail page
-    await uiDetailEdit(page);
+    await pluginConfigsPom.startEdit(page);
 
     // Verify we're in edit mode - fields should be editable now
-    const nameField = page.getByLabel('Name', { exact: true }).first();
+    const nameField = page.getByRole('textbox', { name: 'Name', exact: true }).first();
     await expect(nameField).toBeEnabled();
 
     // Update the name field
@@ -144,24 +136,18 @@ test('should CRUD plugin config with required fields', async ({ page }) => {
     await expect(editPluginDialog).toBeHidden();
 
     // Click the Save button to save changes
-    const saveBtn = page.getByRole('button', { name: 'Save' });
-    await saveBtn.click();
-
-    // Verify the update was successful
-    await uiHasToastMsg(page, {
-      hasText: 'success',
-    });
+    await pluginConfigsPom.save(page);
 
     // Verify we're back in detail view mode
     await pluginConfigsPom.isDetailPage(page);
 
     // Verify the updated fields
-    await expect(page.getByLabel('Name', { exact: true }).first()).toHaveValue(
+    await expect(page.getByRole('textbox', { name: 'Name', exact: true }).first()).toHaveValue(
       `${pluginConfigName}-updated`
     );
 
     // Return to list page and verify the plugin config exists
-    await pluginConfigsPom.getPluginConfigNavBtn(page).click();
+    await pluginConfigsPom.backToList(page);
     await pluginConfigsPom.isIndexPage(page);
 
     // Find the row with our plugin config
@@ -172,7 +158,7 @@ test('should CRUD plugin config with required fields', async ({ page }) => {
   });
 
   await test.step('plugin config should exist in list page', async () => {
-    await pluginConfigsPom.getPluginConfigNavBtn(page).click();
+    await pluginConfigsPom.backToList(page);
     await pluginConfigsPom.isIndexPage(page);
     await expect(
       page.getByRole('link', { name: `${pluginConfigName}-updated` })
@@ -190,7 +176,7 @@ test('should CRUD plugin config with required fields', async ({ page }) => {
     // We're already on the detail page from the previous step
 
     // Delete the plugin config
-    await uiDetailDelete(page);
+    await pluginConfigsPom.startDelete(page);
 
     await page
       .getByRole('dialog', { name: 'Delete Plugin Config' })
