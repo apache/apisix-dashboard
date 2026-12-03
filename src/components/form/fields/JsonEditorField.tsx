@@ -23,7 +23,7 @@ import {
 import { JsonEditor, type JsonEditorProps } from '@/components/form/JsonEditor';
 
 export type JsonEditorFieldProps = Omit<FormItemProps, 'layout'> &
-  Pick<JsonEditorProps, 'readOnly' | 'schema' | 'loading' | 'height'>;
+  Pick<JsonEditorProps, 'schema' | 'loading' | 'height'>;
 
 /**
  * A Monaco editor for a value that is JSON text. The value stays the text,
@@ -31,7 +31,6 @@ export type JsonEditorFieldProps = Omit<FormItemProps, 'layout'> &
  * shows the error of the field and blocks the submit.
  */
 export const JsonEditorField = ({
-  readOnly,
   schema,
   loading,
   height = 200,
@@ -43,7 +42,6 @@ export const JsonEditorField = ({
       <JsonEditor
         value={field.state.value ?? ''}
         onChange={(v) => field.handleChange(v)}
-        readOnly={readOnly}
         schema={schema}
         loading={loading}
         height={height}

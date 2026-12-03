@@ -36,7 +36,6 @@
     },
     "btn": {
       "add": "Añadir",
-      "addARow": "Añadir una fila",
       "cancel": "Cancelar",
       "confirm": "Confirmar",
       "copied": "Copiado",
@@ -57,7 +56,6 @@
     },
     "info": {
       "id": "ID",
-      "title": "Información",
       "update_time": "Actualizado en"
     },
     "json": {
@@ -96,12 +94,10 @@
     "routes": {
       "enableWebsocket": "Habilitar WebSocket",
       "filterFunc": "Función de Filtro",
-      "host": "Host",
       "hosts": "Hosts",
       "matchRules": "Reglas de Coincidencia",
       "methods": "Métodos HTTP",
       "priority": "Prioridad",
-      "remoteAddr": "Dirección Remota",
       "remoteAddrs": "Direcciones Remotas",
       "service": "Servicio",
       "uri": "URI",
@@ -131,7 +127,6 @@
       },
       "manager": "Gestor de Secretos",
       "managerConfig": "Configuración del Gestor",
-      "title": "Configuración de Secretos",
       "vault": {
         "namespace": "Espacio de Nombres",
         "prefix": "Prefijo",
@@ -168,7 +163,6 @@
       "key": "Clave Privada",
       "keyHidden": "••••••",
       "keyHint": "La puerta de enlace nunca devuelve claves privadas. Introduzca la clave de nuevo para guardar cualquier cambio.",
-      "sni": "SNI",
       "snis": "SNIs",
       "ssl_protocols": "Protocolos SSL",
       "type": "Tipo de Certificado",
@@ -252,8 +246,6 @@
       "findUpstreamFrom": "Encontrar Upstream desde",
       "hashOn": "Hash en",
       "hashOnDesc": "Esto será válido cuando `type` sea `chash`",
-      "identifier": "Identificador de Upstream",
-      "inline": "Configuración Inline de Upstream",
       "keepalivePool": {
         "idleTimeout": "Tiempo de Inactividad",
         "requests": "Solicitudes",
@@ -277,7 +269,6 @@
         "priority": {
           "title": "Prioridad"
         },
-        "title": "Nodos",
         "weight": {
           "title": "Peso"
         },
@@ -293,7 +284,6 @@
       "retryTimeout": "Tiempo de espera de reintento",
       "scheme": "Esquema",
       "serviceDiscovery": {
-        "serviceName": "Nombre del Servicio",
         "title": "Descubrimiento de Servicios"
       },
       "serviceId": "ID de Servicio",
@@ -316,7 +306,6 @@
         "verify": "Verificar"
       },
       "type": "Tipo",
-      "updateTime": "Hora de Actualización",
       "upstreamHost": "Host de Upstream",
       "upstreamHostDesc": "Configura esto cuando `pass_host` sea `rewrite`",
       "upstreamId": "ID de Upstream",
@@ -325,12 +314,18 @@
         "reference": "Upstream existente",
         "nodes": "Nodos",
         "discovery": "Descubrimiento de servicios"
-      }
+      },
+      "schemeSpecific": "Específico"
     },
     "optional": "(Opcional)",
     "advanced": "Configuración avanzada",
     "configure": "Configurar",
-    "configureNamed": "Configurar {{name}}"
+    "configureNamed": "Configurar {{name}}",
+    "validation": {
+      "json": "El formato JSON no es válido",
+      "blankName": "El nombre no puede contener solo espacios en blanco",
+      "eitherOr": "Rellene '{{first}}' o '{{second}}', pero no ambos"
+    }
   },
   "globalRules": {
     "singular": "Regla Global",
@@ -537,7 +532,6 @@
     "methods": "Métodos",
     "noMatch": "No hay resultados coincidentes",
     "noMatchHint": "Cambie la búsqueda para ver más.",
-    "plugins": "Plugins",
     "search": {
       "name": "Buscar por nombre",
       "uri": "URI",
@@ -566,16 +560,12 @@
       "disableText": "{{target}} deja de tener efecto hasta que se habilite de nuevo."
     }
   },
-  "mark": {
-    "question": "¿?"
-  },
   "noData": "Sin Datos",
   "or": "O",
   "pluginConfigs": {
     "singular": "Configuración de Plugin"
   },
   "pluginMetadata": {
-    "search": "Buscar Metadatos de Plugin",
     "singular": "Metadatos de Plugin",
     "add": "Añadir metadatos de plugin",
     "loadFailed": "No se pudieron cargar los metadatos de: {{names}}"
@@ -586,7 +576,6 @@
   "routes": {
     "singular": "Ruta"
   },
-  "seconds": "Segundos",
   "secrets": {
     "singular": "Secreto"
   },
@@ -628,25 +617,29 @@
     "enabled": "Habilitado"
   },
   "test": {
-    "title": "Test request",
-    "entry": "Test",
-    "gatewayUrl": "Gateway URL",
+    "title": "Solicitud de prueba",
+    "entry": "Probar",
+    "gatewayUrl": "URL del gateway",
     "gatewayUrlPlaceholder": "http://127.0.0.1:9080",
-    "gatewayUrlRequired": "Set the gateway URL first",
-    "method": "Method",
-    "path": "Path",
-    "wildcardHint": "Replace the wildcard/regex with a concrete path",
-    "headers": "Headers",
-    "addHeader": "Add header",
-    "removeHeader": "Remove header",
-    "body": "Body",
+    "gatewayUrlRequired": "Configure primero la URL del gateway",
+    "method": "Método",
+    "path": "Ruta de acceso",
+    "wildcardHint": "Sustituya el comodín o la expresión regular por una ruta concreta",
+    "headers": "Cabeceras",
+    "addHeader": "Añadir cabecera",
+    "removeHeader": "Eliminar cabecera",
+    "body": "Cuerpo",
     "curl": "curl",
-    "copy": "Copy",
-    "copied": "Copied",
-    "send": "Send request",
-    "response": "Response",
-    "responseHeaders": "Headers",
-    "blocked": "The browser couldn't read a response (likely cross-origin or unreachable). Copy the command above and run it in a terminal."
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "send": "Enviar solicitud",
+    "response": "Respuesta",
+    "responseHeaders": "Cabeceras",
+    "blocked": "El navegador no pudo leer una respuesta (probablemente por origen cruzado o porque no es accesible). Copie el comando de arriba y ejecútelo en una terminal.",
+    "headerName": "Nombre de la cabecera {{index}}",
+    "headerValue": "Valor de la cabecera {{index}}",
+    "headerNamePlaceholder": "Cabecera",
+    "headerValuePlaceholder": "Valor"
   },
   "upstreams": {
     "singular": "Upstream"
@@ -657,14 +650,15 @@
     "notFound": {
       "description": "{{name}} no existe o se ha eliminado.",
       "back": "Volver a {{name}}"
-    }
+    },
+    "status": "Estado de error: {{status}}",
+    "network": "Error de red"
   },
   "a11y": {
     "close": "Cerrar",
-    "openSettings": "Open settings",
-    "selectLanguage": "Select language",
-    "tableOfContents": "Tabla de contenidos",
-    "toggleNavigation": "Toggle navigation"
+    "openSettings": "Abrir ajustes",
+    "selectLanguage": "Seleccionar idioma",
+    "toggleNavigation": "Mostrar u ocultar la navegación"
   },
   "header": {
     "back": "Volver",

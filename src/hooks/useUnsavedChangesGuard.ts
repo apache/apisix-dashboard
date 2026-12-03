@@ -35,11 +35,6 @@ export type GuardedForm = {
 export const hasUnsavedValues = (form: GuardedForm) =>
   isFormDirty(form.options.defaultValues, form.state.values);
 
-type UseUnsavedChangesGuardOptions = {
-  /** Skip the guard entirely, for example on a detail page in read-only mode. */
-  disabled?: boolean;
-};
-
 /**
  * Block router navigations and tab close while the form holds unsaved work.
  *
@@ -53,10 +48,7 @@ type UseUnsavedChangesGuardOptions = {
  * from the defaults, so the guard would otherwise block the page's own
  * success redirect.
  */
-export const useUnsavedChangesGuard = (
-  form: GuardedForm,
-  options: UseUnsavedChangesGuardOptions = {}
-) => {
+export const useUnsavedChangesGuard = (form: GuardedForm) => {
   const { t } = useTranslation();
   const bypassRef = useRef(false);
 
@@ -72,7 +64,6 @@ export const useUnsavedChangesGuard = (
   }, [hasUnsavedChanges, t]);
 
   useBlocker({
-    disabled: options.disabled,
     enableBeforeUnload: hasUnsavedChanges,
     shouldBlockFn,
   });

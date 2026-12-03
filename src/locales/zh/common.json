@@ -36,7 +36,6 @@
     },
     "btn": {
       "add": "新增",
-      "addARow": "新增一行",
       "cancel": "取消",
       "confirm": "确认",
       "copied": "已复制",
@@ -57,7 +56,6 @@
     },
     "info": {
       "id": "ID",
-      "title": "信息",
       "update_time": "更新时间"
     },
     "json": {
@@ -96,12 +94,10 @@
     "routes": {
       "enableWebsocket": "启用WebSocket",
       "filterFunc": "过滤函数",
-      "host": "主机",
       "hosts": "主机列表",
       "matchRules": "匹配规则",
       "methods": "HTTP方法",
       "priority": "优先级",
-      "remoteAddr": "远程地址",
       "remoteAddrs": "远程地址列表",
       "service": "服务",
       "uri": "URI",
@@ -131,7 +127,6 @@
       },
       "manager": "密钥管理器",
       "managerConfig": "管理器配置",
-      "title": "密钥配置",
       "vault": {
         "namespace": "命名空间",
         "prefix": "前缀",
@@ -168,7 +163,6 @@
       "key": "私钥",
       "keyHidden": "••••••",
       "keyHint": "网关不会返回私钥。保存任何修改都需要重新填入私钥。",
-      "sni": "SNI",
       "snis": "SNI 列表",
       "ssl_protocols": "SSL协议",
       "type": "证书类型",
@@ -252,8 +246,6 @@
       "findUpstreamFrom": "从以下来源查找上游",
       "hashOn": "哈希依据",
       "hashOnDesc": "`type` 为 `chash` 时生效",
-      "identifier": "上游标识符",
-      "inline": "内联上游配置",
       "keepalivePool": {
         "idleTimeout": "空闲超时时间",
         "requests": "请求数",
@@ -277,7 +269,6 @@
         "priority": {
           "title": "优先级"
         },
-        "title": "节点",
         "weight": {
           "title": "权重"
         },
@@ -293,7 +284,6 @@
       "retryTimeout": "重试超时时间",
       "scheme": "协议",
       "serviceDiscovery": {
-        "serviceName": "服务名称",
         "title": "服务发现"
       },
       "serviceId": "服务ID",
@@ -316,7 +306,6 @@
         "verify": "校验"
       },
       "type": "类型",
-      "updateTime": "更新时间",
       "upstreamHost": "上游主机名",
       "upstreamHostDesc": "`pass_host` 为 `rewrite` 时设置",
       "upstreamId": "上游ID",
@@ -325,12 +314,18 @@
         "reference": "引用已有上游",
         "nodes": "填写节点",
         "discovery": "服务发现"
-      }
+      },
+      "schemeSpecific": "特定协议"
     },
     "optional": "（可选）",
     "advanced": "高级设置",
     "configure": "配置",
-    "configureNamed": "配置 {{name}}"
+    "configureNamed": "配置 {{name}}",
+    "validation": {
+      "json": "JSON 格式无效",
+      "blankName": "名称不能只包含空白字符",
+      "eitherOr": "'{{first}}' 和 '{{second}}' 必须且只能填写一个"
+    }
   },
   "globalRules": {
     "singular": "全局规则",
@@ -537,7 +532,6 @@
     "methods": "请求方法",
     "noMatch": "没有匹配的结果",
     "noMatchHint": "修改搜索条件后再试。",
-    "plugins": "插件",
     "search": {
       "name": "按名称搜索",
       "uri": "URI",
@@ -566,16 +560,12 @@
       "disableText": "{{target}} 在重新启用之前不再生效。"
     }
   },
-  "mark": {
-    "question": "?"
-  },
   "noData": "无数据",
   "or": "OR",
   "pluginConfigs": {
     "singular": "插件配置"
   },
   "pluginMetadata": {
-    "search": "搜索插件元数据",
     "singular": "插件元数据",
     "add": "添加插件元数据",
     "loadFailed": "以下插件的元数据加载失败：{{names}}"
@@ -586,7 +576,6 @@
   "routes": {
     "singular": "路由"
   },
-  "seconds": "秒",
   "secrets": {
     "singular": "密钥提供方"
   },
@@ -646,7 +635,11 @@
     "send": "发送请求",
     "response": "响应",
     "responseHeaders": "响应头",
-    "blocked": "浏览器无法读取响应(很可能是跨域或不可达)。请复制上面的命令到终端运行。"
+    "blocked": "浏览器无法读取响应(很可能是跨域或不可达)。请复制上面的命令到终端运行。",
+    "headerName": "请求头 {{index}} 名称",
+    "headerValue": "请求头 {{index}} 值",
+    "headerNamePlaceholder": "请求头",
+    "headerValuePlaceholder": "值"
   },
   "upstreams": {
     "singular": "上游"
@@ -657,13 +650,14 @@
     "notFound": {
       "description": "该{{name}}不存在，可能已被删除。",
       "back": "返回{{name}}"
-    }
+    },
+    "status": "错误状态码：{{status}}",
+    "network": "网络错误"
   },
   "a11y": {
     "close": "关闭",
     "openSettings": "打开设置",
     "selectLanguage": "选择语言",
-    "tableOfContents": "目录",
     "toggleNavigation": "切换导航"
   },
   "header": {

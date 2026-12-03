@@ -30,7 +30,6 @@ type ToggleSectionProps<T> = {
   restore: (taken: T) => void;
   /** Whether a section that holds nothing starts switched on. */
   defaultOn?: boolean;
-  disabled?: boolean;
   children: ReactNode;
 };
 
@@ -40,7 +39,7 @@ type ToggleSectionProps<T> = {
  * switching it on again puts them back.
  */
 export function ToggleSection<T>(props: ToggleSectionProps<T>) {
-  const { title, description, filled, disabled, children } = props;
+  const { title, description, filled, children } = props;
   const [chosen, setChosen] = useState(props.defaultOn ?? false);
   const taken = useRef<{ value: T }>(undefined);
   const on = chosen || filled;
@@ -52,7 +51,6 @@ export function ToggleSection<T>(props: ToggleSectionProps<T>) {
         <Switch
           aria-label={title}
           checked={on}
-          disabled={disabled}
           onCheckedChange={(next) => {
             setChosen(next);
             if (!next) {

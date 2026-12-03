@@ -17,6 +17,7 @@
 
 import { toast } from '@api7/ui-components';
 import axios, { AxiosError, type AxiosResponse } from 'axios';
+import { t } from 'i18next';
 import { getDefaultStore } from 'jotai';
 import { stringify } from 'qs';
 
@@ -85,7 +86,8 @@ req.interceptors.response.use(
       if (matchSkipInterceptor(err)) return Promise.reject(err);
       const res = err.response as AxiosResponse<APISIXRespErr>;
       const d = res.data;
-      const message = d?.error_msg || d?.message || `Error status: ${res.status}`;
+      const message =
+        d?.error_msg || d?.message || t('error.status', { status: res.status });
       // A 404 on a read is data — "this does not exist" — which the page
       // itself now renders; the gateway's raw wording ("Key not found") as
       // a red toast is noise. A 404 from a write is a real surprise the
@@ -112,7 +114,7 @@ req.interceptors.response.use(
       // DeleteResourceBtn) and react-query paths all surface feedback.
       // `matchSkipInterceptor` can't apply: there is no status code to match.
       // `id` dedupes retries and concurrent failures into one notification.
-      const message = err.message || 'Network Error';
+      const message = err.message || t('error.network');
       toast.error(message, { id: message });
     }
     return Promise.reject(err);

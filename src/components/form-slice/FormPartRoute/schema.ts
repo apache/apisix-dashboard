@@ -14,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { t } from 'i18next';
 import { z } from 'zod';
 
 import { APISIX } from '@/types/schema/apisix';
@@ -37,7 +38,7 @@ const varsJSONString = z
         return false;
       }
     },
-    { message: 'JSON format is not valid' }
+    () => ({ message: t('form.validation.json') })
   );
 
 export const RoutePostSchema = APISIX.Route.omit({

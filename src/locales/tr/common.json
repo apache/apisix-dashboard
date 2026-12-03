@@ -1,7 +1,7 @@
 {
   "apisix": {
     "dashboard": "APISIX Dashboard",
-    "logo": "APISIX Logo"
+    "logo": "APISIX Logosu"
   },
   "consumerGroups": {
     "singular": "Consumer Grubu"
@@ -36,7 +36,6 @@
     },
     "btn": {
       "add": "Ekle",
-      "addARow": "Satır ekle",
       "cancel": "İptal",
       "confirm": "Onayla",
       "copied": "Kopyalandı",
@@ -57,7 +56,6 @@
     },
     "info": {
       "id": "ID",
-      "title": "Bilgi",
       "update_time": "Güncellenme"
     },
     "json": {
@@ -96,12 +94,10 @@
     "routes": {
       "enableWebsocket": "WebSocket Aktif",
       "filterFunc": "Filter Fonksiyonu",
-      "host": "Host",
       "hosts": "Host'lar",
       "matchRules": "Eşleşme Kuralları",
       "methods": "HTTP Method'ları",
       "priority": "Öncelik",
-      "remoteAddr": "Remote Adres",
       "remoteAddrs": "Remote Adresler",
       "service": "Service",
       "uri": "URI",
@@ -113,7 +109,7 @@
       "aws": {
         "access_key_id": "Access Key ID",
         "endpoint_url": "Endpoint URL",
-        "region": "Region",
+        "region": "Bölge",
         "secret_access_key": "Secret Access Key",
         "session_token": "Session Token"
       },
@@ -123,18 +119,17 @@
         "auth_file": "Auth Dosyası",
         "client_email": "Client Email",
         "entries_uri": "Entries URI",
-        "private_key": "Private Key",
-        "project_id": "Project ID",
-        "scope": "Scope",
-        "ssl_verify": "SSL Verify",
+        "private_key": "Özel Anahtar",
+        "project_id": "Proje Kimliği",
+        "scope": "Kapsam",
+        "ssl_verify": "SSL Doğrulama",
         "token_uri": "Token URI"
       },
       "manager": "Secret Manager",
       "managerConfig": "Manager Config",
-      "title": "Secret Yapılandırması",
       "vault": {
-        "namespace": "Namespace",
-        "prefix": "Prefix",
+        "namespace": "Ad Alanı",
+        "prefix": "Önek",
         "token": "Token",
         "uri": "URI"
       }
@@ -142,7 +137,7 @@
     "services": {
       "enableWebsocket": "WebSocket Aktif",
       "hosts": "Host'lar",
-      "script": "Script",
+      "script": "Betik",
       "settings": "Service Ayarları",
       "firstRoute": "İlk rotayı ekle",
       "firstRouteDesc": "Servisle birlikte bir rota oluştur",
@@ -153,25 +148,24 @@
       }
     },
     "ssls": {
-      "cert": "Certificate",
+      "cert": "Sertifika",
       "cert_key_list": {
         "add": "Çift ekle",
         "delete": "Çifti sil",
-        "title": "Certificate ve Key Çiftleri"
+        "title": "Sertifika ve Anahtar Çiftleri"
       },
       "client": {
-        "ca": "Client CA Certificate",
-        "depth": "Verification Depth",
+        "ca": "İstemci CA Sertifikası",
+        "depth": "Doğrulama Derinliği",
         "skipMtlsUriRegex": "mTLS URI Regex'i Atla",
-        "title": "Client"
+        "title": "İstemci"
       },
-      "key": "Private Key",
+      "key": "Özel Anahtar",
       "keyHidden": "••••••",
       "keyHint": "Ağ geçidi özel anahtarları asla döndürmez. Değişiklikleri kaydetmek için anahtarı yeniden girin.",
-      "sni": "SNI",
       "snis": "SNI'ler",
       "ssl_protocols": "SSL Protocol'leri",
-      "type": "Certificate Tipi",
+      "type": "Sertifika Tipi",
       "tls": "TLS"
     },
     "streamRoutes": {
@@ -183,9 +177,9 @@
         "title": "Protocol Bilgisi"
       },
       "remoteAddr": "Remote Adres",
-      "server": "Server",
-      "serverAddr": "Server Adresi",
-      "serverPort": "Server Port",
+      "server": "Sunucu",
+      "serverAddr": "Sunucu Adresi",
+      "serverPort": "Sunucu Portu",
       "sni": "SNI"
     },
     "tagsInput": {
@@ -200,69 +194,67 @@
     "upstreams": {
       "checks": {
         "active": {
-          "concurrency": "Concurrency",
+          "concurrency": "Eşzamanlılık",
           "healthy": {
             "http_statuses": "HTTP Status'leri",
-            "interval": "Interval",
+            "interval": "Aralık",
             "successes": "Başarı Sayısı",
-            "title": "Healthy"
+            "title": "Sağlıklı"
           },
           "host": "Host",
-          "http_path": "HTTP Path",
+          "http_path": "HTTP Yolu",
           "http_request_headers": "HTTP Request Header'ları",
-          "https_verify_certificate": "HTTPS Certificate Verify",
+          "https_verify_certificate": "HTTPS Sertifikasını Doğrula",
           "port": "Port",
-          "timeout": "Timeout",
-          "title": "Active",
+          "timeout": "Zaman Aşımı",
+          "title": "Aktif",
           "type": "Tip",
           "unhealthy": {
             "http_failures": "HTTP Failure'ları",
             "http_statuses": "HTTP Status'leri",
-            "interval": "Interval",
+            "interval": "Aralık",
             "tcp_failures": "TCP Failure'ları",
             "timeouts": "Timeout'lar",
-            "title": "Unhealthy"
+            "title": "Sağlıksız"
           }
         },
         "passive": {
           "healthy": {
             "http_statuses": "HTTP Status'leri",
             "successes": "Başarı Sayısı",
-            "title": "Healthy"
+            "title": "Sağlıklı"
           },
-          "title": "Passive",
+          "title": "Pasif",
           "type": "Tip",
           "unhealthy": {
             "http_failures": "HTTP Failure'ları",
             "http_statuses": "HTTP Status'leri",
             "tcp_failures": "TCP Failure'ları",
             "timeouts": "Timeout'lar",
-            "title": "Unhealthy"
+            "title": "Sağlıksız"
           }
         },
         "title": "Health Check'ler"
       },
-      "connectionConfiguration": "Connection Configuration",
+      "connectionConfiguration": "Bağlantı Yapılandırması",
       "discoveryArgs": {
-        "title": "Discovery Args"
+        "title": "Keşif Argümanları"
       },
       "discoveryType": {
-        "title": "Discovery Type"
+        "title": "Keşif Türü"
       },
       "findUpstreamFrom": "Upstream'i Nereden Bul",
-      "hashOn": "Hash On",
+      "hashOn": "Hash Kaynağı",
       "hashOnDesc": "`type` değeri `chash` olduğunda geçerlidir",
-      "identifier": "Upstream Identifier",
-      "inline": "Inline Upstream Config",
       "keepalivePool": {
-        "idleTimeout": "Idle Timeout",
+        "idleTimeout": "Boşta Kalma Zaman Aşımı",
         "requests": "Request Sayısı",
         "size": "Boyut",
-        "title": "Keepalive Pool"
+        "title": "Keepalive Havuzu"
       },
-      "key": "Key",
+      "key": "Anahtar",
       "keyDesc": "`type` değeri `chash` olduğunda geçerlidir",
-      "loadBalancing": "Load Balancing",
+      "loadBalancing": "Yük Dengeleme",
       "nodes": {
         "action": {
           "title": "İşlem"
@@ -275,11 +267,10 @@
           "title": "Port"
         },
         "priority": {
-          "title": "Priority"
+          "title": "Öncelik"
         },
-        "title": "Node'lar",
         "weight": {
-          "title": "Weight"
+          "title": "Ağırlık"
         },
         "edit": "Düğümü düzenle",
         "search": "Ana makineye göre ara",
@@ -287,36 +278,34 @@
         "priorityTab": "Öncelik {{priority}}",
         "repeated": "{{node}} düğümü zaten listede."
       },
-      "passHost": "Pass Host",
+      "passHost": "Host Aktarımı",
       "retries": "Retry Sayısı",
-      "retry": "Retry",
-      "retryTimeout": "Retry Timeout",
-      "scheme": "Scheme",
+      "retry": "Yeniden Deneme",
+      "retryTimeout": "Yeniden Deneme Zaman Aşımı",
+      "scheme": "Şema",
       "serviceDiscovery": {
-        "serviceName": "Service Adı",
-        "title": "Service Discovery"
+        "title": "Servis Keşfi"
       },
       "serviceId": "Service ID",
       "serviceName": {
         "title": "Service Adı"
       },
       "timeout": {
-        "connect": "Connect",
-        "read": "Read",
-        "send": "Send",
-        "title": "Timeout"
+        "connect": "Bağlantı",
+        "read": "Okuma",
+        "send": "Gönderme",
+        "title": "Zaman Aşımı"
       },
       "title": "Upstream",
       "tls": {
-        "clientCert": "Client Cert",
-        "clientCertId": "Client Cert ID",
-        "clientCertKeyPair": "Client Cert Key Pair",
-        "clientKey": "Client Key",
+        "clientCert": "İstemci Sertifikası",
+        "clientCertId": "İstemci Sertifikası ID",
+        "clientCertKeyPair": "İstemci Sertifika ve Anahtar Çifti",
+        "clientKey": "İstemci Anahtarı",
         "title": "TLS",
-        "verify": "Verify"
+        "verify": "Doğrula"
       },
       "type": "Tip",
-      "updateTime": "Güncelleme Zamanı",
       "upstreamHost": "Upstream Host",
       "upstreamHostDesc": "`pass_host` değeri `rewrite` olduğunda ayarlayın",
       "upstreamId": "Upstream ID",
@@ -325,12 +314,18 @@
         "reference": "Mevcut upstream",
         "nodes": "Düğümler",
         "discovery": "Servis keşfi"
-      }
+      },
+      "schemeSpecific": "Özel"
     },
     "optional": "(İsteğe bağlı)",
     "advanced": "Gelişmiş ayarlar",
     "configure": "Yapılandır",
-    "configureNamed": "{{name}} yapılandır"
+    "configureNamed": "{{name}} yapılandır",
+    "validation": {
+      "json": "JSON biçimi geçerli değil",
+      "blankName": "Ad yalnızca boşluk karakterlerinden oluşamaz",
+      "eitherOr": "'{{first}}' veya '{{second}}' alanlarından yalnızca biri doldurulmalıdır"
+    }
   },
   "globalRules": {
     "singular": "Global Rule",
@@ -537,7 +532,6 @@
     "methods": "Yöntemler",
     "noMatch": "Eşleşen sonuç yok",
     "noMatchHint": "Daha fazlasını görmek için aramayı değiştirin.",
-    "plugins": "Eklentiler",
     "search": {
       "name": "Ada göre ara",
       "uri": "URI",
@@ -566,16 +560,12 @@
       "disableText": "{{target}} yeniden etkinleştirilene kadar geçerli olmaz."
     }
   },
-  "mark": {
-    "question": "?"
-  },
   "noData": "Veri Yok",
   "or": "VEYA",
   "pluginConfigs": {
     "singular": "Plugin Config"
   },
   "pluginMetadata": {
-    "search": "Plugin Metadata Ara",
     "singular": "Plugin Metadata",
     "add": "Eklenti meta verisi ekle",
     "loadFailed": "Şunların meta verisi yüklenemedi: {{names}}"
@@ -586,7 +576,6 @@
   "routes": {
     "singular": "Route"
   },
-  "seconds": "Saniye",
   "secrets": {
     "singular": "Secret"
   },
@@ -628,25 +617,29 @@
     "enabled": "Aktif"
   },
   "test": {
-    "title": "Test request",
-    "entry": "Test",
-    "gatewayUrl": "Gateway URL",
+    "title": "Test isteği",
+    "entry": "Test Et",
+    "gatewayUrl": "Gateway URL adresi",
     "gatewayUrlPlaceholder": "http://127.0.0.1:9080",
-    "gatewayUrlRequired": "Set the gateway URL first",
-    "method": "Method",
-    "path": "Path",
-    "wildcardHint": "Replace the wildcard/regex with a concrete path",
-    "headers": "Headers",
-    "addHeader": "Add header",
-    "removeHeader": "Remove header",
-    "body": "Body",
+    "gatewayUrlRequired": "Önce gateway URL adresini ayarlayın",
+    "method": "Yöntem",
+    "path": "Yol",
+    "wildcardHint": "Joker karakteri/regex ifadesini somut bir yolla değiştirin",
+    "headers": "Başlıklar",
+    "addHeader": "Başlık ekle",
+    "removeHeader": "Başlığı kaldır",
+    "body": "Gövde",
     "curl": "curl",
-    "copy": "Copy",
-    "copied": "Copied",
-    "send": "Send request",
-    "response": "Response",
-    "responseHeaders": "Headers",
-    "blocked": "The browser couldn't read a response (likely cross-origin or unreachable). Copy the command above and run it in a terminal."
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "send": "İsteği gönder",
+    "response": "Yanıt",
+    "responseHeaders": "Başlıklar",
+    "blocked": "Tarayıcı yanıtı okuyamadı (büyük olasılıkla çapraz kaynak veya erişilemiyor). Yukarıdaki komutu kopyalayıp bir terminalde çalıştırın.",
+    "headerName": "{{index}} numaralı başlığın adı",
+    "headerValue": "{{index}} numaralı başlığın değeri",
+    "headerNamePlaceholder": "Başlık",
+    "headerValuePlaceholder": "Değer"
   },
   "upstreams": {
     "singular": "Upstream"
@@ -657,14 +650,15 @@
     "notFound": {
       "description": "{{name}} bulunamadı. Silinmiş olabilir.",
       "back": "{{name}} listesine dön"
-    }
+    },
+    "status": "Hata durumu: {{status}}",
+    "network": "Ağ Hatası"
   },
   "a11y": {
     "close": "Kapat",
-    "openSettings": "Open settings",
-    "selectLanguage": "Select language",
-    "tableOfContents": "İçindekiler",
-    "toggleNavigation": "Toggle navigation"
+    "openSettings": "Ayarları aç",
+    "selectLanguage": "Dil seç",
+    "toggleNavigation": "Gezinmeyi aç/kapat"
   },
   "header": {
     "back": "Geri",

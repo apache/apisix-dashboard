@@ -46,9 +46,7 @@ import {
 import { RowAction, RowActions } from '@/components/page/RowActions';
 import type { APISIXType } from '@/types/schema/apisix';
 
-export type NodesFieldProps = Omit<FormItemProps, 'layout'> & {
-  readOnly?: boolean;
-};
+export type NodesFieldProps = Omit<FormItemProps, 'layout'>;
 
 /**
  * The nodes of an upstream: a search by host and the button that adds one, a
@@ -56,7 +54,7 @@ export type NodesFieldProps = Omit<FormItemProps, 'layout'> & {
  * is added and changed in a dialog. The nodes of the object form are shown as
  * a list and stay as they are until the user changes one.
  */
-export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
+export const NodesField = (itemProps: NodesFieldProps) => {
   const field = useFieldContext<
     APISIXType['UpstreamNodeListOrObj'] | undefined
   >();
@@ -103,12 +101,10 @@ export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
             onValueChange={setSearch}
             className="w-64"
           />
-          {!readOnly && (
-            <Button type="button" onClick={() => setEditing(null)}>
-              <Plus aria-hidden="true" />
-              {t('form.upstreams.nodes.add')}
-            </Button>
-          )}
+          <Button type="button" onClick={() => setEditing(null)}>
+            <Plus aria-hidden="true" />
+            {t('form.upstreams.nodes.add')}
+          </Button>
         </div>
         {current && (
           <Tabs
@@ -137,15 +133,13 @@ export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
               <TableHead className="w-2/5">{titles.host}</TableHead>
               <TableHead className="w-1/5">{titles.port}</TableHead>
               <TableHead className="w-1/5">{titles.weight}</TableHead>
-              {!readOnly && (
-                <TableHead>{t('form.upstreams.nodes.action.title')}</TableHead>
-              )}
+              <TableHead>{t('form.upstreams.nodes.action.title')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {!current && (
               <TableRow>
-                <TableCell colSpan={readOnly ? 3 : 4}>{t('noData')}</TableCell>
+                <TableCell colSpan={4}>{t('noData')}</TableCell>
               </TableRow>
             )}
             {current?.items.map(({ node, index }) => (
@@ -157,31 +151,29 @@ export const NodesField = ({ readOnly, ...itemProps }: NodesFieldProps) => {
                 </TableCell>
                 <TableCell>{node.port ?? '-'}</TableCell>
                 <TableCell>{node.weight}</TableCell>
-                {!readOnly && (
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => setEditing(index)}
+                <TableCell>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setEditing(index)}
+                    >
+                      {t('form.btn.edit')}
+                    </Button>
+                    <RowActions label={node.host}>
+                      <RowAction
+                        destructive
+                        onClick={() =>
+                          field.handleChange(
+                            nodes.filter((_, i) => i !== index)
+                          )
+                        }
                       >
-                        {t('form.btn.edit')}
-                      </Button>
-                      <RowActions label={node.host}>
-                        <RowAction
-                          destructive
-                          onClick={() =>
-                            field.handleChange(
-                              nodes.filter((_, i) => i !== index)
-                            )
-                          }
-                        >
-                          {t('form.btn.delete')}
-                        </RowAction>
-                      </RowActions>
-                    </div>
-                  </TableCell>
-                )}
+                        {t('form.btn.delete')}
+                      </RowAction>
+                    </RowActions>
+                  </div>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

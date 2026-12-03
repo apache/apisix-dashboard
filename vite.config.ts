@@ -39,9 +39,9 @@ if (inDevContainer) {
 export default defineConfig({
   base: BASE_PATH,
   test: {
-    // unit tests live under src/; the Playwright specs in e2e/ must not
-    // be collected even when vitest is invoked without the src filter
-    include: ['src/**/*.test.{ts,tsx}'],
+    // unit tests live under src/ and scripts/; the Playwright specs in e2e/
+    // must not be collected even when vitest is invoked without a filter
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
   },
   server: {
     // as an example, if you want to use the e2e server as the api server,
@@ -100,7 +100,9 @@ export default defineConfig({
       semicolons: false,
     }),
     i18nProgress({
-      langs: readdirSync('./src/locales'),
+      langs: readdirSync('./src/locales', { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name),
       baseLang: 'en',
       getTranslationDir: (lang) => `./src/locales/${lang}`,
     }),

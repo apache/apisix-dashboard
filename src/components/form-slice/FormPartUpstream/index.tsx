@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
 import { useFormCards, useOptional } from '@/components/form/form-cards';
-import { FormDisabledScope } from '@/components/form/FormDisabledScope';
+import { FORM_BLOCK } from '@/components/form/rows';
 import { APISIX } from '@/types/schema/apisix';
 
 import { FormOrDivider } from '../FormOrDivider';
@@ -40,11 +40,13 @@ const options = (opts: readonly { value: string }[]) =>
 const schemeGroups = [
   { label: 'L7', values: APISIX.UpstreamSchemeL7.options.map((o) => o.value) },
   { label: 'L4', values: APISIX.UpstreamSchemeL4.options.map((o) => o.value) },
-  { label: 'Specific', values: [APISIX.UpstreamSchemeSpecific.value] },
-];
+  {
+    label: 'form.upstreams.schemeSpecific',
+    values: [APISIX.UpstreamSchemeSpecific.value],
+  },
+] as const;
 
 type UpstreamPartProps = {
-  readOnly?: boolean;
   /** Left out where the part that holds the upstream chooses its source. */
   source?: 'own' | 'nodes' | 'discovery';
 };
@@ -61,7 +63,6 @@ export const FormPartUpstream = withFieldGroup({
   props: {} as UpstreamPartProps,
   render: function FormPartUpstreamRender({
     group,
-    readOnly = false,
     source = 'own',
   }) {
     const { t } = useTranslation();
@@ -77,7 +78,7 @@ export const FormPartUpstream = withFieldGroup({
 
     const nodes = (
       <group.AppField name="nodes">
-        {(f) => <f.NodesField readOnly={readOnly} />}
+        {(f) => <f.NodesField />}
       </group.AppField>
     );
     const discovery = (
@@ -137,7 +138,6 @@ export const FormPartUpstream = withFieldGroup({
             <f.ResourceRefField
               resource="ssls"
               label={t(`${pre}.tls.clientCertId`)}
-              disabled={readOnly}
             />
           )}
         </group.AppField>
@@ -145,7 +145,7 @@ export const FormPartUpstream = withFieldGroup({
     );
 
     return (
-      <FormDisabledScope disabled={readOnly}>
+      <div className={FORM_BLOCK}>
         <FormPartBasic
           form={group}
           fields={{ name: 'name', desc: 'desc', labels: 'labels' }}
@@ -164,7 +164,6 @@ export const FormPartUpstream = withFieldGroup({
               }}
               nodes={nodes}
               discovery={discovery}
-              readOnly={readOnly}
             />
           ) : (
             <FormSection legend={t(`${pre}.findUpstreamFrom`)}>
@@ -185,7 +184,11 @@ export const FormPartUpstream = withFieldGroup({
               >
                 {schemeGroups.map((g) => (
                   <SelectGroup key={g.label}>
-                    <SelectGroupLabel>{g.label}</SelectGroupLabel>
+                    <SelectGroupLabel>
+                      {g.label === 'L7' || g.label === 'L4'
+                        ? g.label
+                        : t(g.label)}
+                    </SelectGroupLabel>
                     {g.values.map((v) => (
                       <SelectItem key={v} value={v}>
                         {v}
@@ -294,7 +297,6 @@ export const FormPartUpstream = withFieldGroup({
                 <ToggleSection
                   title={t(`${pre}.keepalivePool.title`)}
                   filled={filled}
-                  disabled={readOnly}
                   take={() => {
                     const taken = group.state.values.keepalive_pool;
                     group.setFieldValue('keepalive_pool', undefined);
@@ -316,7 +318,6 @@ export const FormPartUpstream = withFieldGroup({
               {(f) => (
                 <f.SwitchField
                   label={t(`${pre}.tls.verify`)}
-                  disabled={readOnly}
                 />
               )}
             </group.AppField>
@@ -334,7 +335,6 @@ export const FormPartUpstream = withFieldGroup({
                   <ToggleSection
                     title={t(`${pre}.tls.clientCertKeyPair`)}
                     filled={filled}
-                    disabled={readOnly}
                     take={() => {
                       const tls = group.state.values.tls;
                       const taken = {
@@ -369,14 +369,13 @@ export const FormPartUpstream = withFieldGroup({
         </FormSection>
         <FormSectionChecks
           form={group}
-          readOnly={readOnly}
           fields={{
             checks: 'checks',
             __checksEnabled: '__checksEnabled',
             __checksPassiveEnabled: '__checksPassiveEnabled',
           }}
         />
-      </FormDisabledScope>
+      </div>
     );
   },
 });

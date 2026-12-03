@@ -6,6 +6,7 @@ The frame around every page and the parts shared by pages, built from `@api7/ui-
 
 - `AppShell.tsx`: the fixed header, the fixed navigation on the left and the page area, which is a grey canvas (`bg-page`) behind the cards. The header height and the navigation width come from `config/constant.ts` and reach the three areas as CSS variables, so their offsets cannot drift apart. Below the `md` width the navigation is hidden until the toggle in the header opens it.
 - `Header/`: the logo, the navigation toggle, the Docs link, the settings button and the language menu. Docs is icon-only below `md` so that long locales still fit on one row. The language button keeps `a11y.selectLanguage` in its accessible name, followed by the visible language name.
+- `UIProvider.tsx`: the toaster, the confirm dialogs and the language of the component library, whose own texts are covered in [Texts of the component library](../locales/README.md#texts-of-the-component-library).
 - `Navbar.tsx`: one `SidebarItem` per entry of `config/navRoutes.ts`, rendered as a router `Link`. The icon is decorative, so the accessible name of a link is its label alone, which the POMs of every resource rely on.
 - `UICommitSha.tsx`: the short commit of the UI build at the foot of the navigation, copied whole on click.
 - `page/SettingsModal.tsx`: the admin key. The root error page mounts it as well, so that a refused key can be replaced there. The key being typed is a draft: Confirm checks it against the Admin API, stores it only when it is accepted, then loads the page again. A refused key keeps the dialog open with the reason. While no key was ever stored, `AdminKeyGate.tsx` shows only this dialog, above the router, so that no loader sends a request; skipping it stores an empty key, which serves an Admin API without key authentication. The dialog has no close button and ignores a click outside; its footer and the Escape key close it.
@@ -22,7 +23,7 @@ The frame around every page and the parts shared by pages, built from `@api7/ui-
 - `form-slice/FormSection/` is a native `fieldset` with a `legend`, drawn as a card inside drawers and form pages.
 - The plugin UI (`form-slice/FormItemPlugins/`) and `page/RouteTestDrawer` use the library `Drawer`. The plugin editor drawer ignores Escape on purpose, because the editor uses it for its own popups, and every other way to close it asks for confirmation when there are edits. The confirm dialogs open above a drawer, because both layers are portals and the later one paints on top.
 - Buttons keep their default size. `size="sm"` is only for a button that sits in a line of text, such as Retry in an alert, Clear filters, View ID and the back link.
-- `form/JsonEditor.tsx` is marked with `data-base-ui-swipe-ignore`, because a mouse drag inside a drawer swipes it away. Mark any other area where a drag means something else. `fill` makes the editor take the rest of a flex column, and it offers Format unless it is read-only or in another language.
+- `form/JsonEditor.tsx` is marked with `data-base-ui-swipe-ignore`, because a mouse drag inside a drawer swipes it away. Mark any other area where a drag means something else. `fill` makes the editor take the rest of a flex column, and it offers Format unless it is in another language.
 - `styles/tailwind.css` imports Tailwind's preflight into the `base` layer, so a bare `h1`, `p`, `ul`, `a` or `button` has no browser default style: give it the classes it needs.
 
 ## Page layout
@@ -60,7 +61,7 @@ A route loader takes what is cached, however old, and `useSuspenseQuery` does no
 - A write that calls `req` directly has to call `dropCachedQueries` after it succeeds, as `page/DeleteResourceBtn.tsx` does.
 - Queries on screen are kept, so a page that shows what it has just changed refetches that query itself.
 - A list that stays on screen under a drawer is read again with `refetchLists`. It finds the lists by `meta.list`, which the list query options of `apis/hooks.ts` carry, so a list query that is written by hand needs it too.
-- A translation that puts a value of the user into an attribute turns the escaping of i18next off, since React escapes it again.
+- i18next does not escape the values of a translation (`config/i18n.ts`), because React escapes what it renders. Never put a translation into `dangerouslySetInnerHTML`. `Trans` reads its sentence as markup, so a value of the user in it needs the escaping back, as in `page/DeleteConfirmText.tsx`.
 
 ## Tables
 

@@ -17,7 +17,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
-import { FormDisabledScope } from '@/components/form/FormDisabledScope';
+import { FORM_BLOCK } from '@/components/form/rows';
 
 import { FormPartBasic } from '../FormPartBasic';
 import type { UpstreamFormValues } from '../FormPartUpstream/schema';
@@ -47,7 +47,6 @@ type StreamRouteValues = {
 };
 
 type StreamRoutePartProps = {
-  readOnly?: boolean;
   /** Leaves the service of a stream route out, which keeps it as it is. */
   hideService?: boolean;
 };
@@ -58,7 +57,6 @@ export const FormPartStreamRoute = withFieldGroup({
   props: {} as StreamRoutePartProps,
   render: function FormPartStreamRouteRender({
     group,
-    readOnly = false,
     hideService = false,
   }) {
     const { t } = useTranslation();
@@ -66,7 +64,7 @@ export const FormPartStreamRoute = withFieldGroup({
     const pre = 'form.streamRoutes';
     return (
       <>
-        <FormDisabledScope disabled={readOnly}>
+        <div className={FORM_BLOCK}>
           <FormPartBasic
             form={group}
             fields={{ name: 'name', desc: 'desc', labels: 'labels' }}
@@ -95,17 +93,13 @@ export const FormPartStreamRoute = withFieldGroup({
             form={group}
             fields={{ upstream_id: 'upstream_id', upstream: 'upstream' }}
             defaultOn={!serviceId}
-            readOnly={readOnly}
           />
-        </FormDisabledScope>
-        {/* Not inside the disabled scope: a disabled fieldset would also
-            disable the search of the plugins. */}
+        </div>
         <FormSectionPlugins
           form={group}
           fields={{ plugins: 'plugins' }}
-          readOnly={readOnly}
         />
-        <FormDisabledScope disabled={readOnly}>
+        <div className={FORM_BLOCK}>
           <FormSection legend={t(`${pre}.protocol.title`)}>
             <group.AppField name="protocol.name">
               {(f) => <f.TextField label={t(`${pre}.protocol.name`)} />}
@@ -130,7 +124,7 @@ export const FormPartStreamRoute = withFieldGroup({
               )}
             </group.AppField>
           </FormSection>
-        </FormDisabledScope>
+        </div>
       </>
     );
   },

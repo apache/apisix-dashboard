@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
 import { useOptional } from '@/components/form/form-cards';
-import { FormDisabledScope } from '@/components/form/FormDisabledScope';
+import { FORM_BLOCK } from '@/components/form/rows';
 import { APISIX } from '@/types/schema/apisix';
 
 import { AdvancedSection } from '../AdvancedSection';
@@ -54,7 +54,6 @@ type RouteValues = {
 };
 
 type RoutePartProps = {
-  readOnly?: boolean;
   /** Leaves the service of a route out, which keeps it as it is. */
   hideService?: boolean;
 };
@@ -65,17 +64,13 @@ const methods = APISIX.HttpMethod.options.map((o) => o.value);
 export const FormPartRoute = withFieldGroup({
   defaultValues: {} as RouteValues,
   props: {} as RoutePartProps,
-  render: function FormPartRouteRender({
-    group,
-    readOnly = false,
-    hideService = false,
-  }) {
+  render: function FormPartRouteRender({ group, hideService = false }) {
     const { t } = useTranslation();
     const optional = useOptional();
     const v = group.state.values;
     return (
       <>
-        <FormDisabledScope disabled={readOnly}>
+        <div className={FORM_BLOCK}>
           <FormPartBasic
             form={group}
             fields={{
@@ -105,16 +100,12 @@ export const FormPartRoute = withFieldGroup({
                   label={t('form.routes.methods')}
                   items={methods}
                   multiple
-                  disabled={readOnly}
                 />
               )}
             </group.AppField>
             <group.AppField name="enable_websocket">
               {(f) => (
-                <f.SwitchField
-                  label={t('form.routes.enableWebsocket')}
-                  disabled={readOnly}
-                />
+                <f.SwitchField label={t('form.routes.enableWebsocket')} />
               )}
             </group.AppField>
             <group.AppField name="uris">
@@ -141,12 +132,8 @@ export const FormPartRoute = withFieldGroup({
                   <OnDemandField
                     label={t('form.routes.vars')}
                     filled={!!f.state.value}
-                    disabled={readOnly}
                   >
-                    <f.JsonEditorField
-                      label={t('form.routes.vars')}
-                      readOnly={readOnly}
-                    />
+                    <f.JsonEditorField label={t('form.routes.vars')} />
                   </OnDemandField>
                 )}
               </group.AppField>
@@ -155,7 +142,6 @@ export const FormPartRoute = withFieldGroup({
                   <OnDemandField
                     label={t('form.routes.filterFunc')}
                     filled={!!f.state.value}
-                    disabled={readOnly}
                   >
                     <f.TextareaField
                       {...optional}
@@ -176,19 +162,17 @@ export const FormPartRoute = withFieldGroup({
           <FormSectionUpstream
             form={group}
             fields={{ upstream_id: 'upstream_id', upstream: 'upstream' }}
-            readOnly={readOnly}
+
             defaultOn={!v.service_id}
           />
-        </FormDisabledScope>
-        {/* Not inside the disabled scope: a disabled fieldset would also
-            disable the search of the plugins. */}
+        </div>
         <FormSectionPlugins
           form={group}
           fields={{
             plugin_config_id: 'plugin_config_id',
             plugins: 'plugins',
           }}
-          readOnly={readOnly}
+
           configId
         />
       </>

@@ -28,16 +28,16 @@ type SourceValues = Pick<
   'nodes' | 'service_name' | 'discovery_type' | 'discovery_args'
 >;
 
-export const SourceRadio = <T extends string>({
+type Source = 'reference' | 'nodes' | 'discovery';
+
+export const SourceRadio = <T extends Source>({
   value,
   options,
   onChange,
-  disabled,
 }: {
   value: T;
   options: readonly T[];
   onChange: (value: T) => void;
-  disabled?: boolean;
 }) => {
   const { t } = useTranslation();
   const title = t('form.upstreams.source.title');
@@ -45,14 +45,13 @@ export const SourceRadio = <T extends string>({
     <RadioGroup
       aria-label={title}
       value={value}
-      disabled={disabled}
       onValueChange={(next) => onChange(next as T)}
       className="flex-row flex-wrap gap-x-6 gap-y-2"
     >
       {options.map((option) => (
         <label key={option} className="flex items-center gap-2 text-sm">
           <RadioGroupItem value={option} />
-          {t(`form.upstreams.source.${option as 'nodes'}`)}
+          {t(`form.upstreams.source.${option}`)}
         </label>
       ))}
     </RadioGroup>
@@ -69,9 +68,8 @@ export const UpstreamSource = withFieldGroup({
   props: {} as {
     nodes: ReactNode;
     discovery: ReactNode;
-    readOnly?: boolean;
   },
-  render: function UpstreamSourceRender({ group, nodes, discovery, readOnly }) {
+  render: function UpstreamSourceRender({ group, nodes, discovery }) {
     const { t } = useTranslation();
     const [source, setSource] = useState<'nodes' | 'discovery'>(() => {
       const v = group.state.values;
@@ -103,7 +101,6 @@ export const UpstreamSource = withFieldGroup({
           value={source}
           options={['nodes', 'discovery']}
           onChange={change}
-          disabled={readOnly}
         />
         {source === 'nodes' ? nodes : discovery}
       </FormSection>

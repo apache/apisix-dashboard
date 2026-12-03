@@ -36,10 +36,7 @@ import { type PluginConfig, PluginEditorDrawer } from './PluginEditorDrawer';
 import { SelectPluginsDrawer } from './SelectPluginsDrawer';
 
 export type PluginsFieldProps = Omit<FormItemProps, 'layout'> &
-  Partial<NeedPluginSchema> & {
-    /** Plugins are listed, and cannot be added, edited or removed. */
-    readOnly?: boolean;
-  };
+  Partial<NeedPluginSchema>;
 
 /**
  * Edits the `plugins` object of a resource. The form value is the single
@@ -49,7 +46,7 @@ export type PluginsFieldProps = Omit<FormItemProps, 'layout'> &
  * the component.
  */
 export const PluginsField = (props: PluginsFieldProps) => {
-  const { schema = 'schema', readOnly = false, ...itemProps } = props;
+  const { schema = 'schema', ...itemProps } = props;
   const { t } = useTranslation();
   const field = useFieldContext<Record<string, object> | undefined>();
 
@@ -146,12 +143,10 @@ export const PluginsField = (props: PluginsFieldProps) => {
             opened={selectPluginsOpened}
             setOpened={setSelectPluginsOpened}
             onAdd={(name) => handleOpen('add', name)}
-            disabled={readOnly}
           />
         </div>
         <PluginCardList
           mode="edit"
-          readOnly={readOnly}
           placeholder={t('form.plugins.searchForSelectedPlugins')}
           mah="60vh"
           search={search}

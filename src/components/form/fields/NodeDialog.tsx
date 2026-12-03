@@ -109,7 +109,6 @@ export const NodeDialog = (props: NodeDialogProps) => {
               <Alert variant="destructive">
                 {t('form.upstreams.nodes.repeated', {
                   node: address(draft),
-                  interpolation: { escapeValue: false },
                 })}
               </Alert>
             )}

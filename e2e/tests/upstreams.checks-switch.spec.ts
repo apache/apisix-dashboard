@@ -77,8 +77,6 @@ test('the health check switches decide what is sent', async ({ page }) => {
   ]);
   expect(stored.checks?.active?.healthy?.http_statuses).toEqual([200, 302]);
 
-  // The switches cannot be operated on the read-only detail page.
-
   await upstreamsPom.startEdit(page);
   await checks.click();
   await expect(health.getByRole('group', { name: 'Active' })).toBeHidden();

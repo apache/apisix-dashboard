@@ -17,9 +17,10 @@
 import { toast } from '@api7/ui-components';
 import { type AxiosResponse, isAxiosError } from 'axios';
 import { useCallback } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 import { confirm } from '@/components/confirm/store';
+import { DeleteConfirmText } from '@/components/page/DeleteConfirmText';
 import { RowAction } from '@/components/page/RowActions';
 import { dropCachedQueries } from '@/config/query-client';
 import { req } from '@/config/req';
@@ -41,16 +42,7 @@ const useDeleteResource = (options: DeleteResourceOptions) => {
   return useCallback(async () => {
     const ok = await confirm({
       title: t('info.delete.title', { name: name }),
-      // One locale-owned sentence with the identifier in a bold slot. The old
-      // three-piece concatenation (sentence + target + a literal '?'/'¿?')
-      // garbled es/de/tr where the sentence already ends the question (#3417).
-      description: (
-        <Trans
-          i18nKey="info.delete.confirm"
-          values={{ name: target || name }}
-          components={[<strong key="target" className="mx-1 break-all" />]}
-        />
-      ),
+      description: <DeleteConfirmText name={target || name} />,
       confirmLabel: t('form.btn.delete'),
       cancelLabel: t('form.btn.cancel'),
       destructive: true,

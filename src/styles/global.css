@@ -29,39 +29,3 @@ html {
     border-color: var(--color-primary);
   }
 }
-
-.editor-wrapper--disabled {
-  background-color: var(--color-muted);
-  border-color: var(--color-border);
-  cursor: not-allowed !important;
-
-  &:focus-within {
-    border-color: var(--color-border);
-  }
-
-  & * {
-    cursor: not-allowed !important;
-    pointer-events: none !important;
-  }
-
-  .monaco-editor,
-  .monaco-editor .monaco-editor-background,
-  .monaco-editor .overflow-guard,
-  .monaco-editor .margin-view-overlays {
-    background-color: var(--color-muted) !important;
-  }
-
-  /* Allow scrolling on disabled Monaco editor */
-  .monaco-scrollable-element,
-  .monaco-scrollable-element > .scrollbar,
-  .monaco-scrollable-element > .scrollbar > .slider {
-    pointer-events: auto !important;
-  }
-
-  /* The muted foreground on the muted background must keep the contrast of
-     WCAG AA: a lighter text was unreadable on the primary read path (#3417) */
-  .monaco-editor .view-lines,
-  .monaco-editor .view-line * {
-    color: var(--color-muted-foreground) !important;
-  }
-}

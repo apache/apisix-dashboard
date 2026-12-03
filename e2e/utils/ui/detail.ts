@@ -34,12 +34,6 @@ export const uiDetailEdit = (page: Page) => uiDetailAction(page, 'Edit');
 /** Chooses Delete, which asks for a confirmation in a dialog. */
 export const uiDetailDelete = (page: Page) => uiDetailAction(page, 'Delete');
 
-/** A detail page shows its resource read-only, with the actions on it. */
-export const uiIsReadOnlyDetail = async (page: Page, timeout?: number) => {
-  await expect(uiViewIdBtn(page)).toBeVisible({ timeout });
-  await expect(uiDetailActions(page)).toBeVisible({ timeout });
-};
-
 export const uiExpectDetailId = async (page: Page, id: string) => {
   await uiViewIdBtn(page).click();
   // a drawer that edits the resource is a dialog too

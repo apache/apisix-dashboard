@@ -15,7 +15,13 @@
  * limitations under the License.
  */
 /**
- * Space between the rows of a fieldset. The fields of the library bring no
+ * Space between the rows of a form. The fields of the library bring no
  * margin of their own.
  */
 export const FORM_ROWS = '[&>:not(legend)+*]:mt-4';
+
+/**
+ * Rows of a wrapper around cards. `flow-root` keeps the margin of its last card
+ * from collapsing into the margin of what follows.
+ */
+export const FORM_BLOCK = `flow-root ${FORM_ROWS}`;
