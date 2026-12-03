@@ -88,6 +88,8 @@ const ALLOWLIST: Record<string, Record<string, string>> = {
   upstream: {
     create_time: 'server-managed timestamp not modelled on the upstream schema (write path omits it; read-only display only)',
     update_time: 'server-managed timestamp not modelled on the upstream schema (write path omits it; read-only display only)',
+    warm_up_conf:
+      'KNOWN GAP: the dashboard upstream form does not model slow start, and saving drops a stored value. Flagged for a follow-up fix.',
   },
   consumer: {
     id: 'consumers are keyed by username in the dashboard; the gateway id is not modelled',
@@ -115,6 +117,10 @@ const ENUM_ALLOWLIST: Record<string, Record<string, string>> = {
   upstream: {
     'scheme="kafka"':
       'KNOWN GAP — the dashboard upstream `scheme` enum omits "kafka"; a kafka-scheme upstream cannot be created via the form. Flagged for a follow-up fix (also needs UI support), tracked separately.',
+    'scheme="ws"':
+      'KNOWN GAP: the dashboard upstream `scheme` enum omits "ws". Flagged for a follow-up fix.',
+    'scheme="wss"':
+      'KNOWN GAP: the dashboard upstream `scheme` enum omits "wss". Flagged for a follow-up fix.',
   },
 };
 

@@ -180,7 +180,9 @@
       "server": "Server",
       "serverAddr": "Server Address",
       "serverPort": "Server Port",
-      "sni": "SNI"
+      "snis": "SNIs",
+      "tlsPassthrough": "TLS Passthrough",
+      "tlsPassthroughHint": "Forwards the TLS stream to the upstream without terminating it. Takes effect only on a listener that enables both tls and tls_passthrough."
     },
     "tagsInput": {
       "placeholder": "Input text, then enter or blur",

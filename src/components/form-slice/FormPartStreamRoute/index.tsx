@@ -33,7 +33,8 @@ type StreamRouteValues = {
   server_addr?: string;
   server_port?: number;
   remote_addr?: string;
-  sni?: string;
+  snis?: string[];
+  tls_passthrough?: boolean;
   service_id?: string | number;
   upstream_id?: string | number;
   upstream?: UpstreamFormValues;
@@ -79,8 +80,16 @@ export const FormPartStreamRoute = withFieldGroup({
             <group.AppField name="remote_addr">
               {(f) => <f.TextField label={t(`${pre}.remoteAddr`)} />}
             </group.AppField>
-            <group.AppField name="sni">
-              {(f) => <f.TextField label={t(`${pre}.sni`)} />}
+            <group.AppField name="snis">
+              {(f) => <f.TagsField label={t(`${pre}.snis`)} />}
+            </group.AppField>
+            <group.AppField name="tls_passthrough">
+              {(f) => (
+                <f.SwitchField
+                  label={t(`${pre}.tlsPassthrough`)}
+                  description={t(`${pre}.tlsPassthroughHint`)}
+                />
+              )}
             </group.AppField>
           </FormSection>
           {!hideService && (

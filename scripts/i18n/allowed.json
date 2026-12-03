@@ -9,7 +9,6 @@
   "sameAsEnglish": {
     "*": [
       "ID",
-      "SNI",
       "SSL",
       "TLS",
       "Token",

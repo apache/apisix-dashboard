@@ -22,6 +22,19 @@ import { pipeProduce } from '@/utils/producer';
 
 import type { StreamRoutePostType } from './schema';
 
+type WithSni = { sni?: string; snis?: string[] };
+
+/**
+ * The form only has the list. The gateway allows one name or a list, never
+ * both, so a stored single name is shown in the list and saved as one.
+ */
+export const produceSniToList = produce((draft: WithSni) => {
+  if (draft.sni) {
+    draft.snis = [...new Set([draft.sni, ...(draft.snis ?? [])])];
+  }
+  delete draft.sni;
+}) as <T extends object>(draft: T) => T;
+
 /**
  * Shared by BOTH the create and edit paths — stream routes used to be the
  * only resource whose two paths ran different cleaning pipelines (create
@@ -30,6 +43,10 @@ import type { StreamRoutePostType } from './schema';
  * empty-plugin restore every other resource gets (#3417).
  */
 export const produceStreamRoute = pipeProduce(
+  // the gateway refuses an empty list
+  produce((draft: StreamRoutePostType) => {
+    if (draft.snis?.length === 0) delete draft.snis;
+  }),
   produceRmUpstreamWhenHas('service_id', 'upstream_id'),
   produceRmEmptyUpstreamFields,
   produce((draft: StreamRoutePostType) => {

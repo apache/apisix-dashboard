@@ -1,17 +1,25 @@
 {
-  "type": "object",
-  "additionalProperties": false,
   "required": [
     "id",
     "plugins"
   ],
+  "type": "object",
   "properties": {
+    "create_time": {
+      "type": "integer"
+    },
+    "update_time": {
+      "type": "integer"
+    },
+    "plugins": {
+      "type": "object"
+    },
     "id": {
       "anyOf": [
         {
+          "maxLength": 64,
           "type": "string",
           "pattern": "^[a-zA-Z0-9-_.]+$",
-          "maxLength": 64,
           "minLength": 1
         },
         {
@@ -19,15 +27,7 @@
           "minimum": 1
         }
       ]
-    },
-    "create_time": {
-      "type": "integer"
-    },
-    "plugins": {
-      "type": "object"
-    },
-    "update_time": {
-      "type": "integer"
     }
-  }
+  },
+  "additionalProperties": false
 }

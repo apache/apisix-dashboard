@@ -1,5 +1,5 @@
 {
-  "apisixVersion": "3.17.0",
+  "apisixVersion": "3.21.0",
   "resources": [
     "route",
     "service",

@@ -21,6 +21,7 @@ import type { APISIXType } from '@/types/schema/apisix';
 
 import { uiCheckLabels, uiFillLabels } from './labels';
 import { uiChooseRef } from './ref';
+import { uiAddTag, uiExpectTag } from './tags';
 import { uiAddNode, uiNodeRow } from './upstreams-form';
 
 export const uiFillStreamRouteRequiredFields = async (
@@ -43,8 +44,12 @@ export const uiFillStreamRouteRequiredFields = async (
     await page.getByRole('textbox', { name: 'Remote Address', exact: true }).fill(data.remote_addr);
   }
 
-  if (data.sni) {
-    await page.getByLabel('SNI').fill(data.sni);
+  for (const sni of data.snis ?? []) await uiAddTag(page, 'SNIs', sni);
+
+  if (data.tls_passthrough !== undefined) {
+    await page
+      .getByRole('switch', { name: 'TLS Passthrough' })
+      .setChecked(data.tls_passthrough);
   }
 
   if (data.desc) {
@@ -76,8 +81,12 @@ export const uiCheckStreamRouteRequiredFields = async (
     );
   }
 
-  if (data.sni) {
-    await expect(page.getByLabel('SNI')).toHaveValue(data.sni);
+  for (const sni of data.snis ?? []) await uiExpectTag(page, 'SNIs', sni);
+
+  if (data.tls_passthrough !== undefined) {
+    await expect(
+      page.getByRole('switch', { name: 'TLS Passthrough' })
+    ).toBeChecked({ checked: data.tls_passthrough });
   }
 
   if (data.desc) {
@@ -97,7 +106,8 @@ export const uiFillStreamRouteAllFields = async (
     server_addr: data.server_addr,
     server_port: data.server_port,
     remote_addr: data.remote_addr,
-    sni: data.sni,
+    snis: data.snis,
+    tls_passthrough: data.tls_passthrough,
     desc: data.desc,
     labels: data.labels,
   });
@@ -151,7 +161,8 @@ export const uiCheckStreamRouteAllFields = async (
     server_addr: data.server_addr,
     server_port: data.server_port,
     remote_addr: data.remote_addr,
-    sni: data.sni,
+    snis: data.snis,
+    tls_passthrough: data.tls_passthrough,
     desc: data.desc,
     labels: data.labels,
   });

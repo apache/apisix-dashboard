@@ -16,8 +16,10 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { APISIX } from '@/types/schema/apisix';
+
 import type { StreamRoutePostType } from './schema';
-import { produceStreamRoute } from './util';
+import { produceSniToList, produceStreamRoute } from './util';
 
 // Regression for a data-integrity item of #3417: stream routes were the
 // only resource whose create and edit paths ran DIFFERENT cleaning
@@ -89,5 +91,50 @@ describe('produceStreamRoute', () => {
     } as unknown as StreamRoutePostType;
     const out = produceStreamRoute(val) as Record<string, unknown>;
     expect('upstream' in out).toBe(false);
+  });
+});
+
+describe('the SNIs and TLS passthrough of a stream route', () => {
+  it('shows a stored single SNI in the list', () => {
+    expect(produceSniToList({ sni: 'a.test.com' })).toEqual({
+      snis: ['a.test.com'],
+    });
+  });
+
+  it('leaves a stored list and a route without SNI as they are', () => {
+    expect(produceSniToList({ snis: ['a.test.com'] })).toEqual({
+      snis: ['a.test.com'],
+    });
+    expect(produceSniToList({ server_port: 9100 })).toEqual({
+      server_port: 9100,
+    });
+  });
+
+  it('keeps both through a load and a save without changes', () => {
+    const stored = {
+      ...base,
+      id: 'r1',
+      create_time: 1,
+      update_time: 1,
+      snis: ['a.test.com', '*.test.org'],
+      tls_passthrough: true,
+    };
+    const out = produceStreamRoute(
+      APISIX.StreamRoute.parse(produceSniToList(stored))
+    );
+    expect(out).toMatchObject({
+      snis: ['a.test.com', '*.test.org'],
+      tls_passthrough: true,
+    });
+  });
+
+  it('sends TLS passthrough that is switched off', () => {
+    const val = { ...base, tls_passthrough: false } as StreamRoutePostType;
+    expect(produceStreamRoute(val)).toMatchObject({ tls_passthrough: false });
+  });
+
+  it('drops an emptied list, which the gateway refuses', () => {
+    const val = { ...base, snis: [] } as StreamRoutePostType;
+    expect('snis' in produceStreamRoute(val)).toBe(false);
   });
 });

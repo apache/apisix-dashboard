@@ -35,7 +35,10 @@ import {
 import { SaveError } from '@/components/form/SaveError';
 import { FormPartStreamRoute } from '@/components/form-slice/FormPartStreamRoute';
 import { streamRouteFields } from '@/components/form-slice/FormPartStreamRoute/fields';
-import { produceStreamRoute } from '@/components/form-slice/FormPartStreamRoute/util';
+import {
+  produceSniToList,
+  produceStreamRoute,
+} from '@/components/form-slice/FormPartStreamRoute/util';
 import { type UpstreamFormValues } from '@/components/form-slice/FormPartUpstream/schema';
 import {
   produceRmDisabledChecksOfNested,
@@ -53,7 +56,9 @@ type StreamRouteDetailValues = Omit<
 // A stored stream route is loaded as it is, without defaults, so that saving
 // it without a change sends back what was stored.
 const toFormValues = (route: APISIXType['StreamRoute']) =>
-  toNestedUpstreamForm(route) as unknown as StreamRouteDetailValues;
+  toNestedUpstreamForm(
+    produceSniToList(route)
+  ) as unknown as StreamRouteDetailValues;
 
 type EditProps = {
   id: string;

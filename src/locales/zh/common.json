@@ -180,7 +180,9 @@
       "server": "服务器",
       "serverAddr": "服务器地址",
       "serverPort": "服务器端口",
-      "sni": "SNI"
+      "snis": "SNI 列表",
+      "tlsPassthrough": "TLS 透传",
+      "tlsPassthroughHint": "将 TLS 流原样转发给上游，不在网关终结。仅在同时启用 tls 与 tls_passthrough 的监听端口上生效。"
     },
     "tagsInput": {
       "placeholder": "输入文本，然后回车或失去焦点",
