@@ -42,7 +42,6 @@ export type JsonEditorProps = {
   onChange: (value: string) => void;
   /** Called with the first Monaco marker message, or null when there is none. */
   onValidate?: (message: string | null) => void;
-  readOnly?: boolean;
   /** JSON schema used for completion and diagnostics. */
   schema?: object;
   /** Shows the loading skeleton, for example while the schema is fetched. */
@@ -62,7 +61,6 @@ export const JsonEditor = (props: JsonEditorProps) => {
     value,
     onChange,
     onValidate,
-    readOnly,
     schema,
     loading,
     height = 500,
@@ -71,7 +69,7 @@ export const JsonEditor = (props: JsonEditorProps) => {
   } = props;
   const { t } = useTranslation();
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor>(null);
-  const canFormat = !readOnly && (!language || language === 'json');
+  const canFormat = !language || language === 'json';
 
   useEffect(() => {
     jsonDefaults.setDiagnosticsOptions({
@@ -115,12 +113,7 @@ export const JsonEditor = (props: JsonEditorProps) => {
           )}
           <Editor
             height={fill ? '100%' : height}
-            wrapperProps={{
-              className: clsx(
-                'editor-wrapper',
-                readOnly && 'editor-wrapper--disabled'
-              ),
-            }}
+            wrapperProps={{ className: 'editor-wrapper' }}
             value={value}
             onChange={(v) => onChange(v ?? '')}
             onValidate={(markers) =>
@@ -142,7 +135,7 @@ export const JsonEditor = (props: JsonEditorProps) => {
                 className="h-full w-full"
               />
             }
-            options={{ ...options, readOnly }}
+            options={options}
             defaultLanguage="json"
             {...(language && { language })}
           />

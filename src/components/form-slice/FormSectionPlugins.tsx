@@ -18,7 +18,6 @@ import { useTranslation } from 'react-i18next';
 
 import type { NeedPluginSchema } from '@/apis/plugins';
 import { withFieldGroup } from '@/components/form';
-import { FormDisabledScope } from '@/components/form/FormDisabledScope';
 
 import { FormSection } from './FormSection';
 
@@ -35,7 +34,6 @@ type PluginsValues = {
 export const FormSectionPlugins = withFieldGroup({
   defaultValues: {} as PluginsValues,
   props: {} as {
-    readOnly?: boolean;
     /** Shows the plugin config, whose plugins are merged with the others. */
     configId?: boolean;
     /** The plugin schema to edit against, `schema` unless told otherwise. */
@@ -43,7 +41,6 @@ export const FormSectionPlugins = withFieldGroup({
   },
   render: function FormSectionPluginsRender({
     group,
-    readOnly = false,
     configId = false,
     schema,
   }) {
@@ -52,16 +49,14 @@ export const FormSectionPlugins = withFieldGroup({
       <FormSection legend={t('form.plugins.label')}>
         {configId && (
           <>
-            <FormDisabledScope disabled={readOnly}>
-              <group.AppField name="plugin_config_id">
-                {(field) => (
-                  <field.ResourceRefField
-                    resource="pluginConfigs"
-                    label={t('form.plugins.configId')}
-                  />
-                )}
-              </group.AppField>
-            </FormDisabledScope>
+            <group.AppField name="plugin_config_id">
+              {(field) => (
+                <field.ResourceRefField
+                  resource="pluginConfigs"
+                  label={t('form.plugins.configId')}
+                />
+              )}
+            </group.AppField>
             <div className="flex flex-col gap-1">
               <h4 className="m-0 text-sm font-medium">
                 {t('form.plugins.label')}
@@ -74,7 +69,7 @@ export const FormSectionPlugins = withFieldGroup({
         )}
         <group.AppField name="plugins">
           {(field) => (
-            <field.PluginsField label={null} readOnly={readOnly} schema={schema} />
+            <field.PluginsField label={null} schema={schema} />
           )}
         </group.AppField>
       </FormSection>

@@ -18,15 +18,12 @@ import { ConfigProvider, Toaster } from '@api7/ui-components';
 import { useTranslation } from 'react-i18next';
 
 import { ConfirmHost } from '@/components/confirm/ConfirmHost';
-
-// The library ships en-US and zh-CN texts only. Other app languages fall
-// back to en-US for the library's own labels.
-const toLibraryLocale = (lng: string) => (lng === 'zh' ? 'zh-CN' : 'en-US');
+import { libraryLocale } from '@/locales/library';
 
 export const UIProvider = ({ children }: { children: React.ReactNode }) => {
   const { i18n } = useTranslation();
   return (
-    <ConfigProvider locale={toLibraryLocale(i18n.language)}>
+    <ConfigProvider {...libraryLocale(i18n.language)}>
       {children}
       <Toaster
         position="top-right"

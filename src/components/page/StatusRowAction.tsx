@@ -48,7 +48,6 @@ export const StatusRowAction = (props: StatusRowActionProps) => {
       title: t(`list.status.${action}Title`, { name }),
       description: t(`list.status.${action}Text`, {
         target,
-        interpolation: { escapeValue: false },
       }),
       confirmLabel: label,
       cancelLabel: t('form.btn.cancel'),

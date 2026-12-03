@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
 import { useOptional } from '@/components/form/form-cards';
-import { FormDisabledScope } from '@/components/form/FormDisabledScope';
+import { FORM_BLOCK } from '@/components/form/rows';
 
 import { AdvancedSection } from '../AdvancedSection';
 import { FormPartBasic } from '../FormPartBasic';
@@ -51,20 +51,15 @@ const ALL_SECTIONS: readonly ServiceSection[] = [
 export const FormPartService = withFieldGroup({
   defaultValues: {} as ServiceValues,
   props: {} as {
-    readOnly?: boolean;
     /** The sections to show. The others keep their values in the form. */
     sections?: readonly ServiceSection[];
   },
-  render: function FormPartServiceRender({
-    group,
-    readOnly = false,
-    sections = ALL_SECTIONS,
-  }) {
+  render: function FormPartServiceRender({ group, sections = ALL_SECTIONS }) {
     const { t } = useTranslation();
     const optional = useOptional();
     return (
       <>
-        <FormDisabledScope disabled={readOnly}>
+        <div className={FORM_BLOCK}>
           {sections.includes('basic') && (
             <>
               <FormPartBasic
@@ -74,10 +69,7 @@ export const FormPartService = withFieldGroup({
               <FormSection legend={t('form.services.settings')}>
                 <group.AppField name="enable_websocket">
                   {(f) => (
-                    <f.SwitchField
-                      label={t('form.services.enableWebsocket')}
-                      disabled={readOnly}
-                    />
+                    <f.SwitchField label={t('form.services.enableWebsocket')} />
                   )}
                 </group.AppField>
                 <group.AppField name="hosts">
@@ -105,18 +97,11 @@ export const FormPartService = withFieldGroup({
             <FormSectionUpstream
               form={group}
               fields={{ upstream_id: 'upstream_id', upstream: 'upstream' }}
-              readOnly={readOnly}
             />
           )}
-        </FormDisabledScope>
-        {/* Not inside the disabled scope: a disabled fieldset would also
-            disable the search of the plugins. */}
+        </div>
         {sections.includes('plugins') && (
-          <FormSectionPlugins
-            form={group}
-            fields={{ plugins: 'plugins' }}
-            readOnly={readOnly}
-          />
+          <FormSectionPlugins form={group} fields={{ plugins: 'plugins' }} />
         )}
       </>
     );

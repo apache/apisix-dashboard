@@ -68,15 +68,10 @@ const sourceOf = (v: UpstreamSectionValues): Source => {
 export const FormSectionUpstream = withFieldGroup({
   defaultValues: {} as UpstreamSectionValues,
   props: {} as {
-    readOnly?: boolean;
     /** Whether a resource without an upstream starts with the section on. */
     defaultOn?: boolean;
   },
-  render: function FormSectionUpstreamRender({
-    group,
-    readOnly = false,
-    defaultOn = true,
-  }) {
+  render: function FormSectionUpstreamRender({ group, defaultOn = true }) {
     const { t } = useTranslation();
     const cards = useFormCards();
     const [source, setSource] = useState<Source>(() =>
@@ -98,18 +93,11 @@ export const FormSectionUpstream = withFieldGroup({
     if (!cards) {
       return (
         <FormSection legend={t('form.upstreams.title')}>
-          <FormSection
-            legend={t('form.upstreams.upstreamId')}
-            disabled={readOnly}
-          >
+          <FormSection legend={t('form.upstreams.upstreamId')}>
             {reference}
           </FormSection>
           <FormOrDivider />
-          <FormPartUpstream
-            form={group}
-            fields="upstream"
-            readOnly={readOnly}
-          />
+          <FormPartUpstream form={group} fields="upstream" />
         </FormSection>
       );
     }
@@ -135,7 +123,7 @@ export const FormSectionUpstream = withFieldGroup({
             title={t('form.upstreams.title')}
             filled={filled}
             defaultOn={defaultOn}
-            disabled={readOnly}
+
             take={() => {
               const taken = values();
               put({});
@@ -147,7 +135,6 @@ export const FormSectionUpstream = withFieldGroup({
               value={source}
               options={['reference', 'nodes', 'discovery']}
               onChange={change}
-              disabled={readOnly}
             />
             {source === 'reference' ? (
               reference
@@ -157,7 +144,7 @@ export const FormSectionUpstream = withFieldGroup({
                 key={source}
                 form={group}
                 fields="upstream"
-                readOnly={readOnly}
+
                 source={source}
               />
             )}

@@ -54,8 +54,6 @@ type Handlers = {
   onAdd?: (name: string) => void;
   onEdit?: (name: string) => void;
   onDelete?: (name: string) => void;
-  /** The cards say which plugins there are, and offer nothing. */
-  readOnly?: boolean;
   /** With these, a card has a switch for its plugin. */
   isOn?: (name: string) => boolean;
   onToggle?: (name: string) => void;
@@ -71,7 +69,7 @@ export type PluginCardListProps = Handlers & {
 
 export const PluginCardList = (props: PluginCardListProps) => {
   const { search = '', h, mah, plugins } = props;
-  const { mode, onAdd, onEdit, onDelete, readOnly, isOn, onToggle } = props;
+  const { mode, onAdd, onEdit, onDelete, isOn, onToggle } = props;
   const { t } = useTranslation();
 
   const list = useMemo(
@@ -94,7 +92,6 @@ export const PluginCardList = (props: PluginCardListProps) => {
     if (mode === 'add') {
       return [{ label: t('form.btn.add'), onClick: () => onAdd?.(name) }];
     }
-    if (readOnly) return [];
     return [
       { label: t('form.btn.edit'), onClick: () => onEdit?.(name) },
       {
@@ -118,7 +115,7 @@ export const PluginCardList = (props: PluginCardListProps) => {
               key={name}
               plugin={name}
               toggle={
-                onToggle && !readOnly
+                onToggle
                   ? {
                       checked: isOn?.(name) ?? true,
                       onToggle: () => onToggle(name),

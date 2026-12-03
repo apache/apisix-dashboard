@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 import { withFieldGroup } from '@/components/form';
-import { FormDisabledScope } from '@/components/form/FormDisabledScope';
+import { FORM_BLOCK } from '@/components/form/rows';
 
 import { FormPartBasic } from './FormPartBasic';
 import { FormSectionPlugins } from './FormSectionPlugins';
@@ -32,26 +32,21 @@ type CredentialValues = {
  */
 export const FormPartCredential = withFieldGroup({
   defaultValues: {} as CredentialValues,
-  props: {} as { readOnly?: boolean },
   render: function FormPartCredentialRender({
     group,
-    readOnly = false,
   }) {
     return (
       <>
-        <FormDisabledScope disabled={readOnly}>
+        <div className={FORM_BLOCK}>
           <FormPartBasic
             form={group}
             fields={{ desc: 'desc', labels: 'labels' }}
             showName={false}
           />
-        </FormDisabledScope>
-        {/* Not inside the disabled scope: a disabled fieldset would also
-            disable the search of the plugins. */}
+        </div>
         <FormSectionPlugins
           form={group}
           fields={{ plugins: 'plugins' }}
-          readOnly={readOnly}
           schema="consumer_schema"
         />
       </>

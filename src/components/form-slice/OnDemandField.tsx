@@ -26,12 +26,10 @@ import { useTranslation } from 'react-i18next';
 export const OnDemandField = ({
   label,
   filled,
-  disabled,
   children,
 }: {
   label: string;
   filled: boolean;
-  disabled?: boolean;
   children: ReactNode;
 }) => {
   const { t } = useTranslation();
@@ -44,7 +42,6 @@ export const OnDemandField = ({
       <Button
         variant="outline"
         size="sm"
-        disabled={disabled}
         aria-label={t('form.configureNamed', { name: label })}
         onClick={() => setOpen(true)}
       >

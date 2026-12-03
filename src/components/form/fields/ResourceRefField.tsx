@@ -53,7 +53,6 @@ export type ResourceRefFieldProps = Omit<
 > & {
   resource: ResourceRefTarget;
   placeholder?: string;
-  disabled?: boolean;
   /** Names a field that has no label of its own. */
   'aria-label'?: string;
 };
@@ -80,7 +79,6 @@ const Choice = ({ value }: { value: RefValue }) => {
 export const ResourceRefField = ({
   resource,
   placeholder,
-  disabled,
   'aria-label': ariaLabel,
   ...itemProps
 }: ResourceRefFieldProps) => {
@@ -129,7 +127,6 @@ export const ResourceRefField = ({
         clearable
         open={open}
         onOpenChange={setOpen}
-        disabled={disabled}
         value={id || null}
         onValueChange={(v) => field.handleChange((v as string) ?? undefined)}
       >
@@ -175,10 +172,9 @@ export const ResourceRefField = ({
           type="button"
           variant="ghost"
           size="sm"
-          disabled={disabled || choices.isRefetching}
+          disabled={choices.isRefetching}
           aria-label={t('form.ref.refreshNamed', {
             name: singular,
-            interpolation: { escapeValue: false },
           })}
           onClick={() => {
             if (open || values) void choices.refetch();

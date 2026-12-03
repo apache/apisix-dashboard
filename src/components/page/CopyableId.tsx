@@ -40,11 +40,6 @@ const COPIED_MS = 2000;
  * The id is the string you paste into a `curl` against the Admin API, into a
  * declarative config, or into another resource's `upstream_id`; until now the
  * only way to get it out of the dashboard was to select the text by hand.
- *
- * This lives in the table cell rather than on the detail page's id field:
- * detail sections render as a disabled `<fieldset>` to express read-only,
- * and the HTML spec disables every form control inside one, so a button
- * there would be dead exactly where it is most wanted.
  */
 export const CopyableId = (props: CopyableIdProps) => {
   const { value, children } = props;

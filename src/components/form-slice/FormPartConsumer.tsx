@@ -17,7 +17,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
-import { FormDisabledScope } from '@/components/form/FormDisabledScope';
+import { FORM_BLOCK } from '@/components/form/rows';
 
 import { FormPartBasic } from './FormPartBasic';
 import { FormSectionPlugins } from './FormSectionPlugins';
@@ -36,16 +36,12 @@ type ConsumerValues = {
  */
 export const FormPartConsumer = withFieldGroup({
   defaultValues: {} as ConsumerValues,
-  props: {} as { readOnly?: boolean; readOnlyUsername?: boolean },
-  render: function FormPartConsumerRender({
-    group,
-    readOnlyUsername = false,
-    readOnly = false,
-  }) {
+  props: {} as { readOnlyUsername?: boolean },
+  render: function FormPartConsumerRender({ group, readOnlyUsername = false }) {
     const { t } = useTranslation();
     return (
       <>
-        <FormDisabledScope disabled={readOnly}>
+        <div className={FORM_BLOCK}>
           <FormPartBasic
             form={group}
             fields={{ desc: 'desc', labels: 'labels' }}
@@ -71,14 +67,8 @@ export const FormPartConsumer = withFieldGroup({
               </group.AppField>
             }
           />
-        </FormDisabledScope>
-        {/* Not inside the disabled scope: a disabled fieldset would also
-            disable the search of the plugins. */}
-        <FormSectionPlugins
-          form={group}
-          fields={{ plugins: 'plugins' }}
-          readOnly={readOnly}
-        />
+        </div>
+        <FormSectionPlugins form={group} fields={{ plugins: 'plugins' }} />
       </>
     );
   },

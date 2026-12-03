@@ -9,7 +9,8 @@
     "lint": "eslint . --cache --max-warnings=0 --no-warn-ignored",
     "lint:fix": "pnpm lint --fix",
     "preview": "vite preview",
-    "test": "vitest run src",
+    "test": "vitest run src scripts",
+    "i18n:check": "node scripts/i18n/check.mjs",
     "refresh:gateway-schema": "node scripts/refresh-gateway-schema.mjs",
     "prepare": "husky",
     "e2e": "playwright test"

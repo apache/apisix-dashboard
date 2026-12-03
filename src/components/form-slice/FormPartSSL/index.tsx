@@ -19,7 +19,7 @@ import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { withFieldGroup } from '@/components/form';
-import { FormDisabledScope } from '@/components/form/FormDisabledScope';
+import { FORM_BLOCK } from '@/components/form/rows';
 import { APISIX } from '@/types/schema/apisix';
 
 import { FormDisabledHint } from '../FormDisabledHint';
@@ -50,8 +50,7 @@ const protocols = APISIX.SSLProtocols.options.map((o) => o.value);
 /** The fields of an SSL. */
 export const FormPartSSL = withFieldGroup({
   defaultValues: {} as SSLValues,
-  props: {} as { readOnly?: boolean },
-  render: function FormPartSSLRender({ group, readOnly = false }) {
+  render: function FormPartSSLRender({ group }) {
     const { t } = useTranslation();
     const pre = 'form.ssls';
     const keyProps = {
@@ -59,7 +58,7 @@ export const FormPartSSL = withFieldGroup({
       description: t(`${pre}.keyHint`),
     };
     return (
-      <FormDisabledScope disabled={readOnly}>
+      <div className={FORM_BLOCK}>
         <FormPartBasic
           form={group}
           fields={{
@@ -94,7 +93,6 @@ export const FormPartSSL = withFieldGroup({
                 label={t(`${pre}.ssl_protocols`)}
                 items={protocols}
                 multiple
-                disabled={readOnly}
               />
             )}
           </group.AppField>
@@ -127,18 +125,16 @@ export const FormPartSSL = withFieldGroup({
                 <FormSection
                   key={idx}
                   legend={
-                    !readOnly && (
-                      <Button
-                        variant="destructive"
-                        onClick={() => {
-                          void group.removeFieldValue('certs', idx);
-                          void group.removeFieldValue('keys', idx);
-                        }}
-                      >
-                        <Trash2 aria-hidden />
-                        {t(`${pre}.cert_key_list.delete`)}
-                      </Button>
-                    )
+                    <Button
+                      variant="destructive"
+                      onClick={() => {
+                        void group.removeFieldValue('certs', idx);
+                        void group.removeFieldValue('keys', idx);
+                      }}
+                    >
+                      <Trash2 aria-hidden />
+                      {t(`${pre}.cert_key_list.delete`)}
+                    </Button>
                   }
                 >
                   <group.AppField name={`certs[${idx}]`}>
@@ -160,29 +156,22 @@ export const FormPartSSL = withFieldGroup({
               ))
             }
           </group.AppField>
-          {!readOnly && (
-            <Button
-              className="mt-4 w-full"
-              variant="outline"
-              onClick={() => {
-                group.pushFieldValue('certs', '');
-                group.pushFieldValue('keys', '');
-              }}
-            >
-              {t(`${pre}.cert_key_list.add`)}
-            </Button>
-          )}
+          <Button
+            className="mt-4 w-full"
+            variant="outline"
+            onClick={() => {
+              group.pushFieldValue('certs', '');
+              group.pushFieldValue('keys', '');
+            }}
+          >
+            {t(`${pre}.cert_key_list.add`)}
+          </Button>
         </FormSection>
         <FormSection
           legend={t(`${pre}.client.title`)}
           extra={
             <group.AppField name="__clientEnabled">
-              {(f) => (
-                <f.SwitchField
-                  aria-label={t(`${pre}.client.title`)}
-                  disabled={readOnly}
-                />
-              )}
+              {(f) => <f.SwitchField aria-label={t(`${pre}.client.title`)} />}
             </group.AppField>
           }
         >
@@ -219,7 +208,7 @@ export const FormPartSSL = withFieldGroup({
             }
           </group.Subscribe>
         </FormSection>
-      </FormDisabledScope>
+      </div>
     );
   },
 });

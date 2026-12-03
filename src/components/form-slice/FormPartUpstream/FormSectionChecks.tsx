@@ -40,8 +40,7 @@ const typeItems = (options: readonly { value: string }[]) =>
  */
 export const FormSectionChecks = withFieldGroup({
   defaultValues: {} as ChecksValues,
-  props: {} as { readOnly?: boolean },
-  render: function FormSectionChecksRender({ group, readOnly = false }) {
+  render: function FormSectionChecksRender({ group }) {
     const { t } = useTranslation();
     const pre = 'form.upstreams.checks';
     const activeTypes = APISIX.UpstreamHealthCheckActiveType.options;
@@ -67,7 +66,6 @@ export const FormSectionChecks = withFieldGroup({
           <group.AppField name="__checksEnabled">
             {(f) => <f.SwitchField
                 aria-label={t(`${pre}.title`)}
-                disabled={readOnly}
               />}
           </group.AppField>
         }
@@ -83,7 +81,6 @@ export const FormSectionChecks = withFieldGroup({
                     {(f) => (
                       <f.SwitchField
                         label={t(`${pre}.active.https_verify_certificate`)}
-                        disabled={readOnly}
                       />
                     )}
                   </group.AppField>
@@ -206,7 +203,6 @@ export const FormSectionChecks = withFieldGroup({
                       {(f) => (
                         <f.SwitchField
                           aria-label={t(`${pre}.passive.title`)}
-                          disabled={readOnly}
                         />
                       )}
                     </group.AppField>

@@ -214,14 +214,14 @@ export const RouteTestDrawer = (props: Props) => {
                   {req.headers.map((h, i) => (
                     <div key={i} className="flex items-center gap-1.5">
                       <Input
-                        aria-label={`${t('test.headers')} ${i} name`}
-                        placeholder="Header"
+                        aria-label={t('test.headerName', { index: i })}
+                        placeholder={t('test.headerNamePlaceholder')}
                         value={h.name}
                         onValueChange={(value) => setHeader(i, { name: value })}
                       />
                       <Input
-                        aria-label={`${t('test.headers')} ${i} value`}
-                        placeholder="Value"
+                        aria-label={t('test.headerValue', { index: i })}
+                        placeholder={t('test.headerValuePlaceholder')}
                         value={h.value}
                         onValueChange={(value) =>
                           setHeader(i, { value: value })

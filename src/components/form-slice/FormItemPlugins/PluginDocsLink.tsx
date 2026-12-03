@@ -45,13 +45,7 @@ export const PluginDocsLink = (props: PluginDocsLinkProps) => {
   const href = getPluginDocsUrl(name, i18n.language);
   if (!href) return null;
 
-  // i18next escapes interpolated values by default; #3459 shipped an
-  // accessible name reading `R&amp;D` before that was caught. Plugin names
-  // are gateway-controlled and hyphenated, so this is prophylactic.
-  const named = t('form.plugins.docsFor', {
-    name,
-    interpolation: { escapeValue: false },
-  });
+  const named = t('form.plugins.docsFor', { name });
 
   const linkClass = 'text-sm text-primary-text no-underline hover:underline';
   const anchorProps = {

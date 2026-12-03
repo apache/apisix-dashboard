@@ -72,6 +72,9 @@ i18n.use(initReactI18next).init({
   defaultNS,
   resources,
   fallbackLng: 'en',
+  // React escapes what it renders. Escaping here as well would show a name
+  // such as `a/b` as `a&#x2F;b`.
+  interpolation: { escapeValue: false },
 });
 
 i18n.on('languageChanged', (lng) => {

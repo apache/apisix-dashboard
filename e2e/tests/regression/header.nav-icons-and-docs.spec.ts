@@ -91,7 +91,8 @@ test('the language control shows the active language and keeps its a11y name', a
   await langBtn.click();
   await page.getByRole('menuitem', { name: 'Deutsch' }).click();
 
+  // the purpose of the control is announced in the chosen language
   await expect(
-    page.getByRole('button', { name: 'Select language' })
-  ).toHaveAccessibleName('Select language: Deutsch');
+    page.getByRole('button', { name: 'Sprache auswählen' })
+  ).toHaveAccessibleName('Sprache auswählen: Deutsch');
 });

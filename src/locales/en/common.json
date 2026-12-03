@@ -36,7 +36,6 @@
     },
     "btn": {
       "add": "Add",
-      "addARow": "Add a row",
       "cancel": "Cancel",
       "confirm": "Confirm",
       "copied": "Copied",
@@ -57,7 +56,6 @@
     },
     "info": {
       "id": "ID",
-      "title": "Information",
       "update_time": "Updated At"
     },
     "json": {
@@ -96,12 +94,10 @@
     "routes": {
       "enableWebsocket": "Enable WebSocket",
       "filterFunc": "Filter Func",
-      "host": "Host",
       "hosts": "Hosts",
       "matchRules": "Match Rules",
       "methods": "HTTP Methods",
       "priority": "Priority",
-      "remoteAddr": "Remote Address",
       "remoteAddrs": "Remote Addresses",
       "service": "Service",
       "uri": "URI",
@@ -131,7 +127,6 @@
       },
       "manager": "Secret Manager",
       "managerConfig": "Manager Configuration",
-      "title": "Secret Configuration",
       "vault": {
         "namespace": "Namespace",
         "prefix": "Prefix",
@@ -168,7 +163,6 @@
       "key": "Private Key",
       "keyHidden": "••••••",
       "keyHint": "The gateway never returns private keys. Enter the key again to save any change.",
-      "sni": "SNI",
       "snis": "SNIs",
       "ssl_protocols": "SSL Protocols",
       "type": "Certificate Type",
@@ -252,8 +246,6 @@
       "findUpstreamFrom": "Find Upstream From",
       "hashOn": "Hash On",
       "hashOnDesc": "This will be valid when `type` is `chash`",
-      "identifier": "Upstream Identifier",
-      "inline": "Inline Upstream Configuration",
       "keepalivePool": {
         "idleTimeout": "IDLE Timeout",
         "requests": "Requests",
@@ -277,7 +269,6 @@
         "priority": {
           "title": "Priority"
         },
-        "title": "Nodes",
         "weight": {
           "title": "Weight"
         },
@@ -293,7 +284,6 @@
       "retryTimeout": "Retry timeout",
       "scheme": "Scheme",
       "serviceDiscovery": {
-        "serviceName": "Service Name",
         "title": "Service Discovery"
       },
       "serviceId": "Service ID",
@@ -316,7 +306,6 @@
         "verify": "Verify"
       },
       "type": "Type",
-      "updateTime": "Update Time",
       "upstreamHost": "Upstream Host",
       "upstreamHostDesc": "Set this when `pass_host` is `rewrite`",
       "upstreamId": "Upstream ID",
@@ -325,12 +314,18 @@
         "reference": "Existing upstream",
         "nodes": "Nodes",
         "discovery": "Service discovery"
-      }
+      },
+      "schemeSpecific": "Specific"
     },
     "optional": "(Optional)",
     "advanced": "Advanced settings",
     "configure": "Configure",
-    "configureNamed": "Configure {{name}}"
+    "configureNamed": "Configure {{name}}",
+    "validation": {
+      "json": "JSON format is not valid",
+      "blankName": "Name cannot be only whitespace",
+      "eitherOr": "Either '{{first}}' or '{{second}}' must be filled, but not both"
+    }
   },
   "globalRules": {
     "singular": "Global Rule",
@@ -537,7 +532,6 @@
     "methods": "Methods",
     "noMatch": "No matching results",
     "noMatchHint": "Change the search to see more.",
-    "plugins": "Plugins",
     "search": {
       "name": "Search by name",
       "uri": "URI",
@@ -566,16 +560,12 @@
       "disableText": "{{target}} stops taking effect until it is enabled again."
     }
   },
-  "mark": {
-    "question": "?"
-  },
   "noData": "No Data",
   "or": "OR",
   "pluginConfigs": {
     "singular": "Plugin Config"
   },
   "pluginMetadata": {
-    "search": "Search Plugin Metadata",
     "singular": "Plugin Metadata",
     "add": "Add Plugin Metadata",
     "loadFailed": "Could not load the metadata of: {{names}}"
@@ -586,7 +576,6 @@
   "routes": {
     "singular": "Route"
   },
-  "seconds": "Seconds",
   "secrets": {
     "singular": "Secret"
   },
@@ -646,7 +635,11 @@
     "send": "Send request",
     "response": "Response",
     "responseHeaders": "Headers",
-    "blocked": "The browser couldn't read a response (likely cross-origin or unreachable). Copy the command above and run it in a terminal."
+    "blocked": "The browser couldn't read a response (likely cross-origin or unreachable). Copy the command above and run it in a terminal.",
+    "headerName": "Headers {{index}} name",
+    "headerValue": "Headers {{index}} value",
+    "headerNamePlaceholder": "Header",
+    "headerValuePlaceholder": "Value"
   },
   "upstreams": {
     "singular": "Upstream"
@@ -657,13 +650,14 @@
     "notFound": {
       "description": "This {{name}} does not exist. It may have been deleted.",
       "back": "Back to {{name}}"
-    }
+    },
+    "status": "Error status: {{status}}",
+    "network": "Network Error"
   },
   "a11y": {
     "close": "Close",
     "openSettings": "Open settings",
     "selectLanguage": "Select language",
-    "tableOfContents": "Table of contents",
     "toggleNavigation": "Toggle navigation"
   },
   "header": {
