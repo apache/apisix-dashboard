@@ -264,10 +264,10 @@ export async function uiCheckUpstreamAllFields(
   const desc = ctx.getByLabel('Description');
   await expect(desc).toHaveValue(upstream.desc);
 
-  for (const [host, port, weight, priority] of [
-    ['node1.example.com', '8080', '10', 1],
-    ['node2.example.com', '8081', '5', 2],
-  ] as const) {
+  for (const { host, port, weight, priority } of [
+    { host: 'node1.example.com', port: '8080', weight: '10', priority: 1 },
+    { host: 'node2.example.com', port: '8081', weight: '5', priority: 2 },
+  ]) {
     await uiShowPriority(ctx, priority);
     const row = uiNodeRow(ctx, host);
     await expect(row.getByRole('cell').nth(1)).toHaveText(port);
