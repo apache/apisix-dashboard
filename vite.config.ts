@@ -19,7 +19,8 @@ import { readdirSync } from 'node:fs';
 
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
-import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import UnpluginIcons from 'unplugin-icons/vite';
 import UnpluginInfo from 'unplugin-info/vite';
 import { defineConfig } from 'vite';
@@ -113,5 +114,8 @@ export default defineConfig({
       getTranslationDir: (lang) => `./src/locales/${lang}`,
     }),
     react(),
+    // React Compiler. `babel-plugin-react-compiler` 1.0 rejects the syntax tree of
+    // Babel 8, so `@babel/core` stays on 7.
+    babel({ presets: [reactCompilerPreset()] }),
   ],
 });

@@ -17,7 +17,7 @@
 import { FormItem, type FormItemProps, useFieldContext } from '@api7/ui-components/form';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { difference } from 'rambdax';
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -51,11 +51,8 @@ export const PluginsField = (props: PluginsFieldProps) => {
   const field = useFieldContext<Record<string, object> | undefined>();
 
   // The value is undefined until the first plugin is added.
-  const rawObject = useMemo(
-    () => (field.state.value ?? {}) as Record<string, object>,
-    [field.state.value]
-  );
-  const selected = useMemo(() => Object.keys(rawObject), [rawObject]);
+  const rawObject = (field.state.value ?? {}) as Record<string, object>;
+  const selected = Object.keys(rawObject);
 
   const pluginsListReq = useSuspenseQuery(
     getPluginsListWithSchemaQueryOptions({ schema })
@@ -65,10 +62,7 @@ export const PluginsField = (props: PluginsFieldProps) => {
     string,
     APISIXType['PluginSchema']
   >;
-  const unSelected = useMemo(
-    () => difference(allPluginNames, selected),
-    [allPluginNames, selected]
-  );
+  const unSelected = difference(allPluginNames, selected);
 
   const [curPluginName, setCurPluginName] = useState<string | null>(null);
   const [mode, setMode] = useState<PluginMode>('edit');
@@ -76,43 +70,33 @@ export const PluginsField = (props: PluginsFieldProps) => {
   const [selectPluginsOpened, setSelectPluginsOpened] = useState(false);
   const [search, setSearch] = useState('');
 
-  const curPlugin = useMemo<PluginConfig>(() => {
-    if (!curPluginName) return {} as PluginConfig;
-    return {
-      name: curPluginName,
-      config: rawObject[curPluginName],
-    } as PluginConfig;
-  }, [curPluginName, rawObject]);
+  const curPlugin: PluginConfig = curPluginName
+    ? ({
+        name: curPluginName,
+        config: rawObject[curPluginName],
+      } as PluginConfig)
+    : ({} as PluginConfig);
 
-  const curPluginSchema = useMemo(() => {
-    if (!curPluginName) return {};
-    const d = pluginSchemaObj[curPluginName];
-    if (!d) return {};
-    return d[schema];
-  }, [curPluginName, pluginSchemaObj, schema]);
+  const curPluginSchema = curPluginName
+    ? (pluginSchemaObj[curPluginName]?.[schema] ?? {})
+    : {};
 
-  const closeEditor = useCallback(() => {
+  const closeEditor = () => {
     setEditorOpened(false);
     setCurPluginName(null);
-  }, []);
+  };
 
-  const handleUpdate = useCallback(
-    (config: PluginConfig) => {
-      field.handleChange({ ...rawObject, [config.name]: config.config });
-      setSelectPluginsOpened(false);
-      closeEditor();
-    },
-    [closeEditor, field, rawObject]
-  );
+  const handleUpdate = (config: PluginConfig) => {
+    field.handleChange({ ...rawObject, [config.name]: config.config });
+    setSelectPluginsOpened(false);
+    closeEditor();
+  };
 
-  const handleDelete = useCallback(
-    (name: string) => {
-      const next = { ...rawObject };
-      delete next[name];
-      field.handleChange(next);
-    },
-    [field, rawObject]
-  );
+  const handleDelete = (name: string) => {
+    const next = { ...rawObject };
+    delete next[name];
+    field.handleChange(next);
+  };
 
   // A credential only holds how a consumer is recognised, which cannot be
   // switched off.
@@ -124,14 +108,11 @@ export const PluginsField = (props: PluginsFieldProps) => {
       [name]: setDisabled(rawObject[name] as PluginConf, isOn(name)),
     });
 
-  const handleOpen = useCallback(
-    (m: PluginMode, name: string) => {
-      setCurPluginName(name);
-      setMode(m);
-      setEditorOpened(true);
-    },
-    []
-  );
+  const handleOpen = (m: PluginMode, name: string) => {
+    setCurPluginName(name);
+    setMode(m);
+    setEditorOpened(true);
+  };
 
   return (
     <FormItem label={t('form.plugins.label')} {...itemProps}>
