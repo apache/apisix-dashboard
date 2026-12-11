@@ -26,7 +26,6 @@ config({
 
 export const env = parseEnv(process.env, {
   E2E_TARGET_URL: z
-    .string()
     .url()
     .default(`http://localhost:9180${BASE_PATH}/`)
     .describe(

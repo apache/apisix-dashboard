@@ -96,7 +96,7 @@ const saveUntouched = async (page: Page, resource: string) => {
   await routesPom.startEdit(page);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText(`Edit ${resource} Successfully`)).toBeVisible();
-  await expect(page.getByText('Expected string, received number')).toHaveCount(
+  await expect(page.getByText('Invalid input: expected string, received number')).toHaveCount(
     0
   );
 };
