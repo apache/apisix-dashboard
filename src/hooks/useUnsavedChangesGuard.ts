@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 import { useBlocker } from '@tanstack/react-router';
-import { useCallback, useRef } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { confirmDiscardChanges } from '@/hooks/confirmDiscardChanges';
@@ -52,25 +52,21 @@ export const useUnsavedChangesGuard = (form: GuardedForm) => {
   const { t } = useTranslation();
   const bypassRef = useRef(false);
 
-  const hasUnsavedChanges = useCallback(
-    () => !bypassRef.current && hasUnsavedValues(form),
-    [form]
-  );
+  const hasUnsavedChanges = () => !bypassRef.current && hasUnsavedValues(form);
 
-  // A stable identity keeps useBlocker from re-subscribing on every render.
-  const shouldBlockFn = useCallback(async () => {
+  const shouldBlockFn = async () => {
     if (!hasUnsavedChanges()) return false;
     return !(await confirmDiscardChanges(t));
-  }, [hasUnsavedChanges, t]);
+  };
 
   useBlocker({
     enableBeforeUnload: hasUnsavedChanges,
     shouldBlockFn,
   });
 
-  const bypass = useCallback(() => {
+  const bypass = () => {
     bypassRef.current = true;
-  }, []);
+  };
 
   return { bypass };
 };

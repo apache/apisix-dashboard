@@ -28,7 +28,7 @@ import {
 } from '@api7/ui-components';
 import { useIsMutating, useMutation } from '@tanstack/react-query';
 import { useBlocker } from '@tanstack/react-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { confirm } from '@/components/confirm/store';
@@ -138,16 +138,13 @@ export const MigrationWizard = () => {
   });
   const busy = run.isPending || restore.isPending;
   const running = useIsMutating({ mutationKey: RUNNING }) > 0;
-  const shouldBlockFn = useCallback(
-    async () =>
-      !(await confirm({
-        title: t('globalRules.migrate.leaveTitle'),
-        description: t('globalRules.migrate.leave'),
-        confirmLabel: t('globalRules.migrate.leaveConfirm'),
-        cancelLabel: t('form.btn.cancel'),
-      })),
-    [t]
-  );
+  const shouldBlockFn = async () =>
+    !(await confirm({
+      title: t('globalRules.migrate.leaveTitle'),
+      description: t('globalRules.migrate.leave'),
+      confirmLabel: t('globalRules.migrate.leaveConfirm'),
+      cancelLabel: t('form.btn.cancel'),
+    }));
   useBlocker({ disabled: !busy, enableBeforeUnload: busy, shouldBlockFn });
 
   if (!data) return <Skeleton className="h-60 w-full" />;

@@ -23,7 +23,6 @@ import {
   useNavigate,
   useParams,
 } from '@tanstack/react-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getServiceQueryOptions } from '@/apis/hooks';
@@ -42,27 +41,24 @@ export const DetailTabs = () => {
     select: (location) => location.pathname,
   });
 
-  const items = useMemo(
-    (): TabsItem[] => [
-      {
-        value: 'routes',
-        label: t('sources.routes'),
-      },
-      {
-        value: 'stream_routes',
-        label: t('sources.streamRoutes'),
-      },
-      {
-        value: 'upstream',
-        label: t('upstreams.singular'),
-      },
-      {
-        value: 'plugins',
-        label: t('form.plugins.label'),
-      },
-    ],
-    [t]
-  );
+  const items: TabsItem[] = [
+    {
+      value: 'routes',
+      label: t('sources.routes'),
+    },
+    {
+      value: 'stream_routes',
+      label: t('sources.streamRoutes'),
+    },
+    {
+      value: 'upstream',
+      label: t('upstreams.singular'),
+    },
+    {
+      value: 'plugins',
+      label: t('form.plugins.label'),
+    },
+  ];
   return (
     <Tabs
       items={items}

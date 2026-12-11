@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 import { Input } from '@api7/ui-components';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { confirm } from '@/components/confirm/store';
@@ -72,10 +71,7 @@ export const PluginCardList = (props: PluginCardListProps) => {
   const { mode, onAdd, onEdit, onDelete, isOn, onToggle } = props;
   const { t } = useTranslation();
 
-  const list = useMemo(
-    () => plugins.filter((name) => matchesPlugin(name, search)),
-    [search, plugins]
-  );
+  const list = plugins.filter((name) => matchesPlugin(name, search));
 
   const askDelete = async (name: string) => {
     const ok = await confirm({

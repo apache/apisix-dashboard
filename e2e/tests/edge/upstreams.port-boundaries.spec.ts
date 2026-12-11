@@ -80,7 +80,9 @@ test('port 0 is rejected', async ({ page }) => {
     weight: 1,
   });
   // The dialog says why and keeps the node out of the form.
-  await expect(dialog.getByText(/(greater|less) than or equal to/)).toBeVisible();
+  await expect(
+    dialog.getByText('Too small: expected number to be >=1')
+  ).toBeVisible();
   await expect(dialog).toBeVisible();
 });
 
@@ -97,6 +99,8 @@ test('port 65536 (out of range) is rejected', async ({ page }) => {
     weight: 1,
   });
   // The dialog says why and keeps the node out of the form.
-  await expect(dialog.getByText(/(greater|less) than or equal to/)).toBeVisible();
+  await expect(
+    dialog.getByText('Too big: expected number to be <=65535')
+  ).toBeVisible();
   await expect(dialog).toBeVisible();
 });

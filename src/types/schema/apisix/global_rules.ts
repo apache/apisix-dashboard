@@ -23,7 +23,7 @@ const GlobalRule = z
   .object({
     plugins: APISIXPlugins.Plugins,
   })
-  .merge(APISIXCommon.Info);
+  .extend(APISIXCommon.Info.shape);
 
 export const APISIXGlobalRules = {
   GlobalRule,

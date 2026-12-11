@@ -18,15 +18,15 @@
 import { readdirSync } from 'node:fs';
 
 import tailwindcss from '@tailwindcss/vite';
-import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
-import react from '@vitejs/plugin-react-swc';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import UnpluginIcons from 'unplugin-icons/vite';
 import UnpluginInfo from 'unplugin-info/vite';
 import { defineConfig } from 'vite';
-import tsconfigPaths from 'vite-tsconfig-paths';
 
-import { API_PREFIX, BASE_PATH } from './src/config/constant';
-import i18nProgress from './vite-plugin-i18n-progress';
+import { API_PREFIX, BASE_PATH } from './src/config/constant.ts';
+import i18nProgress from './vite-plugin-i18n-progress.ts';
 
 const inDevContainer = process.env.REMOTE_CONTAINERS === 'true';
 
@@ -38,10 +38,14 @@ if (inDevContainer) {
 // https://vite.dev/config/
 export default defineConfig({
   base: BASE_PATH,
+  resolve: { tsconfigPaths: true },
   test: {
     // unit tests live under src/ and scripts/; the Playwright specs in e2e/
     // must not be collected even when vitest is invoked without a filter
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
+    // Tests run without a DOM and stub `localStorage` where they need it. The
+    // global of Node.js only prints a warning when something touches it.
+    execArgv: ['--no-experimental-webstorage'],
   },
   server: {
     // as an example, if you want to use the e2e server as the api server,
@@ -69,24 +73,27 @@ export default defineConfig({
     }),
   },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        // A function, not an object of package names: the name of a package
+        // Match files, not package names as entries: the name of a package
         // as an entry pulls in its whole main module, and for `monaco-editor`
         // that is every language and the CSS, HTML and TypeScript workers.
-        manualChunks(id) {
-          if (/node_modules\/(react|react-dom)\//.test(id)) {
-            return 'react-vendor';
-          }
-          if (/node_modules\/(monaco-editor|@monaco-editor)\//.test(id)) {
-            return 'monaco-editor-vendor';
-          }
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules\/(react|react-dom)\//,
+            },
+            {
+              name: 'monaco-editor-vendor',
+              test: /node_modules\/(monaco-editor|@monaco-editor)\//,
+            },
+          ],
         },
       },
     },
   },
   plugins: [
-    tsconfigPaths(),
     tailwindcss(),
     UnpluginIcons({
       autoInstall: true,
@@ -94,7 +101,7 @@ export default defineConfig({
       jsx: 'react',
     }),
     UnpluginInfo(),
-    TanStackRouterVite({
+    tanstackRouter({
       target: 'react',
       autoCodeSplitting: true,
       semicolons: false,
@@ -107,5 +114,8 @@ export default defineConfig({
       getTranslationDir: (lang) => `./src/locales/${lang}`,
     }),
     react(),
+    // React Compiler. `babel-plugin-react-compiler` 1.0 rejects the syntax tree of
+    // Babel 8, so `@babel/core` stays on 7.
+    babel({ presets: [reactCompilerPreset()] }),
   ],
 });

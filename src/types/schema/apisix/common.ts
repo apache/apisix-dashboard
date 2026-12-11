@@ -28,10 +28,11 @@ const Status = z.union([z.literal(0), z.literal(1)]);
 // types whitespace into the Name field expects either visible feedback or
 // the value to be discarded. Accepting `"   "` produces resources that show
 // up blank in list columns and are essentially impossible to identify.
-const NonBlankName = z.string().refine(
-  (s) => s.length === 0 || s.trim().length > 0,
-  () => ({ message: t('form.validation.blankName') })
-);
+const NonBlankName = z
+  .string()
+  .refine((s) => s.length === 0 || s.trim().length > 0, {
+    error: () => t('form.validation.blankName'),
+  });
 
 const Basic = z
   .object({
@@ -55,7 +56,7 @@ const Timestamp = z.object({
   update_time: z.number(),
 });
 
-const Info = ID.merge(Timestamp);
+const Info = ID.extend(Timestamp.shape);
 
 const HttpMethod = z.union([
   z.literal('GET'),

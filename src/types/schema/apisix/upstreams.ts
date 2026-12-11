@@ -73,7 +73,7 @@ const UpstreamNode = z.object({
 
 const UpstreamNodes = z.array(UpstreamNode);
 
-const UpstreamNodeObj = z.record(z.number());
+const UpstreamNodeObj = z.record(z.string(), z.number());
 
 const UpstreamNodeListOrObj = z.union([UpstreamNodes, UpstreamNodeObj]);
 
@@ -113,13 +113,13 @@ const UpstreamHealthCheckActiveHealthy = z
   .object({
     interval: z.number().int().min(1),
   })
-  .merge(UpstreamHealthCheckPassiveHealthy);
+  .extend(UpstreamHealthCheckPassiveHealthy.shape);
 
 const UpstreamHealthCheckActiveUnhealthy = z
   .object({
     interval: z.number().int().min(1),
   })
-  .merge(UpstreamHealthCheckPassiveUnhealthy);
+  .extend(UpstreamHealthCheckPassiveUnhealthy.shape);
 
 const UpstreamHealthCheckActiveType = z.union([
   z.literal('http'),
@@ -161,25 +161,23 @@ const UpstreamTls = z.object({
   verify: z.boolean().optional(),
 });
 
-const Upstream = APISIXCommon.Basic.merge(APISIXCommon.ID)
-  .merge(UpstreamDiscovery)
-  .merge(
-    z.object({
-      nodes: UpstreamNodeListOrObj.optional(),
-      scheme: UpstreamScheme.optional(),
-      type: UpstreamBalancer.optional(),
-      hash_on: UpstreamHashOn.optional(),
-      key: z.string().optional(),
-      checks: UpstreamHealthCheck.optional(),
-      pass_host: UpstreamPassHost.optional(),
-      upstream_host: z.string().optional(),
-      retries: z.number().optional(),
-      retry_timeout: z.number().optional(),
-      timeout: UpstreamTimeout.partial().optional(),
-      tls: UpstreamTls.optional(),
-      keepalive_pool: UpstreamKeepalivePool.optional(),
-    })
-  );
+const Upstream = APISIXCommon.Basic.extend(APISIXCommon.ID.shape)
+  .extend(UpstreamDiscovery.shape)
+  .extend({
+    nodes: UpstreamNodeListOrObj.optional(),
+    scheme: UpstreamScheme.optional(),
+    type: UpstreamBalancer.optional(),
+    hash_on: UpstreamHashOn.optional(),
+    key: z.string().optional(),
+    checks: UpstreamHealthCheck.optional(),
+    pass_host: UpstreamPassHost.optional(),
+    upstream_host: z.string().optional(),
+    retries: z.number().optional(),
+    retry_timeout: z.number().optional(),
+    timeout: UpstreamTimeout.partial().optional(),
+    tls: UpstreamTls.optional(),
+    keepalive_pool: UpstreamKeepalivePool.optional(),
+  });
 
 export const APISIXUpstreams = {
   Upstream,

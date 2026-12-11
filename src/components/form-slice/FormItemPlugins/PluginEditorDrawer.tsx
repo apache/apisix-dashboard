@@ -25,7 +25,7 @@ import {
 } from '@api7/ui-components';
 import { isAxiosError } from 'axios';
 import { isEmpty, isNil } from 'rambdax';
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PluginConfig } from '@/apis/plugins';
@@ -63,24 +63,28 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   // Text that is not JSON is reported while it is typed, so that the user sees
   // it before the save. The other errors come with the save.
-  const parseError = useMemo(() => {
-    try {
-      JSON.parse(text);
-      return null;
-    } catch {
-      return t('form.json.parseError');
-    }
-  }, [text, t]);
+  let parseError: string | null = null;
+  try {
+    JSON.parse(text);
+  } catch {
+    parseError = t('form.json.parseError');
+  }
   const shownError = submitError ?? parseError;
 
-  useEffect(() => {
+  // A new config replaces the text, and closing the drawer drops the marker
+  // error. Both are adjusted while rendering, when the prop differs from the
+  // one that the state was last derived from.
+  const [seenConfig, setSeenConfig] = useState(config);
+  if (config !== seenConfig) {
+    setSeenConfig(config);
     setText(toConfigStr(config));
     setSubmitError(null);
-  }, [config]);
-
-  useEffect(() => {
+  }
+  const [seenOpened, setSeenOpened] = useState(opened);
+  if (opened !== seenOpened) {
+    setSeenOpened(opened);
     if (!opened) setMarkerError(null);
-  }, [opened]);
+  }
 
   const close = () => {
     onClose();
