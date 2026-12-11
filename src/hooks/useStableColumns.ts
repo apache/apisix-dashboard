@@ -63,9 +63,11 @@ export function useStableColumns<TData extends RowData>(
 ): Column<TData>[] {
   const latest = useRef(columns);
   // Written while rendering on purpose: the cells are rendered after this, in the same pass, and have to read this render.
+  // eslint-disable-next-line react-hooks/refs
   latest.current = columns;
   const shape = columns.map(describe).join('\u0000');
   return useMemo(
+    // eslint-disable-next-line react-hooks/refs
     () => latest.current.map((column, index) => keep(column, index, latest)),
     // `shape` is the cache key: the columns are read through the ref
     // eslint-disable-next-line react-hooks/exhaustive-deps

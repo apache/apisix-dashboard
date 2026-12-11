@@ -25,7 +25,7 @@ import {
 } from '@api7/ui-components';
 import { isAxiosError } from 'axios';
 import { isEmpty, isNil } from 'rambdax';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PluginConfig } from '@/apis/plugins';
@@ -73,14 +73,20 @@ export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
   }, [text, t]);
   const shownError = submitError ?? parseError;
 
-  useEffect(() => {
+  // A new config replaces the text, and closing the drawer drops the marker
+  // error. Both are adjusted while rendering, when the prop differs from the
+  // one that the state was last derived from.
+  const [seenConfig, setSeenConfig] = useState(config);
+  if (config !== seenConfig) {
+    setSeenConfig(config);
     setText(toConfigStr(config));
     setSubmitError(null);
-  }, [config]);
-
-  useEffect(() => {
+  }
+  const [seenOpened, setSeenOpened] = useState(opened);
+  if (opened !== seenOpened) {
+    setSeenOpened(opened);
     if (!opened) setMarkerError(null);
-  }, [opened]);
+  }
 
   const close = () => {
     onClose();

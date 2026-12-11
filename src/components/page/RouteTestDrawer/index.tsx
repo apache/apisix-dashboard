@@ -89,12 +89,16 @@ export const RouteTestDrawer = (props: Props) => {
   const sendTokenRef = useRef(0);
 
   // Re-derive prefill whenever the drawer opens for a (freshly loaded) route.
+  // The reset has to invalidate a send that is in flight, which is a ref, so it
+  // stays in an effect.
   useEffect(() => {
     if (opened && route) {
       sendTokenRef.current++;
+      /* eslint-disable react-hooks/set-state-in-effect */
       setSending(false);
       setReq(deriveFromRoute(route));
       setResult(null);
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [opened, route]);
 
