@@ -22,6 +22,7 @@ import { BASE_PATH } from '../../src/config/constant';
 
 config({
   path: ['./.env', './.env.local', './.env.development.local'],
+  quiet: true,
 });
 
 export const env = parseEnv(process.env, {

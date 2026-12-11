@@ -42,6 +42,9 @@ export default defineConfig({
     // unit tests live under src/ and scripts/; the Playwright specs in e2e/
     // must not be collected even when vitest is invoked without a filter
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
+    // Tests run without a DOM and stub `localStorage` where they need it. The
+    // global of Node.js only prints a warning when something touches it.
+    execArgv: ['--no-experimental-webstorage'],
   },
   server: {
     // as an example, if you want to use the e2e server as the api server,
