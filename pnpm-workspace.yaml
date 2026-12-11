@@ -9,7 +9,6 @@ overrides:
   rollup: '>=4.59.0'
   simple-git: '>=4.0.1'
   diff: '>=8.0.3'
-  '@swc/core': 1.10.0
   flatted: '>=3.4.2'
   undici: ^7.29.1
   path-to-regexp: '>=8.4.0'
