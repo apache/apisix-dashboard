@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 import { t } from 'i18next';
-import { type RefinementCtx, z } from 'zod';
+import { type RefinementCtx } from 'zod';
 import { init } from 'zod-empty';
 
 // ref: https://github.com/colinhacks/zod/issues/61#issuecomment-1741983149
@@ -24,20 +24,11 @@ export const zOneOf =
     A,
     K1 extends Extract<keyof A, string>,
     K2 extends Extract<keyof A, string>,
-    R extends A &
-      (
-        | (Required<Pick<A, K1>> & { [P in K2]: undefined })
-        | (Required<Pick<A, K2>> & { [P in K1]: undefined })
-      ) = A &
-      (
-        | (Required<Pick<A, K1>> & { [P in K2]: undefined })
-        | (Required<Pick<A, K2>> & { [P in K1]: undefined })
-      )
   >(
     key1: K1,
     key2: K2
-  ): ((arg: A, ctx: RefinementCtx) => arg is R) =>
-  (arg, ctx): arg is R => {
+  ): ((arg: A, ctx: RefinementCtx) => void) =>
+  (arg, ctx) => {
     // "filled" must treat empty strings like missing values: form inputs
     // produce '' rather than undefined when cleared.
     // NOTE: object values (including {} and zod-empty defaults) always
@@ -46,19 +37,18 @@ export const zOneOf =
     const isFilled = (v: unknown) => v !== undefined && v !== null && v !== '';
     // valid state: exactly one of the two keys is filled
     if (isFilled(arg[key1]) !== isFilled(arg[key2])) {
-      return true;
+      return;
     }
     [key1, key2].forEach((key) => {
       ctx.addIssue({
         path: [key],
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: t('form.validation.eitherOr', {
           first: String(key1),
           second: String(key2),
         }),
       });
     });
-    return false;
   };
 
 export const zGetDefault = init;

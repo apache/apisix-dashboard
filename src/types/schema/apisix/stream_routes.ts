@@ -51,8 +51,8 @@ const StreamRoute = z
   // the Admin API accepts name/desc/labels on a stream route but rejects
   // status — omit only status so the edit form (which resolves against
   // this schema) does not strip a stored name (#3437 review)
-  .merge(APISIXCommon.Basic.omit({ status: true }))
-  .merge(APISIXCommon.Info);
+  .extend(APISIXCommon.Basic.omit({ status: true }).shape)
+  .extend(APISIXCommon.Info.shape);
 
 // The shape the create form submits: the stored resource minus the
 // server-managed id/timestamps, plus the editable Basic fields.
@@ -60,7 +60,7 @@ export const StreamRoutePostSchema = StreamRoute.omit({
   create_time: true,
   update_time: true,
   id: true,
-}).merge(APISIXCommon.Basic);
+}).extend(APISIXCommon.Basic.shape);
 
 export type StreamRoutePostType = z.infer<typeof StreamRoutePostSchema>;
 

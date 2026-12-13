@@ -22,7 +22,7 @@ const Proto = z
   .object({
     content: z.string(),
   })
-  .merge(APISIXCommon.Info);
+  .extend(APISIXCommon.Info.shape);
 
 export const APISIXProtos = {
   Proto,

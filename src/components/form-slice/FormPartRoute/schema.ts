@@ -38,7 +38,7 @@ const varsJSONString = z
         return false;
       }
     },
-    () => ({ message: t('form.validation.json') })
+    { error: () => t('form.validation.json') }
   );
 
 export const RoutePostSchema = APISIX.Route.omit({

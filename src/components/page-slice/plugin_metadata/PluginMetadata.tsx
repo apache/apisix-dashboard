@@ -17,7 +17,7 @@
 import { toast } from '@api7/ui-components';
 import { useMutation } from '@tanstack/react-query';
 import { difference } from 'rambdax';
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { deletePluginMetadataReq, putPluginMetadataReq } from '@/apis/plugins';
@@ -83,51 +83,44 @@ export const PluginMetadata = () => {
   const [selectPluginsOpened, setSelectPluginsOpened] = useState(false);
   const [search, setSearch] = useState('');
 
-  const unSelected = useMemo(
-    // a plugin whose metadata fetch failed (non-404) must not be offered
-    // as an empty config: saving it would overwrite existing metadata
-    () =>
-      difference(allPluginNames ?? [], [
-        ...hasConfigNames,
-        ...failedPluginNames,
-      ]),
-    [allPluginNames, hasConfigNames, failedPluginNames]
-  );
+  // a plugin whose metadata fetch failed (non-404) must not be offered
+  // as an empty config: saving it would overwrite existing metadata
+  const unSelected = difference(allPluginNames ?? [], [
+    ...hasConfigNames,
+    ...failedPluginNames,
+  ]);
 
-  const curPlugin = useMemo<PluginConfig>(() => {
+  const curPlugin = ((): PluginConfig => {
     if (!curPluginName) return {} as PluginConfig;
     const info = pluginInfoMap.get(curPluginName);
     if (info) {
       return { name: info.name, config: info.config } as PluginConfig;
     }
     // fall back to an empty config only for plugins legitimately offered
-    // as unconfigured — never for ones whose fetch failed
+    // as unconfigured, never for ones whose fetch failed
     return unSelected.includes(curPluginName)
       ? ({ name: curPluginName, config: {} } as PluginConfig)
       : ({} as PluginConfig);
-  }, [curPluginName, pluginInfoMap, unSelected]);
+  })();
 
-  const curPluginSchema = useMemo(() => {
-    if (!curPluginName) return {};
-    return pluginInfoMap.get(curPluginName)?.schema ?? {};
-  }, [curPluginName, pluginInfoMap]);
+  const curPluginSchema = curPluginName
+    ? (pluginInfoMap.get(curPluginName)?.schema ?? {})
+    : {};
 
-  const closeEditor = useCallback(() => {
+  const closeEditor = () => {
     setEditorOpened(false);
     setSelectPluginsOpened(false);
     setCurPluginName(null);
-  }, []);
+  };
 
-  const handleOpen = useCallback((m: PluginMode, name: string) => {
+  const handleOpen = (m: PluginMode, name: string) => {
     setCurPluginName(name);
     setMode(m);
     setEditorOpened(true);
-  }, []);
+  };
 
-  const handleUpdate = useCallback(
-    (config: PluginConfig) => putMetadata.mutateAsync(config),
-    [putMetadata]
-  );
+  const handleUpdate = (config: PluginConfig) =>
+    putMetadata.mutateAsync(config);
 
   const handleDelete = async (name: string) => {
     const ok = await confirm({

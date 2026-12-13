@@ -38,7 +38,7 @@ import {
   Textarea,
 } from '@api7/ui-components';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getRouteQueryOptions } from '@/apis/hooks';
@@ -89,12 +89,16 @@ export const RouteTestDrawer = (props: Props) => {
   const sendTokenRef = useRef(0);
 
   // Re-derive prefill whenever the drawer opens for a (freshly loaded) route.
+  // The reset has to invalidate a send that is in flight, which is a ref, so it
+  // stays in an effect.
   useEffect(() => {
     if (opened && route) {
       sendTokenRef.current++;
+      /* eslint-disable react-hooks/set-state-in-effect */
       setSending(false);
       setReq(deriveFromRoute(route));
       setResult(null);
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [opened, route]);
 
@@ -102,18 +106,15 @@ export const RouteTestDrawer = (props: Props) => {
     localStorage.setItem(GATEWAY_URL_KEY, gatewayUrl);
   }, [gatewayUrl]);
 
-  const curl = useMemo(
-    () => (req ? toCurl(req, gatewayUrl) : ''),
-    [req, gatewayUrl]
-  );
+  const curl = req ? toCurl(req, gatewayUrl) : '';
 
-  const methodOptions = useMemo(() => {
-    const declared = route?.methods ?? [];
-    return (declared.length > 0 ? declared : HTTP_METHODS).map((m) => ({
-      value: m,
-      label: m,
-    }));
-  }, [route]);
+  const declaredMethods = route?.methods ?? [];
+  const methodOptions = (
+    declaredMethods.length > 0 ? declaredMethods : HTTP_METHODS
+  ).map((m) => ({
+    value: m,
+    label: m,
+  }));
 
   const patch = (next: Partial<TestRequest>) =>
     setReq((prev) => (prev ? { ...prev, ...next } : prev));

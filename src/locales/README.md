@@ -18,7 +18,7 @@ English (`en`) is the source language. `zh`, `de`, `es` and `tr` follow it key b
 - The used keys come from the TypeScript types, so constants, unions and templates such as `` t(`${pre}.title`) `` count. A template over a union uses every key that the union can name.
 - Only calls of a function named `t` and the `i18nKey` attribute count as use.
 - The check for inline text goes by the names of attributes and properties. Text that reaches the screen under another name, for example the message of a thrown `Error`, is not seen.
-- A validation message of a zod rule is translated when the rule runs. Pass it as a function, as in `.refine(rule, () => ({ message: t('form.validation.json') }))`, with `t` from `i18next`. A plain `{ message: t(...) }` is read once at module load, before the language is known.
+- A validation message of a zod rule is translated when the rule runs. Pass it as a function, as in `.refine(rule, { error: () => t('form.validation.json') })`, with `t` from `i18next`. A plain `{ message: t(...) }` is read once at module load, before the language is known.
 
 ## Texts of the component library
 

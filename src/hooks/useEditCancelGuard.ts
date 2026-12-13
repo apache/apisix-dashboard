@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { confirmDiscardChanges } from '@/hooks/confirmDiscardChanges';
@@ -33,10 +32,10 @@ export const useEditCancelGuard = (
   onCancel: () => void
 ) => {
   const { t } = useTranslation();
-  return useCallback(async () => {
+  return async () => {
     if (!hasUnsavedValues(form) || (await confirmDiscardChanges(t))) {
       form.reset();
       onCancel();
     }
-  }, [form, onCancel, t]);
+  };
 };

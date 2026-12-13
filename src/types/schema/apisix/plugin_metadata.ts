@@ -17,8 +17,8 @@
 import { APISIXCommon } from './common';
 import { APISIXPlugins } from './plugins';
 
-const PluginMetadata = APISIXPlugins.PluginMetadataSchema.merge(
-  APISIXCommon.Info
+const PluginMetadata = APISIXPlugins.PluginMetadataSchema.extend(
+  APISIXCommon.Info.shape
 ).omit({
   id: true,
 });

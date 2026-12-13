@@ -28,7 +28,7 @@ const SSLProtocols = z.union([
 
 const SSLClient = z.object({
   ca: z.string().optional(),
-  depth: z.number().min(0).default(1).optional(),
+  depth: z.number().min(0).optional(),
   skip_mtls_uri_regex: z.array(z.string()).optional(),
 });
 
@@ -46,8 +46,8 @@ const SSL = z
     ssl_protocols: z.array(SSLProtocols).optional(),
   })
   .partial()
-  .merge(APISIXCommon.Basic)
-  .merge(APISIXCommon.Info);
+  .extend(APISIXCommon.Basic.shape)
+  .extend(APISIXCommon.Info.shape);
 
 // The request body of an SSL create: the stored resource minus the
 // server-managed id/timestamps. The form's own post type (which also carries

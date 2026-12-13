@@ -20,7 +20,7 @@ import {
   useFieldContext,
   useFieldState,
 } from '@api7/ui-components/form';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type JsonObject = Record<string, unknown>;
@@ -68,10 +68,10 @@ export const JsonObjectField = ({
   const [invalid, setInvalid] = useState(false);
   // The value that this field wrote last, to tell its own changes from the
   // ones that come from outside.
-  const written = useRef<unknown>(value);
+  const [written, setWritten] = useState<unknown>(value);
 
-  if (value !== written.current) {
-    written.current = value;
+  if (value !== written) {
+    setWritten(value);
     setDraft(toText(value));
     setInvalid(false);
   }
@@ -94,7 +94,7 @@ export const JsonObjectField = ({
     setInvalid(next === undefined);
     // A string is not an object or array, which is what makes the schema refuse it.
     const nextValue = next ?? text;
-    written.current = nextValue;
+    setWritten(nextValue);
     field.handleChange(nextValue as JsonObject);
   };
 

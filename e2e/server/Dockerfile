@@ -20,10 +20,10 @@
 # last two steps.
 
 # Tools that do not depend on the sources. git is for the commit sha that the
-# build reads.
-FROM node:22-alpine AS base
+# build reads. Node.js does not bundle corepack, so npm installs it.
+FROM node:26-alpine AS base
 RUN apk add --no-cache git
-RUN corepack enable pnpm
+RUN npm install -g corepack@0.37.0 && corepack enable pnpm
 
 # Install the dependencies. The version of pnpm is the one of `packageManager`
 # in package.json, corepack downloads it in this layer and the builder stage

@@ -86,6 +86,9 @@ export function useListSearch(fields: readonly SearchField[]) {
   useEffect(() => {
     if (address === written.current) return;
     written.current = address;
+    // The address is the external source of these boxes. The comparison above
+    // tells a change from outside from one that this hook wrote.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (address !== typed) setTexts(values);
     // Only a change of the address is taken into the boxes.
     // eslint-disable-next-line react-hooks/exhaustive-deps

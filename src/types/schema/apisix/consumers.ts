@@ -29,8 +29,8 @@ const Consumer = z
     plugins: APISIXPlugins.Plugins.optional(),
     group_id: APISIXCommon.RefId.optional(),
   })
-  .merge(APISIXCommon.Basic.omit({ name: true }))
-  .merge(APISIXCommon.Info.omit({ id: true }));
+  .extend(APISIXCommon.Basic.omit({ name: true }).shape)
+  .extend(APISIXCommon.Info.omit({ id: true }).shape);
 
 export const APISIXConsumers = {
   Consumer,

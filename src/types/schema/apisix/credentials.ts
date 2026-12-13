@@ -23,8 +23,8 @@ const Credential = z
   .object({
     plugins: APISIXPlugins.Plugins.optional(),
   })
-  .merge(APISIXCommon.Info)
-  .merge(APISIXCommon.Basic.omit({ name: true }));
+  .extend(APISIXCommon.Info.shape)
+  .extend(APISIXCommon.Basic.omit({ name: true }).shape);
 
 const ConsumerCredentials = z.array(Credential);
 

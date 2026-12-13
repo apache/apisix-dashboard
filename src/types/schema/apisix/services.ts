@@ -29,8 +29,8 @@ const Service = z
     enable_websocket: z.boolean().optional(),
     hosts: z.array(z.string()).optional(),
   })
-  .merge(APISIXCommon.Basic)
-  .merge(APISIXCommon.Info);
+  .extend(APISIXCommon.Basic.shape)
+  .extend(APISIXCommon.Info.shape);
 
 export const APISIXServices = {
   Service,

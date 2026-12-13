@@ -40,12 +40,12 @@ const Route = z
     service_id: APISIXCommon.RefId,
     timeout: APISIXUpstreams.UpstreamTimeout.partial(),
     enable_websocket: z.boolean(),
-    priority: z.number().default(0),
+    priority: z.number(),
     status: APISIXCommon.Status,
   })
   .partial()
-  .merge(APISIXCommon.Basic)
-  .merge(APISIXCommon.Info);
+  .extend(APISIXCommon.Basic.shape)
+  .extend(APISIXCommon.Info.shape);
 
 export const APISIXRoutes = {
   Route,

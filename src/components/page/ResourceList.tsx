@@ -29,7 +29,6 @@ import {
   type ChangeEvent,
   type ComponentProps,
   type ReactNode,
-  useMemo,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -146,10 +145,7 @@ export function ResourceList<T extends object>(props: ResourceListProps<T>) {
     afterDelete: list.afterDelete,
   });
   const { selectable } = selection;
-  const shown = useMemo(
-    () => (selectable ? [SELECT_COLUMN, ...columns] : columns),
-    [selectable, columns]
-  );
+  const shown = selectable ? [SELECT_COLUMN, ...columns] : columns;
 
   return (
     <SelectionProvider value={selection}>

@@ -18,7 +18,14 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
-import { ZodObject, type ZodRawShape, type ZodTypeAny } from 'zod';
+import {
+  ZodDefault,
+  ZodObject,
+  ZodOptional,
+  ZodPipe,
+  type ZodRawShape,
+  type ZodType,
+} from 'zod';
 
 import { APISIX } from '.';
 
@@ -65,7 +72,7 @@ const loadFixture = (resource: string): GatewaySchema =>
   JSON.parse(readFileSync(`${FIXTURE_DIR}${resource}.json`, 'utf8'));
 
 // gateway resource name -> dashboard zod schema (the full stored shape).
-const SCHEMAS: Record<string, ZodTypeAny> = {
+const SCHEMAS: Record<string, ZodType> = {
   route: APISIX.Route,
   service: APISIX.Service,
   upstream: APISIX.Upstream,
@@ -124,19 +131,18 @@ const ENUM_ALLOWLIST: Record<string, Record<string, string>> = {
   },
 };
 
-/** Unwrap ZodEffects/optional/default wrappers down to the underlying object. */
-const toObject = (schema: ZodTypeAny): ZodObject<ZodRawShape> => {
-  let cur: ZodTypeAny = schema;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const def = () => (cur as any)._def;
-  while (
-    def()?.typeName === 'ZodEffects' ||
-    def()?.typeName === 'ZodOptional' ||
-    def()?.typeName === 'ZodDefault'
-  ) {
-    cur = def().typeName === 'ZodEffects' ? def().schema : def().innerType;
+/** Unwrap optional, default and transform wrappers down to the object. */
+const toObject = (schema: ZodType): ZodObject => {
+  let cur = schema;
+  for (;;) {
+    if (cur instanceof ZodOptional || cur instanceof ZodDefault) {
+      cur = cur.unwrap() as ZodType;
+    } else if (cur instanceof ZodPipe) {
+      cur = cur.in as ZodType;
+    } else {
+      return cur as ZodObject;
+    }
   }
-  return cur as ZodObject<ZodRawShape>;
 };
 
 describe('gateway contract: zod is looser-or-equal to the APISIX schema', () => {
@@ -156,7 +162,7 @@ describe('gateway contract: zod is looser-or-equal to the APISIX schema', () => 
         if (!(field in allow)) notCovered.push(field);
         continue;
       }
-      const fieldSchema = shape[field] as ZodTypeAny;
+      const fieldSchema = shape[field] as ZodType;
       // enum: every gateway-allowed value must pass the zod field.
       if (Array.isArray(spec.enum)) {
         for (const v of spec.enum) {
@@ -195,7 +201,7 @@ const collectIdGaps = (
   const keepsInteger: string[] = [];
   for (const [field, spec] of Object.entries(properties)) {
     if (!(field in shape)) continue;
-    const fieldSchema = shape[field] as ZodTypeAny;
+    const fieldSchema = shape[field] as ZodType;
     const at = path ? `${path}.${field}` : field;
     if (isIdSchema(spec)) {
       const parsed = fieldSchema.safeParse(10001);

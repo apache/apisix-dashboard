@@ -23,8 +23,8 @@ const PluginConfig = z
   .object({
     plugins: APISIXPlugins.Plugins,
   })
-  .merge(APISIXCommon.Basic)
-  .merge(APISIXCommon.Info);
+  .extend(APISIXCommon.Basic.shape)
+  .extend(APISIXCommon.Info.shape);
 
 export const APISIXPluginConfigs = {
   PluginConfig,

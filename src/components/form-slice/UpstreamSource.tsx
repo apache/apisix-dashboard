@@ -48,12 +48,16 @@ export const SourceRadio = <T extends Source>({
       onValueChange={(next) => onChange(next as T)}
       className="flex-row flex-wrap gap-x-6 gap-y-2"
     >
-      {options.map((option) => (
-        <label key={option} className="flex items-center gap-2 text-sm">
-          <RadioGroupItem value={option} />
-          {t(`form.upstreams.source.${option}`)}
-        </label>
-      ))}
+      {options.map((option) => {
+        // i18next cannot type a key that is built from a generic parameter.
+        const source: Source = option;
+        return (
+          <label key={option} className="flex items-center gap-2 text-sm">
+            <RadioGroupItem value={option} />
+            {t(`form.upstreams.source.${source}`)}
+          </label>
+        );
+      })}
     </RadioGroup>
   );
 };

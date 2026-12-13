@@ -28,11 +28,11 @@ export const SSLPostSchema = APISIX.SSL.omit({
   id: true,
   create_time: true,
   update_time: true,
-}).merge(SSLForm);
+}).extend(SSLForm.shape);
 
 export type SSLPostType = z.infer<typeof SSLPostSchema>;
 
-export const SSLPutSchema = APISIX.SSL.merge(SSLForm);
+export const SSLPutSchema = APISIX.SSL.extend(SSLForm.shape);
 
 export type SSLPutType = z.infer<typeof SSLPutSchema>;
 
