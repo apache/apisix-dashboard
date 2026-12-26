@@ -56,6 +56,7 @@ import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import type { APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
+import { resourceParams } from '@/utils/resource-params';
 
 const FormSchema = z.object({ upstream: FormPartUpstreamSchema });
 type FormValues = { upstream: UpstreamFormValues };
@@ -176,6 +177,7 @@ function RouteComponent() {
 }
 
 export const Route = createFileRoute('/upstreams/$id')({
+  params: resourceParams('id'),
   component: RouteComponent,
   errorComponent: genDrawerErrorComponent({
     idParam: 'id',

@@ -33,6 +33,7 @@ import {
 } from '@/components/page/ResourceHeader';
 import { SSLEditForm } from '@/components/page-slice/ssls/SSLEditForm';
 import { API_SSLS } from '@/config/constant';
+import { resourceParams } from '@/utils/resource-params';
 
 function RouteComponent() {
   const { t } = useTranslation();
@@ -64,6 +65,7 @@ function RouteComponent() {
 }
 
 export const Route = createFileRoute('/ssls/$id')({
+  params: resourceParams('id'),
   component: RouteComponent,
   errorComponent: genDetailErrorComponent({
     idParam: 'id',

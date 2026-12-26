@@ -44,6 +44,7 @@ import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
+import { resourceParams } from '@/utils/resource-params';
 
 // The loaded value carries the timestamps, which the submit schema drops.
 type ConsumerGroupFormValues = z.input<typeof APISIX.ConsumerGroup>;
@@ -130,6 +131,7 @@ function RouteComponent() {
 }
 
 export const Route = createFileRoute('/consumer_groups/$id')({
+  params: resourceParams('id'),
   component: RouteComponent,
   errorComponent: genDrawerErrorComponent({
     idParam: 'id',

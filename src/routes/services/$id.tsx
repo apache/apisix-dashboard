@@ -31,6 +31,7 @@ import { ParentResourceFrame } from '@/components/page/ParentResourceFrame';
 import { Tabs, type TabsItem } from '@/components/page/Tabs';
 import { API_SERVICES } from '@/config/constant';
 import { isNotFoundError } from '@/utils/error';
+import { resourceParams } from '@/utils/resource-params';
 
 const defaultTab = 'routes';
 export const DetailTabs = () => {
@@ -106,6 +107,7 @@ function RouteComponent() {
 }
 
 export const Route = createFileRoute('/services/$id')({
+  params: resourceParams('id'),
   component: RouteComponent,
   errorComponent: genDetailErrorComponent({
     idParam: 'id',

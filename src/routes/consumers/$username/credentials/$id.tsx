@@ -43,6 +43,7 @@ import { req } from '@/config/req';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
+import { resourceParams } from '@/utils/resource-params';
 
 // The loaded value carries the timestamps, which the submit schema drops.
 type CredentialFormValues = z.input<typeof APISIX.Credential>;
@@ -140,6 +141,7 @@ function RouteComponent() {
 }
 
 export const Route = createFileRoute('/consumers/$username/credentials/$id')({
+  params: resourceParams('id'),
   component: RouteComponent,
   errorComponent: genDrawerErrorComponent({
     idParam: 'id',
