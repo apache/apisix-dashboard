@@ -30,6 +30,7 @@ import { Tabs } from '@/components/page/Tabs';
 import { API_CONSUMERS } from '@/config/constant';
 import { queryClient } from '@/config/global';
 import { isNotFoundError } from '@/utils/error';
+import { resourceParams } from '@/utils/resource-params';
 
 function RouteComponent() {
   const { t } = useTranslation();
@@ -73,6 +74,7 @@ function RouteComponent() {
 }
 
 export const Route = createFileRoute('/consumers/$username')({
+  params: resourceParams('username'),
   component: RouteComponent,
   loader: ({ params }) =>
     queryClient.ensureQueryData(getConsumerQueryOptions(params.username)),

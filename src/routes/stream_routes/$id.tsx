@@ -23,6 +23,7 @@ import {
 import { genDrawerErrorComponent } from '@/components/page/genDrawerErrorComponent';
 import { StreamRoutesErrorComponent } from '@/components/page-slice/stream_routes/ErrorComponent';
 import { StreamRouteEditDrawer } from '@/components/page-slice/stream_routes/StreamRouteDrawers';
+import { resourceParams } from '@/utils/resource-params';
 
 function RouteComponent() {
   const { id } = useParams({ from: '/stream_routes/$id' });
@@ -38,6 +39,7 @@ function RouteComponent() {
 }
 
 export const Route = createFileRoute('/stream_routes/$id')({
+  params: resourceParams('id'),
   component: RouteComponent,
   errorComponent: genDrawerErrorComponent({
     idParam: 'id',

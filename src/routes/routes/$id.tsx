@@ -22,6 +22,7 @@ import {
 
 import { genDrawerErrorComponent } from '@/components/page/genDrawerErrorComponent';
 import { RouteEditDrawer } from '@/components/page-slice/routes/RouteDrawers';
+import { resourceParams } from '@/utils/resource-params';
 
 function RouteComponent() {
   const { id } = useParams({ from: '/routes/$id' });
@@ -36,6 +37,7 @@ function RouteComponent() {
 }
 
 export const Route = createFileRoute('/routes/$id')({
+  params: resourceParams('id'),
   component: RouteComponent,
   errorComponent: genDrawerErrorComponent({
     idParam: 'id',
