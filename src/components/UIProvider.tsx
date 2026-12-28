@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 import { ConfigProvider, Toaster } from '@api7/ui-components';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ConfirmHost } from '@/components/confirm/ConfirmHost';
@@ -22,8 +23,14 @@ import { libraryLocale } from '@/locales/library';
 
 export const UIProvider = ({ children }: { children: React.ReactNode }) => {
   const { i18n } = useTranslation();
+  const language = i18n.language;
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   return (
-    <ConfigProvider {...libraryLocale(i18n.language)}>
+    <ConfigProvider {...libraryLocale(language)}>
       {children}
       <Toaster
         position="top-right"
