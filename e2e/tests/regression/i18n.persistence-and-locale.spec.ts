@@ -61,10 +61,12 @@ test('language choice survives a reload', async ({ page }) => {
 
   await switchLanguage(page, '中文');
   await expect(page.getByRole('link', { name: '路由', exact: true })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
 
   await page.reload();
   // unfixed: lng is hardcoded to 'en' and the choice is lost
   await expect(page.getByRole('link', { name: '路由', exact: true })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh');
 });
 
 test('list pagination follows the app language', async ({ page }) => {
