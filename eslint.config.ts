@@ -94,6 +94,22 @@ const e2eRules = tseslint.config(
   {
     files: ['e2e/**/*.spec.ts'],
     ...playwright.configs['flat/recommended'],
+  },
+  {
+    // The addresses of stored resources and the steps between their screens
+    // are held by the page objects, see e2e/README.md.
+    files: ['e2e/tests/**/*.ts', 'e2e/utils/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'Literal[value=/\\/(routes|upstreams|services|stream_routes|consumer_groups|plugin_configs|protos|ssls)\\/\\$id/], TemplateElement[value.raw=/\\/(routes|upstreams|services|stream_routes|consumer_groups|plugin_configs|protos|ssls)\\/\\$id/]',
+          message:
+            'Reach stored resources through their page objects in e2e/pom.',
+        },
+      ],
+    },
   }
 );
 

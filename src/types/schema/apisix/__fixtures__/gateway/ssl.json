@@ -1,0 +1,172 @@
+{
+  "type": "object",
+  "then": {
+    "oneOf": [
+      {
+        "required": [
+          "sni",
+          "key",
+          "cert"
+        ]
+      },
+      {
+        "required": [
+          "snis",
+          "key",
+          "cert"
+        ]
+      }
+    ]
+  },
+  "else": {
+    "required": [
+      "key",
+      "cert"
+    ]
+  },
+  "if": {
+    "properties": {
+      "type": {
+        "enum": [
+          "server"
+        ]
+      }
+    }
+  },
+  "properties": {
+    "desc": {
+      "maxLength": 256,
+      "type": "string"
+    },
+    "labels": {
+      "type": "object",
+      "description": "key/value pairs to specify attributes",
+      "patternProperties": {
+        ".*": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "value of label",
+          "pattern": "^\\S+$"
+        }
+      }
+    },
+    "create_time": {
+      "type": "integer"
+    },
+    "key": {
+      "maxLength": 65536,
+      "type": "string",
+      "minLength": 64
+    },
+    "id": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-_.]+$",
+          "minLength": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ]
+    },
+    "type": {
+      "default": "server",
+      "type": "string",
+      "description": "ssl certificate type, server to server certificate, client to client certificate for upstream",
+      "enum": [
+        "server",
+        "client"
+      ]
+    },
+    "certs": {
+      "type": "array",
+      "items": {
+        "maxLength": 65536,
+        "type": "string",
+        "minLength": 128
+      }
+    },
+    "cert": {
+      "maxLength": 65536,
+      "type": "string",
+      "minLength": 128
+    },
+    "sni": {
+      "type": "string",
+      "pattern": "^\\*$|^\\*?[0-9a-zA-Z-._\\[\\]:]+$"
+    },
+    "update_time": {
+      "type": "integer"
+    },
+    "snis": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^\\*$|^\\*?[0-9a-zA-Z-._\\[\\]:]+$"
+      }
+    },
+    "keys": {
+      "type": "array",
+      "items": {
+        "maxLength": 65536,
+        "type": "string",
+        "minLength": 64
+      }
+    },
+    "ssl_protocols": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "TLSv1.1",
+          "TLSv1.2",
+          "TLSv1.3"
+        ]
+      },
+      "uniqueItems": true,
+      "description": "set ssl protocols",
+      "maxItems": 3
+    },
+    "status": {
+      "default": 1,
+      "type": "integer",
+      "description": "ssl status, 1 to enable, 0 to disable",
+      "enum": [
+        1,
+        0
+      ]
+    },
+    "client": {
+      "required": [
+        "ca"
+      ],
+      "type": "object",
+      "properties": {
+        "skip_mtls_uri_regex": {
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "description": "uri regular expression to skip mtls",
+            "type": "string"
+          }
+        },
+        "ca": {
+          "maxLength": 65536,
+          "type": "string",
+          "minLength": 128
+        },
+        "depth": {
+          "default": 1,
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

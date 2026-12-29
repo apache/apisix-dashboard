@@ -14,31 +14,34 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { type FieldValues,useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { APISIXType } from '@/types/schema/apisix';
+import { withFieldGroup } from '@/components/form';
 
-import {
-  FormItemTextareaWithUpload,
-  type FormItemTextareaWithUploadProps,
-} from '../form/TextareaWithUpload';
+import { FormSection } from './FormSection';
 
 const fileTypes = '.proto,.pb';
-export const FormPartProto = <T extends FieldValues>(
-  props: Pick<FormItemTextareaWithUploadProps<T>, 'allowUpload'>
-) => {
-  const { t } = useTranslation();
-  const form = useFormContext<APISIXType['ProtoPost']>();
-  return (
-    <FormItemTextareaWithUpload
-      name="content"
-      label={t('form.protos.content')}
-      placeholder={t('form.protos.contentPlaceholder', { fileTypes })}
-      control={form.control}
-      minRows={10}
-      acceptFileTypes={fileTypes}
-      {...props}
-    />
-  );
-};
+
+/** Bind it to a form with `fields={{ content: 'content' }}`. */
+export const FormPartProto = withFieldGroup({
+  defaultValues: { content: '' },
+  props: {} as { allowUpload?: boolean },
+  render: function FormPartProtoRender({ group, allowUpload = true }) {
+    const { t } = useTranslation();
+    return (
+      <FormSection legend={t('form.basic.title')}>
+        <group.AppField name="content">
+          {(field) => (
+            <field.TextareaUploadField
+              label={t('form.protos.content')}
+              placeholder={t('form.protos.contentPlaceholder', { fileTypes })}
+              rows={10}
+              acceptFileTypes={fileTypes}
+              allowUpload={allowUpload}
+            />
+          )}
+        </group.AppField>
+      </FormSection>
+    );
+  },
+});

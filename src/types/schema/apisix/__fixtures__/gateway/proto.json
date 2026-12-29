@@ -1,0 +1,56 @@
+{
+  "required": [
+    "content"
+  ],
+  "type": "object",
+  "properties": {
+    "content": {
+      "maxLength": 1048576,
+      "type": "string",
+      "minLength": 1
+    },
+    "desc": {
+      "maxLength": 256,
+      "type": "string"
+    },
+    "labels": {
+      "type": "object",
+      "description": "key/value pairs to specify attributes",
+      "patternProperties": {
+        ".*": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "value of label",
+          "pattern": "^\\S+$"
+        }
+      }
+    },
+    "id": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-_.]+$",
+          "minLength": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ]
+    },
+    "name": {
+      "maxLength": 256,
+      "type": "string",
+      "minLength": 1
+    },
+    "create_time": {
+      "type": "integer"
+    },
+    "update_time": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": false
+}

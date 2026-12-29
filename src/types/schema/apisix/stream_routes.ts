@@ -27,7 +27,7 @@ const StreamRouteProtocolLoggerItem = z.object({
 });
 const StreamRouteProtocol = z.object({
   name: z.string(),
-  superior_id: z.string(),
+  superior_id: APISIXCommon.RefId,
   conf: z.object({}).optional(),
   logger: z.array(StreamRouteProtocolLoggerItem).optional(),
 });
@@ -38,15 +38,31 @@ const StreamRoute = z
     server_port: z.number().int().gte(1).lte(65535).optional(),
     remote_addr: z.string().optional(),
     sni: z.string().optional(),
+    // the gateway refuses a stream route with both `sni` and `snis`
+    snis: z.array(z.string()).optional(),
+    tls_passthrough: z.boolean().optional(),
     plugins: APISIXPlugins.Plugins.optional(),
     upstream: APISIXUpstreams.Upstream.omit({ id: true }).optional(),
-    upstream_id: z.string().optional(),
-    service_id: z.string().optional(),
+    upstream_id: APISIXCommon.RefId.optional(),
+    service_id: APISIXCommon.RefId.optional(),
     protocol: StreamRouteProtocol.partial().optional(),
   })
   .partial()
-  .merge(APISIXCommon.Basic.omit({ name: true, status: true }))
-  .merge(APISIXCommon.Info);
+  // the Admin API accepts name/desc/labels on a stream route but rejects
+  // status — omit only status so the edit form (which resolves against
+  // this schema) does not strip a stored name (#3437 review)
+  .extend(APISIXCommon.Basic.omit({ status: true }).shape)
+  .extend(APISIXCommon.Info.shape);
+
+// The shape the create form submits: the stored resource minus the
+// server-managed id/timestamps, plus the editable Basic fields.
+export const StreamRoutePostSchema = StreamRoute.omit({
+  create_time: true,
+  update_time: true,
+  id: true,
+}).extend(APISIXCommon.Basic.shape);
+
+export type StreamRoutePostType = z.infer<typeof StreamRoutePostSchema>;
 
 export const APISIXStreamRoutes = {
   StreamRoute,

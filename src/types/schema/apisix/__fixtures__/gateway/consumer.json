@@ -1,0 +1,69 @@
+{
+  "required": [
+    "username"
+  ],
+  "type": "object",
+  "properties": {
+    "username": {
+      "maxLength": 256,
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_\\-]+$",
+      "minLength": 1
+    },
+    "desc": {
+      "maxLength": 256,
+      "type": "string"
+    },
+    "plugins": {
+      "type": "object"
+    },
+    "id": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-_.]+$",
+          "minLength": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ]
+    },
+    "group_id": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-_.]+$",
+          "minLength": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ]
+    },
+    "create_time": {
+      "type": "integer"
+    },
+    "update_time": {
+      "type": "integer"
+    },
+    "labels": {
+      "type": "object",
+      "description": "key/value pairs to specify attributes",
+      "patternProperties": {
+        ".*": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "value of label",
+          "pattern": "^\\S+$"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

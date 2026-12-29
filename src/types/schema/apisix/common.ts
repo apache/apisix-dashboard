@@ -14,25 +14,41 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { t } from 'i18next';
 import { z } from 'zod';
 
-const Labels = z.record(z.string());
+// The Admin API refuses an empty key or value.
+const Labels = z.record(z.string().min(1), z.string().min(1));
 
 const Expr = z.array(z.unknown());
 
 const Status = z.union([z.literal(0), z.literal(1)]);
 
+// `name` is optional via `.partial()` below — but a user who deliberately
+// types whitespace into the Name field expects either visible feedback or
+// the value to be discarded. Accepting `"   "` produces resources that show
+// up blank in list columns and are essentially impossible to identify.
+const NonBlankName = z
+  .string()
+  .refine((s) => s.length === 0 || s.trim().length > 0, {
+    error: () => t('form.validation.blankName'),
+  });
+
 const Basic = z
   .object({
-    name: z.string(),
+    name: NonBlankName,
     desc: z.string(),
     labels: Labels,
     status: Status.optional(),
   })
   .partial();
 
+const RefId = z
+  .union([z.string(), z.number().int().min(1)])
+  .transform((id) => String(id));
+
 const ID = z.object({
-  id: z.string(),
+  id: RefId,
 });
 
 const Timestamp = z.object({
@@ -40,7 +56,7 @@ const Timestamp = z.object({
   update_time: z.number(),
 });
 
-const Info = ID.merge(Timestamp);
+const Info = ID.extend(Timestamp.shape);
 
 const HttpMethod = z.union([
   z.literal('GET'),
@@ -60,6 +76,7 @@ export const APISIXCommon = {
   Labels,
   Expr,
   ID,
+  RefId,
   Timestamp,
   Info,
   HttpMethod,

@@ -14,79 +14,90 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { zodResolver } from '@hookform/resolvers/zod';
-import { notifications } from '@mantine/notifications';
-import { useMutation } from '@tanstack/react-query';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { toast } from '@api7/ui-components';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { nanoid } from 'nanoid';
-import { FormProvider, useForm } from 'react-hook-form';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { type z } from 'zod';
 
 import { putConsumerGroupReq } from '@/apis/consumer_groups';
-import { FormSubmitBtn } from '@/components/form/Btn';
-import { FormPartPluginConfig } from '@/components/form-slice/FormPartPluginConfig';
-import { FormTOCBox } from '@/components/form-slice/FormSection';
+import { useAppForm } from '@/components/form';
+import { FormActions, FormCancelBtn } from '@/components/form/FormActions';
+import { SaveError } from '@/components/form/SaveError';
+import { FormPartBasic } from '@/components/form-slice/FormPartBasic';
 import { FormSectionGeneral } from '@/components/form-slice/FormSectionGeneral';
-import PageHeader from '@/components/page/PageHeader';
+import { FormSectionPlugins } from '@/components/form-slice/FormSectionPlugins';
+import { AddDrawer } from '@/components/page/ResourceDrawer';
 import { req } from '@/config/req';
+import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { APISIX, type APISIXType } from '@/types/schema/apisix';
 import { pipeProduce } from '@/utils/producer';
 
+type ConsumerGroupFormValues = z.input<typeof APISIX.ConsumerGroupPut>;
+
 const ConsumerGroupAddForm = () => {
   const { t } = useTranslation();
-  const router = useRouter();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [id] = useState(() => nanoid());
+
+  const form = useAppForm({
+    defaultValues: { id } as ConsumerGroupFormValues,
+    validators: { onChange: APISIX.ConsumerGroupPut },
+    onSubmit: async ({ value }) => {
+      await putConsumerGroup.mutateAsync(
+        pipeProduce()(APISIX.ConsumerGroupPut.parse(value))
+      );
+    },
+  });
+  const { bypass } = useUnsavedChangesGuard(form);
 
   const putConsumerGroup = useMutation({
     mutationFn: (d: APISIXType['ConsumerGroupPut']) =>
       putConsumerGroupReq(req, d),
-    async onSuccess(response) {
-      notifications.show({
-        message: t('info.add.success', { name: t('consumerGroups.singular') }),
-        color: 'green',
-      });
-      await router.navigate({
-        to: '/consumer_groups/detail/$id',
-        params: { id: response.data.value.id },
-      });
-    },
-  });
-
-  const form = useForm({
-    resolver: zodResolver(APISIX.ConsumerGroupPut),
-    shouldUnregister: true,
-    shouldFocusError: true,
-    mode: 'all',
-    defaultValues: {
-      id: nanoid(),
+    async onSuccess() {
+      toast.success(
+        t('info.add.success', { name: t('consumerGroups.singular') })
+      );
+      bypass();
+      await queryClient.invalidateQueries({ queryKey: ['consumer_groups'] });
+      await navigate({ to: '/consumer_groups', search: true });
     },
   });
 
   return (
-    <FormProvider {...form}>
+    <form.AppForm>
       <form
-        onSubmit={form.handleSubmit((d) =>
-          putConsumerGroup.mutateAsync(pipeProduce()(d))
-        )}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
       >
-        <FormSectionGeneral />
-        <FormPartPluginConfig basicProps={{ showName: false }} />
-        <FormSubmitBtn>{t('form.btn.add')}</FormSubmitBtn>
+        <SaveError error={putConsumerGroup.error} />
+        <FormSectionGeneral form={form} fields={{ id: 'id' }} />
+        <FormPartBasic
+          form={form}
+          fields={{ desc: 'desc', labels: 'labels' }}
+          showName={false}
+        />
+        <FormSectionPlugins form={form} fields={{ plugins: 'plugins' }} />
+        <FormActions>
+          <FormCancelBtn to="/consumer_groups" />
+          <form.SubmitButton>{t('form.btn.add')}</form.SubmitButton>
+        </FormActions>
       </form>
-    </FormProvider>
+    </form.AppForm>
   );
 };
 
 function RouteComponent() {
-  const { t } = useTranslation();
   return (
-    <>
-      <PageHeader
-        title={t('info.add.title', { name: t('consumerGroups.singular') })}
-      />
-      <FormTOCBox>
-        <ConsumerGroupAddForm />
-      </FormTOCBox>
-    </>
+    <AddDrawer resource="consumerGroups" list={{ to: '/consumer_groups' }}>
+      <ConsumerGroupAddForm />
+    </AddDrawer>
   );
 }
 

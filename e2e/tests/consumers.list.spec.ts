@@ -16,7 +16,10 @@
  */
 
 import { consumersPom } from '@e2e/pom/consumers';
-import { setupPaginationTests } from '@e2e/utils/pagination-test-helper';
+import {
+  setupPaginationTests,
+  wholeNumbered,
+} from '@e2e/utils/pagination-test-helper';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { expect, type Page } from '@playwright/test';
@@ -27,7 +30,7 @@ import type { APISIXType } from '@/types/schema/apisix';
 
 test('should navigate to consumers page', async ({ page }) => {
   await test.step('navigate to consumers page', async () => {
-    await consumersPom.getConsumerNavBtn(page).click();
+    await consumersPom.backToList(page);
     await consumersPom.isIndexPage(page);
   });
 
@@ -77,6 +80,6 @@ test.describe('page and page_size should work correctly', () => {
     items: consumers,
     filterItemsNotInPage,
     getCell: (page, item) =>
-      page.getByRole('cell', { name: item.username }).first(),
+      page.getByRole('cell', { name: wholeNumbered(item.username) }).first(),
   });
 });

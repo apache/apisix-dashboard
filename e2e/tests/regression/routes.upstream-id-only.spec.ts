@@ -1,0 +1,149 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// Regression: routes upstream_id from form.
+// Related issues:
+//   - apache/apisix-dashboard#3209 cannot set Route upstream_id
+//   - apache/apisix-dashboard#3147 same
+//   - apache/apisix-dashboard#3217 wrong API params on /apisix/admin/routes
+// User expectation: opening Add Route, filling required fields plus only
+// upstream_id (no inline upstream nodes) succeeds and persists upstream_id
+// to the Admin API.
+
+import { uiChooseUpstreamSource } from '@e2e/pom/form';
+import { routesPom } from '@e2e/pom/routes';
+import { safeClean } from '@e2e/utils/clean';
+import { randomId } from '@e2e/utils/common';
+import { e2eReq } from '@e2e/utils/req';
+import { test } from '@e2e/utils/test';
+import { uiChooseRef, uiExpectRef } from '@e2e/utils/ui/ref';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
+import { expect } from '@playwright/test';
+
+import { deleteAllRoutes, getRouteReq } from '@/apis/routes';
+import { deleteAllUpstreams, putUpstreamReq } from '@/apis/upstreams';
+import type { APISIXType } from '@/types/schema/apisix';
+
+const upstreamName = randomId('reg-up');
+const upstreamNodes: APISIXType['UpstreamNode'][] = [
+  { host: 'test-upstream-id-only.local', port: 80, weight: 100 },
+];
+const routeName = randomId('reg-route-up-id');
+const routeUri = '/regression/upstream-id-only';
+
+let preCreatedUpstreamId: string;
+
+test.describe('routes upstream_id only', () => {
+  // The two tests share a pre-created upstream and would race each other on
+  // the global delete-all cleanup if they split across workers.
+  test.describe.configure({ mode: 'serial' });
+
+  test.beforeAll(async () => {
+    await safeClean(
+      () => deleteAllRoutes(e2eReq),
+      () => deleteAllUpstreams(e2eReq)
+    );
+
+    const res = await putUpstreamReq(e2eReq, {
+      name: upstreamName,
+      nodes: upstreamNodes,
+    } as APISIXType['Upstream']);
+    preCreatedUpstreamId = res.data.value.id;
+    expect(preCreatedUpstreamId).toBeTruthy();
+  });
+
+  test.afterAll(async () => {
+    await safeClean(
+      () => deleteAllRoutes(e2eReq),
+      () => deleteAllUpstreams(e2eReq)
+    );
+  });
+
+  test('should accept route with only upstream_id (no inline upstream nodes)', async ({
+    page,
+  }) => {
+  await routesPom.toAdd(page);
+  await routesPom.isAddPage(page);
+
+  await test.step('fill required fields and only upstream_id', async () => {
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+    await uiFillUri(page, routeUri);
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('option', { name: 'GET' }).click();
+    await page.keyboard.press('Escape');
+
+    await uiChooseUpstreamSource(page, 'reference');
+    await uiChooseRef(page, 'Upstream ID', preCreatedUpstreamId);
+    await uiExpectRef(page, 'Upstream ID', upstreamName);
+  });
+
+  await test.step('submit and reach detail page', async () => {
+    await routesPom.submitAdd(page);
+    await routesPom.isDetailPage(page);
+  });
+
+  await test.step('Admin API has upstream_id and no inline upstream', async () => {
+    const routeId = routesPom.idFromUrl(page);
+    const resp = await getRouteReq(e2eReq, routeId);
+    const route = resp.value as APISIXType['Route'];
+    expect(route.upstream_id).toBe(preCreatedUpstreamId);
+    expect(route.upstream).toBeUndefined();
+  });
+  });
+
+  test('should accept upstream_id when editing a route that originally had inline upstream', async ({
+    page,
+  }) => {
+  const editRouteName = randomId('reg-route-up-id-edit');
+  const editRouteUri = '/regression/upstream-id-only-edit';
+
+  await routesPom.toAdd(page);
+  await routesPom.isAddPage(page);
+
+  await test.step('create route with inline upstream first', async () => {
+    await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(editRouteName);
+    await uiFillUri(page, editRouteUri);
+    await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
+    await page.getByRole('option', { name: 'POST' }).click();
+    await page.keyboard.press('Escape');
+
+    await uiAddNode(page, { host: 'inline.local', port: 80, weight: 1 });
+
+    await routesPom.submitAdd(page);
+    await routesPom.isDetailPage(page);
+  });
+
+  await test.step('edit and switch to upstream_id', async () => {
+    await routesPom.startEdit(page);
+
+    await uiChooseUpstreamSource(page, 'reference');
+    await uiChooseRef(page, 'Upstream ID', preCreatedUpstreamId);
+    await uiExpectRef(page, 'Upstream ID', upstreamName);
+
+    await routesPom.save(page);
+  });
+
+  await test.step('Admin API reflects upstream_id and clears inline upstream', async () => {
+    const routeId = routesPom.idFromUrl(page);
+    const resp = await getRouteReq(e2eReq, routeId);
+    const route = resp.value as APISIXType['Route'];
+    expect(route.upstream_id).toBe(preCreatedUpstreamId);
+    expect(route.upstream).toBeUndefined();
+  });
+  });
+});

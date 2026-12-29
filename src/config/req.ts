@@ -15,19 +15,26 @@
  * limitations under the License.
  */
 
-import { notifications } from '@mantine/notifications';
-import axios, { AxiosError, type AxiosResponse, HttpStatusCode } from 'axios';
+import { toast } from '@api7/ui-components';
+import axios, { AxiosError, type AxiosResponse } from 'axios';
+import { t } from 'i18next';
 import { getDefaultStore } from 'jotai';
 import { stringify } from 'qs';
 
 import {
   API_HEADER_KEY,
   API_PREFIX,
+  API_TIMEOUT_MS,
   SKIP_INTERCEPTOR_HEADER,
 } from '@/config/constant';
-import { adminKeyAtom, isSettingsOpenAtom } from '@/stores/global';
+import {
+  adminKeyAtom,
+  isAdminKeyRejectedAtom,
+  isSettingsOpenAtom,
+} from '@/stores/global';
+import { isNotFoundError, isUnauthorizedError } from '@/utils/error';
 
-export const req = axios.create();
+export const req = axios.create({ timeout: API_TIMEOUT_MS });
 
 req.interceptors.request.use((conf) => {
   conf.paramsSerializer = (p) => {
@@ -42,7 +49,7 @@ req.interceptors.request.use((conf) => {
   };
   conf.baseURL = API_PREFIX;
   const adminKey = getDefaultStore().get(adminKeyAtom);
-  conf.headers.set(API_HEADER_KEY, adminKey);
+  conf.headers.set(API_HEADER_KEY, adminKey ?? '');
   return conf;
 });
 
@@ -79,17 +86,36 @@ req.interceptors.response.use(
       if (matchSkipInterceptor(err)) return Promise.reject(err);
       const res = err.response as AxiosResponse<APISIXRespErr>;
       const d = res.data;
-      const message = d?.error_msg || d?.message || `Error status: ${res.status}`;
-      notifications.show({
-        id: message,
-        message,
-        color: 'red',
-      });
-      // Requires to enter admin key at 401
-      if (res.status === HttpStatusCode.Unauthorized) {
-        getDefaultStore().set(isSettingsOpenAtom, true);
-        return Promise.resolve({ data: {} });
+      const message =
+        d?.error_msg || d?.message || t('error.status', { status: res.status });
+      // A 404 on a read is data — "this does not exist" — which the page
+      // itself now renders; the gateway's raw wording ("Key not found") as
+      // a red toast is noise. A 404 from a write is a real surprise the
+      // user must hear about, so only reads are quiet.
+      const isMissingOnRead =
+        isNotFoundError(err) && err.config?.method?.toUpperCase() === 'GET';
+      // A 401 is reported by the settings dialog that it opens, not by a toast.
+      if (!isMissingOnRead && !isUnauthorizedError(err)) {
+        toast.error(message, { id: message });
       }
+      // Requires to enter admin key at 401.
+      // Note: do NOT resolve with fabricated data here — callers must take
+      // their normal error path. Resolving `{ data: {} }` made a 401'd
+      // DELETE/PUT show success toasts and fed `{}` into `onSuccess`
+      // handlers and suspense queries, crashing detail/add pages.
+      if (isUnauthorizedError(err)) {
+        getDefaultStore().set(isAdminKeyRejectedAtom, true);
+        getDefaultStore().set(isSettingsOpenAtom, true);
+      }
+    } else if (!axios.isCancel(err)) {
+      // Network-level failure: no response at all (backend down/unreachable,
+      // timeout, DNS error, CORS preflight failure). Toast here — the single
+      // choke point every request flows through — so raw calls (e.g.
+      // DeleteResourceBtn) and react-query paths all surface feedback.
+      // `matchSkipInterceptor` can't apply: there is no status code to match.
+      // `id` dedupes retries and concurrent failures into one notification.
+      const message = err.message || t('error.network');
+      toast.error(message, { id: message });
     }
     return Promise.reject(err);
   }

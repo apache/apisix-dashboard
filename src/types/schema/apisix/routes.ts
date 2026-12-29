@@ -32,20 +32,20 @@ const Route = z
     vars: APISIXCommon.Expr,
     filter_func: z.string(),
     script: z.string(),
-    script_id: z.string(),
+    script_id: APISIXCommon.RefId,
     plugins: APISIXPlugins.Plugins,
-    plugin_config_id: z.string(),
+    plugin_config_id: APISIXCommon.RefId,
     upstream: APISIXUpstreams.Upstream.omit({ id: true }),
-    upstream_id: z.string(),
-    service_id: z.string(),
+    upstream_id: APISIXCommon.RefId,
+    service_id: APISIXCommon.RefId,
     timeout: APISIXUpstreams.UpstreamTimeout.partial(),
     enable_websocket: z.boolean(),
-    priority: z.number().default(0),
+    priority: z.number(),
     status: APISIXCommon.Status,
   })
   .partial()
-  .merge(APISIXCommon.Basic)
-  .merge(APISIXCommon.Info);
+  .extend(APISIXCommon.Basic.shape)
+  .extend(APISIXCommon.Info.shape);
 
 export const APISIXRoutes = {
   Route,

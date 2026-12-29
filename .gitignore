@@ -32,3 +32,6 @@ dist-ssr
 /playwright/.cache/
 
 .eslintcache
+
+# Local working documents (specs and plans), not part of the repository
+docs/superpowers/

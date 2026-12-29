@@ -14,40 +14,41 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { PasswordInput, type PasswordInputProps } from '@mantine/core';
-import {
-  type FieldValues,
-  useController,
-  type UseControllerProps,
-} from 'react-hook-form';
+import { Button, Input, InputGroup } from '@api7/ui-components';
+import { Eye, EyeOff } from 'lucide-react';
+import { type ComponentProps, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { genControllerProps } from './util';
-
-export type FormItemPasswordInputProps<T extends FieldValues> =
-  UseControllerProps<T> & PasswordInputProps;
+export type PasswordInputProps = Omit<ComponentProps<typeof Input>, 'type'> & {
+  /** Names the field in the label of the toggle button. */
+  label?: string;
+};
 
 /**
- * Form field component for sensitive data (passwords, tokens, keys).
- * Renders input with masked characters by default with an option to reveal.
+ * An input for secrets. The value is masked until the toggle button next to
+ * it is pressed.
  */
-export const FormItemPasswordInput = <T extends FieldValues>(
-  props: FormItemPasswordInputProps<T>
-) => {
-  const { controllerProps, restProps } = genControllerProps(props, '');
-  const {
-    field: { value, onChange: fOnChange, ...restField },
-    fieldState,
-  } = useController<T>(controllerProps);
+export const PasswordInput = ({ label, ...inputProps }: PasswordInputProps) => {
+  const { t } = useTranslation();
+  const [visible, setVisible] = useState(false);
+  // Name the field in the button label, so that a screen reader user can tell
+  // the toggles of several secrets apart.
+  const toggleLabel = label
+    ? t(visible ? 'form.password.hideFor' : 'form.password.showFor', { label })
+    : t(visible ? 'form.password.hide' : 'form.password.show');
   return (
-    <PasswordInput
-      value={value}
-      error={fieldState.error?.message}
-      onChange={(e) => {
-        fOnChange(e);
-        restProps.onChange?.(e);
-      }}
-      {...restField}
-      {...restProps}
-    />
+    <InputGroup>
+      <Input {...inputProps} type={visible ? 'text' : 'password'} />
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        aria-label={toggleLabel}
+        aria-pressed={visible}
+        onClick={() => setVisible((v) => !v)}
+      >
+        {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+      </Button>
+    </InputGroup>
   );
 };

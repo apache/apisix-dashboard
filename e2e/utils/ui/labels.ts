@@ -17,23 +17,51 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
+/** The rows of the first group of labels in the context. */
+const uiLabelsGroup = (ctx: Page | Locator) =>
+  ctx.getByRole('group', { name: 'Labels', exact: true }).first();
+
+const keyInputs = (group: Locator) =>
+  group.getByRole('textbox', { name: /^Label key \d+$/ });
+
+/** The labels of the rows, written as `key:value`. */
+export async function uiReadLabels(ctx: Page | Locator) {
+  const group = uiLabelsGroup(ctx);
+  const labels: string[] = [];
+  const count = await keyInputs(group).count();
+  for (let n = 1; n <= count; n++) {
+    const key = await group
+      .getByRole('textbox', { name: `Label key ${n}`, exact: true })
+      .inputValue();
+    const value = await group
+      .getByRole('textbox', { name: `Label value ${n}`, exact: true })
+      .inputValue();
+    labels.push(`${key}:${value}`);
+  }
+  return labels;
+}
+
 export async function uiFillLabels(
   ctx: Page | Locator,
   labels: Record<string, string>
 ) {
-  const labelsField = ctx.getByRole('textbox', { name: 'Labels' });
-  await expect(labelsField).toBeEnabled();
-
+  const group = uiLabelsGroup(ctx);
   for (const [key, value] of Object.entries(labels)) {
-    const labelText = `${key}:${value}`;
-    await labelsField.click();
-    await labelsField.fill(labelText);
-    await labelsField.press('Enter');
-
-    // Verify the label was added by checking if the input is cleared
-    // This indicates the tag was successfully created
-    await expect(labelsField).toHaveValue('');
+    const n = (await keyInputs(group).count()) + 1;
+    await group.getByRole('button', { name: 'Add label' }).click();
+    await group
+      .getByRole('textbox', { name: `Label key ${n}`, exact: true })
+      .fill(key);
+    await group
+      .getByRole('textbox', { name: `Label value ${n}`, exact: true })
+      .fill(value);
   }
+}
+
+export async function uiRemoveLabels(ctx: Page | Locator) {
+  const group = uiLabelsGroup(ctx);
+  const remove = group.getByRole('button', { name: /^Remove label \d+$/ });
+  while ((await remove.count()) > 0) await remove.first().click();
 }
 
 export async function uiCheckLabels(
@@ -41,8 +69,7 @@ export async function uiCheckLabels(
   labels: Record<string, string>
 ) {
   for (const [key, value] of Object.entries(labels)) {
-    const labelText = `${key}:${value}`;
-    await expect(ctx.getByText(labelText)).toBeVisible();
+    await expect.poll(() => uiReadLabels(ctx)).toContain(`${key}:${value}`);
   }
 }
 

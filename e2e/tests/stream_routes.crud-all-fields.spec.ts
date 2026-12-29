@@ -14,14 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { randomInt } from 'node:crypto';
+
 import { streamRoutesPom } from '@e2e/pom/stream_routes';
 import { randomId } from '@e2e/utils/common';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiFillLabels } from '@e2e/utils/ui/labels';
 import {
   uiCheckStreamRouteRequiredFields,
   uiFillStreamRouteRequiredFields,
 } from '@e2e/utils/ui/stream_routes';
+import { uiAddTag } from '@e2e/utils/ui/tags';
+import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
@@ -37,12 +41,15 @@ test('CRUD stream route with all fields', async ({ page }) => {
 
   // Use unique server addresses to avoid collisions when running tests in parallel
   const uniqueId = randomId('test');
-  const uniqueIpSuffix = parseInt(uniqueId.slice(-6), 36) % 240 + 10; // 10-249
+  // numbers of their own: the id has characters that are not digits of any base
+  const uniqueIpSuffix = randomInt(10, 250);
+  const uniquePortOffset = randomInt(1000);
   const streamRouteData = {
     server_addr: `127.0.0.${uniqueIpSuffix}`,
-    server_port: 9100 + parseInt(uniqueId.slice(-4), 36) % 1000, // Unique port
+    server_port: 9100 + uniquePortOffset, // Unique port
     remote_addr: '192.168.10.0/24',
-    sni: `edge-${uniqueId}.example.com`,
+    snis: [`edge-${uniqueId}.example.com`] as string[],
+    tls_passthrough: true,
     desc: `Stream route with optional fields - ${uniqueId}`,
     labels: {
       env: 'production',
@@ -54,37 +61,10 @@ test('CRUD stream route with all fields', async ({ page }) => {
   await uiFillStreamRouteRequiredFields(page, streamRouteData);
 
   // Fill upstream nodes manually
-  const upstreamSection = page.getByRole('group', { name: 'Upstream', exact: true });
-  const nodesSection = upstreamSection.getByRole('group', { name: 'Nodes' });
-  const addBtn = nodesSection.getByRole('button', { name: 'Add a Node' });
-
-  // Add a node
-  await addBtn.click();
-  const dataRows = nodesSection.locator('tr.ant-table-row');
-  const firstRow = dataRows.first();
-
-  const hostInput = firstRow.locator('input').nth(0);
-  await hostInput.click();
-  await hostInput.fill('127.0.0.11');
-  await hostInput.press('Tab');
-
-  const portInput = firstRow.locator('input').nth(1);
-  await portInput.click();
-  await portInput.fill('8081');
-  await portInput.press('Tab');
-
-  const weightInput = firstRow.locator('input').nth(2);
-  await weightInput.click();
-  await weightInput.fill('100');
-  await weightInput.press('Tab');
+  await uiAddNode(page, { host: '127.0.0.11', port: 8081, weight: 100 });
 
   // Submit and land on detail page
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
-
-  // Wait for success toast before checking detail page
-  await uiHasToastMsg(page, {
-    hasText: 'Add Stream Route Successfully',
-  });
+  await streamRoutesPom.submitAdd(page);
 
   await streamRoutesPom.isDetailPage(page);
 
@@ -92,7 +72,7 @@ test('CRUD stream route with all fields', async ({ page }) => {
   await uiCheckStreamRouteRequiredFields(page, streamRouteData);
 
   // Enter edit mode from detail page
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await streamRoutesPom.startEdit(page);
   await expect(page.getByRole('heading', { name: 'Edit Stream Route' })).toBeVisible();
   await uiCheckStreamRouteRequiredFields(page, streamRouteData);
 
@@ -100,9 +80,13 @@ test('CRUD stream route with all fields', async ({ page }) => {
   const updatedIpSuffix = (uniqueIpSuffix + 100) % 240 + 10;
   const updatedData = {
     server_addr: `127.0.0.${updatedIpSuffix}`,
-    server_port: 9200 + parseInt(uniqueId.slice(-4), 36) % 1000, // Unique port
+    server_port: 9200 + uniquePortOffset, // Unique port
     remote_addr: '10.10.0.0/16',
-    sni: `edge-updated-${uniqueId}.example.com`,
+    snis: [
+      `edge-${uniqueId}.example.com`,
+      `edge-updated-${uniqueId}.example.com`,
+    ] as string[],
+    tls_passthrough: false,
     desc: `Updated stream route with optional fields - ${uniqueId}`,
     labels: {
       ...streamRouteData.labels,
@@ -111,21 +95,19 @@ test('CRUD stream route with all fields', async ({ page }) => {
   } as const;
 
   await page
-    .getByLabel('Server Address', { exact: true })
+    .getByRole('textbox', { name: 'Server Address', exact: true })
     .fill(updatedData.server_addr);
   await page
     .getByLabel('Server Port', { exact: true })
     .fill(updatedData.server_port.toString());
-  await page.getByLabel('Remote Address').fill(updatedData.remote_addr);
-  await page.getByLabel('SNI').fill(updatedData.sni);
+  await page.getByRole('textbox', { name: 'Remote Address', exact: true }).fill(updatedData.remote_addr);
+  await uiAddTag(page, 'SNIs', updatedData.snis[1]);
+  await page.getByRole('switch', { name: 'TLS Passthrough' }).click();
   await page.getByLabel('Description').first().fill(updatedData.desc);
+  await uiFillLabels(page, { 'updated': 'true' });
 
-  const labelsField = page.getByPlaceholder('Input text like `key:value`,').first();
-  await labelsField.fill('updated:true');
-  await labelsField.press('Enter');
 
-  // Submit edit and return to detail page
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await streamRoutesPom.save(page);
   await streamRoutesPom.isDetailPage(page);
 
   // Verify updated values from detail view
@@ -139,12 +121,12 @@ test('CRUD stream route with all fields', async ({ page }) => {
   await expect(updatedRow).toBeVisible({ timeout: 10000 }); // Longer timeout for parallel tests
 
   // View detail page from the list to double-check values
-  await updatedRow.getByRole('button', { name: 'View' }).click();
+  await updatedRow.getByRole('link').click();
   await streamRoutesPom.isDetailPage(page);
   await uiCheckStreamRouteRequiredFields(page, updatedData);
 
   // Delete from detail page
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await streamRoutesPom.startDelete(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await page.waitForURL((url) => url.pathname.endsWith('/stream_routes'));
 

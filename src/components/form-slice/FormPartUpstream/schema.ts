@@ -25,3 +25,17 @@ export const FormPartUpstreamSchema = APISIX.Upstream.extend({
 });
 
 export type FormPartUpstreamType = z.infer<typeof FormPartUpstreamSchema>;
+
+/**
+ * The values of the upstream fields as the form holds them. The id is only
+ * there for a stored upstream. The timestamps are not part of the schema, the
+ * form keeps them to show them.
+ */
+export type UpstreamFormValues = Omit<
+  z.input<typeof FormPartUpstreamSchema>,
+  'id'
+> & {
+  id?: string | number;
+  create_time?: number;
+  update_time?: number;
+};

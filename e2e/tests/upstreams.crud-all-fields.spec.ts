@@ -22,7 +22,7 @@ import { uiHasToastMsg } from '@e2e/utils/ui';
 import {
   uiCheckUpstreamAllFields,
   uiFillUpstreamAllFields,
-} from '@e2e/utils/ui/upstreams';
+} from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 import { deleteAllUpstreams } from '@/apis/upstreams';
@@ -52,13 +52,7 @@ test('should CRUD upstream with all fields', async ({ page }) => {
   });
 
   // Submit the form
-  const addBtn = page.getByRole('button', { name: 'Add', exact: true });
-  await addBtn.click();
-
-  // Wait for success message
-  await uiHasToastMsg(page, {
-    hasText: 'Add Upstream Successfully',
-  });
+  await upstreamsPom.submitAdd(page);
 
   // Verify automatic redirection to detail page
   await upstreamsPom.isDetailPage(page);
@@ -72,12 +66,12 @@ test('should CRUD upstream with all fields', async ({ page }) => {
 
   await test.step('return to list page and verify', async () => {
     // Return to the upstream list page
-    await upstreamsPom.getUpstreamNavBtn(page).click();
+    await upstreamsPom.backToList(page);
     await upstreamsPom.isIndexPage(page);
 
     // Verify the created upstream is visible in the list - using a more reliable method
     // Using expect's toBeVisible method which has a retry mechanism
-    await expect(page.locator('.ant-table-tbody')).toBeVisible();
+    await expect(page.getByRole('table')).toBeVisible();
 
     // Use expect to wait for the upstream name to appear
     await expect(page.getByText(upstreamNameWithAllFields)).toBeVisible();
@@ -91,18 +85,18 @@ test('should CRUD upstream with all fields', async ({ page }) => {
     await expect(row).toBeVisible();
 
     // Click to view details
-    await row.getByRole('button', { name: 'View' }).click();
+    await row.getByRole('link').click();
 
     // Verify entered detail page
     await upstreamsPom.isDetailPage(page);
 
     // Delete the upstream
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await upstreamsPom.startDelete(page);
 
     // Confirm deletion
-    const deleteDialog = page.getByRole('dialog', { name: 'Delete Upstream' });
+    const deleteDialog = upstreamsPom.getDeleteDialog(page);
     await expect(deleteDialog).toBeVisible();
-    await deleteDialog.getByRole('button', { name: 'Delete' }).click();
+    await upstreamsPom.confirmDelete(page);
 
     // Verify successful deletion
     await upstreamsPom.isIndexPage(page);

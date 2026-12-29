@@ -16,7 +16,10 @@
  */
 
 import { secretsPom } from '@e2e/pom/secrets';
-import { setupPaginationTests } from '@e2e/utils/pagination-test-helper';
+import {
+  setupPaginationTests,
+  wholeNumbered,
+} from '@e2e/utils/pagination-test-helper';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { expect, type Page } from '@playwright/test';
@@ -26,7 +29,7 @@ import type { APISIXType } from '@/types/schema/apisix';
 
 test('should navigate to secrets page', async ({ page }) => {
   await test.step('navigate to secrets page', async () => {
-    await secretsPom.getSecretNavBtn(page).click();
+    await secretsPom.backToList(page);
     await secretsPom.isIndexPage(page);
   });
 
@@ -95,6 +98,6 @@ test.describe('page and page_size should work correctly', () => {
     pom: secretsPom,
     items: secrets,
     filterItemsNotInPage,
-    getCell: (page, item) => page.getByRole('cell', { name: item.id }).first(),
+    getCell: (page, item) => page.getByRole('cell', { name: wholeNumbered(item.id) }).first(),
   });
 });

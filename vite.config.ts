@@ -14,20 +14,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/// <reference types="vitest/config" />
 import { readdirSync } from 'node:fs';
 
-import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
-import react from '@vitejs/plugin-react-swc';
-import observerPlugin from 'mobx-react-observer/swc-plugin';
-import postcssPresetMantine from 'postcss-preset-mantine';
-import postcssSimpleVars from 'postcss-simple-vars';
+import tailwindcss from '@tailwindcss/vite';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import UnpluginIcons from 'unplugin-icons/vite';
 import UnpluginInfo from 'unplugin-info/vite';
 import { defineConfig } from 'vite';
-import tsconfigPaths from 'vite-tsconfig-paths';
 
-import { API_PREFIX, BASE_PATH } from './src/config/constant';
-import i18nProgress from './vite-plugin-i18n-progress';
+import { API_PREFIX, BASE_PATH } from './src/config/constant.ts';
+import i18nProgress from './vite-plugin-i18n-progress.ts';
 
 const inDevContainer = process.env.REMOTE_CONTAINERS === 'true';
 
@@ -39,6 +38,15 @@ if (inDevContainer) {
 // https://vite.dev/config/
 export default defineConfig({
   base: BASE_PATH,
+  resolve: { tsconfigPaths: true },
+  test: {
+    // unit tests live under src/ and scripts/; the Playwright specs in e2e/
+    // must not be collected even when vitest is invoked without a filter
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
+    // Tests run without a DOM and stub `localStorage` where they need it. The
+    // global of Node.js only prints a warning when something touches it.
+    execArgv: ['--no-experimental-webstorage'],
+  },
   server: {
     // as an example, if you want to use the e2e server as the api server,
     proxy: {
@@ -65,56 +73,49 @@ export default defineConfig({
     }),
   },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom'],
-          'monaco-editor-vendor': ['monaco-editor', '@monaco-editor/react'],
-          'antd-vendor': [
-            'antd',
-            '@ant-design/pro-components',
-            '@ant-design/v5-patch-for-react-19',
+        // Match files, not package names as entries: the name of a package
+        // as an entry pulls in its whole main module, and for `monaco-editor`
+        // that is every language and the CSS, HTML and TypeScript workers.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules\/(react|react-dom)\//,
+            },
+            {
+              name: 'monaco-editor-vendor',
+              test: /node_modules\/(monaco-editor|@monaco-editor)\//,
+            },
           ],
         },
       },
     },
   },
   plugins: [
-    tsconfigPaths(),
+    tailwindcss(),
     UnpluginIcons({
       autoInstall: true,
       compiler: 'jsx',
       jsx: 'react',
     }),
     UnpluginInfo(),
-    TanStackRouterVite({
+    tanstackRouter({
       target: 'react',
       autoCodeSplitting: true,
       semicolons: false,
     }),
     i18nProgress({
-      langs: readdirSync('./src/locales'),
+      langs: readdirSync('./src/locales', { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name),
       baseLang: 'en',
       getTranslationDir: (lang) => `./src/locales/${lang}`,
     }),
-    react({
-      plugins: [observerPlugin() as never],
-    }),
+    react(),
+    // React Compiler. `babel-plugin-react-compiler` 1.0 rejects the syntax tree of
+    // Babel 8, so `@babel/core` stays on 7.
+    babel({ presets: [reactCompilerPreset()] }),
   ],
-  css: {
-    postcss: {
-      plugins: [
-        postcssPresetMantine,
-        postcssSimpleVars({
-          variables: {
-            'mantine-breakpoint-xs': '36em',
-            'mantine-breakpoint-sm': '48em',
-            'mantine-breakpoint-md': '62em',
-            'mantine-breakpoint-lg': '75em',
-            'mantine-breakpoint-xl': '88em',
-          },
-        }),
-      ],
-    },
-  },
 });

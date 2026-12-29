@@ -53,7 +53,7 @@ test.describe('CRUD proto with required fields only', () => {
 
     await test.step('fill in required fields', async () => {
       // Fill Content (ID is auto-generated)
-      await page.getByLabel('Content').fill(protoContent);
+      await page.getByLabel('Content', { exact: true }).fill(protoContent);
     });
 
     await test.step('submit the form', async () => {
@@ -75,7 +75,7 @@ test.describe('CRUD proto with required fields only', () => {
       );
       expect(createdProto).toBeDefined();
       expect(createdProto?.value.id).toBeDefined();
-       
+
       createdProtoId = createdProto!.value.id;
 
       // Verify content matches
@@ -103,9 +103,8 @@ test.describe('CRUD proto with required fields only', () => {
       await protosPom.isIndexPage(page);
 
       // Find and click the View button for the created proto
-      const row = page.locator('tr').filter({ hasText: createdProtoId });
-      await row.getByRole('button', { name: 'View' }).click();
-      
+      await protosPom.openFromList(page, new RegExp(createdProtoId));
+
       // Verify we're on the detail page
       await protosPom.isDetailPage(page);
 
@@ -131,24 +130,22 @@ message UpdatedTestMessage {
       await protosPom.toIndex(page);
       await protosPom.isIndexPage(page);
 
-      const row = page.locator('tr').filter({ hasText: createdProtoId });
-      await row.getByRole('button', { name: 'View' }).click();
+      await protosPom.openFromList(page, new RegExp(createdProtoId));
       await protosPom.isDetailPage(page);
     });
 
     await test.step('enter edit mode and update content', async () => {
       // Click Edit button to enter edit mode
-      await page.getByRole('button', { name: 'Edit' }).click();
+      await protosPom.startEdit(page);
 
       // Clear and fill the content field
-      const contentField = page.getByLabel('Content');
+      const contentField = page.getByLabel('Content', { exact: true });
       await contentField.clear();
       await contentField.fill(updatedContent);
     });
 
     await test.step('save the changes', async () => {
-      // Click Save button
-      await page.getByRole('button', { name: 'Save' }).click();
+      await protosPom.save(page);
 
       // Verify we're back in detail view mode
       await protosPom.isDetailPage(page);
@@ -179,15 +176,16 @@ message UpdatedTestMessage {
       await protosPom.isIndexPage(page);
 
       // Find and click the View button
-      const row = page.locator('tr').filter({ hasText: createdProtoId });
-      await row.getByRole('button', { name: 'View' }).click();
+      await protosPom.openFromList(page, new RegExp(createdProtoId));
       await protosPom.isDetailPage(page);
 
       // Click Delete button
-      await page.getByRole('button', { name: 'Delete' }).click();
+      await protosPom.startDelete(page);
 
       // Confirm deletion in the dialog
-      const deleteDialog = page.getByRole('dialog', { name: 'Delete Proto' });
+      const deleteDialog = page.getByRole('dialog', {
+        name: 'Delete Protobuf Definition',
+      });
       await expect(deleteDialog).toBeVisible();
       await deleteDialog.getByRole('button', { name: 'Delete' }).click();
     });
@@ -197,7 +195,9 @@ message UpdatedTestMessage {
       await protosPom.isIndexPage(page);
 
       // Verify proto is not in the list (check in table cells specifically)
-      await expect(page.getByRole('cell', { name: createdProtoId })).toBeHidden();
+      await expect(
+        page.getByRole('link', { name: createdProtoId, exact: true })
+      ).toBeHidden();
     });
 
     await test.step('verify proto was deleted via API', async () => {

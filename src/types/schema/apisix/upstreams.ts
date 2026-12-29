@@ -44,9 +44,14 @@ const UpstreamSchemeL7 = z.union([
   z.literal('grpc'),
   z.literal('grpcs'),
 ]);
+// Protocol-specific schemes the gateway accepts that are neither L4 nor L7
+// (per the Admin API upstream schema: "For specific protocols, it can be
+// kafka").
+const UpstreamSchemeSpecific = z.literal('kafka');
 const UpstreamScheme = z.union([
   ...UpstreamSchemeL4.options,
   ...UpstreamSchemeL7.options,
+  UpstreamSchemeSpecific,
 ]);
 
 // keep the order, unless apisix change the order
@@ -58,14 +63,17 @@ const UpstreamPassHost = z.union([
 
 const UpstreamNode = z.object({
   host: z.string().min(1),
-  port: z.number().int().gte(1).lte(65535),
+  // the Admin API accepts array-form nodes without a port (the scheme
+  // decides at runtime) — requiring it here rejected valid API-created
+  // nodes and forced the object-form converter to invent one (#3417)
+  port: z.number().int().gte(1).lte(65535).optional(),
   weight: z.number().int(),
   priority: z.number().int().optional(),
 });
 
 const UpstreamNodes = z.array(UpstreamNode);
 
-const UpstreamNodeObj = z.record(z.number());
+const UpstreamNodeObj = z.record(z.string(), z.number());
 
 const UpstreamNodeListOrObj = z.union([UpstreamNodes, UpstreamNodeObj]);
 
@@ -105,13 +113,13 @@ const UpstreamHealthCheckActiveHealthy = z
   .object({
     interval: z.number().int().min(1),
   })
-  .merge(UpstreamHealthCheckPassiveHealthy);
+  .extend(UpstreamHealthCheckPassiveHealthy.shape);
 
 const UpstreamHealthCheckActiveUnhealthy = z
   .object({
     interval: z.number().int().min(1),
   })
-  .merge(UpstreamHealthCheckPassiveUnhealthy);
+  .extend(UpstreamHealthCheckPassiveUnhealthy.shape);
 
 const UpstreamHealthCheckActiveType = z.union([
   z.literal('http'),
@@ -128,8 +136,10 @@ const UpstreamHealthCheckActive = z.object({
   http_path: z.string().optional(),
   https_verify_certificate: z.boolean().optional(),
   http_request_headers: z.array(z.string()).optional(),
-  healthy: UpstreamHealthCheckActiveHealthy.partial(),
-  unhealthy: UpstreamHealthCheckActiveUnhealthy.partial(),
+  // both are optional in the Admin API (defaults apply); requiring them
+  // rejected API-stored checks that only configure one side (#3414 CI)
+  healthy: UpstreamHealthCheckActiveHealthy.partial().optional(),
+  unhealthy: UpstreamHealthCheckActiveUnhealthy.partial().optional(),
 });
 
 const UpstreamHealthCheckPassiveType = UpstreamHealthCheckActiveType;
@@ -145,31 +155,29 @@ const UpstreamHealthCheck = z.object({
 });
 
 const UpstreamTls = z.object({
-  client_cert_id: z.string().optional(),
+  client_cert_id: APISIXCommon.RefId.optional(),
   client_cert: z.string().optional(),
   client_key: z.string().optional(),
   verify: z.boolean().optional(),
 });
 
-const Upstream = APISIXCommon.Basic.merge(APISIXCommon.ID)
-  .merge(UpstreamDiscovery)
-  .merge(
-    z.object({
-      nodes: UpstreamNodeListOrObj.optional(),
-      scheme: UpstreamScheme.optional(),
-      type: UpstreamBalancer.optional(),
-      hash_on: UpstreamHashOn.optional(),
-      key: z.string().optional(),
-      checks: UpstreamHealthCheck.optional(),
-      pass_host: UpstreamPassHost.optional(),
-      upstream_host: z.string().optional(),
-      retries: z.number().optional(),
-      retry_timeout: z.number().optional(),
-      timeout: UpstreamTimeout.partial().optional(),
-      tls: UpstreamTls.optional(),
-      keepalive_pool: UpstreamKeepalivePool.optional(),
-    })
-  );
+const Upstream = APISIXCommon.Basic.extend(APISIXCommon.ID.shape)
+  .extend(UpstreamDiscovery.shape)
+  .extend({
+    nodes: UpstreamNodeListOrObj.optional(),
+    scheme: UpstreamScheme.optional(),
+    type: UpstreamBalancer.optional(),
+    hash_on: UpstreamHashOn.optional(),
+    key: z.string().optional(),
+    checks: UpstreamHealthCheck.optional(),
+    pass_host: UpstreamPassHost.optional(),
+    upstream_host: z.string().optional(),
+    retries: z.number().optional(),
+    retry_timeout: z.number().optional(),
+    timeout: UpstreamTimeout.partial().optional(),
+    tls: UpstreamTls.optional(),
+    keepalive_pool: UpstreamKeepalivePool.optional(),
+  });
 
 export const APISIXUpstreams = {
   Upstream,
@@ -177,6 +185,7 @@ export const APISIXUpstreams = {
   UpstreamHashOn,
   UpstreamSchemeL4,
   UpstreamSchemeL7,
+  UpstreamSchemeSpecific,
   UpstreamScheme,
   UpstreamPassHost,
   UpstreamNode,

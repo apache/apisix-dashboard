@@ -14,23 +14,33 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Drawer, Group, Text, Title } from '@mantine/core';
-import { modals } from '@mantine/modals';
+import {
+  Button,
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from '@api7/ui-components';
+import { isAxiosError } from 'axios';
 import { isEmpty, isNil } from 'rambdax';
-import { useEffect } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FormSubmitBtn } from '@/components/form/Btn';
-import { FormItemEditor } from '@/components/form/Editor';
+import type { PluginConfig } from '@/apis/plugins';
+import { confirm } from '@/components/confirm/store';
+import { JsonEditor } from '@/components/form/JsonEditor';
 
 import type { PluginCardListProps } from './PluginCardList';
+import { PluginDocsLink } from './PluginDocsLink';
 
-export type PluginConfig = { name: string; config: object };
+export type { PluginConfig };
 export type PluginEditorDrawerProps = Pick<PluginCardListProps, 'mode'> & {
   opened: boolean;
   onClose: () => void;
-  onSave: (props: PluginConfig) => void;
+  /** Resolves `false` to keep the drawer open with the edits. */
+  onSave: (props: PluginConfig) => void | Promise<unknown>;
   plugin: PluginConfig;
   schema?: object;
 };
@@ -38,84 +48,144 @@ export type PluginEditorDrawerProps = Pick<PluginCardListProps, 'mode'> & {
 const toConfigStr = (p: object): string => {
   return !isEmpty(p) && !isNil(p) ? JSON.stringify(p, null, 2) : '{}';
 };
+
+/**
+ * Edits the JSON config of one plugin. The text lives in the drawer until it
+ * is saved, so closing the drawer drops it, after a confirmation when there
+ * are edits.
+ */
 export const PluginEditorDrawer = (props: PluginEditorDrawerProps) => {
   const { opened, onSave, onClose, plugin, mode, schema } = props;
   const { name, config } = plugin;
   const { t } = useTranslation();
-  const methods = useForm<{ config: string }>({
-    criteriaMode: 'all',
-    disabled: mode === 'view',
-    defaultValues: { config: toConfigStr(config) },
-  });
+  const [text, setText] = useState(() => toConfigStr(config));
+  const [markerError, setMarkerError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  // Text that is not JSON is reported while it is typed, so that the user sees
+  // it before the save. The other errors come with the save.
+  let parseError: string | null = null;
+  try {
+    JSON.parse(text);
+  } catch {
+    parseError = t('form.json.parseError');
+  }
+  const shownError = submitError ?? parseError;
+
+  // A new config replaces the text, and closing the drawer drops the marker
+  // error. Both are adjusted while rendering, when the prop differs from the
+  // one that the state was last derived from.
+  const [seenConfig, setSeenConfig] = useState(config);
+  if (config !== seenConfig) {
+    setSeenConfig(config);
+    setText(toConfigStr(config));
+    setSubmitError(null);
+  }
+  const [seenOpened, setSeenOpened] = useState(opened);
+  if (opened !== seenOpened) {
+    setSeenOpened(opened);
+    if (!opened) setMarkerError(null);
+  }
+
+  const close = () => {
+    onClose();
+    setText(toConfigStr(config));
+    setSubmitError(null);
+    setMarkerError(null);
+  };
+
   const handleClose = () => {
-    if (mode !== 'view' && methods.getValues('config') !== toConfigStr(config)) {
-      modals.openConfirmModal({
-        centered: true,
+    if (text !== toConfigStr(config)) {
+      void confirm({
         title: t('info.unsaved.title'),
-        children: <Text size="sm">{t('info.unsaved.content')}</Text>,
-        labels: { confirm: t('info.unsaved.confirm'), cancel: t('form.btn.cancel') },
-        onConfirm: () => {
-          onClose();
-          methods.reset();
-        },
+        description: t('info.unsaved.content'),
+        confirmLabel: t('info.unsaved.confirm'),
+        cancelLabel: t('form.btn.cancel'),
+      }).then((ok) => {
+        if (ok) close();
       });
     } else {
-      onClose();
-      methods.reset();
+      close();
     }
   };
 
-  useEffect(() => {
-    methods.setValue('config', toConfigStr(config));
-  }, [config, methods]);
+  const handleSave = async () => {
+    let parsed: object;
+    try {
+      parsed = JSON.parse(text) as object;
+    } catch {
+      setSubmitError(t('form.json.parseError'));
+      return;
+    }
+    if (markerError) {
+      setSubmitError(markerError);
+      return;
+    }
+    try {
+      if ((await onSave({ name, config: parsed })) === false) return;
+    } catch (e) {
+      // The axios interceptor owns the error toast. Keep the drawer open with
+      // the edits intact so the save can be retried, and rethrow other errors
+      // because they are real bugs.
+      if (!isAxiosError(e)) throw e;
+      return;
+    }
+    close();
+  };
+
+  const title =
+    mode === 'add' ? t('form.plugins.addPlugin') : t('form.plugins.editPlugin');
 
   return (
     <Drawer
-      offset={0}
-      radius="md"
-      position="right"
-      size="md"
-      closeOnEscape={false}
-      opened={opened}
-      onClose={handleClose}
-      closeButtonProps={{ 'aria-label': 'Close' }}
-      styles={{ body: { paddingTop: '18px' } }}
-      {...(mode === 'add' && { title: t('form.plugins.addPlugin') })}
-      {...(mode === 'edit' && { title: t('form.plugins.editPlugin') })}
-      {...(mode === 'view' && { title: t('form.plugins.viewPlugin') })}
+      open={opened}
+      onOpenChange={(open, details) => {
+        if (open) return;
+        // Escape belongs to the editor (Monaco closes its own popups with
+        // it), so it must not drop the edits. Everything else closes the
+        // drawer, after a confirmation when there are edits.
+        if (details.reason === 'escape-key') {
+          details.cancel();
+          return;
+        }
+        handleClose();
+      }}
     >
-      <Title order={3} mb={10}>
-        {name}
-      </Title>
-      <FormProvider {...methods}>
-        <form>
-          <FormItemEditor
-            name="config"
-            h={500}
-            customSchema={schema}
-            isLoading={!schema}
-            required
-            disabled={mode === 'view'}
+      <DrawerContent size="md" closeLabel={t('a11y.close')}>
+        <DrawerHeader>
+          <DrawerTitle>{title}</DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody className="flex flex-col">
+          <div className="mb-2.5 flex items-center gap-2">
+            <h3 className="m-0 text-lg font-bold">{name}</h3>
+            <PluginDocsLink name={name} withLabel />
+          </div>
+          <JsonEditor
+            value={text}
+            onChange={(v) => {
+              setText(v);
+              setSubmitError(null);
+            }}
+            onValidate={setMarkerError}
+            schema={schema}
+            loading={!schema}
+            fill
           />
-        </form>
-
-        {mode !== 'view' && (
-          <Group justify="flex-end" mt={8}>
-            <FormSubmitBtn
-              size="xs"
-              variant="light"
-              onClick={methods.handleSubmit(({ config }) => {
-                onSave({ name, config: JSON.parse(config) });
-                onClose();
-                methods.reset();
-              })}
+          {shownError && (
+            <p
+              role="alert"
+              data-testid="plugin-config-error"
+              className="m-0 mt-1 text-sm text-destructive-text"
             >
-              {mode === 'add' && t('form.btn.add')}
-              {mode === 'edit' && t('form.btn.save')}
-            </FormSubmitBtn>
-          </Group>
-        )}
-      </FormProvider>
+              {shownError}
+            </p>
+          )}
+        </DrawerBody>
+        <DrawerFooter>
+          <Button variant="secondary" onClick={handleSave}>
+            {mode === 'add' ? t('form.btn.add') : t('form.btn.save')}
+          </Button>
+        </DrawerFooter>
+      </DrawerContent>
     </Drawer>
   );
 };

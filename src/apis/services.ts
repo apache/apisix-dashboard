@@ -48,6 +48,17 @@ export const putServiceReq = (
   );
 };
 
+/** Changes the given fields of a stored service, see `mergePatch`. */
+export const patchServiceReq = (
+  req: AxiosInstance,
+  id: string,
+  patch: Record<string, unknown>
+) =>
+  req.patch<unknown, APISIXType['RespServiceDetail']>(
+    `${API_SERVICES}/${id}`,
+    patch
+  );
+
 export const postServiceReq = (req: AxiosInstance, data: ServicePostType) =>
   req.post<ServicePostType, APISIXType['RespServiceDetail']>(
     API_SERVICES,

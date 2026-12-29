@@ -14,156 +14,181 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Drawer, Group } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
+import { toast } from '@api7/ui-components';
 import { useMutation } from '@tanstack/react-query';
-import { toJS } from 'mobx';
-import { useLocalObservable } from 'mobx-react-lite';
 import { difference } from 'rambdax';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDeepCompareEffect } from 'react-use';
 
 import { deletePluginMetadataReq, putPluginMetadataReq } from '@/apis/plugins';
-import type { PluginCardProps } from '@/components/form-slice/FormItemPlugins/PluginCard';
-import {
-  PluginCardList,
-  PluginCardListSearch,
-} from '@/components/form-slice/FormItemPlugins/PluginCardList';
+import { confirm } from '@/components/confirm/store';
+import type { PluginMode } from '@/components/form-slice/FormItemPlugins/PluginCardList';
 import {
   type PluginConfig,
   PluginEditorDrawer,
 } from '@/components/form-slice/FormItemPlugins/PluginEditorDrawer';
 import { SelectPluginsDrawer } from '@/components/form-slice/FormItemPlugins/SelectPluginsDrawer';
+import { matchesPlugin } from '@/components/plugin-cards/assets';
+import { PluginTile } from '@/components/plugin-cards/PluginTile';
+import { PluginTileGrid } from '@/components/plugin-cards/PluginTileGrid';
 
-import { type PluginInfo, usePluginMetadataList } from './hooks';
+import { usePluginMetadataList } from './hooks';
 
+/**
+ * Plugin Metadata page.
+ *
+ * Architecture: read directly from the `usePluginMetadataList()` query
+ * result (`pluginInfoMap` + `hasConfigNames`). The previous design used a
+ * MobX `__map` / `__schemaMap` mirror that was reinitialized via
+ * `useDeepCompareEffect` on every refetch — a parallel refetch could
+ * clobber an in-flight edit (same anti-pattern as #3293). Reading the
+ * query state directly eliminates the mirror and the race.
+ *
+ * Only transient UI state lives in component state.
+ */
 export const PluginMetadata = () => {
   const { t } = useTranslation();
 
-  const getMetadataListReq = usePluginMetadataList();
+  const metadataList = usePluginMetadataList();
+  const { pluginInfoMap, hasConfigNames, failedPluginNames, allPluginNames } =
+    metadataList;
+
   const putMetadata = useMutation({
     mutationFn: putPluginMetadataReq,
     onSuccess(_, variables) {
-      notifications.show({
-        message: t('info.edit.success', {
+      toast.success(
+        t('info.edit.success', {
           name: `${t('pluginMetadata.singular')} of ${variables.name}`,
-        }),
-        color: 'green',
-      });
-      getMetadataListReq.refetch();
+        })
+      );
+      metadataList.refetch();
     },
   });
   const deleteMetadata = useMutation({
     mutationFn: (name: string) => deletePluginMetadataReq(name),
     onSuccess(_, name) {
-      notifications.show({
-        message: t('info.delete.success', {
+      toast.success(
+        t('info.delete.success', {
           name: `${t('pluginMetadata.singular')} of ${name}`,
-        }),
-        color: 'green',
-      });
-      getMetadataListReq.refetch();
+        })
+      );
+      metadataList.refetch();
     },
   });
 
-  const pluginsOb = useLocalObservable(() => ({
-    __map: new Map<string, PluginConfig>(),
-    __schemaMap: new Map<string, object>(),
-    init(map: Map<string, PluginInfo>, hasConfigNames: string[]) {
-      // we need to clear the map first
-      this.__map.clear();
-      this.__schemaMap.clear();
-      this.allPluginNames = [];
-      for (const [name, info] of map.entries()) {
-        if (hasConfigNames.includes(name)) {
-          this.__map.set(name, info);
-        }
-        this.__schemaMap.set(name, info.schema);
-        this.allPluginNames.push(name);
-      }
-    },
-    delete(name: string) {
-      deleteMetadata.mutateAsync(name);
-    },
-    update(config: PluginConfig) {
-      putMetadata.mutateAsync(config);
-    },
-    allPluginNames: [] as string[],
-    get selected() {
-      return Array.from(this.__map.keys());
-    },
-    get unSelected() {
-      return difference(this.allPluginNames, this.selected);
-    },
-    curPlugin: {} as PluginConfig,
-    curPluginSchema: {} as object,
-    setCurPlugin(name: string) {
-      this.curPlugin = this.__map.get(name) || { name, config: {} };
-      this.curPluginSchema = this.__schemaMap.get(name)!;
-      this.setEditorOpened(true);
-    },
-    editorOpened: false,
-    setEditorOpened(val: boolean) {
-      this.editorOpened = val;
-    },
-    closeEditor() {
-      this.setEditorOpened(false);
-      this.setSelectPluginsOpened(false);
-      this.curPlugin = {} as PluginConfig;
-    },
-    search: '',
-    setSearch(val: string) {
-      this.search = val;
-    },
-    mode: 'edit' as PluginCardProps['mode'],
-    selectPluginsOpened: false,
-    setSelectPluginsOpened(val: boolean) {
-      this.selectPluginsOpened = val;
-    },
-    on(mode: PluginCardProps['mode'], name: string) {
-      this.setCurPlugin(name);
-      this.mode = mode;
-    },
-  }));
+  // Pure-UI state. None of these mirror query data.
+  const [curPluginName, setCurPluginName] = useState<string | null>(null);
+  const [mode, setMode] = useState<PluginMode>('edit');
+  const [editorOpened, setEditorOpened] = useState(false);
+  const [selectPluginsOpened, setSelectPluginsOpened] = useState(false);
+  const [search, setSearch] = useState('');
 
-  const { pluginInfoMap, hasConfigNames, isLoading } = getMetadataListReq;
-  // init the selected plugins
-  useDeepCompareEffect(() => {
-    if (isLoading) return;
-    pluginsOb.init(pluginInfoMap, hasConfigNames);
-  }, [pluginInfoMap, hasConfigNames, pluginsOb, isLoading]);
+  // a plugin whose metadata fetch failed (non-404) must not be offered
+  // as an empty config: saving it would overwrite existing metadata
+  const unSelected = difference(allPluginNames ?? [], [
+    ...hasConfigNames,
+    ...failedPluginNames,
+  ]);
+
+  const curPlugin = ((): PluginConfig => {
+    if (!curPluginName) return {} as PluginConfig;
+    const info = pluginInfoMap.get(curPluginName);
+    if (info) {
+      return { name: info.name, config: info.config } as PluginConfig;
+    }
+    // fall back to an empty config only for plugins legitimately offered
+    // as unconfigured, never for ones whose fetch failed
+    return unSelected.includes(curPluginName)
+      ? ({ name: curPluginName, config: {} } as PluginConfig)
+      : ({} as PluginConfig);
+  })();
+
+  const curPluginSchema = curPluginName
+    ? (pluginInfoMap.get(curPluginName)?.schema ?? {})
+    : {};
+
+  const closeEditor = () => {
+    setEditorOpened(false);
+    setSelectPluginsOpened(false);
+    setCurPluginName(null);
+  };
+
+  const handleOpen = (m: PluginMode, name: string) => {
+    setCurPluginName(name);
+    setMode(m);
+    setEditorOpened(true);
+  };
+
+  const handleUpdate = (config: PluginConfig) =>
+    putMetadata.mutateAsync(config);
+
+  const handleDelete = async (name: string) => {
+    const ok = await confirm({
+      title: t('info.delete.title', { name }),
+      description: t('info.delete.content', { name }),
+      confirmLabel: t('form.btn.delete'),
+      cancelLabel: t('form.btn.cancel'),
+      destructive: true,
+    });
+    // a failure is reported by the request interceptor
+    if (ok) deleteMetadata.mutate(name);
+  };
 
   return (
-    <Drawer.Stack>
-      <Group>
-        <PluginCardListSearch
-          search={pluginsOb.search}
-          setSearch={pluginsOb.setSearch}
-        />
-        <SelectPluginsDrawer
-          plugins={pluginsOb.unSelected}
-          onAdd={(name) => pluginsOb.on('add', name)}
-          opened={pluginsOb.selectPluginsOpened}
-          setOpened={pluginsOb.setSelectPluginsOpened}
-        />
-      </Group>
-      <PluginCardList
-        mode="edit"
-        placeholder={t('pluginMetadata.search')}
-        mah="60vh"
-        search={pluginsOb.search}
-        plugins={pluginsOb.selected}
-        onDelete={pluginsOb.delete}
-        onEdit={(name) => pluginsOb.on('edit', name)}
-      />
+    <>
+      <PluginTileGrid
+        resource="pluginMetadata"
+        search={search}
+        setSearch={setSearch}
+        loading={metadataList.isLoading}
+        error={
+          failedPluginNames.length
+            ? t('pluginMetadata.loadFailed', {
+                names: failedPluginNames.join(', '),
+              })
+            : undefined
+        }
+        retry={metadataList.refetch}
+        total={hasConfigNames.length}
+        add={
+          <SelectPluginsDrawer
+            triggerLabel={t('pluginMetadata.add')}
+            plugins={unSelected}
+            onAdd={(name) => handleOpen('add', name)}
+            opened={selectPluginsOpened}
+            setOpened={setSelectPluginsOpened}
+          />
+        }
+      >
+        {hasConfigNames
+          .filter((name) => matchesPlugin(name, search))
+          .sort()
+          .map((name) => (
+            <PluginTile
+              key={name}
+              plugin={name}
+              actions={[
+                {
+                  label: t('form.btn.edit'),
+                  onClick: () => handleOpen('edit', name),
+                },
+                {
+                  label: t('form.btn.delete'),
+                  destructive: true,
+                  onClick: () => void handleDelete(name),
+                },
+              ]}
+            />
+          ))}
+      </PluginTileGrid>
       <PluginEditorDrawer
-        mode={pluginsOb.mode}
-        schema={toJS(pluginsOb.curPluginSchema)}
-        opened={pluginsOb.editorOpened}
-        onClose={pluginsOb.closeEditor}
-        plugin={toJS(pluginsOb.curPlugin)}
-        onSave={pluginsOb.update}
+        mode={mode}
+        schema={curPluginSchema}
+        opened={editorOpened}
+        onClose={closeEditor}
+        plugin={curPlugin}
+        onSave={handleUpdate}
       />
-    </Drawer.Stack>
+    </>
   );
 };

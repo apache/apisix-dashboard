@@ -15,13 +15,10 @@
  * limitations under the License.
  */
 import { consumerGroupsPom } from '@e2e/pom/consumer_groups';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumerGroups } from '@/apis/consumer_groups';
@@ -58,23 +55,17 @@ test('should CRUD Consumer Group with required fields', async ({ page }) => {
     const searchInput = selectPluginsDialog.getByPlaceholder('Search');
     await searchInput.fill('basic-auth');
 
-    await selectPluginsDialog
-      .getByTestId('plugin-basic-auth')
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, 'basic-auth');
 
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     const pluginEditor = await uiGetMonacoEditor(page, addPluginDialog);
     await uiFillMonacoEditor(page, pluginEditor, '{"hide_credentials": true}');
 
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
     await expect(addPluginDialog).toBeHidden();
 
     // Submit the form
-    await consumerGroupsPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Consumer Group Successfully',
-    });
+    await consumerGroupsPom.submitAdd(page);
 
     // Should navigate to detail page
     await consumerGroupsPom.isDetailPage(page);
@@ -82,52 +73,44 @@ test('should CRUD Consumer Group with required fields', async ({ page }) => {
 
   await test.step('verify consumer group in detail page', async () => {
     // Verify the ID
-    const idField = page.getByRole('textbox', { name: 'ID', exact: true });
-    await expect(idField).toHaveValue(testId);
-    await expect(idField).toBeDisabled();
+    await consumerGroupsPom.expectId(page, testId);
   });
 
   await test.step('verify consumer group exists in list', async () => {
     // Navigate to list page
-    await consumerGroupsPom.getConsumerGroupNavBtn(page).click();
+    await consumerGroupsPom.backToList(page);
     await consumerGroupsPom.isIndexPage(page);
 
     // Verify consumer group exists in list
+    // Target the id text, not the cell's accessible name: the identifier
+    // cell also holds a copy control, so the cell's name is "<id> Copy" and
+    // an exact match on the id alone no longer applies.
     await expect(
-      page.getByRole('cell', { name: testId, exact: true })
+      page.getByRole('table').getByText(testId, { exact: true })
     ).toBeVisible();
   });
 
   await test.step('navigate to detail and verify can edit', async () => {
     // Click View button to go to detail page
-    await page
-      .getByRole('row', { name: new RegExp(testId) })
-      .getByRole('button', { name: 'View' })
-      .click();
+    await consumerGroupsPom.openFromList(page, new RegExp(testId));
     await consumerGroupsPom.isDetailPage(page);
 
     // Click Edit button
-    await page.getByRole('button', { name: 'Edit' }).click();
+    await consumerGroupsPom.startEdit(page);
 
     // Verify we're in edit mode
     const descField = page.getByRole('textbox', { name: 'Description' });
     await expect(descField).toBeEnabled();
 
-    // Verify ID field is still disabled even in edit mode
-    const idField = page.getByRole('textbox', { name: 'ID', exact: true });
-    await expect(idField).toBeDisabled();
-
-    // Cancel without making changes
-    await page.getByRole('button', { name: 'Cancel' }).click();
-
-    // Verify we're back in detail view
-    await consumerGroupsPom.isDetailPage(page);
-    await expect(descField).toBeDisabled();
+    // A form without changes closes without a question
+    await consumerGroupsPom.cancel(page);
+    await consumerGroupsPom.isIndexPage(page);
+    await consumerGroupsPom.openFromList(page, new RegExp(testId));
   });
 
   await test.step('delete consumer group', async () => {
     // Click Delete button
-    await page.getByRole('button', { name: 'Delete' }).click();
+    await consumerGroupsPom.startDelete(page);
 
     // Confirm deletion in dialog
     await page
@@ -139,8 +122,11 @@ test('should CRUD Consumer Group with required fields', async ({ page }) => {
     await consumerGroupsPom.isIndexPage(page);
 
     // Verify consumer group is deleted
+    // Target the id text, not the cell's accessible name: the identifier
+    // cell also holds a copy control, so the cell's name is "<id> Copy" and
+    // an exact match on the id alone no longer applies.
     await expect(
-      page.getByRole('cell', { name: testId, exact: true })
+      page.getByRole('table').getByText(testId, { exact: true })
     ).toBeHidden();
   });
 });

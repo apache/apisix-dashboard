@@ -20,6 +20,7 @@ import { credentialsPom } from '@e2e/pom/credentials';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
+import { uiRowMenuDelete } from '@e2e/utils/ui/list-rows';
 import { expect } from '@playwright/test';
 
 import { deleteAllConsumers, putConsumerReq } from '@/apis/consumers';
@@ -118,17 +119,13 @@ test('should navigate to consumer credentials page', async ({ page }) => {
     await consumersPom.toIndex(page);
     await consumersPom.isIndexPage(page);
 
-    await page
-      .getByRole('row', { name: testConsumerUsername })
-      .getByRole('button', { name: 'View' })
-      .click();
-    await consumersPom.isDetailPage(page);
+    await consumersPom.getRow(page, testConsumerUsername).getByRole('link').click();
   });
 
   await test.step('navigate to credentials tab', async () => {
     // Directly navigate to credentials page instead of clicking tab
-    await credentialsPom.toCredentialsIndex(page, testConsumerUsername);
-    await credentialsPom.isCredentialsIndexPage(page, testConsumerUsername);
+    await credentialsPom.toIndex(page, testConsumerUsername);
+    await credentialsPom.isIndexPage(page, testConsumerUsername);
   });
 
   await test.step('verify credentials page components', async () => {
@@ -137,43 +134,43 @@ test('should navigate to consumer credentials page', async ({ page }) => {
     // list table exists
     const table = page.getByRole('table');
     await expect(table).toBeVisible();
-    await expect(table.getByText('ID', { exact: true })).toBeVisible();
+    await expect(table.getByText('Name', { exact: true })).toBeVisible();
     await expect(table.getByText('Actions', { exact: true })).toBeVisible();
   });
 });
 
 test('should only show credentials for current consumer', async ({ page }) => {
   await test.step('should only show credentials for current consumer', async () => {
-    await credentialsPom.toCredentialsIndex(page, testConsumerUsername);
-    await credentialsPom.isCredentialsIndexPage(page, testConsumerUsername);
+    await credentialsPom.toIndex(page, testConsumerUsername);
+    await credentialsPom.isIndexPage(page, testConsumerUsername);
 
     // Credentials from another consumer should not be visible
     await expect(
-      page.getByRole('cell', { name: anotherConsumerCredential.id })
+      page.getByRole('link', { name: anotherConsumerCredential.id, exact: true })
     ).toBeHidden();
 
     // Only credentials belonging to current consumer should be visible
     for (const credential of credentials) {
       await expect(
-        page.getByRole('cell', { name: credential.id })
+        page.getByRole('link', { name: credential.id, exact: true })
       ).toBeVisible();
     }
   });
 
   await test.step('verify credential isolation', async () => {
     // Navigate to another consumer's credentials
-    await credentialsPom.toCredentialsIndex(page, anotherConsumerUsername);
-    await credentialsPom.isCredentialsIndexPage(page, anotherConsumerUsername);
+    await credentialsPom.toIndex(page, anotherConsumerUsername);
+    await credentialsPom.isIndexPage(page, anotherConsumerUsername);
 
     // Should only see the other consumer's credential
     await expect(
-      page.getByRole('cell', { name: anotherConsumerCredential.id })
+      page.getByRole('link', { name: anotherConsumerCredential.id, exact: true })
     ).toBeVisible();
 
     // Should not see test consumer's credentials
     for (const credential of credentials) {
       await expect(
-        page.getByRole('cell', { name: credential.id })
+        page.getByRole('link', { name: credential.id, exact: true })
       ).toBeHidden();
     }
   });
@@ -182,15 +179,15 @@ test('should only show credentials for current consumer', async ({ page }) => {
 test('should display credentials list under consumer', async ({ page }) => {
   await test.step('navigate to consumer credentials page', async () => {
     // Directly navigate to credentials page
-    await credentialsPom.toCredentialsIndex(page, testConsumerUsername);
-    await credentialsPom.isCredentialsIndexPage(page, testConsumerUsername);
+    await credentialsPom.toIndex(page, testConsumerUsername);
+    await credentialsPom.isIndexPage(page, testConsumerUsername);
   });
 
   await test.step('should display all credentials for consumer', async () => {
     // Verify all created credentials are displayed
     for (const credential of credentials) {
       await expect(
-        page.getByRole('cell', { name: credential.id })
+        page.getByRole('link', { name: credential.id, exact: true })
       ).toBeVisible();
       await expect(
         page.getByRole('cell', { name: credential.desc || '' })
@@ -199,7 +196,9 @@ test('should display credentials list under consumer', async ({ page }) => {
   });
 
   await test.step('should have correct table headers', async () => {
-    await expect(page.getByRole('columnheader', { name: 'ID' })).toBeVisible();
+    await expect(
+      page.getByRole('columnheader', { name: 'Name' })
+    ).toBeVisible();
     await expect(
       page.getByRole('columnheader', { name: 'Description' })
     ).toBeVisible();
@@ -217,34 +216,29 @@ test('should display credentials list under consumer', async ({ page }) => {
 
 test('should be able to navigate to credential detail', async ({ page }) => {
   await test.step('navigate to credentials list', async () => {
-    await credentialsPom.toCredentialsIndex(page, testConsumerUsername);
-    await credentialsPom.isCredentialsIndexPage(page, testConsumerUsername);
+    await credentialsPom.toIndex(page, testConsumerUsername);
+    await credentialsPom.isIndexPage(page, testConsumerUsername);
   });
 
   await test.step('click on credential view button', async () => {
     // Click on the first credential's View button
-    await page
-      .getByRole('row', { name: credentials[0].id })
-      .getByRole('button', { name: 'View' })
-      .click();
-
-    await credentialsPom.isCredentialDetailPage(page);
+    await credentialsPom.openFromList(page, credentials[0].id);
+    await credentialsPom.isDetailPage(page);
   });
 
   await test.step('verify credential detail page', async () => {
     // Verify we're on the correct credential detail page
-    const idField = page.getByLabel('ID', { exact: true }).first();
-    await expect(idField).toHaveValue(credentials[0].id);
+    await credentialsPom.expectId(page, credentials[0].id);
 
-    const descField = page.getByLabel('Description', { exact: true });
+    const descField = page.getByRole('textbox', { name: 'Description', exact: true });
     await expect(descField).toHaveValue(credentials[0].desc || '');
   });
 });
 
 test('should have Add Credential button', async ({ page }) => {
   await test.step('navigate to credentials list', async () => {
-    await credentialsPom.toCredentialsIndex(page, testConsumerUsername);
-    await credentialsPom.isCredentialsIndexPage(page, testConsumerUsername);
+    await credentialsPom.toIndex(page, testConsumerUsername);
+    await credentialsPom.isIndexPage(page, testConsumerUsername);
   });
 
   await test.step('verify Add Credential button exists and works', async () => {
@@ -252,16 +246,16 @@ test('should have Add Credential button', async ({ page }) => {
     await expect(addCredentialBtn).toBeVisible();
 
     await addCredentialBtn.click();
-    await credentialsPom.isCredentialAddPage(page, testConsumerUsername);
+    await credentialsPom.isAddPage(page);
   });
 
   await test.step('verify add page has required fields', async () => {
     // Verify ID field exists
-    const idField = page.getByLabel('ID', { exact: true }).first();
+    const idField = page.getByRole('textbox', { name: 'ID', exact: true }).first();
     await expect(idField).toBeVisible();
 
     // Verify Description field exists
-    const descField = page.getByLabel('Description', { exact: true });
+    const descField = page.getByRole('textbox', { name: 'Description', exact: true });
     await expect(descField).toBeVisible();
   });
 });
@@ -284,22 +278,19 @@ test('should be able to delete credential', async ({ page }) => {
   });
 
   await test.step('navigate to credentials list', async () => {
-    await credentialsPom.toCredentialsIndex(page, testConsumerUsername);
-    await credentialsPom.isCredentialsIndexPage(page, testConsumerUsername);
+    await credentialsPom.toIndex(page, testConsumerUsername);
+    await credentialsPom.isIndexPage(page, testConsumerUsername);
   });
 
   await test.step('verify temporary credential exists', async () => {
     await expect(
-      page.getByRole('cell', { name: tempCredential.id })
+      page.getByRole('link', { name: tempCredential.id, exact: true })
     ).toBeVisible();
   });
 
   await test.step('delete the credential', async () => {
     // Click delete button on the temporary credential
-    await page
-      .getByRole('row', { name: tempCredential.id })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await uiRowMenuDelete(page, page.getByRole('row', { name: tempCredential.id }));
 
     // Confirm deletion in modal
     const deleteDialog = page.getByRole('dialog', { name: 'Delete Credential' });
@@ -307,17 +298,17 @@ test('should be able to delete credential', async ({ page }) => {
     await deleteDialog.getByRole('button', { name: 'Delete' }).click();
 
     // Wait for success notification
-    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByTestId('toast')).toBeVisible();
   });
 
   await test.step('verify credential is deleted', async () => {
     // Reload the page to ensure the credential is gone
     await page.reload();
-    await credentialsPom.isCredentialsIndexPage(page, testConsumerUsername);
+    await credentialsPom.isIndexPage(page, testConsumerUsername);
 
     // Verify the credential no longer appears
     await expect(
-      page.getByRole('cell', { name: tempCredential.id })
+      page.getByRole('link', { name: tempCredential.id, exact: true })
     ).toBeHidden();
   });
 });
@@ -327,58 +318,43 @@ test('should be able to edit credential', async ({ page }) => {
   const updatedDesc = randomId('updated-desc');
 
   await test.step('navigate to credential detail', async () => {
-    await credentialsPom.toCredentialDetail(
+    await credentialsPom.toDetail(
       page,
       testConsumerUsername,
       credentialToEdit.id
     );
-    await credentialsPom.isCredentialDetailPage(page);
-  });
-
-  await test.step('enable edit mode', async () => {
-    const editBtn = page.getByRole('button', { name: 'Edit' });
-    await expect(editBtn).toBeVisible();
-    await editBtn.click();
+    await credentialsPom.isDetailPage(page);
   });
 
   await test.step('update credential description', async () => {
-    const descField = page.getByLabel('Description', { exact: true });
+    const descField = page.getByRole('textbox', { name: 'Description', exact: true });
     await expect(descField).toBeEnabled();
     await descField.clear();
     await descField.fill(updatedDesc);
   });
 
   await test.step('save changes', async () => {
-    const saveBtn = page.getByRole('button', { name: 'Save' });
-    await expect(saveBtn).toBeVisible();
-    await saveBtn.click();
-
-    // Wait for success notification
-    await expect(page.getByRole('alert')).toBeVisible();
+    await credentialsPom.save(page);
   });
 
   await test.step('verify changes are saved', async () => {
     // Reload the page to ensure changes persisted
     await page.reload();
-    await credentialsPom.isCredentialDetailPage(page);
+    await credentialsPom.isDetailPage(page);
 
-    const descField = page.getByLabel('Description', { exact: true });
+    const descField = page.getByRole('textbox', { name: 'Description', exact: true });
     await expect(descField).toHaveValue(updatedDesc);
   });
 
   await test.step('restore original description', async () => {
     // Edit again to restore original value
-    const editBtn = page.getByRole('button', { name: 'Edit' });
-    await editBtn.click();
+    await credentialsPom.startEdit(page);
 
-    const descField = page.getByLabel('Description', { exact: true });
+    const descField = page.getByRole('textbox', { name: 'Description', exact: true });
     await descField.clear();
     await descField.fill(credentialToEdit.desc || '');
 
-    const saveBtn = page.getByRole('button', { name: 'Save' });
-    await saveBtn.click();
-
-    await expect(page.getByRole('alert')).toBeVisible();
+    await credentialsPom.save(page);
   });
 });
 
@@ -393,8 +369,8 @@ test('should handle empty credentials list', async ({ page }) => {
   });
 
   await test.step('navigate to empty credentials list', async () => {
-    await credentialsPom.toCredentialsIndex(page, emptyConsumerUsername);
-    await credentialsPom.isCredentialsIndexPage(page, emptyConsumerUsername);
+    await credentialsPom.toIndex(page, emptyConsumerUsername);
+    await credentialsPom.isIndexPage(page, emptyConsumerUsername);
   });
 
   await test.step('verify empty state', async () => {

@@ -1,0 +1,602 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "default": "roundrobin",
+      "type": "string",
+      "description": "algorithms of load balancing"
+    },
+    "retries": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "id": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-_.]+$",
+          "minLength": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ]
+    },
+    "retry_timeout": {
+      "type": "number",
+      "minimum": 0
+    },
+    "discovery_type": {
+      "description": "discovery type",
+      "type": "string"
+    },
+    "discovery_args": {
+      "properties": {
+        "namespace_id": {
+          "description": "namespace id",
+          "type": "string"
+        },
+        "cluster_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "ids of the kubernetes discovery clusters to get nodes from",
+          "minItems": 1
+        },
+        "group_name": {
+          "description": "group name",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "update_time": {
+      "type": "integer"
+    },
+    "name": {
+      "maxLength": 256,
+      "type": "string",
+      "minLength": 1
+    },
+    "warm_up_conf": {
+      "required": [
+        "slow_start_time_seconds",
+        "min_weight_percent"
+      ],
+      "type": "object",
+      "properties": {
+        "aggression": {
+          "default": 1,
+          "type": "number",
+          "description": "shape of the ramp: 1 is linear, above 1 ramps up faster at the beginning, below 1 slower",
+          "minimum": 0.01
+        },
+        "slow_start_time_seconds": {
+          "type": "integer",
+          "description": "seconds a new node takes to reach its full weight",
+          "minimum": 1
+        },
+        "startup_grace_period_seconds": {
+          "default": 0,
+          "type": "integer",
+          "description": "seconds after the data plane started during which a node observed for the first time is considered mature",
+          "minimum": 0
+        },
+        "interval": {
+          "default": 1,
+          "type": "integer",
+          "description": "seconds between two effective weight refreshes",
+          "minimum": 1
+        },
+        "min_weight_percent": {
+          "minimum": 1,
+          "type": "integer",
+          "description": "lowest effective weight, as a percentage of the original weight",
+          "maximum": 100
+        }
+      },
+      "description": "slow start: ramp a newly observed node up to its configured weight",
+      "additionalProperties": false
+    },
+    "desc": {
+      "maxLength": 256,
+      "type": "string"
+    },
+    "labels": {
+      "type": "object",
+      "description": "key/value pairs to specify attributes",
+      "patternProperties": {
+        ".*": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "value of label",
+          "pattern": "^\\S+$"
+        }
+      }
+    },
+    "create_time": {
+      "type": "integer"
+    },
+    "nodes": {
+      "anyOf": [
+        {
+          "patternProperties": {
+            ".*": {
+              "type": "integer",
+              "description": "weight of node",
+              "minimum": 0
+            }
+          },
+          "type": "object"
+        },
+        {
+          "type": "array",
+          "items": {
+            "required": [
+              "host",
+              "weight"
+            ],
+            "type": "object",
+            "properties": {
+              "priority": {
+                "default": 0,
+                "type": "integer",
+                "description": "priority of node"
+              },
+              "host": {
+                "type": "string",
+                "pattern": "^\\*$|^\\*?[0-9a-zA-Z-._\\[\\]:]+$"
+              },
+              "weight": {
+                "type": "integer",
+                "description": "weight of node",
+                "minimum": 0
+              },
+              "port": {
+                "minimum": 1,
+                "type": "integer",
+                "description": "port of node",
+                "maximum": 65535
+              },
+              "metadata": {
+                "description": "metadata of node",
+                "type": "object"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tls": {
+      "dependencies": {
+        "client_cert": {
+          "required": [
+            "client_key"
+          ]
+        },
+        "client_key": {
+          "required": [
+            "client_cert"
+          ]
+        },
+        "client_cert_id": {
+          "not": {
+            "required": [
+              "client_cert",
+              "client_key"
+            ]
+          }
+        }
+      },
+      "type": "object",
+      "properties": {
+        "client_cert": {
+          "maxLength": 65536,
+          "type": "string",
+          "minLength": 128
+        },
+        "client_key": {
+          "maxLength": 65536,
+          "type": "string",
+          "minLength": 64
+        },
+        "client_cert_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-_.]+$",
+              "minLength": 1
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        },
+        "ca_certs": {
+          "type": "array",
+          "minItems": 1,
+          "description": "CA certificates used to verify the upstream certificate",
+          "items": {
+            "maxLength": 65536,
+            "type": "string",
+            "minLength": 128
+          }
+        },
+        "verify": {
+          "description": "enable or disable upstream certificate verification, fall back to the nginx configuration when not set",
+          "type": "boolean"
+        }
+      }
+    },
+    "hash_on": {
+      "default": "vars",
+      "type": "string",
+      "enum": [
+        "vars",
+        "header",
+        "cookie",
+        "consumer",
+        "vars_combinations"
+      ]
+    },
+    "timeout": {
+      "required": [
+        "connect",
+        "send",
+        "read"
+      ],
+      "type": "object",
+      "properties": {
+        "send": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "connect": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "read": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      }
+    },
+    "pass_host": {
+      "default": "pass",
+      "type": "string",
+      "description": "mod of host passing",
+      "enum": [
+        "pass",
+        "node",
+        "rewrite"
+      ]
+    },
+    "key": {
+      "description": "the key of chash for dynamic load balancing",
+      "type": "string"
+    },
+    "upstream_host": {
+      "type": "string",
+      "pattern": "^\\*$|^\\*?[0-9a-zA-Z-._\\[\\]:]+$"
+    },
+    "scheme": {
+      "default": "http",
+      "enum": [
+        "grpc",
+        "grpcs",
+        "http",
+        "https",
+        "tcp",
+        "tls",
+        "udp",
+        "kafka",
+        "ws",
+        "wss"
+      ],
+      "description": "The scheme of the upstream. For L7 proxy, it can be one of grpc/grpcs/http/https/ws/wss. For L4 proxy, it can be one of tcp/tls/udp. For specific protocols, it can be kafka."
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "passive": {
+          "properties": {
+            "unhealthy": {
+              "properties": {
+                "http_statuses": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 200,
+                    "maximum": 599
+                  },
+                  "default": [
+                    429,
+                    500,
+                    503
+                  ],
+                  "uniqueItems": true,
+                  "minItems": 1
+                },
+                "tcp_failures": {
+                  "default": 2,
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 254
+                },
+                "timeouts": {
+                  "default": 7,
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 254
+                },
+                "http_failures": {
+                  "default": 5,
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 254
+                }
+              },
+              "type": "object"
+            },
+            "healthy": {
+              "properties": {
+                "http_statuses": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 200,
+                    "maximum": 599
+                  },
+                  "default": [
+                    200,
+                    201,
+                    202,
+                    203,
+                    204,
+                    205,
+                    206,
+                    207,
+                    208,
+                    226,
+                    300,
+                    301,
+                    302,
+                    303,
+                    304,
+                    305,
+                    306,
+                    307,
+                    308
+                  ],
+                  "uniqueItems": true,
+                  "minItems": 1
+                },
+                "successes": {
+                  "default": 5,
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 254
+                }
+              },
+              "type": "object"
+            },
+            "type": {
+              "default": "http",
+              "type": "string",
+              "enum": [
+                "http",
+                "https",
+                "tcp"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "active": {
+          "properties": {
+            "type": {
+              "default": "http",
+              "type": "string",
+              "enum": [
+                "http",
+                "https",
+                "tcp"
+              ]
+            },
+            "host": {
+              "type": "string",
+              "pattern": "^\\*$|^\\*?[0-9a-zA-Z-._\\[\\]:]+$"
+            },
+            "req_headers": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "uniqueItems": true
+              }
+            },
+            "healthy": {
+              "properties": {
+                "http_statuses": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 200,
+                    "maximum": 599
+                  },
+                  "default": [
+                    200,
+                    302
+                  ],
+                  "uniqueItems": true,
+                  "minItems": 1
+                },
+                "interval": {
+                  "default": 1,
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "successes": {
+                  "default": 2,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 254
+                }
+              },
+              "type": "object"
+            },
+            "timeout": {
+              "default": 1,
+              "type": "number"
+            },
+            "concurrency": {
+              "default": 10,
+              "type": "integer"
+            },
+            "http_method": {
+              "default": "GET",
+              "type": "string",
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "PATCH",
+                "HEAD",
+                "OPTIONS",
+                "CONNECT",
+                "TRACE",
+                "PURGE"
+              ]
+            },
+            "http_path": {
+              "default": "/",
+              "type": "string"
+            },
+            "http_req_body": {
+              "default": "",
+              "type": "string"
+            },
+            "https_verify_certificate": {
+              "default": true,
+              "type": "boolean"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "unhealthy": {
+              "properties": {
+                "http_failures": {
+                  "default": 5,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 254
+                },
+                "tcp_failures": {
+                  "default": 2,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 254
+                },
+                "timeouts": {
+                  "default": 3,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 254
+                },
+                "http_statuses": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 200,
+                    "maximum": 599
+                  },
+                  "default": [
+                    429,
+                    404,
+                    500,
+                    501,
+                    502,
+                    503,
+                    504,
+                    505
+                  ],
+                  "uniqueItems": true,
+                  "minItems": 1
+                },
+                "interval": {
+                  "default": 1,
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "active"
+          ]
+        },
+        {
+          "required": [
+            "active",
+            "passive"
+          ]
+        }
+      ]
+    },
+    "keepalive_pool": {
+      "properties": {
+        "size": {
+          "default": 320,
+          "type": "integer",
+          "minimum": 1
+        },
+        "idle_timeout": {
+          "default": 60,
+          "type": "number",
+          "minimum": 0
+        },
+        "requests": {
+          "default": 1000,
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "type": "object"
+    },
+    "service_name": {
+      "maxLength": 256,
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "nodes"
+      ]
+    },
+    {
+      "required": [
+        "service_name",
+        "discovery_type"
+      ]
+    }
+  ]
+}

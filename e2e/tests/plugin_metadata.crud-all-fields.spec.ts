@@ -15,13 +15,10 @@
  * limitations under the License.
  */
 import { pluginMetadataPom } from '@e2e/pom/plugin_metadata';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import {
-  uiFillMonacoEditor,
-  uiGetMonacoEditor,
-  uiHasToastMsg,
-} from '@e2e/utils/ui';
+import { uiFillMonacoEditor, uiGetMonacoEditor, uiGetMonacoEditorValue, uiHasToastMsg } from '@e2e/utils/ui';
 import type { Locator } from '@playwright/test';
 import { expect } from '@playwright/test';
 
@@ -33,34 +30,6 @@ const deletePluginMetadata = async (req: typeof e2eReq, name: string) => {
     // Ignore errors if metadata doesn't exist
   });
 };
-const getMonacoEditorValue = async (editPluginDialog: Locator) => {
-  const textarea = editPluginDialog.locator('textarea');
-
-  // Wait for Monaco editor to be fully loaded with content (increased timeout for CI)
-  await textarea.waitFor({ state: 'attached', timeout: 10000 });
-
-  let editorValue = '';
-
-  // Try to get value from textarea first
-  if (await textarea.count() > 0) {
-    editorValue = await textarea.inputValue();
-  }
-
-  // Fallback to reading view-lines if textarea value is incomplete
-  if (!editorValue || editorValue.trim() === '{') {
-    // Wait for view-lines to be populated
-    await editPluginDialog.locator('.view-line').first().waitFor({ timeout: 10000 });
-    const lines = await editPluginDialog.locator('.view-line').allTextContents();
-    editorValue = lines.join('\n').replace(/\s+/g, ' ');
-  }
-
-  if (!editorValue || editorValue.trim() === '{') {
-    const allText = await editPluginDialog.textContent();
-    void allText; // fallback failed, editor value unavailable
-  }
-  return editorValue;
-};
-
 // Helper function to close edit dialog
 const closeEditDialog = async (editPluginDialog: Locator) => {
   const buttons = await editPluginDialog.locator('button').allTextContents();
@@ -91,7 +60,7 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
 
   await test.step('add plugin metadata with comprehensive configuration', async () => {
     // Click Select Plugins button
-    await pluginMetadataPom.getSelectPluginsBtn(page).click();
+    await pluginMetadataPom.getAddBtn(page).click();
 
     // Select Plugins dialog should appear
     const selectPluginsDialog = page.getByRole('dialog', {
@@ -104,13 +73,10 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
     await searchInput.fill('http-logger');
 
     // Click Add button for http-logger
-    await selectPluginsDialog
-      .getByTestId('plugin-http-logger')
-      .getByRole('button', { name: 'Add' })
-      .click();
+    await pluginsPom.pick(selectPluginsDialog, 'http-logger');
 
     // Add Plugin dialog should appear
-    const addPluginDialog = page.getByRole('dialog', { name: 'Add Plugin' });
+    const addPluginDialog = pluginsPom.getAddDialog(page);
     await expect(addPluginDialog).toBeVisible();
 
     // Fill in comprehensive configuration with all available fields
@@ -133,7 +99,7 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
     );
 
     // Click Add button
-    await addPluginDialog.getByRole('button', { name: 'Add' }).click();
+    await pluginsPom.confirmAdd(addPluginDialog);
 
     // Should show success message
     await uiHasToastMsg(page, {
@@ -156,7 +122,7 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
     await httpLoggerCard.getByRole('button', { name: 'Edit' }).click();
 
     // Edit Plugin dialog should appear
-    const editPluginDialog = page.getByRole('dialog', { name: 'Edit Plugin' });
+    const editPluginDialog = pluginsPom.getEditDialog(page);
     await expect(editPluginDialog).toBeVisible();
 
     // Verify existing configuration is shown
@@ -184,7 +150,7 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
     );
 
     // Click Save button
-    await editPluginDialog.getByRole('button', { name: 'Save' }).click();
+    await pluginsPom.confirmSave(editPluginDialog);
 
     // Should show success message
     await uiHasToastMsg(page, {
@@ -199,11 +165,11 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
     // Re-open the edit dialog via UI
     const httpLoggerCard = page.getByTestId('plugin-http-logger');
     await httpLoggerCard.getByRole('button', { name: 'Edit' }).click();
-    const editPluginDialog = page.getByRole('dialog', { name: 'Edit Plugin' });
+    const editPluginDialog = pluginsPom.getEditDialog(page);
     await expect(editPluginDialog).toBeVisible();
 
     // Get Monaco editor value using helper
-    const editorValue = await getMonacoEditorValue(editPluginDialog);
+    const editorValue = await uiGetMonacoEditorValue(page, editPluginDialog);
     expect(editorValue).toMatch(/"time"\s*:\s*"\$time_iso8601"/);
     expect(editorValue).toMatch(/"user_agent"\s*:\s*"\$http_user_agent"/);
     expect(editorValue).toMatch(/"host"\s*:\s*"\$host"/);
@@ -218,8 +184,14 @@ test('should CRUD plugin metadata with all fields', async ({ page }) => {
     // Find the http-logger card
     const httpLoggerCard = page.getByTestId('plugin-http-logger');
 
-    // Click Delete button
+    // Click Delete button. The plugin card now opens a confirmation
+    // modal before removing the plugin (see src/components/form-slice/
+    // FormItemPlugins/PluginCard.tsx).
     await httpLoggerCard.getByRole('button', { name: 'Delete' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Delete' })
+      .click();
 
     // Should show success message
     await uiHasToastMsg(page, {

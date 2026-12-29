@@ -15,10 +15,11 @@
  * limitations under the License.
  */
 import {
-  Tabs as MTabs,
-  type TabsListProps,
-  type TabsProps as MTabsProps,
-} from '@mantine/core';
+  Tabs as LibTabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@api7/ui-components';
 
 export type TabsItem = {
   value: string;
@@ -28,32 +29,34 @@ export type TabsItem = {
 export type TabsProps = {
   defaultValue?: string;
   items: TabsItem[];
-  listProps?: TabsListProps;
-} & MTabsProps;
+  /** Controlled value: the tab that is shown. */
+  value?: string;
+  onChange?: (value: string) => void;
+};
 
 export const Tabs = (props: TabsProps) => {
-  const { defaultValue, items, listProps, ...rest } = props;
+  const { defaultValue, items, value, onChange } = props;
   return (
-    <MTabs
+    <LibTabs
       defaultValue={defaultValue || items[0].value}
-      keepMounted={false}
-      {...rest}
+      value={value}
+      onValueChange={(v) => onChange?.(v as string)}
     >
-      <MTabs.List {...listProps}>
+      <TabsList>
         {items.map((item) => (
-          <MTabs.Tab key={item.value} value={item.value}>
+          <TabsTrigger key={item.value} value={item.value}>
             {item.label}
-          </MTabs.Tab>
+          </TabsTrigger>
         ))}
-      </MTabs.List>
+      </TabsList>
       {items.map(
         (item) =>
           item.content && (
-            <MTabs.Panel key={item.value} value={item.value}>
+            <TabsContent key={item.value} value={item.value}>
               {item.content}
-            </MTabs.Panel>
+            </TabsContent>
           )
       )}
-    </MTabs>
+    </LibTabs>
   );
 };

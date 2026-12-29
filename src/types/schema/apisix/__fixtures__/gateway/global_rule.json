@@ -1,0 +1,33 @@
+{
+  "required": [
+    "id",
+    "plugins"
+  ],
+  "type": "object",
+  "properties": {
+    "create_time": {
+      "type": "integer"
+    },
+    "update_time": {
+      "type": "integer"
+    },
+    "plugins": {
+      "type": "object"
+    },
+    "id": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9-_.]+$",
+          "minLength": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

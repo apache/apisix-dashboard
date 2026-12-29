@@ -15,12 +15,41 @@
  * limitations under the License.
  */
 import { atom } from 'jotai';
+import { atomWithStorage, createJSONStorage } from 'jotai/utils';
 
-// Admin key — in-memory only. Operators re-enter the key each browser
-// session by design: persisting it to localStorage broadens the
-// credential's audience to anything that can read the dashboard origin's
-// storage (XSS, browser extensions, shared workstations).
-export const adminKeyAtom = atom<string>('');
+const noStorage = {
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+};
+
+// Reading the global throws where the browser blocks storage. The key then lives
+// in memory only.
+const getSessionStorage = () => {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return noStorage;
+  }
+};
+
+/**
+ * The Admin Key, kept in session storage: it survives a reload of the page, and
+ * the browser drops it when the tab is closed. `null` means that none was set
+ * in this session, which differs from an empty key: an Admin API without key
+ * authentication is used with an empty one.
+ */
+export const adminKeyAtom = atomWithStorage<string | null>(
+  'settings:adminKey',
+  null,
+  createJSONStorage<string | null>(getSessionStorage),
+  {
+    getOnInit: true,
+  }
+);
 
 // Settings modal visibility state
 export const isSettingsOpenAtom = atom<boolean>(false);
+
+// Set when the Admin API answered 401, so that the settings dialog can say why it opened
+export const isAdminKeyRejectedAtom = atom<boolean>(false);

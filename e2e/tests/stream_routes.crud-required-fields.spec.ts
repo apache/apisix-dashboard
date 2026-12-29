@@ -14,14 +14,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { randomInt } from 'node:crypto';
+
 import { streamRoutesPom } from '@e2e/pom/stream_routes';
 import { randomId } from '@e2e/utils/common';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
 import {
   uiCheckStreamRouteRequiredFields,
   uiFillStreamRouteRequiredFields,
 } from '@e2e/utils/ui/stream_routes';
+import { uiAddNode } from '@e2e/utils/ui/upstreams-form';
 import { expect } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
@@ -37,47 +39,22 @@ test('CRUD stream route with required fields', async ({ page }) => {
 
   // Use unique server addresses to avoid collisions when running tests in parallel
   const uniqueId = randomId('test');
-  const uniqueIpSuffix = parseInt(uniqueId.slice(-6), 36) % 240 + 10; // 10-249
+  // numbers of their own: the id has characters that are not digits of any base
+  const uniqueIpSuffix = randomInt(10, 250);
+  const uniquePortOffset = randomInt(1000);
   const streamRouteData = {
     server_addr: `127.0.1.${uniqueIpSuffix}`,
-    server_port: 9000 + parseInt(uniqueId.slice(-4), 36) % 1000, // Unique port
+    server_port: 9000 + uniquePortOffset, // Unique port
   };
 
   // Fill required fields
   await uiFillStreamRouteRequiredFields(page, streamRouteData);
 
   // Fill upstream nodes manually
-  const upstreamSection = page.getByRole('group', { name: 'Upstream', exact: true });
-  const nodesSection = upstreamSection.getByRole('group', { name: 'Nodes' });
-  const addBtn = nodesSection.getByRole('button', { name: 'Add a Node' });
-
-  // Add a node
-  await addBtn.click();
-  const dataRows = nodesSection.locator('tr.ant-table-row');
-  const firstRow = dataRows.first();
-
-  const hostInput = firstRow.locator('input').nth(0);
-  await hostInput.click();
-  await hostInput.fill('127.0.0.2');
-  await hostInput.press('Tab');
-
-  const portInput = firstRow.locator('input').nth(1);
-  await portInput.click();
-  await portInput.fill('8080');
-  await portInput.press('Tab');
-
-  const weightInput = firstRow.locator('input').nth(2);
-  await weightInput.click();
-  await weightInput.fill('1');
-  await weightInput.press('Tab');
+  await uiAddNode(page, { host: '127.0.0.2', port: 8080, weight: 1 });
 
   // Submit and land on detail page
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
-
-  // Wait for success toast before checking detail page
-  await uiHasToastMsg(page, {
-    hasText: 'Add Stream Route Successfully',
-  });
+  await streamRoutesPom.submitAdd(page);
 
   await streamRoutesPom.isDetailPage(page);
 
@@ -85,7 +62,7 @@ test('CRUD stream route with required fields', async ({ page }) => {
   await uiCheckStreamRouteRequiredFields(page, streamRouteData);
 
   // Enter edit mode from detail page
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await streamRoutesPom.startEdit(page);
   await expect(page.getByRole('heading', { name: 'Edit Stream Route' })).toBeVisible();
 
   // Verify pre-filled values
@@ -106,8 +83,7 @@ test('CRUD stream route with required fields', async ({ page }) => {
     labels: updatedData.labels,
   });
 
-  // Submit edit and return to detail page
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await streamRoutesPom.save(page);
   await streamRoutesPom.isDetailPage(page);
 
   // Verify updated values on detail page
@@ -119,12 +95,12 @@ test('CRUD stream route with required fields', async ({ page }) => {
   await expect(row.first()).toBeVisible({ timeout: 10000 }); // Longer timeout for parallel tests
 
   // View detail page from the list
-  await row.first().getByRole('button', { name: 'View' }).click();
+  await row.first().getByRole('link').click();
   await streamRoutesPom.isDetailPage(page);
   await uiCheckStreamRouteRequiredFields(page, updatedData);
 
   // Delete from the detail page
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await streamRoutesPom.startDelete(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await page.waitForURL((url) => url.pathname.endsWith('/stream_routes'));
 

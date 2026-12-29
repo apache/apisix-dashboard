@@ -14,20 +14,42 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useTranslation } from 'react-i18next';
+import { withFieldGroup } from '@/components/form';
+import { FORM_BLOCK } from '@/components/form/rows';
 
-import { FormItemPlugins } from './FormItemPlugins';
 import { FormPartBasic } from './FormPartBasic';
-import { FormSection } from './FormSection';
+import { FormSectionPlugins } from './FormSectionPlugins';
 
-export const FormPartCredential = () => {
-  const { t } = useTranslation();
-  return (
-    <>
-      <FormPartBasic showName={false} />
-      <FormSection legend={t('form.plugins.label')}>
-        <FormItemPlugins name="plugins" schema="consumer_schema" />
-      </FormSection>
-    </>
-  );
+type CredentialValues = {
+  desc?: string;
+  labels?: Record<string, string>;
+  plugins?: Record<string, object>;
 };
+
+/**
+ * The fields of a consumer credential. Its plugins are the authentication
+ * plugins, so the editor uses the consumer schema of every plugin.
+ */
+export const FormPartCredential = withFieldGroup({
+  defaultValues: {} as CredentialValues,
+  render: function FormPartCredentialRender({
+    group,
+  }) {
+    return (
+      <>
+        <div className={FORM_BLOCK}>
+          <FormPartBasic
+            form={group}
+            fields={{ desc: 'desc', labels: 'labels' }}
+            showName={false}
+          />
+        </div>
+        <FormSectionPlugins
+          form={group}
+          fields={{ plugins: 'plugins' }}
+          schema="consumer_schema"
+        />
+      </>
+    );
+  },
+});

@@ -39,18 +39,20 @@ export const uiHasToastMsg = async (
   page: Page,
   ...filterOpts: Parameters<Locator['filter']>
 ) => {
-  const alertMsg = page.getByRole('alert').filter(...filterOpts);
+  const alertMsg = page.getByTestId('toast').filter(...filterOpts);
   // Increased timeout for CI environment (30s instead of default 5s)
   try {
     await expect(alertMsg).toBeVisible({ timeout: 25000 });
   } catch (e) {
-    const alerts = await page.getByRole('alert').all();
+    const alerts = await page.getByTestId('toast').all();
     const texts = await Promise.all(alerts.map((a) => a.textContent()));
     console.error(`Failed to find toast with filter options: ${JSON.stringify(filterOpts)}`);
     console.error(`Currently visible alerts: ${JSON.stringify(texts)}`);
     throw e;
   }
-  await alertMsg.getByRole('button').click();
+  // The library marks the close button aria-hidden while the toast is not
+  // focused, so it is invisible to role queries. Match it by its label.
+  await alertMsg.getByLabel('Close').click();
   await expect(alertMsg).not.toBeVisible();
 };
 
@@ -59,7 +61,7 @@ export const uiEnsureSettingsClosed = async (page: Page) => {
   // Wait a bit for modal to potentially appear
   await page.waitForTimeout(500);
   if (await settingsModal.isVisible()) {
-    await settingsModal.getByRole('button', { name: 'Close' }).click();
+    await settingsModal.getByRole('button', { name: 'Cancel' }).click();
     await expect(settingsModal).toBeHidden();
   }
 };
@@ -120,9 +122,54 @@ export const uiFillMonacoEditor = async (
   value: string
 ) => {
   await editor.click();
-  const editorTextbox = editor.getByRole('textbox');
-  // Use fill() instead of pressSequentially() for reliability
-  await editorTextbox.fill(value);
+  // Wait for the Monaco global to be wired up (set when an editor instance
+  // mounts — same hook uiClearMonacoEditor depends on).
+  await page.waitForFunction(
+    () => typeof window.__monacoEditor__ !== 'undefined',
+    null,
+    { timeout: 10_000 }
+  );
+  // Set value directly on the model. Going through keystroke `fill()`
+  // triggers Monaco's auto-bracket / auto-quote pairing, which silently
+  // corrupts JSON inputs containing `{` or `"`.
+  await page.evaluate((v) => {
+    const ed = window.__monacoEditor__;
+    ed.getModel()?.setValue(v);
+  }, value);
   await editor.blur();
   await page.waitForTimeout(800);
+};
+
+/**
+ * Read an editor's contents back.
+ *
+ * Reads the Monaco model, the same source `uiFillMonacoEditor` and
+ * `uiClearMonacoEditor` write to. Do not scrape the DOM for this: the hidden
+ * `textarea` holds only a small buffer around the cursor rather than the whole
+ * document, and `.view-line` elements are virtualised, so both return partial
+ * content until the editor has finished painting.
+ *
+ * Polls, because the drawer that owns the editor mounts it asynchronously and
+ * `window.__monacoEditor__` can still point at a previously mounted instance
+ * for a moment after a new drawer opens.
+ */
+export const uiGetMonacoEditorValue = async (page: Page, parent: Locator) => {
+  await expect(parent.getByTestId('editor-loading')).toBeHidden();
+  await expect(parent.locator('.monaco-editor').first()).toBeVisible({
+    timeout: 10_000,
+  });
+
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () => window.__monacoEditor__?.getModel()?.getValue().length ?? 0
+        ),
+      { timeout: 10_000 }
+    )
+    .toBeGreaterThan(0);
+
+  return page.evaluate(
+    () => window.__monacoEditor__?.getModel()?.getValue() ?? ''
+  );
 };

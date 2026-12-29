@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 import { pluginConfigsPom } from '@e2e/pom/plugin_configs';
+import { pluginsPom } from '@e2e/pom/plugins';
 import { test } from '@e2e/utils/test';
 import { uiFillMonacoEditor, uiGetMonacoEditor } from '@e2e/utils/ui';
 import { expect } from '@playwright/test';
@@ -23,16 +24,13 @@ const openResponseRewriteDrawer = async (page: Parameters<typeof test>[1]['page'
   await pluginConfigsPom.toAdd(page);
   await pluginConfigsPom.isAddPage(page);
 
-  await page.getByRole('button', { name: 'Select Plugins' }).click();
+  await pluginsPom.getSelectBtn(page).click();
 
-  const selectPluginsDialog = page.getByRole('dialog', { name: 'Select Plugins' });
+  const selectPluginsDialog = pluginsPom.getSelectDialog(page);
   await selectPluginsDialog.getByPlaceholder('Search').fill('response-rewrite');
-  await selectPluginsDialog
-    .getByTestId('plugin-response-rewrite')
-    .getByRole('button', { name: 'Add' })
-    .click();
+  await pluginsPom.pick(selectPluginsDialog, 'response-rewrite');
 
-  const drawer = page.getByRole('dialog', { name: 'Add Plugin' });
+  const drawer = pluginsPom.getAddDialog(page);
   await expect(drawer).toBeVisible();
   return drawer;
 };

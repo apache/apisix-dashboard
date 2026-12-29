@@ -31,7 +31,7 @@ test.describe('Services Empty State', () => {
 
     test('should display custom empty state when no services exist', async ({ page }) => {
         await test.step('navigate to services page', async () => {
-            await servicesPom.getServiceNavBtn(page).click();
+            await servicesPom.backToList(page);
             await servicesPom.isIndexPage(page);
         });
 
@@ -39,11 +39,7 @@ test.describe('Services Empty State', () => {
             const table = page.getByRole('table');
             await expect(table).toBeVisible();
 
-            const emptyDescription = page.getByText('No services found. Click Add Service to create your first one.');
-            await expect(emptyDescription).toBeVisible();
-
-            const emptyImage = page.locator('.ant-empty-image');
-            await expect(emptyImage).toBeVisible();
+            await expect(page.getByText('No Services yet')).toBeVisible();
         });
 
         await test.step('verify no service rows are displayed', async () => {

@@ -14,13 +14,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { uiChooseUpstreamSource, uiEnableSection,uiUpstreamSection } from '@e2e/pom/form';
 import { routesPom } from '@e2e/pom/routes';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
-import { uiHasToastMsg } from '@e2e/utils/ui';
+import { uiChooseRef } from '@e2e/utils/ui/ref';
 import { uiDeleteRoute } from '@e2e/utils/ui/routes';
-import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams';
+import { uiFillUri } from '@e2e/utils/ui/tags';
+import { uiFillUpstreamRequiredFields } from '@e2e/utils/ui/upstreams-form';
 import { expect, type Page } from '@playwright/test';
 
 import { getRouteReq } from '@/apis/routes';
@@ -54,12 +56,13 @@ async function fillBasicRouteFields(
   routeUri: string,
   method: string
 ) {
-  await page.getByLabel('Name', { exact: true }).first().fill(routeName);
-  await page.getByLabel('URI', { exact: true }).fill(routeUri);
+  await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(routeName);
+  await uiFillUri(page, routeUri);
 
   // Select HTTP method
-  await page.getByRole('textbox', { name: 'HTTP Methods' }).click();
+  await page.getByRole('combobox', { name: 'HTTP Methods' }).click();
   await page.getByRole('option', { name: method }).click();
+  await page.keyboard.press('Escape');
 }
 
 async function fillUpstreamFields(
@@ -67,10 +70,7 @@ async function fillUpstreamFields(
   upstreamName: string,
   upstreamDesc: string
 ) {
-  const upstreamSection = page.getByRole('group', {
-    name: 'Upstream',
-    exact: true,
-  });
+  const upstreamSection = uiUpstreamSection(page);
 
   await uiFillUpstreamRequiredFields(upstreamSection, {
     nodes: upstreamNodes,
@@ -103,10 +103,14 @@ async function verifyRouteData(
   // Verify upstream field is cleared (should be undefined or empty)
   expect(routeData.upstream).toBeUndefined();
 
-  // Verify in UI - the ID field should have the value and be disabled
-  const idField = page.locator(`input[name="${expectedIdField}"]`);
-  await expect(idField).toHaveValue(expectedIdValue);
-  await expect(idField).toBeDisabled();
+  // The select shows what the route refers to
+  const [label, name] =
+    expectedIdField === 'upstream_id'
+      ? ['Upstream ID', upstreamName]
+      : ['Service ID', serviceName];
+  await expect(
+    page.getByRole('combobox', { name: label, exact: true })
+  ).toContainText(name);
 
   return routeId!;
 }
@@ -114,23 +118,26 @@ async function verifyRouteData(
 async function editRouteAndAddUpstream(
   page: Page,
   upstreamName: string,
-  upstreamDesc: string
+  upstreamDesc: string,
+  reference = false
 ) {
   // Click Edit button to enter edit mode
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await routesPom.startEdit(page);
 
   // Verify we're in edit mode
-  const nameField = page.getByLabel('Name', { exact: true }).first();
+  const nameField = page.getByRole('textbox', { name: 'Name', exact: true }).first();
   await expect(nameField).toBeEnabled();
 
-  // Add upstream configuration
+  // Add upstream configuration, which is off for a route of a service
+  await uiEnableSection(page, 'Upstream');
+  await uiChooseUpstreamSource(page, 'nodes');
   await fillUpstreamFields(page, upstreamName, upstreamDesc);
 
+  // back to the referenced upstream, if the route has one
+  if (reference) await uiChooseUpstreamSource(page, 'reference');
+
   // Submit the changes
-  await page.getByRole('button', { name: 'Save' }).click();
-  await uiHasToastMsg(page, {
-    hasText: 'success',
-  });
+  await routesPom.save(page);
 }
 
 test.beforeAll(async () => {
@@ -179,26 +186,21 @@ test('should clear upstream field when upstream_id exists (create and edit)', as
     await fillBasicRouteFields(page, routeNameForUpstreamId, routeUri1, 'GET');
 
     // Fill upstream fields
-    const upstreamSection = await fillUpstreamFields(
+    await fillUpstreamFields(
       page,
       'test-upstream-inline',
       'test inline upstream'
     );
 
     // Set upstream_id (this should cause upstream field to be cleared)
-    const upstreamIdInput = upstreamSection.locator(
-      'input[name="upstream_id"]'
-    );
-    await upstreamIdInput.fill(testUpstreamId);
-
-    // verify upstream_id has value
-    await expect(upstreamIdInput).toHaveValue(testUpstreamId);
+    await uiChooseUpstreamSource(page, 'reference');
+    await uiChooseRef(page, 'Upstream ID', testUpstreamId);
+    await expect(
+      page.getByRole('combobox', { name: 'Upstream ID', exact: true })
+    ).toContainText(upstreamName);
 
     // Submit the form
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Route Successfully',
-    });
+    await routesPom.submitAdd(page);
   });
 
   await test.step('verify upstream field is cleared after creation', async () => {
@@ -210,7 +212,8 @@ test('should clear upstream field when upstream_id exists (create and edit)', as
     await editRouteAndAddUpstream(
       page,
       'test-upstream-edit-1',
-      'test upstream for editing'
+      'test upstream for editing',
+      true
     );
   });
 
@@ -238,20 +241,13 @@ test('should clear upstream field when service_id exists (create and edit)', asy
     );
 
     // Set service_id (this should cause upstream field to be cleared)
-    const serviceSection = page.getByRole('group', { name: 'Service' });
-    await serviceSection
-      .locator('input[name="service_id"]')
-      .fill(testServiceId);
-    // verify service_id has value
-    await expect(page.getByLabel('Service ID', { exact: true })).toHaveValue(
-      testServiceId
-    );
+    await uiChooseRef(page, 'Service ID', testServiceId);
+    await expect(
+      page.getByRole('combobox', { name: 'Service ID', exact: true })
+    ).toContainText(serviceName);
 
     // Submit the form
-    await routesPom.getAddBtn(page).click();
-    await uiHasToastMsg(page, {
-      hasText: 'Add Route Successfully',
-    });
+    await routesPom.submitAdd(page);
   });
 
   await test.step('verify upstream field is cleared after creation', async () => {

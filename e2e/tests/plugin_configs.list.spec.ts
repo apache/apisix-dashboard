@@ -16,7 +16,10 @@
  */
 
 import { pluginConfigsPom } from '@e2e/pom/plugin_configs';
-import { setupPaginationTests } from '@e2e/utils/pagination-test-helper';
+import {
+  setupPaginationTests,
+  wholeNumbered,
+} from '@e2e/utils/pagination-test-helper';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
 import { expect, type Page } from '@playwright/test';
@@ -34,7 +37,7 @@ const deleteAllPluginConfigs = async (req: typeof e2eReq) => {
 
 test('should navigate to plugin configs page', async ({ page }) => {
   await test.step('navigate to plugin configs page', async () => {
-    await pluginConfigsPom.getPluginConfigNavBtn(page).click();
+    await pluginConfigsPom.backToList(page);
     await pluginConfigsPom.isIndexPage(page);
   });
 
@@ -44,7 +47,6 @@ test('should navigate to plugin configs page', async ({ page }) => {
     // list table exists
     const table = page.getByRole('table');
     await expect(table).toBeVisible();
-    await expect(table.getByText('ID', { exact: true })).toBeVisible();
     await expect(table.getByText('Name', { exact: true })).toBeVisible();
     await expect(table.getByText('Description', { exact: true })).toBeVisible();
     await expect(table.getByText('Actions', { exact: true })).toBeVisible();
@@ -92,7 +94,7 @@ test.describe('page and page_size should work correctly', () => {
     // filter the item which not in the current page
     // it should be random, so we need get all items in the table
     const itemsInPage = await page
-      .getByRole('cell', { name: /plugin_config_name_/ })
+      .getByRole('link', { name: /plugin_config_name_/ })
       .all();
     const names = await Promise.all(itemsInPage.map((v) => v.textContent()));
     return pluginConfigs.filter((d) => !names.includes(d.name));
@@ -103,6 +105,6 @@ test.describe('page and page_size should work correctly', () => {
     items: pluginConfigs,
     filterItemsNotInPage,
     getCell: (page, item) =>
-      page.getByRole('cell', { name: item.name }).first(),
+      page.getByRole('cell', { name: wholeNumbered(item.name) }).first(),
   });
 });

@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { servicesPom } from '@e2e/pom/services';
+import { servicesPom, serviceStreamRoutesPom } from '@e2e/pom/services';
 import { randomId } from '@e2e/utils/common';
 import { e2eReq } from '@e2e/utils/req';
 import { test } from '@e2e/utils/test';
@@ -117,13 +117,10 @@ test('should only show stream routes with current service_id', async ({
     await servicesPom.toIndex(page);
     await servicesPom.isIndexPage(page);
 
-    await page
-      .getByRole('row', { name: serviceName })
-      .getByRole('button', { name: 'View' })
-      .click();
+    await servicesPom.openFromList(page, serviceName);
     await servicesPom.isDetailPage(page);
 
-    await servicesPom.getServiceStreamRoutesTab(page).click();
+    await servicesPom.openStreamRoutesTab(page);
     await servicesPom.isServiceStreamRoutesPage(page);
 
     // Stream routes from another service should not be visible
@@ -159,7 +156,10 @@ test('should only show stream routes with current service_id', async ({
     ).toBeVisible();
     for (const streamRoute of streamRoutes) {
       await expect(
-        page.getByRole('cell', { name: streamRoute.server_addr, exact: true })
+        page.getByRole('cell', {
+          name: `${streamRoute.server_addr}:${streamRoute.server_port}`,
+          exact: true,
+        })
       ).toBeVisible();
     }
   });
@@ -171,35 +171,31 @@ test('should display stream routes list under service', async ({ page }) => {
   await servicesPom.isIndexPage(page);
 
   // Click on the service to go to detail page
-  await page
-    .getByRole('row', { name: serviceName })
-    .getByRole('button', { name: 'View' })
-    .click();
+  await servicesPom.openFromList(page, serviceName);
   await servicesPom.isDetailPage(page);
 
   // Navigate to Stream Routes tab
-  await servicesPom.getServiceStreamRoutesTab(page).click();
+  await servicesPom.openStreamRoutesTab(page);
   await servicesPom.isServiceStreamRoutesPage(page);
 
   await test.step('should display all stream routes under service', async () => {
     // Verify all created stream routes are displayed
     for (const streamRoute of streamRoutes) {
       await expect(
-        page.getByRole('cell', { name: streamRoute.server_addr })
-      ).toBeVisible({ timeout: 30000 });
-      await expect(
-        page.getByRole('cell', { name: streamRoute.server_port.toString() })
+        page.getByRole('cell', {
+          name: `${streamRoute.server_addr}:${streamRoute.server_port}`,
+          exact: true,
+        })
       ).toBeVisible({ timeout: 30000 });
     }
   });
 
   await test.step('should have correct table headers', async () => {
-    await expect(page.getByRole('columnheader', { name: 'ID' })).toBeVisible();
     await expect(
-      page.getByRole('columnheader', { name: 'Server Address' })
+      page.getByRole('columnheader', { name: 'Name' })
     ).toBeVisible();
     await expect(
-      page.getByRole('columnheader', { name: 'Server Port' })
+      page.getByRole('columnheader', { name: 'Server', exact: true })
     ).toBeVisible();
     await expect(
       page.getByRole('columnheader', { name: 'Actions' })
@@ -208,20 +204,13 @@ test('should display stream routes list under service', async ({ page }) => {
 
   await test.step('should be able to navigate to stream route detail', async () => {
     // Click on the first stream route's View button
-    await page
-      .getByRole('row', { name: streamRoutes[0].server_addr })
-      .getByRole('button', { name: 'View' })
-      .click();
+    await serviceStreamRoutesPom.openFromList(page, streamRoutes[0].server_addr);
 
     await servicesPom.isServiceStreamRouteDetailPage(page);
 
     // Verify we're on the correct stream route detail page
-    const serverAddrField = page.getByLabel('Server Address', { exact: true });
+    const serverAddrField = page.getByRole('textbox', { name: 'Server Address', exact: true });
     await expect(serverAddrField).toHaveValue(streamRoutes[0].server_addr);
-
-    // Verify service_id is correct
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toHaveValue(testServiceId);
   });
 
   await test.step('should have Add Stream Route button', async () => {
@@ -235,11 +224,6 @@ test('should display stream routes list under service', async ({ page }) => {
 
     await addStreamRouteBtn.click();
     await servicesPom.isServiceStreamRouteAddPage(page);
-
-    // Verify service_id is pre-filled
-    const serviceIdField = page.getByLabel('Service ID', { exact: true });
-    await expect(serviceIdField).toHaveValue(testServiceId);
-    await expect(serviceIdField).toBeDisabled();
   });
 
   await test.step('should show correct stream route count', async () => {

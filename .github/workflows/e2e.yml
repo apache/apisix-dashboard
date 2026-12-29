@@ -27,12 +27,12 @@ jobs:
     timeout-minutes: 40
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Get PR Labels
         if: ${{ github.event_name == 'pull_request' }}
         id: get-labels
-        uses: actions/github-script@v6
+        uses: actions/github-script@v9
         with:
           script: |
             const labels = context.payload.pull_request.labels.map(label => label.name);
@@ -45,14 +45,14 @@ jobs:
         shell: bash
 
       # ensure this in https://github.com/apache/infrastructure-actions/blob/main/actions.yml
-      - uses: pnpm/action-setup@v5
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         name: Install pnpm
         with:
           run_install: false
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "26"
           cache: "pnpm"
 
       - name: Install dependencies
@@ -87,7 +87,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: test-results
-          path: apps/site-e2e/test-results/
+          path: test-results/
           retention-days: 7
 
       - uses: actions/upload-artifact@v7

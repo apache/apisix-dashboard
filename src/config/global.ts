@@ -14,15 +14,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { QueryClient } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
 
+import { PageError } from '@/components/page/PageError';
 import { routeTree } from '@/routeTree.gen';
 
 import { BASE_PATH } from './constant';
+import { queryClient } from './query-client';
 
-export const router = createRouter({ routeTree, basepath: BASE_PATH });
+export const router = createRouter({
+  routeTree,
+  basepath: BASE_PATH,
+  // keeps the frame of the page around the failure of a route
+  defaultErrorComponent: PageError,
+});
 
 export type Router = typeof router;
 
-export const queryClient = new QueryClient({});
+export { queryClient };

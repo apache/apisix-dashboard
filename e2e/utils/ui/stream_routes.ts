@@ -19,13 +19,18 @@ import { expect } from '@playwright/test';
 
 import type { APISIXType } from '@/types/schema/apisix';
 
+import { uiCheckLabels, uiFillLabels } from './labels';
+import { uiChooseRef } from './ref';
+import { uiAddTag, uiExpectTag } from './tags';
+import { uiAddNode, uiNodeRow } from './upstreams-form';
+
 export const uiFillStreamRouteRequiredFields = async (
   page: Page,
   data: Partial<APISIXType['StreamRoute']>
 ) => {
   if (data.server_addr) {
     await page
-      .getByLabel('Server Address', { exact: true })
+      .getByRole('textbox', { name: 'Server Address', exact: true })
       .fill(data.server_addr);
   }
 
@@ -36,24 +41,22 @@ export const uiFillStreamRouteRequiredFields = async (
   }
 
   if (data.remote_addr) {
-    await page.getByLabel('Remote Address').fill(data.remote_addr);
+    await page.getByRole('textbox', { name: 'Remote Address', exact: true }).fill(data.remote_addr);
   }
 
-  if (data.sni) {
-    await page.getByLabel('SNI').fill(data.sni);
+  for (const sni of data.snis ?? []) await uiAddTag(page, 'SNIs', sni);
+
+  if (data.tls_passthrough !== undefined) {
+    await page
+      .getByRole('switch', { name: 'TLS Passthrough' })
+      .setChecked(data.tls_passthrough);
   }
 
   if (data.desc) {
     await page.getByLabel('Description').first().fill(data.desc);
   }
 
-  if (data.labels) {
-    const labelsField = page.getByPlaceholder('Input text like `key:value`,').first();
-    for (const [key, value] of Object.entries(data.labels)) {
-      await labelsField.fill(`${key}:${value}`);
-      await labelsField.press('Enter');
-    }
-  }
+  if (data.labels) await uiFillLabels(page, data.labels);
 };
 
 export const uiCheckStreamRouteRequiredFields = async (
@@ -61,7 +64,7 @@ export const uiCheckStreamRouteRequiredFields = async (
   data: Partial<APISIXType['StreamRoute']>
 ) => {
   if (data.server_addr) {
-    await expect(page.getByLabel('Server Address', { exact: true })).toHaveValue(
+    await expect(page.getByRole('textbox', { name: 'Server Address', exact: true })).toHaveValue(
       data.server_addr
     );
   }
@@ -73,26 +76,24 @@ export const uiCheckStreamRouteRequiredFields = async (
   }
 
   if (data.remote_addr) {
-    await expect(page.getByLabel('Remote Address')).toHaveValue(
+    await expect(page.getByRole('textbox', { name: 'Remote Address', exact: true })).toHaveValue(
       data.remote_addr
     );
   }
 
-  if (data.sni) {
-    await expect(page.getByLabel('SNI')).toHaveValue(data.sni);
+  for (const sni of data.snis ?? []) await uiExpectTag(page, 'SNIs', sni);
+
+  if (data.tls_passthrough !== undefined) {
+    await expect(
+      page.getByRole('switch', { name: 'TLS Passthrough' })
+    ).toBeChecked({ checked: data.tls_passthrough });
   }
 
   if (data.desc) {
     await expect(page.getByLabel('Description').first()).toHaveValue(data.desc);
   }
 
-  if (data.labels) {
-    // Labels are displayed as tags, check if the tags exist
-    for (const [key, value] of Object.entries(data.labels)) {
-      const labelTag = page.getByText(`${key}:${value}`, { exact: true });
-      await expect(labelTag).toBeVisible();
-    }
-  }
+  if (data.labels) await uiCheckLabels(page, data.labels);
 };
 
 export const uiFillStreamRouteAllFields = async (
@@ -105,34 +106,15 @@ export const uiFillStreamRouteAllFields = async (
     server_addr: data.server_addr,
     server_port: data.server_port,
     remote_addr: data.remote_addr,
-    sni: data.sni,
+    snis: data.snis,
+    tls_passthrough: data.tls_passthrough,
     desc: data.desc,
     labels: data.labels,
   });
 
   // Fill upstream nodes
-  if (data.upstream?.nodes && data.upstream.nodes.length > 0) {
-    for (let i = 0; i < data.upstream.nodes.length; i++) {
-      const node = data.upstream.nodes[i];
-      const nodeRow = upstreamSection
-        .locator('section')
-        .filter({ hasText: 'Nodes' })
-        .getByRole('row')
-        .nth(i + 1);
-
-      await nodeRow.getByPlaceholder('Host').fill(node.host);
-      await nodeRow.getByPlaceholder('Port').fill(node.port.toString());
-      await nodeRow.getByPlaceholder('Weight').fill(node.weight.toString());
-
-      // Click add if there are more nodes to add
-      if (i < data.upstream.nodes.length - 1) {
-        await upstreamSection
-          .locator('section')
-          .filter({ hasText: 'Nodes' })
-          .getByRole('button', { name: 'Add' })
-          .click();
-      }
-    }
+  for (const node of data.upstream?.nodes ?? []) {
+    await uiAddNode(upstreamSection, node);
   }
 
   // Fill upstream retries
@@ -165,7 +147,7 @@ export const uiFillStreamRouteAllFields = async (
   }
 
   if (data.protocol?.superior_id) {
-    await page.getByLabel('Superior ID').fill(data.protocol.superior_id);
+    await uiChooseRef(page, 'Superior ID', data.protocol.superior_id);
   }
 };
 
@@ -179,29 +161,15 @@ export const uiCheckStreamRouteAllFields = async (
     server_addr: data.server_addr,
     server_port: data.server_port,
     remote_addr: data.remote_addr,
-    sni: data.sni,
+    snis: data.snis,
+    tls_passthrough: data.tls_passthrough,
     desc: data.desc,
     labels: data.labels,
   });
 
   // Check upstream nodes
-  if (data.upstream?.nodes && data.upstream.nodes.length > 0) {
-    for (let i = 0; i < data.upstream.nodes.length; i++) {
-      const node = data.upstream.nodes[i];
-      const nodeRow = upstreamSection
-        .locator('section')
-        .filter({ hasText: 'Nodes' })
-        .getByRole('row')
-        .nth(i + 1);
-
-      await expect(nodeRow.getByPlaceholder('Host')).toHaveValue(node.host);
-      await expect(nodeRow.getByPlaceholder('Port')).toHaveValue(
-        node.port.toString()
-      );
-      await expect(nodeRow.getByPlaceholder('Weight')).toHaveValue(
-        node.weight.toString()
-      );
-    }
+  for (const node of data.upstream?.nodes ?? []) {
+    await expect(uiNodeRow(upstreamSection, node.host)).toBeVisible();
   }
 
   // Check upstream retries
@@ -238,8 +206,8 @@ export const uiCheckStreamRouteAllFields = async (
   }
 
   if (data.protocol?.superior_id) {
-    await expect(page.getByLabel('Superior ID')).toHaveValue(
-      data.protocol.superior_id
-    );
+    await expect(
+      page.getByRole('combobox', { name: 'Superior ID' })
+    ).toContainText(data.protocol.superior_id);
   }
 };

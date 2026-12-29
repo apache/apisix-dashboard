@@ -16,27 +16,15 @@
  */
 import { test as baseTest } from '@playwright/test';
 
-import { API_HEADER_KEY, API_PREFIX } from '@/config/constant';
-
 import { getAPISIXConf } from './common';
 
 export type Test = typeof test;
 
 type TestOptions = {
   /**
-   * Whether to authenticate Admin API requests by injecting the
-   * `X-API-KEY` header at the network layer. On by default.
-   *
-   * The dashboard holds the admin key in memory only (it is no longer
-   * persisted to `localStorage`), so auth cannot be replayed through
-   * Playwright's `storageState` the way it used to be. Instead we add the
-   * header to every Admin API request for the whole browser context, which
-   * keeps the app authenticated across full-page navigations and reloads
-   * (the e2e suite navigates with `page.goto`, i.e. fresh document loads)
-   * without re-driving the Settings modal on every page.
-   *
-   * Tests that exercise the manual auth flow itself (`auth.spec.ts`) opt
-   * out via `test.use({ injectAdminKey: false })`.
+   * Whether the app starts with the Admin Key already set. The dashboard keeps
+   * it in session storage, which Playwright's `storageState` does not cover,
+   * so an init script sets it before every page load.
    */
   injectAdminKey: boolean;
 };
@@ -46,16 +34,9 @@ export const test = baseTest.extend<TestOptions>({
   page: async ({ baseURL, page, injectAdminKey }, use) => {
     if (injectAdminKey) {
       const { adminKey } = await getAPISIXConf();
-      await page.route(
-        (url) => url.pathname.startsWith(API_PREFIX),
-        (route) =>
-          route.continue({
-            headers: {
-              ...route.request().headers(),
-              [API_HEADER_KEY.toLowerCase()]: adminKey,
-            },
-          })
-      );
+      await page.addInitScript((key) => {
+        sessionStorage.setItem('settings:adminKey', JSON.stringify(key));
+      }, adminKey);
     }
     await page.goto(baseURL);
     await use(page);

@@ -14,17 +14,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, type ButtonProps, Text } from '@mantine/core';
-import { useCallbackRef } from '@mantine/hooks';
-import { modals } from '@mantine/modals';
-import { notifications } from '@mantine/notifications';
-import type { AxiosResponse } from 'axios';
+import { toast } from '@api7/ui-components';
+import { type AxiosResponse, isAxiosError } from 'axios';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { queryClient } from '@/config/global';
+import { confirm } from '@/components/confirm/store';
+import { DeleteConfirmText } from '@/components/page/DeleteConfirmText';
+import { RowAction } from '@/components/page/RowActions';
+import { dropCachedQueries } from '@/config/query-client';
 import { req } from '@/config/req';
 
-type DeleteResourceProps = {
+type DeleteResourceOptions = {
   name: string;
   api: string;
   target?: string;
@@ -33,77 +34,42 @@ type DeleteResourceProps = {
     | ((res: AxiosResponse<unknown, unknown>) => Promise<void>)
     | (() => void)
     | (() => Promise<void>);
-  DeleteBtn?: typeof Button;
-  mode?: 'detail' | 'list';
-} & ButtonProps;
-export const DeleteResourceBtn = (props: DeleteResourceProps) => {
-  const {
-    name,
-    target,
-    api,
-    onSuccess,
-    DeleteBtn,
-    mode = 'list',
-    ...btnProps
-  } = props;
+};
+/** Asks for the confirmation and deletes the resource when it is given. */
+const useDeleteResource = (options: DeleteResourceOptions) => {
+  const { name, target, api, onSuccess } = options;
   const { t } = useTranslation();
-  const openModal = useCallbackRef(() =>
-    modals.openConfirmModal({
-      centered: true,
-      confirmProps: { color: 'red' },
+  return useCallback(async () => {
+    const ok = await confirm({
       title: t('info.delete.title', { name: name }),
-      children: (
-        <Text>
-          {t('info.delete.content', { name: name })}
-          {target && (
-            <Text
-              component="span"
-              fw={700}
-              mx="0.25em"
-              style={{ wordBreak: 'break-all' }}
-            >
-              {target}
-            </Text>
-          )}
-          {t('mark.question')}
-        </Text>
-      ),
-      labels: { confirm: t('form.btn.delete'), cancel: t('form.btn.cancel') },
-      onConfirm: () =>
-        req
-          .delete(api)
-          .then((res) => Promise.resolve(onSuccess?.(res)))
-          .then(() => {
-            notifications.show({
-              message: t('info.delete.success', { name: name }),
-              color: 'green',
-            });
-            // force invalidate all queries
-            // because in playwright, if without this, the navigated page will not refresh
-            // and the deleted source will not be removed from the list
-            // And in normal use, I haven't reproduced this problem.
-            // So this is a workaround for now
-            // TODO: remove this
-            queryClient.invalidateQueries();
-          }),
-    })
-  );
-  if (DeleteBtn) {
-    return <DeleteBtn onClick={openModal} />;
-  }
+      description: <DeleteConfirmText name={target || name} />,
+      confirmLabel: t('form.btn.delete'),
+      cancelLabel: t('form.btn.cancel'),
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      const res = await req.delete(api);
+      dropCachedQueries();
+      await onSuccess?.(res);
+      toast.success(t('info.delete.success', { name: name }));
+    } catch (e) {
+      // the axios interceptor owns the error toast for HTTP/network
+      // failures; swallow only those so a failed delete does not
+      // surface as an unhandled rejection, while real bugs thrown
+      // by onSuccess still propagate
+      if (!isAxiosError(e)) throw e;
+    }
+  }, [t, name, target, api, onSuccess]);
+};
+
+/** The Delete item of a menu of actions. */
+export const DeleteResourceMenuItem = (props: DeleteResourceOptions) => {
+  const { t } = useTranslation();
+  const openModal = useDeleteResource(props);
   return (
-    <Button
-      onClick={openModal}
-      size="compact-xs"
-      variant="light"
-      {...(mode === 'detail' && {
-        size: 'compact-sm',
-        variant: 'filled',
-      })}
-      color="red"
-      {...btnProps}
-    >
+    <RowAction destructive onClick={openModal}>
       {t('form.btn.delete')}
-    </Button>
+    </RowAction>
   );
 };
