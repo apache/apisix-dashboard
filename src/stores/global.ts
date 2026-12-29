@@ -15,17 +15,34 @@
  * limitations under the License.
  */
 import { atom } from 'jotai';
-import { atomWithStorage } from 'jotai/utils';
+import { atomWithStorage, createJSONStorage } from 'jotai/utils';
+
+const noStorage = {
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+};
+
+// Reading the global throws where the browser blocks storage. The key then lives
+// in memory only.
+const getSessionStorage = () => {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return noStorage;
+  }
+};
 
 /**
- * The Admin Key, kept in local storage. `null` means that none was ever set,
- * which differs from an empty key: an Admin API without key authentication is
- * used with an empty one.
+ * The Admin Key, kept in session storage: it survives a reload of the page, and
+ * the browser drops it when the tab is closed. `null` means that none was set
+ * in this session, which differs from an empty key: an Admin API without key
+ * authentication is used with an empty one.
  */
 export const adminKeyAtom = atomWithStorage<string | null>(
   'settings:adminKey',
   null,
-  undefined,
+  createJSONStorage<string | null>(getSessionStorage),
   {
     getOnInit: true,
   }

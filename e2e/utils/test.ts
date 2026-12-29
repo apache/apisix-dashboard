@@ -14,61 +14,30 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { test as baseTest } from '@playwright/test';
 
-import { expect, test as baseTest } from '@playwright/test';
-
-import { fileExists, getAPISIXConf } from './common';
-import { env } from './env';
+import { getAPISIXConf } from './common';
 
 export type Test = typeof test;
-export const test = baseTest.extend<object, { workerStorageState: string }>({
-  storageState: ({ workerStorageState }, use) => use(workerStorageState),
-  workerStorageState: [
-    async ({ browser }, use) => {
-      // Use parallelIndex as a unique identifier for each worker.
-      const id = test.info().parallelIndex;
-      const fileName = path.resolve(
-        test.info().project.outputDir,
-        `.auth/${id}.json`
-      );
+
+type TestOptions = {
+  /**
+   * Whether the app starts with the Admin Key already set. The dashboard keeps
+   * it in session storage, which Playwright's `storageState` does not cover,
+   * so an init script sets it before every page load.
+   */
+  injectAdminKey: boolean;
+};
+
+export const test = baseTest.extend<TestOptions>({
+  injectAdminKey: [true, { option: true }],
+  page: async ({ baseURL, page, injectAdminKey }, use) => {
+    if (injectAdminKey) {
       const { adminKey } = await getAPISIXConf();
-
-      // file exists and contains admin key, use it
-      if (
-        (await fileExists(fileName)) &&
-        (await readFile(fileName)).toString().includes(adminKey)
-      ) {
-        return use(fileName);
-      }
-
-      const page = await browser.newPage({ storageState: undefined });
-
-      // have to use env here, because the baseURL is not available in worker
-      await page.goto(env.E2E_TARGET_URL);
-
-      // we need to authenticate
-      const settingsModal = page.getByRole('dialog', { name: 'Settings' });
-      await expect(settingsModal).toBeVisible();
-      // PasswordInput renders with a label, use getByLabel instead
-      const adminKeyInput = page.getByLabel('Admin Key', { exact: true });
-      await adminKeyInput.clear();
-      await adminKeyInput.fill(adminKey);
-      await page
-        .getByRole('dialog', { name: 'Settings' })
-        .getByRole('button', { name: 'Confirm' })
-        .click();
-      // the key is stored only after the Admin API accepted it
-      await expect(settingsModal).toBeHidden();
-
-      await page.context().storageState({ path: fileName });
-      await page.close();
-      await use(fileName);
-    },
-    { scope: 'worker' },
-  ],
-  page: async ({ baseURL, page }, use) => {
+      await page.addInitScript((key) => {
+        sessionStorage.setItem('settings:adminKey', JSON.stringify(key));
+      }, adminKey);
+    }
     await page.goto(baseURL);
     await use(page);
   },

@@ -17,17 +17,27 @@
 import { createStore } from 'jotai';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// Both settings are written by earlier releases, so an upgrade of the store or
-// the i18n library must keep reading them.
+// An upgrade of the store or the i18n library must keep reading both settings.
 
-const stubStorage = (items: Record<string, string>) => {
-  const localStorage = {
-    getItem: (key: string) => items[key] ?? null,
-    setItem: () => {},
-    removeItem: () => {},
-  };
+const fakeStorage = (items: Record<string, string>) => ({
+  getItem: (key: string) => items[key] ?? null,
+  setItem: () => {},
+  removeItem: () => {},
+});
+
+const stubStorage = ({
+  local = {},
+  session = {},
+}: Partial<Record<'local' | 'session', Record<string, string>>>) => {
+  const localStorage = fakeStorage(local);
+  const sessionStorage = fakeStorage(session);
   vi.stubGlobal('localStorage', localStorage);
-  vi.stubGlobal('window', { localStorage, addEventListener: () => {} });
+  vi.stubGlobal('sessionStorage', sessionStorage);
+  vi.stubGlobal('window', {
+    localStorage,
+    sessionStorage,
+    addEventListener: () => {},
+  });
 };
 
 describe('stored settings', () => {
@@ -36,14 +46,20 @@ describe('stored settings', () => {
     vi.resetModules();
   });
 
-  it('reads the stored admin key', async () => {
-    stubStorage({ 'settings:adminKey': '"abc"' });
+  it('reads the admin key of the session', async () => {
+    stubStorage({ session: { 'settings:adminKey': '"abc"' } });
     const { adminKeyAtom } = await import('./global');
     expect(createStore().get(adminKeyAtom)).toBe('abc');
   });
 
+  it('ignores an admin key that an earlier release left in local storage', async () => {
+    stubStorage({ local: { 'settings:adminKey': '"abc"' } });
+    const { adminKeyAtom } = await import('./global');
+    expect(createStore().get(adminKeyAtom)).toBeNull();
+  });
+
   it('starts in the stored language', async () => {
-    stubStorage({ 'settings:lang': 'zh' });
+    stubStorage({ local: { 'settings:lang': 'zh' } });
     await import('@/config/i18n');
     const { default: i18n } = await import('i18next');
     expect(i18n.language).toBe('zh');

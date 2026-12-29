@@ -19,8 +19,8 @@ import { getAPISIXConf } from '@e2e/utils/common';
 import { test } from '@e2e/utils/test';
 import { expect, type Page } from '@playwright/test';
 
-// use empty storage state to avoid auth
-test.use({ storageState: { cookies: [], origins: [] } });
+// these tests enter the key in the settings dialog themselves
+test.use({ injectAdminKey: false });
 
 const locate = (page: Page) => {
   const dialog = page.getByRole('dialog', { name: 'Settings' });
@@ -35,7 +35,7 @@ const locate = (page: Page) => {
 };
 
 const storedKey = (page: Page) =>
-  page.evaluate(() => localStorage.getItem('settings:adminKey'));
+  page.evaluate(() => sessionStorage.getItem('settings:adminKey'));
 
 const collectAdminRequests = (page: Page) => {
   const urls: string[] = [];
@@ -86,6 +86,20 @@ test(
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/\/routes/);
     await expect(page.getByRole('table')).toBeVisible();
+
+    await test.step('the key survives a reload, but not the tab', async () => {
+      await page.reload();
+      await expect(page.getByRole('table')).toBeVisible();
+      await expect(dialog).toBeHidden();
+      expect(
+        await page.evaluate(() => localStorage.getItem('settings:adminKey'))
+      ).toBeNull();
+
+      const otherTab = await page.context().newPage();
+      await otherTab.goto(page.url());
+      await expect(locate(otherTab).dialog).toBeVisible();
+      await otherTab.close();
+    });
   }
 );
 

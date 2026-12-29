@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { access, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { nanoid } from 'nanoid';
@@ -30,15 +30,6 @@ export const getAPISIXConf = async () => {
   const file = await readFile(confPath, 'utf-8');
   const res = parse(file) as APISIXConf;
   return { adminKey: res.deployment.admin.admin_key[0].key };
-};
-
-export const fileExists = async (filePath: string) => {
-  try {
-    await access(filePath);
-    return true;
-  } catch {
-    return false;
-  }
 };
 
 export const randomId = (info: string) => `${info}_${nanoid()}`;
